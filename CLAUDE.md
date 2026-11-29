@@ -17,7 +17,7 @@ Prototype of a social network built around a fitness journal: users log workouts
 5. Decide fate of root `api/` workspace (likely removed if Supabase covers it; server logic → Postgres functions / Edge Functions). Ranking/achievements stay in `domain/` (shared with any server code).
 
 ## Stack
-- npm workspaces: `app` (frontend), `api` (backend placeholder, empty — may be dropped, see Next task).
+- npm workspaces: `app` (frontend), `web` (landing page: Next.js 16, plain JS, App Router, still the default create-next-app template; run `npm run dev:web`), `api` (backend placeholder, empty — may be dropped, see Next task).
 - `app`: Expo SDK 58 + React Native 0.88 + React 19, plain JavaScript. One codebase for iOS, Android and web (`react-native-web`).
 - **Minimal dependencies.** Justify every new one. Always add with `npx expo install <pkg>` (SDK-compatible versions).
 - Styling: `StyleSheet` from react-native. No UI kit, no CSS-in-JS lib.

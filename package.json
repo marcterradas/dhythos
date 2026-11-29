@@ -4,10 +4,12 @@
   "private": true,
   "workspaces": [
     "app",
+    "web",
     "api"
   ],
   "scripts": {
     "web": "npm run web --workspace=app",
+    "dev:web": "npm run dev --workspace=web",
     "ios": "npm run ios --workspace=app",
     "android": "npm run android --workspace=app",
     "dev:api": "npm run dev --workspace=api"
