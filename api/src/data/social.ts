@@ -1,8 +1,7 @@
-import type { Challenge, Post, Story } from 'shared/types'
+import type { Challenge, Post } from 'shared/types'
 export const feedPosts: Post[] = [
   {
     id: 'p1',
-    type: 'workout',
     user: { name: 'Ava Smith', username: 'ava_fit', avatar: 'https://i.pravatar.cc/150?u=ava' },
     when: '20 min ago',
     sport: 'running',
@@ -39,21 +38,7 @@ export const feedPosts: Post[] = [
     kudoed: false,
   },
   {
-    id: 'p2',
-    type: 'post',
-    user: { name: 'Coach Mike', username: 'coach_mike', avatar: 'https://i.pravatar.cc/150?u=mike' },
-    when: '2h ago',
-    title: 'Tip of the day',
-    text: "Don't chase fatigue, chase quality reps. 3 great sets > 5 sloppy ones. Your joints will thank you in 10 years.",
-    kudos: 87,
-    comments: [
-      { user: 'Sarah Fit', avatar: 'https://i.pravatar.cc/150?u=sarah', text: 'Saving this 💚' },
-    ],
-    kudoed: true,
-  },
-  {
     id: 'p3',
-    type: 'workout',
     user: { name: 'Maya Lee', username: 'maya_moves', avatar: 'https://i.pravatar.cc/150?u=maya' },
     when: 'Yesterday',
     sport: 'yoga',
@@ -69,7 +54,6 @@ export const feedPosts: Post[] = [
   },
   {
     id: 'p4',
-    type: 'workout',
     user: { name: 'Noah Reed', username: 'noah_runs', avatar: 'https://i.pravatar.cc/150?u=noah' },
     when: 'Yesterday',
     sport: 'cycling',
@@ -89,7 +73,6 @@ export const feedPosts: Post[] = [
   },
   {
     id: 'p5',
-    type: 'workout',
     user: { name: 'Liam Turner', username: 'liam_lifts', avatar: 'https://i.pravatar.cc/150?u=liam' },
     when: '3h ago',
     sport: 'strength',
@@ -117,59 +100,9 @@ export const challenges: Challenge[] = [
   { id: 'c3', title: 'Run streak — 30 days', members: 2104, daysLeft: 22, progress: 0.25, emoji: '🏃' },
 ];
 
-// Instagram-style stories: one entry per user, each with a sequence of items.
-export const stories: Story[] = [
-  {
-    id: 's_you',
-    user: { name: 'Your story', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc' },
-    seen: false,
-    items: [
-      { id: 'si1', image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=900', caption: 'Pull day done ✅', when: '2h', likes: 17, liked: false },
-    ],
-  },
-  {
-    id: 's_ava',
-    user: { name: 'Ava Smith', username: 'ava_fit', avatar: 'https://i.pravatar.cc/150?u=ava' },
-    seen: false,
-    items: [
-      { id: 'si2', image: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=900', caption: 'Sunrise 10k 🌅', when: '20m', likes: 13, liked: false },
-      { id: 'si3', image: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=900', caption: 'Sub-50 finally!', when: '18m', likes: 18, liked: false },
-      { id: 'si4', image: 'https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=900', caption: 'Cooldown by the water', when: '10m', likes: 24, liked: false },
-    ],
-  },
-  {
-    id: 's_liam',
-    user: { name: 'Liam Turner', username: 'liam_lifts', avatar: 'https://i.pravatar.cc/150?u=liam' },
-    seen: false,
-    items: [
-      { id: 'si5', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900', caption: '102.5kg bench 🔥', when: '3h', likes: 17, liked: false },
-      { id: 'si6', image: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=900', caption: 'Push day complete', when: '3h', likes: 19, liked: false },
-    ],
-  },
-  {
-    id: 's_maya',
-    user: { name: 'Maya Lee', username: 'maya_moves', avatar: 'https://i.pravatar.cc/150?u=maya' },
-    seen: true,
-    items: [
-      { id: 'si7', image: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=900', caption: 'Day 30 — full pancake 🧘', when: '1d', likes: 25, liked: false },
-      { id: 'si8', image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=900', caption: 'Mobility never stops', when: '1d', likes: 19, liked: false },
-    ],
-  },
-  {
-    id: 's_noah',
-    user: { name: 'Noah Reed', username: 'noah_runs', avatar: 'https://i.pravatar.cc/150?u=noah' },
-    seen: true,
-    items: [
-      { id: 'si9', image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=900', caption: '60k coastal, no watts goals', when: '1d', likes: 29, liked: false },
-    ],
-  },
-];
-
-
 export const userPosts: Post[] = [
   {
     id: 'up1',
-    type: 'workout',
     user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc' },
     when: '2h ago',
     sport: 'strength',
@@ -192,7 +125,6 @@ export const userPosts: Post[] = [
   },
   {
     id: 'up2',
-    type: 'workout',
     user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc' },
     when: 'Yesterday',
     sport: 'running',
@@ -215,7 +147,6 @@ export const userPosts: Post[] = [
   },
   {
     id: 'up3',
-    type: 'workout',
     user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc' },
     when: '3 days ago',
     sport: 'strength',

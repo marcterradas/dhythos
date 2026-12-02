@@ -1,0 +1,107 @@
+# Tasks
+
+Spec: [`docs/design/`](docs/design/README.md) (§ = section in the spec).
+**Current focus: design / frontend on mock data.** Backend, database and tests wait until the design phases are done.
+When a part is complete, remove its tasks here **and** its section from `docs/design/` (the code is the record from then on).
+Order follows the spec's priority (product.md §0), Home done: Explore → Journal → Rankeds → identity/social → privacy/a11y → extras.
+
+## 1. Explore (§5)
+- [ ] Vertical 9:16 video feed with like / vote / save / share rail (§5.2)
+- [ ] Recommended / Top Voted / Recent + filters (§5.2)
+- [ ] Browse: Trending, Community Favorites, Workouts, Athletes, Open Challenges, Community Posts (§5.3)
+- [ ] Routine detail + "Save to Journal" = editable copy with attribution (§5.3)
+- [ ] Unified search across athletes, exercises, routines, posts, tags (§5.4)
+- [ ] Validation queue as its own entry: Approve / Reject / Unable to assess / Report, no self/duplicate votes (§5.5)
+
+## 2. Journal (§6)
+- [ ] Calendar legend: completed / planned / rest / today (§6.1)
+- [ ] Start Workout sheet: Empty / Routine / Repeat / Scheduled; resume strip across tabs (§6.2, §6.5)
+- [ ] Set model per spec: externalLoadKg, bodyweight, assistance, reps, RPE, duration, distance; null ≠ 0 (§6.3)
+- [ ] Active workout set table with Previous column, +kg/BW/assisted/timed modes (§6.4)
+- [ ] Timestamp-based workout + rest timers, draft persisted after each edit (§6.5)
+- [ ] Exercise picker: search, Recent/Favorites/Custom, custom exercise (§6.6)
+- [ ] Finish flow: review, satisfaction 1–5, private note, idempotent save (§6.7)
+- [ ] Workout detail with 3 charts: volume by exercise, vs previous, % of PB (§6.8)
+- [ ] Saved: routine editor + weekly plan with recurrence + exceptions (§6.9)
+- [ ] Progress filters (period/sport/exercise) on real data (§6.10)
+- [ ] Goals CRUD (§6.11)
+- [ ] Cardio: manual entry + labelled synthetic-GPS demo (§6.12)
+
+## 3. Rankeds (§7)
+- [ ] Replace DOTS / 8-tier `domain/ranking` with spec model: 6 tiers (Initiate→Titan), per-event thresholds (§7.1, §7.6)
+- [ ] Load Appendix A as data (765 records, `provisional-v1`) + validation check (counts, monotonic, open class)
+- [ ] Tier calculation: strength by division + bodyweight category, cardio by time; equality qualifies (§7.6)
+- [ ] Rank emblems ×6, legible at 20–120 px (§7.2)
+- [ ] Rankeds overview: top-3 ranks, disciplines, next threshold (§7.3)
+- [ ] Event page: Overview / Leaderboard / Standards / My History + Rank Calculator (§7.5)
+- [ ] Submission flow from a Journal result, video for Diamond/Titan (§7.7)
+- [ ] Validation state machine + labelled demo admin approval (§7.8)
+- [ ] Leaderboard scopes Friends / Global / Territorial + filters, shared ranks on ties (§7.9)
+- [ ] Duels (§7.10)
+- [ ] Promotion celebration + share card (§7.11)
+
+## 4. Challenges (§8)
+- [ ] Hub: My / Discover / Invitations / Completed; detail page (§8.1, §8.2)
+- [ ] Join / leave / create; progress derived from saved activities (§8.3)
+
+## 5. Achievements (§9)
+- [ ] Replace ladder achievements with Appendix B catalogue (180, 24 secret) as data (§9.1)
+- [ ] Rule engine on committed events, idempotent awards (§9.4)
+- [ ] Collection grid: filters, Next up, hidden "???" tiles, detail sheet (§9.2, §9.3)
+- [ ] Batched unlock toast after save (§9.6)
+
+## 6. Profile (§10)
+- [ ] Own vs other vs private profile header, follow requests (§10.1)
+- [ ] Top-3 official ranks (approved only) (§10.2)
+- [ ] Tabs Posts / Achievements / Stats / Leaderboard; pin, grid view (§10.3)
+- [ ] Create sheet: post + story composer with audience (§10.4)
+- [ ] Stats: month vs previous month, streak (§10.5)
+- [ ] Edit profile (handle validation, max 3 sports) (§10.1)
+- [ ] Private Saved library (§10.6)
+
+## 7. Chat & communities (§11)
+- [ ] DM list + conversation: drafts, failed/retry, shared cards (§11.1, §11.2)
+- [ ] New message / new group (§11.3)
+- [ ] Communities with channels and roles (§11.4)
+
+## 8. Platform (§12–§14)
+- [ ] Notifications: tabs, grouping, mark read, preferences (§12)
+- [ ] Onboarding (optional) + Reset Demo (§13)
+- [ ] Settings IA: privacy, notifications, units, week start, appearance (§14.1)
+- [ ] Central `canView(actor, entity)` policy in `shared/domain`, used by every list (§14.2)
+- [ ] Report action on posts/comments/profiles/messages/evidence (§14.3)
+- [ ] Accessibility pass: labels, focus, contrast, reduced motion (§14.4)
+
+## 9. Demo data & QA (§17, §18)
+- [ ] Seed fixtures per §17 (8–12 athletes, 20–30 posts, linked marks, demo user Male 84 kg +55 kg Gold pull-up)
+- [ ] Run end-to-end scenarios table (§18.2)
+- [ ] Responsive check 360 → 1440 px (§2.4)
+
+## After design: backend, tests, ops
+
+### Real backend (Supabase) — see CLAUDE.md
+- [ ] Compare Supabase vs Firebase / PocketBase / own Node API; record decision
+- [ ] Model Postgres schema from `ApiContract` + `api/src/data/*` + spec entities (data.md §16.1)
+- [ ] Auth: email + Google/Apple; replace `login.js` mock
+- [ ] Storage for post/story/evidence media
+- [ ] Row-level security implementing the access matrix (platform.md §14.2)
+- [ ] Swap each `api/src/index.ts` body for a Supabase query; keep fixture backend selectable for offline dev
+- [ ] Server-side logic (ranking, achievements, validation) as Postgres/Edge Functions reusing `shared/domain` (Deno import map)
+- [ ] Realtime for messages + notifications
+- [ ] Follow / unfollow persisted; feed = followed accounts only (Home rail follow is local state now)
+- [ ] Likes, comments, saves, reposts persisted (local state in `Post` now)
+- [ ] Feed pagination + new-posts indicator
+
+### Tests
+- [ ] Unit tests on `shared/domain` + `api` (when the MVP no-tests rule is lifted)
+
+### Ops
+- [ ] Vercel dashboard: Framework Preset = Other; confirm `shared` workspace resolves with Root Directory `app`
+- [ ] Android smoke test (`npm run android`)
+
+## Later
+- [ ] Real video playback in posts (`expo-video`): muted, one player at a time
+- [ ] Unread count on the Notifications sidebar item / bell (dot is hard-coded now)
+- [ ] Subscription screen (labelled demo, no charge) (§15)
+- [ ] Wearable / GPX imports (§6.12)
+- [ ] Spanish / Catalan localisation (§14.1)

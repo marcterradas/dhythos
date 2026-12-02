@@ -2,6 +2,8 @@
 
 Prototype of a social network built around a fitness journal: users log workouts, share them as posts/stories, follow each other, and climb a strength ranking.
 
+Product/design spec (DYTHOS brief): `docs/design/` (index in its README; code comments `brief §N` refer to it). Task tracker: `TASKS.md`. **Focus now: design/frontend on mock data**; backend, DB and tests come after. When a part is done, delete its tasks from `TASKS.md` and its section from `docs/design/`.
+
 ## Status (Nov 2026)
 - Owner is a Vue developer learning React — prefer plain, readable React (function components + hooks), explain React-specific idioms when non-obvious.
 - **Frontend prototype done on mock data.** All views of the old Vue 3 web prototype (git `7120d70`) ported to React Native (Expo), running on web + iOS (+ Android untested). Old source: `git show 7120d70:app/src/views/<View>.vue`.
@@ -9,7 +11,7 @@ Prototype of a social network built around a fitness journal: users log workouts
 - **Deploy:** Vercel project `fitness-journal-app`, Root Directory `app`, Node 22. `app/vercel.json` builds with `npm run build:web` (`expo export --platform web` → `dist`, SPA rewrite). `vercel.json` committed + pushed. Check in Vercel dashboard: Framework Preset must be Other (old Vite preset ran `vite build` → failed). Verify the install resolves the `shared` workspace symlink with Root Directory `app` (if not, install from repo root).
 - No real backend yet: `api/` serves fixtures in-process. No tests yet.
 
-## Next task: real API
+## After the design phase: real API
 1. **Choose the backend service.** Leading candidate: **Supabase** (Postgres + Auth + Storage + Realtime, `@supabase/supabase-js` works in Expo/web). Compare briefly against alternatives (e.g. Firebase, PocketBase, own Node API) on: relational fit for social data (follows, likes, comments, leaderboards), auth (email + Google/Apple), media storage (workout videos/images), realtime (messages, notifications), row-level security, free tier, lock-in, offline.
 2. Model the schema from `ApiContract` (`shared/src/api.ts`) + fixtures in `api/src/data/` (users, follows, journal entries, saved workouts, weekly plans, posts/stories, reviews/votes, notifications, conversations/messages).
 3. Replace each function body in `api/src/index.ts` with a Supabase query (same signatures; `tsc` checks via `ApiContract`). Keep the fixture version reachable for offline dev.
@@ -41,14 +43,14 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 **`shared` rules**
 - Pure only: no React, no `fetch`, no Supabase, no Expo, no IO. Needs one of those → it's an adapter, keep it in `app`/`api`.
 - Adapters never go in `shared` (mock data, HTTP client, DB queries stay on their side).
-- Business rules only. Platform/UI logic stays local (e.g. `storyNav` is UI navigation → move to `app/src/ui` when touched).
+- Business rules only. Platform/UI logic stays local (e.g. pure UI navigation stays in `app/src/ui`).
 - Same rule on both sides: client validates for instant feedback, server re-runs the same domain validation (never trust the client). Ranking/achievements are computed server-side with the same functions the app uses to preview them.
 - Imports itself by package name (`shared/domain/x`), never `@/` → runs in plain Node, unit-test without setup.
 - The port is typed in `shared/api.ts` (`ApiContract`, flat functions: `getExercises()`, `voteReview(id, v)`…). `app/src/api/index.ts` declares `api: ApiContract` → `tsc` fails if the backend drifts.
 - Caveat: Supabase Edge Functions run on Deno → importing `shared` there needs an import map or bundling step.
 
 **Folders**
-- `shared/src/domain/` (was `app/src/domain`) — journal, ranking, achievements, reviews, body, dates, catalog, authRules, storyNav.
+- `shared/src/domain/` (was `app/src/domain`) — journal, ranking, achievements, reviews, body, dates, catalog, authRules.
 - `app/src/api/index.ts` — the app's only data import: `import * as backend from 'api'; export const api: ApiContract = backend`. Switch backend here.
 - Root `api/` workspace (package `api`, TypeScript) — the backend. `src/index.ts` = every contract function (async, plain JSON); `src/data/*.ts` = typed fixtures (the fake db); `src/respond.ts` = latency + copies (screens can't mutate the "db"); `assets/exercises/` = exercise images (bundled via `require`; real backend serves URLs). Inside `api/` imports are relative (package exports only `.`, so the app can't reach fixtures).
 - `ui/` — the whole frontend, React only.

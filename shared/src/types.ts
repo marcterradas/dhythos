@@ -208,9 +208,9 @@ export interface Comment {
   text: string
 }
 
+/** The only post format: a shared activity (Strava-style). */
 export interface Post {
   id: string
-  type: 'workout' | 'post'
   user: UserRef
   when: string
   sport?: SportId
@@ -232,22 +232,6 @@ export interface Challenge {
   /** 0..1 */
   progress: number
   emoji: string
-}
-
-export interface StoryItem {
-  id: string
-  image: string
-  caption: string
-  when: string
-  likes: number
-  liked: boolean
-}
-
-export interface Story {
-  id: string
-  user: UserRef
-  seen: boolean
-  items: StoryItem[]
 }
 
 export interface Notification {

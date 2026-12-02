@@ -4,7 +4,7 @@
 import type {
   Challenge, Conversation, Exercise, ExerciseProgress, Friend, GlobalBoard, JournalEntry,
   LeaderboardRow, Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, SavedWorkout,
-  Story, TodayWorkout, User, Verdict, WeekdayId, WeeklyPlan, Workout, WorkoutPlan,
+  TodayWorkout, User, Verdict, WeekdayId, WeeklyPlan, Workout, WorkoutPlan,
 } from 'shared/types'
 
 export interface ApiContract {
@@ -30,7 +30,7 @@ export interface ApiContract {
   setPlanDay(dayId: WeekdayId, workout: Workout | null): Promise<Workout | null>
   // Feed
   getFeed(): Promise<Post[]>
-  getStories(): Promise<Story[]>
+  getPost(id: string): Promise<Post | null>
   getChallenges(): Promise<Challenge[]>
   getQuote(): Promise<string>
   // Leaderboard

@@ -2,10 +2,12 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Avatar, EmptyState, IconButton, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
+import { useWide } from '@/ui/hooks/useWide'
 import { api } from '@/api'
 import { colors, space } from '@/ui/theme'
 
 export default function NotificationsScreen() {
+  const wide = useWide() // a sidebar tab on wide screens (no back), reached from the top-bar bell on phones
   const { data, reload } = useLoad(api.getNotifications)
   const notifications = data ?? []
   const unreadCount = notifications.filter(n => !n.read).length
@@ -16,7 +18,7 @@ export default function NotificationsScreen() {
   return (
     <Screen style={{ gap: space[5] }}>
       <Row gap={3}>
-        <IconButton icon="back" label="Back" onPress={() => router.back()} />
+        {!wide && <IconButton icon="back" label="Back" onPress={() => router.back()} />}
         <Text variant="h2" style={{ flex: 1, minWidth: 0 }}>Notifications</Text>
         {unreadCount > 0 && (
           <Pressable onPress={markAllRead} accessibilityRole="button">

@@ -5,13 +5,14 @@ import Text from '@/ui/components/atoms/Text'
 import Wordmark from '@/ui/components/atoms/Wordmark'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
-// [route, label, icon, onMobile]. Brief §3: Chat lives in the mobile top bar, not the bottom bar.
+// [route, label, icon, onMobile]. Chat + Notifications live in the mobile top bar, not the bottom bar.
 const ITEMS = [
   ['index', 'Home', 'home', true],
   ['search', 'Explore', 'compass', true],
   ['journal', 'Journal', 'book', true],
   ['rankeds', 'Rankeds', 'trophy', true],
   ['messages', 'Chat', 'chatbubble-ellipses', false],
+  ['notifications', 'Notifications', 'notifications', false],
   ['profile', 'Profile', 'person', true],
 ]
 

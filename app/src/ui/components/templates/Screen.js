@@ -4,7 +4,7 @@ import { useWide } from '@/ui/hooks/useWide'
 import { colors, layoutMax, space } from '@/ui/theme'
 
 // Page shell: safe area + centered max-width column (web/tablet). scroll=false for fixed layouts.
-// `aside` = optional right rail, shown only at bp.rail+ (brief §4.8: collapse the rail first).
+// `aside` = optional right rail, shown only at bp.rail+ (collapse the rail first).
 export default function Screen({ children, scroll = true, edges = ['top'], style, aside }) {
   const rail = useWide('rail') && aside
   const inner = { width: '100%', maxWidth: layoutMax, alignSelf: 'center', padding: space[4], gap: space[3], paddingBottom: space[10] }

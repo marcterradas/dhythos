@@ -1,0 +1,44 @@
+# Notifications, onboarding, settings, privacy, accessibility
+
+## 12. NOTIFICATIONS AND COMMUNICATION PREFERENCES
+
+Top bell with unread indicator; click opens panel desktop or full screen mobile. Group tabs All, Social, Competition, Challenges, Achievements, Training, Messages (or compact filters). Row avatar/icon, concise action text, context/time, unread marker; click marks read and navigates to authorised object. Group repetitive likes/comments where sensible (“Maya and 3 others liked your workout”), not many identical pushes. Types: received likes/replies/mentions/reposts, follow/request/accepted, friends' relevant activity, challenge invite/result/completion, duel invite/accept/result, mark submitted/review/approved/rejected/appeal, achievement unlocked, scheduled workout reminder (opt in), new message. No self-notification or duplicate on reload. Mark individual/all read, filter unread, clear optional history, settings. If target removed/private, safe fallback. Notification preferences categories, in-app/push/email (only real if supported), frequency/digest, quiet hours, timezone, scheduled reminder per routine. No real push permission on demo unless available and requested. No manipulative “You're losing your streak” or fake urgency. Critical account/security notice separate from marketing opt-in. Show no-notifications empty state. Test unread counts across shell and message list, marking read, navigation and disabled category.
+
+## 13. ONBOARDING, PERSONALISATION AND RETURNING USER EXPERIENCE
+
+The prototype should open directly into a populated Home for convenient review, with optional “Try onboarding” and Reset Demo in settings. Production onboarding proposed flow: welcome (logo, one-line value), create/sign in, select up to three favourite sports, select interests (track, improve, discover, community, compete, consistency), optionally set weekly target, choose privacy defaults, suggested athletes, finish. Allow skip optional steps; do not collect bodyweight, competition division, location or health data until relevant feature explicitly requires it. No compulsory follow, posting, competition, contact sync or subscription. Use 3–5 short screens, progress indicator, back, accessible controls and clear consent. Returning user lands on last or default Home; active workout resume takes precedence through visible strip, not forced navigation. If no data, guide to one useful action (start workout, follow athlete, discover routine), not checklist of 20 tasks. Personalisation based on explicit interests and interactions with controls; do not use sensitive bodyweight/health to optimise social feed. User can manage interests, reset recommendations and select units. Demo account switch among seed athletes (clearly labelled) enables viewing own/other profile, review simulation and privacy tests, not actual authentication.
+
+## 14. SETTINGS, TRUST, SAFETY, PRIVACY AND ACCESSIBILITY
+
+### 14.1 Settings IA
+
+Use grouped list: Account (profile/security), Privacy (profile/posts/workouts/stats/location/competition/contact), Notifications, Training preferences (units, week start, timers), Appearance/accessibility, Interests/recommendations, Connected devices, Subscription, Help/Community Guidelines, Terms/Privacy Notice, Export data, Delete account, Demo controls. Each item opens functional setting or labelled future screen. Use switches with immediate feedback for simple preferences, explicit Save for multi-field form, confirmation for destructive actions. Don't show fake success for unsupported security/password/payment integrations. Offer English UI now; architecture ready for Spanish/Catalan and local formatting. Canonical stored values unaffected by language/units.
+
+### 14.2 Access-control matrix (production requirement, demo simulate)
+
+| Data | Owner | Approved follower | Other public user | Eligible reviewer | Default proposal |
+|---|---|---|---|---|---|
+| Basic profile | Yes | According to settings | According to settings | Minimum permitted | Public basics if user chooses public profile |
+| Public post | Yes | Yes if not blocked | Yes if permitted | Normal public access | Explicit audience at publication |
+| Followers post | Yes | Yes if approved/allowed | No | No special access | Followers-only selectable |
+| Private post | Yes | No | No | No | Private selectable |
+| Raw workout / notes / satisfaction | Yes | No unless specific share authorised | No | Only narrowly scoped evidence if required, never private note | Private |
+| Shared workout summary | Yes | Per post audience | Per post audience | Normal authorised access | Explicit share |
+| Raw GPS / precise start/end | Yes | No by default | No | Restricted validation service as needed | Private |
+| Public route preview | Yes | Per authorised share | Per authorised share | Per authorised share | Hide sensitive start/end or entire route |
+| Bodyweight / competition division | Yes | Only opted-in fields | Only opted-in fields/category required for public entry | Minimal evidence if necessary | Private exact weight |
+| Submitted competitive result | Yes | Per competition visibility | Per eligibility/visibility | Minimum necessary evidence | Explicit opt-in before submission |
+| Bookmarks / drafts | Yes | No | No | No | Private |
+| DM / group messages | Participant under permission | Only if participant | No | Not by sporting review role | Restricted membership |
+| Secret locked badge condition | Not revealed in UI | No | No | No | Hidden until unlocked |
+
+Implement a central `canView(actor, entity)`/`canInteract` policy for demo, apply to feed, search, direct links, reposts, shares, notifications, profile, leaderboard, community and bookmarks. UI hiding is not production authorisation; real backend must enforce permissions, storage access, signed media URLs, role membership, consent and deletion. Minimise personal data; collect only for a clear purpose; let users revoke permission and disconnect wearable. If sharing route, provide preview and control hide first/last segment or entire map; never expose precise home address or infer public territory from private GPS. Avoid public visibility of weight by default; competition category may be needed only after explicit participation explanation. No private reflection in public summary unless intentionally selected and reviewed. Provide access/export/delete workflows and retention policy placeholders for actual legal counsel. Prepare for applicable European data-protection and online-platform obligations, including appropriate consent/other lawful basis, moderation/appeals, age eligibility, reporting, data minimisation and rights handling; do not claim regulatory compliance from UI screens alone. Age rules and youth safeguards need separate approval before launch. Demo adult fictional users only. No real collection of sensitive data required for prototype.
+
+### 14.3 Moderation and abuse reporting
+
+Every public post, video, comment, profile, community, message and competitive evidence has context-specific Report action; categories spam, harassment, discrimination, impersonation, dangerous content, fraud/invalid mark, inappropriate media, copyright, other. Show reason and optional text, submit confirmation, option block/mute. Do not expose reporter identity to reported person. Prototype records report locally and shows labelled mock review state. Production plan: rate limits, human moderation queue, audit trail, appeals, content restrictions and safe handling of evidence. Distinguish social report from invalid performance vote. Never make popularity a substitute for technique/safety validity. Avoid promotion of harmful comparison, harassment, extreme exercise challenges or deceptive creator claims. Provide community guidelines summary and links placeholders to approved legal texts; avoid writing fictional company details or declaring compliance. For any serious issue show appropriate support/report channels, not a fabricated emergency service.
+
+### 14.4 Accessibility and inclusive design
+
+Aim WCAG 2.2 AA as design/test goal, not certified claim. Semantic heading structure, named buttons/icons, visible keyboard focus, logical tab order, dialogs with focus trapping/restoration and Escape, accessible range controls, screen-reader-friendly table/chart summaries, captions/transcripts for video, alt text, colour contrast, text zoom, 44 px preferred touch target, reduced motion, data saver and autoplay controls. Do not use colour alone for rank/validity/calendar status. Accessible alternatives to drag, swipe and hover. Timer actions do not require precision taps. Avoid heavy animations, flashing, rapid sounds. Show errors next to inputs and summary where needed. Ensure low-literacy compact microcopy. Mobile keyboard must not cover save/send/finish. Different sports/body types/experience levels represented; no shaming empty states.
+

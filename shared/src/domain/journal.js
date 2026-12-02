@@ -87,6 +87,13 @@ export function trend(points) {
 export const needsDistance = sport => DISTANCE_SPORTS.includes(sport)
 export const needsVolume = sport => sport === 'strength'
 
+/** External-load volume (brief §6.8): Σ sets × reps × kg over loaded exercises only; bodyweight adds nothing. */
+export const externalVolumeKg = exercises =>
+  (exercises ?? []).reduce((sum, ex) => sum + (ex.weightKg > 0 ? ex.sets * ex.reps * ex.weightKg : 0), 0)
+
+/** 49 → "49m", 142 → "2h 22m". */
+export const formatMinutes = min => (min >= 60 ? `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m` : `${min}m`)
+
 export const blankEntryForm = date => ({
   date, sport: 'strength', title: '', durationMin: '45',
   distanceKm: '', volumeKg: '', mood: 'focused', rpe: 7, notes: '',

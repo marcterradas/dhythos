@@ -1,4 +1,4 @@
-// Design tokens (rem → px, 1rem = 16). Palette spec: design.md §2.2.
+// Design tokens (rem → px, 1rem = 16). Palette spec: docs/design/design-system.md §2.2.
 // Black + cream, no green: neutral greys (no tint), cream text, monochrome accent.
 // ponytail: accent = cream; to add a brand colour later, change accent/accentSoft/accentInk only.
 export const colors = {

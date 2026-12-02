@@ -10,7 +10,7 @@ import { currentUser, friends } from './data/user'
 import { exerciseProgress, journalEntries, todayWorkout } from './data/workouts'
 import { savedWorkouts } from './data/saved'
 import { weeklyTemplates } from './data/templates'
-import { challenges, feedPosts, motivationalQuotes, stories, userPosts } from './data/social'
+import { challenges, feedPosts, motivationalQuotes, userPosts } from './data/social'
 import { friendsBoard, globalBoard, reviewerStats, reviewQueue } from './data/leaderboard'
 import { exercises, workoutPlans } from './data/exercises'
 import { notifications } from './data/notifications'
@@ -69,7 +69,7 @@ export function setPlanDay(dayId: WeekdayId, workout: Workout | null) {
 
 // --- Feed ---
 export const getFeed = () => respond(feedPosts)
-export const getStories = () => respond(stories)
+export const getPost = (id: string) => respond([...feedPosts, ...userPosts].find(p => p.id === id) ?? null)
 export const getChallenges = () => respond(challenges)
 export const getQuote = () => respond(motivationalQuotes[new Date().getDate() % motivationalQuotes.length])
 

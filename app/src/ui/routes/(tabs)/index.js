@@ -7,26 +7,20 @@ import { api } from '@/api'
 import { colors, radius, space } from '@/ui/theme'
 
 async function loadHome() {
-  const [me, posts, challenges, suggestions] = await Promise.all([
-    api.getMe(), api.getFeed(), api.getChallenges(), api.getSuggestions(),
-  ])
-  return {
-    me, posts,
-    challenges: challenges.slice(0, 3),
-    suggestions: suggestions.slice(0, 4),
-  }
+  const [me, posts, suggestions] = await Promise.all([api.getMe(), api.getFeed(), api.getSuggestions()])
+  return { me, posts, suggestions: suggestions.slice(0, 4) }
 }
 
-// Home = social timeline only (brief §4): followed athletes' posts, newest first.
-// ponytail: stories dropped for the prototype. Restore StoriesRow/StoryViewer from git (api.getStories still exists).
-// No dashboard cards, no review queue (that's Explore). Right rail only on wide screens.
+// Home = timeline of followed athletes' activity posts, newest first.
+// No stories, no challenges, no dashboard cards, no review queue (that's Explore).
+// Right rail (wide screens only): suggested athletes.
 export default function HomeScreen() {
   const { data } = useLoad(loadHome)
   // ponytail: follow is local state until the API has followUser().
   const [followed, setFollowed] = useState(() => new Set())
 
   if (!data) return <Screen><AppHeader title="Home" /></Screen>
-  const { me, posts, challenges, suggestions } = data
+  const { me, posts, suggestions } = data
   const toggleFollow = id => setFollowed(prev => {
     const next = new Set(prev)
     if (next.has(id)) next.delete(id)
@@ -34,47 +28,27 @@ export default function HomeScreen() {
     return next
   })
 
-  const aside = (
-    <>
-      {challenges.length > 0 && (
-        <View style={st.railBlock}>
-          <RailHead title="Active challenges" href="/search" />
-          {challenges.map(c => (
-            <View key={c.id} style={{ gap: space[2] }}>
-              <Row justify="space-between">
-                <Text variant="small" weight="medium" numberOfLines={1} style={{ flex: 1 }}>{c.emoji} {c.title}</Text>
-                <Text variant="dim">{c.daysLeft}d left</Text>
-              </Row>
-              <View style={st.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(c.progress * 100) }}>
-                <View style={[st.fill, { width: `${c.progress * 100}%` }]} />
-              </View>
+  const aside = suggestions.length > 0 && (
+    <View style={st.railBlock}>
+      <RailHead title="Suggested athletes" href="/search" />
+      {suggestions.map(u => {
+        const on = followed.has(u.id)
+        return (
+          <Row key={u.id} gap={3}>
+            <Pressable onPress={() => router.push(`/u/${u.username}`)} accessibilityLabel={`${u.name}'s profile`}>
+              <Avatar src={u.avatar} size="sm" />
+            </Pressable>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text variant="small" weight="medium" numberOfLines={1}>{u.name}</Text>
+              <Text variant="dim" numberOfLines={1}>{u.sport}</Text>
             </View>
-          ))}
-        </View>
-      )}
-      {suggestions.length > 0 && (
-        <View style={st.railBlock}>
-          <RailHead title="Suggested athletes" href="/search" />
-          {suggestions.map(u => {
-            const on = followed.has(u.id)
-            return (
-              <Row key={u.id} gap={3}>
-                <Pressable onPress={() => router.push(`/u/${u.username}`)} accessibilityLabel={`${u.name}'s profile`}>
-                  <Avatar src={u.avatar} size="sm" />
-                </Pressable>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text variant="small" weight="medium" numberOfLines={1}>{u.name}</Text>
-                  <Text variant="dim" numberOfLines={1}>{u.sport}</Text>
-                </View>
-                <Button size="sm" variant={on ? 'secondary' : 'primary'} onPress={() => toggleFollow(u.id)}>
-                  {on ? 'Following' : 'Follow'}
-                </Button>
-              </Row>
-            )
-          })}
-        </View>
-      )}
-    </>
+            <Button size="sm" variant={on ? 'secondary' : 'primary'} onPress={() => toggleFollow(u.id)}>
+              {on ? 'Following' : 'Follow'}
+            </Button>
+          </Row>
+        )
+      })}
+    </View>
   )
 
   return (
@@ -115,6 +89,4 @@ const st = StyleSheet.create({
     gap: space[4], padding: space[4], borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong, backgroundColor: colors.bgElevated,
   },
-  track: { height: 4, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: colors.accent },
 })
