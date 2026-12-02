@@ -4,9 +4,9 @@ import { colors, fs, fw, radius, space } from '@/ui/theme'
 // variant: primary | secondary | ghost | danger. size: sm | md | lg. String children get styled text.
 const BTN = {
   primary: { bg: colors.accent, fg: colors.accentInk },
-  secondary: { bg: colors.surface2, fg: colors.text },
+  secondary: { bg: 'transparent', fg: colors.text, border: colors.borderStrong },
   ghost: { bg: 'transparent', fg: colors.text },
-  danger: { bg: 'rgba(248,113,113,0.14)', fg: colors.danger },
+  danger: { bg: 'rgba(232,121,121,0.14)', fg: colors.danger },
 }
 const SIZE = { sm: [6, 12, fs.sm], md: [10, 16, fs.md], lg: [14, 20, fs.lg] }
 export default function Button({ children, onPress, variant = 'primary', size = 'md', disabled, style }) {
@@ -17,7 +17,8 @@ export default function Button({ children, onPress, variant = 'primary', size = 
       disabled={disabled}
       accessibilityRole="button"
       style={({ pressed }) => [
-        { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space[2] },
+        { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space[2] },
+        v.border && { borderWidth: 1, borderColor: v.border },
         { backgroundColor: v.bg, paddingVertical: py, paddingHorizontal: px, opacity: pressed || disabled ? 0.7 : 1 },
         style,
       ]}

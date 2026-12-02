@@ -11,7 +11,7 @@ const VARIANT = {
 }
 export default function Card({ children, padding = 'md', variant = 'surface', style }) {
   return (
-    <View style={[{ borderRadius: radius.lg, borderWidth: 1, gap: space[3], padding: PAD[padding] }, VARIANT[variant], style]}>
+    <View style={[{ borderRadius: radius.md, borderWidth: 1, gap: space[3], padding: PAD[padding] }, VARIANT[variant], style]}>
       {children}
     </View>
   )

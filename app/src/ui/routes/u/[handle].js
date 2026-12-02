@@ -81,7 +81,7 @@ function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyT
             <Text weight="bold" color={tier.color}>{tier.label} {tier.division}</Text>
             <Text variant="dim">{person.dots ? `${tier.dots} DOTS` : 'No ranked lifts yet'}</Text>
           </View>
-          <Link href="/search?tab=ranking" style={[st.rankLink, { color: tier.color }]}>Leaderboard ›</Link>
+          <Link href="/rankeds" style={[st.rankLink, { color: tier.color }]}>Leaderboard ›</Link>
         </Row>
 
         {awards.length > 0 && (

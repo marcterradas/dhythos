@@ -1,89 +1,120 @@
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
-import { Link } from 'expo-router'
-import { AppHeader, Card, Post, ProgressRing, ReviewCard, Row, Screen, StoriesRow, StoryViewer, Text } from '@/ui/components'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { Link, router } from 'expo-router'
+import { AppHeader, Avatar, Button, Post, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
-import { weekStrip } from 'shared/domain/journal'
-import { colors, fs, sport, space } from '@/ui/theme'
+import { colors, radius, space } from '@/ui/theme'
 
 async function loadHome() {
-  const [me, stories, posts, quote, entries, queue] = await Promise.all([
-    api.getMe(), api.getStories(), api.getFeed(), api.getQuote(), api.getJournal(), api.getReviewQueue(),
+  const [me, posts, challenges, suggestions] = await Promise.all([
+    api.getMe(), api.getFeed(), api.getChallenges(), api.getSuggestions(),
   ])
   return {
-    me, stories, posts, quote,
-    week: weekStrip(entries, new Date()),
-    // Only lifts from athletes you follow interrupt the feed; the rest live in Explore.
-    reviews: queue.filter(s => s.athlete.followed && !s.myVote),
+    me, posts,
+    challenges: challenges.slice(0, 3),
+    suggestions: suggestions.slice(0, 4),
   }
 }
 
-// ponytail: the desktop aside (Challenges, Your reviews, FollowSuggestionsForYou) is dropped —
-// it was hidden below 960px and Screen caps at 720. Upgrade: render it under the week card if wanted.
+// Home = social timeline only (brief §4): followed athletes' posts, newest first.
+// ponytail: stories dropped for the prototype. Restore StoriesRow/StoryViewer from git (api.getStories still exists).
+// No dashboard cards, no review queue (that's Explore). Right rail only on wide screens.
 export default function HomeScreen() {
-  const { data, reload } = useLoad(loadHome)
-  // Index of the story being viewed, or null when the viewer is closed.
-  const [openStory, setOpenStory] = useState(null)
+  const { data } = useLoad(loadHome)
+  // ponytail: follow is local state until the API has followUser().
+  const [followed, setFollowed] = useState(() => new Set())
 
-  if (!data) return <Screen><AppHeader /></Screen>
+  if (!data) return <Screen><AppHeader title="Home" /></Screen>
+  const { me, posts, challenges, suggestions } = data
+  const toggleFollow = id => setFollowed(prev => {
+    const next = new Set(prev)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    return next
+  })
 
-  const { me, stories, posts, quote, week, reviews } = data
-  const { weeklyDone, weeklyGoal, streakDays, minutesThisWeek } = me.stats
-  const vote = async (id, verdict) => { await api.voteReview(id, verdict); reload() }
+  const aside = (
+    <>
+      {challenges.length > 0 && (
+        <View style={st.railBlock}>
+          <RailHead title="Active challenges" href="/search" />
+          {challenges.map(c => (
+            <View key={c.id} style={{ gap: space[2] }}>
+              <Row justify="space-between">
+                <Text variant="small" weight="medium" numberOfLines={1} style={{ flex: 1 }}>{c.emoji} {c.title}</Text>
+                <Text variant="dim">{c.daysLeft}d left</Text>
+              </Row>
+              <View style={st.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(c.progress * 100) }}>
+                <View style={[st.fill, { width: `${c.progress * 100}%` }]} />
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+      {suggestions.length > 0 && (
+        <View style={st.railBlock}>
+          <RailHead title="Suggested athletes" href="/search" />
+          {suggestions.map(u => {
+            const on = followed.has(u.id)
+            return (
+              <Row key={u.id} gap={3}>
+                <Pressable onPress={() => router.push(`/u/${u.username}`)} accessibilityLabel={`${u.name}'s profile`}>
+                  <Avatar src={u.avatar} size="sm" />
+                </Pressable>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text variant="small" weight="medium" numberOfLines={1}>{u.name}</Text>
+                  <Text variant="dim" numberOfLines={1}>{u.sport}</Text>
+                </View>
+                <Button size="sm" variant={on ? 'secondary' : 'primary'} onPress={() => toggleFollow(u.id)}>
+                  {on ? 'Following' : 'Follow'}
+                </Button>
+              </Row>
+            )
+          })}
+        </View>
+      )}
+    </>
+  )
 
   return (
-    <Screen>
-      <AppHeader />
+    <Screen aside={aside} style={{ gap: 0 }}>
+      <AppHeader title="Home" />
 
-      <View style={st.storiesBar}>
-        <StoriesRow stories={stories} showAdd onOpen={setOpenStory} />
-      </View>
-
-      {openStory !== null && (
-        <StoryViewer stories={stories} startIndex={openStory} onClose={() => setOpenStory(null)} />
-      )}
-
-      <Card padding="md" style={{ gap: 0 }}>
-        <Row gap={4}>
-          <ProgressRing value={weeklyDone / weeklyGoal} size={64} stroke={6}>
-            <Text variant="small" weight="bold">{weeklyDone}/{weeklyGoal}</Text>
-          </ProgressRing>
-          <View style={st.weekRight}>
-            <Row>
-              {week.map(d => (
-                <View key={d.key} style={st.wday}>
-                  <View style={[st.dot, d.entry && { backgroundColor: sport[d.entry.sport], borderColor: 'transparent' }]} />
-                  <Text variant="dim" style={{ fontSize: 10 }}>{d.label[0]}</Text>
-                </View>
-              ))}
-            </Row>
-            <Text variant="dim" color={colors.textMuted}>🔥 {streakDays} day streak · ⏱ {minutesThisWeek} min this week</Text>
+      {posts.length === 0 ? (
+        <View style={st.end}>
+          <Text weight="semibold">Follow athletes to build your feed</Text>
+          <Link href="/search" style={st.link}>Find athletes in Explore</Link>
+        </View>
+      ) : (
+        <>
+          {posts.map(p => <Post key={p.id} post={p} me={me} />)}
+          <View style={st.end}>
+            <Text weight="semibold">You&apos;re caught up</Text>
+            <Link href="/search" style={st.link}>Discover more in Explore</Link>
           </View>
-          <Link href="/journal" style={st.link}>Journal ›</Link>
-        </Row>
-        <Text variant="dim" style={st.quote}>“{quote}”</Text>
-      </Card>
-
-      <View style={st.feed}>
-        {reviews.map(s => (
-          <ReviewCard key={s.id} sub={s} onVote={vote} reason={`You follow ${s.athlete.name} — their lift needs verifying`} />
-        ))}
-        {posts.map(p => <Post key={p.id} post={p} me={me} />)}
-      </View>
+        </>
+      )}
     </Screen>
   )
 }
 
+function RailHead({ title, href }) {
+  return (
+    <Row justify="space-between">
+      <Text variant="overline">{title}</Text>
+      <Link href={href} style={st.link}>See all</Link>
+    </Row>
+  )
+}
+
 const st = StyleSheet.create({
-  storiesBar: { marginHorizontal: -space[4], paddingHorizontal: space[4], borderBottomWidth: 1, borderBottomColor: colors.border },
-  weekRight: { flex: 1, minWidth: 0, gap: space[2] },
-  wday: { alignItems: 'center', gap: 3 },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
-  link: { fontSize: fs.xs, color: colors.accent },
-  quote: {
-    marginTop: space[3], paddingTop: space[3], borderTopWidth: 1, borderTopColor: colors.border,
-    fontStyle: 'italic',
+  end: { alignItems: 'center', gap: space[1], paddingVertical: space[8] },
+  link: { fontSize: 13, color: colors.textMuted, textDecorationLine: 'underline' },
+  railBlock: {
+    gap: space[4], padding: space[4], borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong, backgroundColor: colors.bgElevated,
   },
-  feed: { gap: space[4], marginTop: space[2] },
+  track: { height: 4, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: colors.accent },
 })

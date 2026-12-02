@@ -1,30 +1,33 @@
 import { Pressable, View } from 'react-native'
 import { router } from 'expo-router'
-import { colors, radius, space } from '@/ui/theme'
+import { colors } from '@/ui/theme'
+import { useWide } from '@/ui/hooks/useWide'
 import Icon from '@/ui/components/atoms/Icon'
 import IconButton from '@/ui/components/atoms/IconButton'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
+import Wordmark from '@/ui/components/atoms/Wordmark'
 
-// Top bar: brand + notifications + settings (old NavBar.vue).
+// Compact top bar. Phone: wordmark + chat + notifications (chat isn't in the bottom bar, brief §3).
+// Wide: the sidebar carries brand + chat, so show the page `title` + notifications.
 // ponytail: navigates with expo-router directly; for Storybook mock expo-router (or add onPress props then).
-export default function AppHeader() {
+export default function AppHeader({ title }) {
+  const wide = useWide()
   return (
-    <Row justify="space-between" style={{ paddingBottom: space[3], borderBottomWidth: 1, borderBottomColor: colors.border }}>
-      <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" accessibilityLabel="Home">
-        <Row>
-          <View style={{ width: 32, height: 32, borderRadius: radius.sm, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <Text weight="black" color={colors.accentInk}>JF</Text>
-          </View>
-          <Text variant="h3">Journal Fit</Text>
-        </Row>
-      </Pressable>
+    <Row justify="space-between" style={{ minHeight: 44 }}>
+      {wide
+        ? <Text variant="h2">{title ?? ""}</Text>
+        : (
+          <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" accessibilityLabel="DYTHOS home">
+            <Wordmark />
+          </Pressable>
+        )}
       <Row gap={0}>
-        <IconButton label="Notifications" onPress={() => router.push('/notifications')}>
-          <Icon name="bell" />
-          <View style={{ position: 'absolute', top: 6, right: 6, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.mood }} />
+        {!wide && <IconButton icon="chatbubble-ellipses-outline" label="Chat" size={44} onPress={() => router.navigate('/messages')} />}
+        <IconButton label="Notifications" size={44} onPress={() => router.push('/notifications')}>
+          <Icon name="notifications-outline" />
+          <View style={{ position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.mood, borderWidth: 1.5, borderColor: colors.bg }} />
         </IconButton>
-        <IconButton icon="gear" label="Settings" onPress={() => router.push('/settings')} />
       </Row>
     </Row>
   )

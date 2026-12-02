@@ -126,7 +126,7 @@ export default function ProfileScreen() {
                 return <View key={r.id} style={[st.pip, { backgroundColor: on ? rank.color : colors.surface2, borderColor: on ? rank.color : colors.border }]} />
               })}
             </View>
-            <Link href="/search?tab=ranking" style={[st.rankLink, { color: rank.color }]}>Leaderboard ›</Link>
+            <Link href="/rankeds" style={[st.rankLink, { color: rank.color }]}>Leaderboard ›</Link>
           </Row>
 
           {/* Achievement highlights, so awards read without switching tabs */}

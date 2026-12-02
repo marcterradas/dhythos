@@ -5,7 +5,6 @@ import { router } from 'expo-router'
 import Avatar from '@/ui/components/atoms/Avatar'
 import Badge from '@/ui/components/atoms/Badge'
 import Button from '@/ui/components/atoms/Button'
-import Card from '@/ui/components/atoms/Card'
 import Row from '@/ui/components/atoms/Row'
 import SportIcon from '@/ui/components/atoms/SportIcon'
 import Text from '@/ui/components/atoms/Text'
@@ -51,6 +50,8 @@ export default function Post({ post, me }) {
   const [showAllComments, setShowAllComments] = useState(false)
   const [comments, setComments] = useState(post.comments ?? [])
   const [showDetails, setShowDetails] = useState(false)
+  const [reposted, setReposted] = useState(false)
+  const [saved, setSaved] = useState(false) // private: no count shown (brief §4.5)
   const [activeMedia, setActiveMedia] = useState(0)
   const [mediaW, setMediaW] = useState(0)
   const trackRef = useRef(null)
@@ -93,38 +94,46 @@ export default function Post({ post, me }) {
     setActiveMedia(i)
   }
 
-  const mediaH = Math.min(mediaW, 460)
+  // ~4:5 portrait on phones, capped on desktop so one post doesn't fill the viewport.
+  const mediaH = Math.min(mediaW * 1.25, 560)
+
+  // Action row (brief §4.5): comment, repost, like, save, share. Outline icon = off, filled = on.
+  const actions = [
+    { icon: 'chatbubble', label: 'Comment', on: showCommentInput, count: comments.length, onPress: () => setShowCommentInput(!showCommentInput) },
+    { icon: 'repeat', label: reposted ? 'Undo repost' : 'Repost', on: reposted, onPress: () => setReposted(!reposted) },
+    { icon: 'heart', label: liked ? 'Unlike' : 'Like', on: liked, count: kudos, onPress: toggleKudos, onColor: colors.mood },
+    { icon: 'bookmark', label: saved ? 'Remove from saved' : 'Save', on: saved, onPress: () => setSaved(!saved) },
+    // ponytail: share is a dead button until there's a share sheet (expo-sharing / Web Share API).
+    { icon: 'share-social', label: 'Share' },
+  ]
 
   return (
-    <Card padding="none" style={st.post}>
-      <Row gap={3} style={{ padding: space[4] }}>
+    <View style={st.post}>
+      <Row gap={3}>
         {/* /u/<me> redirects to /profile */}
         <Pressable onPress={() => router.push(`/u/${post.user.username}`)} accessibilityLabel={`${post.user.name}'s profile`}>
           <Avatar src={post.user.avatar} size="md" />
         </Pressable>
         <View style={st.who}>
           <Text numberOfLines={1}>
-            <UserLink user={post.user}>{post.user.name}</UserLink>
-            <Text variant="dim"> · {post.when}</Text>
+            <UserLink user={post.user} style={st.name}>{post.user.name}</UserLink>
+            <Text variant="dim"> @{post.user.username} · {post.when}</Text>
           </Text>
-          <Row>
-            <UserLink user={post.user} style={st.handle}>@{post.user.username}</UserLink>
-            {post.type === 'workout' && <Text variant="overline" color={colors.accent} style={st.typeTag}>Workout</Text>}
-          </Row>
+          {post.type === 'workout' && <Text variant="overline" weight="medium">Workout</Text>}
         </View>
         {!!post.sport && <SportIcon sport={post.sport} size="sm" />}
       </Row>
 
       {!!(post.title || post.text || post.badge) && (
         <View style={st.body}>
-          {!!post.title && <Text variant="h3" weight="semibold">{post.title}</Text>}
-          {!!post.text && <Text style={{ lineHeight: 24 }}>{post.text}</Text>}
+          {!!post.title && <Text weight="semibold">{post.title}</Text>}
+          {!!post.text && <Text variant="small" color={colors.textMuted} style={{ lineHeight: 21 }}>{post.text}</Text>}
           {!!post.badge && <Badge tone="accent" icon={post.badge.icon}>{post.badge.label}</Badge>}
         </View>
       )}
 
       {media.length > 0 && (
-        <View onLayout={e => setMediaW(e.nativeEvent.layout.width)}>
+        <View style={st.media} onLayout={e => setMediaW(e.nativeEvent.layout.width)}>
           {mediaW > 0 && (
             <ScrollView
               ref={trackRef}
@@ -142,9 +151,12 @@ export default function Post({ post, me }) {
                     resizeMode="cover"
                     accessibilityLabel={post.title || 'Post media'}
                   />
-                  {/* ponytail: video shows its poster only — needs expo-video to play */}
+                  {/* ponytail: poster only, labelled as such (brief §4.6: no fake play icon). Upgrade: expo-video. */}
                   {m.type === 'video' && (
-                    <View style={st.play}><Ionicons name="play-circle" size={56} color="rgba(255,255,255,0.9)" /></View>
+                    <Row gap={1} style={st.videoTag}>
+                      <Ionicons name="videocam" size={12} color="#fff" />
+                      <Text variant="dim" weight="medium" color="#fff">Video preview</Text>
+                    </Row>
                   )}
                 </View>
               ))}
@@ -154,12 +166,12 @@ export default function Post({ post, me }) {
             <>
               {activeMedia > 0 && (
                 <Pressable style={[st.arrow, { left: space[3] }]} onPress={() => goToMedia(activeMedia - 1)} accessibilityLabel="Previous">
-                  <Text color="#fff" style={st.arrowText}>‹</Text>
+                  <Ionicons name="chevron-back" size={18} color="#fff" />
                 </Pressable>
               )}
               {activeMedia < media.length - 1 && (
                 <Pressable style={[st.arrow, { right: space[3] }]} onPress={() => goToMedia(activeMedia + 1)} accessibilityLabel="Next">
-                  <Text color="#fff" style={st.arrowText}>›</Text>
+                  <Ionicons name="chevron-forward" size={18} color="#fff" />
                 </Pressable>
               )}
               <Text variant="dim" weight="medium" color="#fff" style={st.counter}>{activeMedia + 1}/{media.length}</Text>
@@ -174,20 +186,20 @@ export default function Post({ post, me }) {
       )}
 
       {stats.length > 0 && (
-        <View style={[st.section, st.stats]}>
+        <View style={st.stats}>
           {stats.map(([v, l]) => (
             <View key={l}>
-              <Text variant="h3">{v}</Text>
-              <Text variant="overline" weight="regular">{l}</Text>
+              <Text weight="semibold" style={{ fontSize: fs.lg }}>{v}</Text>
+              <Text variant="dim">{l}</Text>
             </View>
           ))}
         </View>
       )}
 
       {detailBits.length > 0 && (
-        <Pressable style={st.detailsToggle} onPress={() => setShowDetails(!showDetails)} accessibilityState={{ expanded: showDetails }}>
-          <Text variant="overline" weight="regular">{detailBits.join(' · ')}</Text>
-          <Text variant="dim">{showDetails ? '▴' : '▾'}</Text>
+        <Pressable style={st.detailsToggle} onPress={() => setShowDetails(!showDetails)} accessibilityState={{ expanded: showDetails }} accessibilityRole="button">
+          <Text variant="dim" color={colors.textMuted}>{showDetails ? 'Hide' : 'Show'} {detailBits.join(' · ')}</Text>
+          <Ionicons name={showDetails ? 'chevron-up' : 'chevron-down'} size={14} color={colors.textMuted} />
         </Pressable>
       )}
 
@@ -253,27 +265,31 @@ export default function Post({ post, me }) {
         </View>
       )}
 
-      <Row style={st.actions}>
-        <Pressable style={st.btn} onPress={toggleKudos} accessibilityLabel="Give kudos">
-          <Text>{liked ? '💚' : '🤍'}</Text>
-          <Text variant="muted" weight="medium" color={liked ? colors.accent : undefined}>{kudos}</Text>
-        </Pressable>
-        <Pressable style={st.btn} onPress={() => setShowCommentInput(!showCommentInput)} accessibilityLabel="Comment">
-          <Text>💬</Text>
-          <Text variant="muted" weight="medium" color={showCommentInput ? colors.accent : undefined}>{comments.length}</Text>
-        </Pressable>
-        {/* ponytail: share is a dead button, like the original */}
-        <Pressable style={st.btn} accessibilityLabel="Share">
-          <Text>📤</Text>
-        </Pressable>
+      <Row justify="space-between" style={st.actions}>
+        {actions.map(a => {
+          const color = a.on ? (a.onColor ?? colors.text) : colors.textDim
+          return (
+            <Pressable
+              key={a.icon}
+              style={({ pressed }) => [st.btn, pressed && { opacity: 0.6 }]}
+              onPress={a.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={a.label}
+              accessibilityState={a.onPress && a.icon !== 'chatbubble' ? { selected: !!a.on } : undefined}
+            >
+              <Ionicons name={a.on ? a.icon : `${a.icon}-outline`} size={19} color={color} />
+              {a.count > 0 && <Text variant="dim" weight="medium" color={color}>{a.count}</Text>}
+            </Pressable>
+          )
+        })}
       </Row>
 
       {(comments.length > 0 || showCommentInput) && (
         <View style={st.comments}>
           {visibleComments.map((c, i) => (
-            <Row key={i} align="flex-start">
+            <Row key={i} align="flex-start" gap={2}>
               <Avatar src={c.avatar} size="xs" />
-              <Text variant="small" style={st.bubble}>
+              <Text variant="small" style={{ flex: 1 }}>
                 <Text variant="small" weight="semibold">{c.user}  </Text>
                 <Text variant="muted">{c.text}</Text>
               </Text>
@@ -281,10 +297,8 @@ export default function Post({ post, me }) {
           ))}
 
           {hiddenCount > 0 && !showAllComments && (
-            <Pressable onPress={() => setShowAllComments(true)}>
-              <Text variant="muted" color={colors.textDim} style={{ paddingVertical: space[1] }}>
-                View {hiddenCount} more {hiddenCount === 1 ? 'comment' : 'comments'}
-              </Text>
+            <Pressable onPress={() => setShowAllComments(true)} accessibilityRole="button">
+              <Text variant="dim">View {hiddenCount} more {hiddenCount === 1 ? 'comment' : 'comments'}</Text>
             </Pressable>
           )}
 
@@ -299,6 +313,7 @@ export default function Post({ post, me }) {
                 placeholder="Add a comment…"
                 placeholderTextColor={colors.textDim}
                 returnKeyType="send"
+                maxLength={500}
                 accessibilityLabel="Comment"
                 style={st.commentInput}
               />
@@ -307,55 +322,51 @@ export default function Post({ post, me }) {
           )}
         </View>
       )}
-    </Card>
+    </View>
   )
 }
 
-const overlay = { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.5)' }
+const overlay = { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.55)' }
+// Timeline item, not a boxed card (brief §4.5): hairline separator between posts.
 const st = StyleSheet.create({
-  post: { overflow: 'hidden', gap: 0 },
+  post: { paddingVertical: space[4], gap: space[3], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
   tiny: { fontSize: 10 },
 
   who: { flex: 1, minWidth: 0, gap: 2 },
-  handle: { fontSize: fs.xs, color: colors.textDim, fontWeight: fw.regular },
-  typeTag: { fontSize: 10, backgroundColor: colors.accentSoft, paddingVertical: 1, paddingHorizontal: 6, borderRadius: radius.pill, overflow: 'hidden' },
+  name: { fontWeight: fw.semibold, color: colors.text },
 
-  body: { paddingHorizontal: space[4], paddingBottom: space[3], gap: space[2] },
+  body: { gap: space[1] },
 
-  play: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  media: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  videoTag: { ...overlay, left: space[3], bottom: space[3], paddingVertical: 3, paddingHorizontal: 8, borderRadius: radius.sm },
   arrow: { ...overlay, top: '50%', marginTop: -16, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  arrowText: { fontSize: 22, lineHeight: 24, marginTop: -2 },
-  counter: { ...overlay, top: space[3], right: space[3], paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.pill, overflow: 'hidden' },
+  counter: { ...overlay, top: space[3], right: space[3], paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.sm, overflow: 'hidden' },
   dots: { position: 'absolute', bottom: space[3], left: 0, right: 0, gap: 5 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.38)' },
   dotActive: { width: 18, backgroundColor: '#fff' },
 
-  section: { padding: space[4], borderTopWidth: 1, borderTopColor: colors.border, gap: space[3] },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[6], rowGap: space[3] },
+  section: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, gap: space[3] },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[6], rowGap: space[2] },
 
-  detailsToggle: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingVertical: space[3], paddingHorizontal: space[4], borderTopWidth: 1, borderTopColor: colors.border,
-  },
+  detailsToggle: { flexDirection: 'row', alignItems: 'center', gap: space[1], alignSelf: 'flex-start', minHeight: 32 },
 
   splits: { flexDirection: 'row', alignItems: 'flex-end', gap: space[2], height: 84 },
   split: { flex: 1, minWidth: 0, height: '100%', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  splitCol: { width: '100%', maxWidth: 28, backgroundColor: colors.surface2, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  splitCol: { width: '100%', maxWidth: 28, backgroundColor: colors.surface2, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
 
-  hrStrip: { flexDirection: 'row', gap: 2, height: 12, borderRadius: radius.pill, overflow: 'hidden' },
+  hrStrip: { flexDirection: 'row', gap: 2, height: 10, borderRadius: radius.pill, overflow: 'hidden' },
   hrDot: { width: 8, height: 8, borderRadius: 4 },
 
-  pr: { fontSize: 10, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: radius.pill, overflow: 'hidden' },
+  pr: { fontSize: 10, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: 4, overflow: 'hidden' },
   track: { height: 4, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
   bar: { height: '100%', backgroundColor: colors.textDim, borderRadius: radius.pill },
 
-  actions: { paddingVertical: space[2], paddingHorizontal: space[4], borderTopWidth: 1, borderTopColor: colors.border },
-  btn: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingVertical: space[2], paddingHorizontal: space[3], borderRadius: radius.md },
+  actions: { marginHorizontal: -space[2] },
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, minWidth: 40, paddingHorizontal: space[2], borderRadius: radius.md },
 
-  comments: { gap: space[2], paddingVertical: space[3], paddingHorizontal: space[4], borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bgElevated },
-  bubble: { flex: 1, backgroundColor: colors.surface2, borderRadius: radius.md, overflow: 'hidden', paddingVertical: space[2], paddingHorizontal: space[3] },
+  comments: { gap: space[2] },
   commentInput: {
-    flex: 1, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill,
+    flex: 1, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
     paddingVertical: space[2], paddingHorizontal: space[3], color: colors.text, fontSize: fs.sm,
   },
 })

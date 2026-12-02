@@ -73,7 +73,7 @@ export default function SettingsScreen() {
         </Pressable>
       </View>
 
-      <Text variant="dim" align="center">Journal Fit · v0.1</Text>
+      <Text variant="dim" align="center">DYTHOS · v0.1</Text>
     </Screen>
   )
 }

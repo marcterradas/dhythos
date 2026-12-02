@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { Button, Icon, Input, Row, Screen, Text } from '@/ui/components'
+import { Button, Icon, Input, Row, Screen, Text, Wordmark } from '@/ui/components'
 import { validateAuth } from 'shared/domain/authRules'
 import { colors, radius, space } from '@/ui/theme'
 
@@ -38,6 +38,10 @@ export default function LoginScreen() {
 
   return (
     <Screen edges={['top', 'bottom']} style={st.auth}>
+      <View style={{ alignItems: 'center', gap: space[2], paddingVertical: space[6] }}>
+        <Wordmark size={28} />
+        <Text variant="dim" style={{ letterSpacing: 1 }}>Own Your Journey.</Text>
+      </View>
       <View style={{ gap: space[1] }}>
         <Text variant="h1">{copy.title}</Text>
         <Text variant="muted">{copy.subtitle}</Text>

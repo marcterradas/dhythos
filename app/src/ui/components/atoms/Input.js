@@ -10,7 +10,7 @@ export default function Input({ label, error, style, ...props }) {
         placeholderTextColor={colors.textDim}
         accessibilityLabel={label}
         style={[
-          { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14, color: colors.text, fontSize: fs.md },
+          { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14, color: colors.text, fontSize: fs.md },
           error && { borderColor: colors.danger },
           style,
         ]}

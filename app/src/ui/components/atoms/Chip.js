@@ -1,7 +1,7 @@
 import { Pressable, Text } from 'react-native'
 import { colors, fs, fw, radius } from '@/ui/theme'
 
-// Selectable pill. size: sm | md
+// Selectable chip (subtle radius, not a pill: brief §2.3). size: sm | md
 export default function Chip({ children, active, onPress, size = 'md' }) {
   const small = size === 'sm'
   return (
@@ -10,7 +10,7 @@ export default function Chip({ children, active, onPress, size = 'md' }) {
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
       style={[
-        { paddingVertical: small ? 4 : 6, paddingHorizontal: small ? 10 : 14, borderRadius: radius.pill, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
+        { paddingVertical: small ? 4 : 6, paddingHorizontal: small ? 10 : 14, borderRadius: radius.sm, backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
         active && { backgroundColor: colors.accent, borderColor: colors.accent },
       ]}
     >

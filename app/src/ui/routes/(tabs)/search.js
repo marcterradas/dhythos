@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import {
-  AppHeader, Avatar, Button, Card, Chip, EmptyState, ExerciseModal, IconButton, Leaderboard, ReviewQueue, Row, Screen, SportIcon, Text, UserLink,
+  AppHeader, Avatar, Button, Card, Chip, EmptyState, ExerciseModal, IconButton, ReviewQueue, Row, Screen, SportIcon, Text, UserLink,
 } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
@@ -10,9 +10,8 @@ import { tierFromDots } from 'shared/domain/ranking'
 import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
-// Ranking and the review queue are full panels, not search filters: they take over the view (?tab=).
+// The review queue is a full panel, not search filters: they take over the view (?tab=).
 const PANELS = {
-  ranking: { title: 'Ranking', sub: 'Every athlete, ordered by all-time points.' },
   review: { title: 'Review queue', sub: 'Vote on high-tier lifts waiting for the community.' },
 }
 
@@ -137,7 +136,6 @@ export default function ExploreScreen() {
         <Text variant="muted">{panel ? PANELS[panel].sub : 'Athletes, workouts, exercises, challenges and posts.'}</Text>
       </View>
 
-      {panel === 'ranking' && <Leaderboard friendsBoard={friendsBoard} globalBoard={globalBoard} />}
       {panel === 'review' && <ReviewQueue queue={queue} stats={reviewerStats} onVote={vote} />}
 
       {!panel && (
@@ -174,7 +172,7 @@ export default function ExploreScreen() {
               {isDiscover ? (
                 <>
                   {/* Discover: the two panels and trending tags sit above the curated lists */}
-                  <Pressable onPress={() => openPanel('ranking')}>
+                  <Pressable onPress={() => router.navigate('/rankeds')}>
                     <Card style={{ gap: space[2] }}>
                       <PanelHead title="🏆 Top this month" go="Full ranking →" />
                       {topThree.map((u, i) => (

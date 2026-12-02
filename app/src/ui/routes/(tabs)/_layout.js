@@ -1,34 +1,27 @@
 import { Tabs } from 'expo-router'
-import { Icon } from '@/ui/components'
+import { NavBar } from '@/ui/components'
+import { useWide } from '@/ui/hooks/useWide'
 import { colors } from '@/ui/theme'
 
-// Bottom tabs = old Footer.vue. Other routes (settings, workout, u/[handle]...) are stack screens on top.
-const TABS = [
-  ['index', 'Home', 'house'],
-  ['journal', 'Journal', 'book'],
-  ['search', 'Explore', 'search'],
-  ['messages', 'Chat', 'message'],
-  ['profile', 'Me', 'user'],
-]
-
+// Tab routes. Our own NavBar draws them: left sidebar on wide screens, bottom bar on phones (brief §3).
+// Other routes (settings, workout, u/[handle]...) are stack screens on top.
 export default function TabLayout() {
+  const wide = useWide()
   return (
     <Tabs
+      tabBar={props => <NavBar {...props} wide={wide} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textDim,
-        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.border },
+        tabBarPosition: wide ? 'left' : 'bottom',
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      {TABS.map(([name, title, icon]) => (
-        <Tabs.Screen
-          key={name}
-          name={name}
-          options={{ title, tabBarIcon: ({ color, size }) => <Icon name={icon} color={color} size={size} /> }}
-        />
-      ))}
+      <Tabs.Screen name="index" options={{ title: 'Home' }} />
+      <Tabs.Screen name="search" options={{ title: 'Explore' }} />
+      <Tabs.Screen name="journal" options={{ title: 'Journal' }} />
+      <Tabs.Screen name="rankeds" options={{ title: 'Rankeds' }} />
+      <Tabs.Screen name="messages" options={{ title: 'Chat' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   )
 }

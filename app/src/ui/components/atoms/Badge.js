@@ -6,7 +6,7 @@ const TONE = { neutral: colors.textMuted, accent: colors.accent, success: colors
 export default function Badge({ children, tone = 'neutral', icon }) {
   const c = TONE[tone] || colors.textMuted
   return (
-    <View style={{ alignSelf: 'flex-start', paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: c + '22' }}>
+    <View style={{ alignSelf: 'flex-start', paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.sm, backgroundColor: c + '22' }}>
       <Text style={{ color: c, fontSize: fs.xs, fontWeight: fw.semibold }}>{icon ? `${icon} ` : ''}{children}</Text>
     </View>
   )
