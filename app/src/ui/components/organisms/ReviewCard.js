@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Avatar from '@/ui/components/atoms/Avatar'
 import Button from '@/ui/components/atoms/Button'
@@ -7,22 +6,16 @@ import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
 import UserLink from '@/ui/components/molecules/UserLink'
 import { tierFromDots } from 'shared/domain/ranking'
-import { myVote, tallyOf, vote } from '@/api/mock/reviewsStore'
+import { tally as tallyOf } from 'shared/domain/reviews'
 import { colors, fs, radius, space } from '@/ui/theme'
 
 // `reason`: Home shows it because you follow the athlete; Explore shows the whole queue.
+// `sub.myVote` comes from the API; `onVote(id, verdict)` lets the screen call it and reload.
 export default function ReviewCard({ sub, reason = '', onVote }) {
-  // reviews.js is plain module state, so bump local state to re-render after voting.
-  const [, bump] = useState(0)
   const tier = tierFromDots(sub.athlete.dots)
-  const cast = myVote(sub.id)
-  const tally = tallyOf(sub)
-
-  function cast_(verdict) {
-    vote(sub.id, verdict)
-    bump(n => n + 1)
-    onVote?.(verdict)
-  }
+  const cast = sub.myVote
+  const tally = tallyOf(sub, cast)
+  const cast_ = verdict => onVote?.(sub.id, verdict)
 
   return (
     <Card>

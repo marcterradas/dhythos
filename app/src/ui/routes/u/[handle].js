@@ -1,32 +1,42 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link, Redirect, router, useLocalSearchParams } from 'expo-router'
 import { Avatar, Badge, Button, Card, EmptyState, IconButton, Post, Row, Screen, SportIcon, Stat, Text, Toast } from '@/ui/components'
-import { personOf, isMe } from '@/api/mock/data/directory'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
 import { tierFromDots, UNRANKED } from 'shared/domain/ranking'
 import { topAchievements } from 'shared/domain/achievements'
-import { feedPosts } from '@/api/mock/data/social'
-import { workoutsOf } from '@/api/mock/data/publicWorkouts'
-import { WEEKDAYS, saveToDay } from '@/api/mock/data/templates'
+import { WEEKDAYS } from 'shared/domain/catalog'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
+
+async function loadAthlete(handle) {
+  const [me, person, workouts, posts] = await Promise.all([
+    api.getMe(), api.getUser(handle), api.getUserWorkouts(handle), api.getUserPosts(handle),
+  ])
+  return { me, person, workouts, posts }
+}
 
 export default function UserScreen() {
   const handle = String(useLocalSearchParams().handle || '').replace(/^@/, '')
-  const person = personOf(handle)
-  const tier = person?.dots ? tierFromDots(person.dots) : UNRANKED
+  // The loader depends on the URL param, so memoize it per handle (useLoad needs a stable function).
+  const { data } = useLoad(useCallback(() => loadAthlete(handle), [handle]))
 
   const [picking, setPicking] = useState(null) // workout index waiting for a weekday
   const [toast, setToast] = useState('')
 
-  function copyTo(workout, dayId) {
-    saveToDay(dayId, workout)
+  if (!data) return <Screen />
+  const { me, person, workouts, posts } = data
+  const tier = person?.dots ? tierFromDots(person.dots) : UNRANKED
+
+  async function copyTo(workout, dayId) {
+    await api.setPlanDay(dayId, workout)
     setPicking(null)
     setToast(`Copied to ${WEEKDAYS.find(d => d.id === dayId).long}`)
     setTimeout(() => setToast(''), 2400)
   }
 
   // UserLink always points to /u/<handle>; my own handle belongs on the Profile tab.
-  if (isMe(person)) return <Redirect href="/profile" />
+  if (person && person.id === me.id) return <Redirect href="/profile" />
 
   return (
     <View style={{ flex: 1 }}>
@@ -39,7 +49,7 @@ export default function UserScreen() {
         {!person ? (
           <EmptyState icon="🔍" title="No such athlete" description={`Nobody here goes by @${handle}.`} />
         ) : (
-          <Profile person={person} tier={tier} picking={picking} setPicking={setPicking} copyTo={copyTo} />
+          <Profile person={person} me={me} workouts={workouts} posts={posts} tier={tier} picking={picking} setPicking={setPicking} copyTo={copyTo} />
         )}
       </Screen>
 
@@ -52,10 +62,8 @@ export default function UserScreen() {
   )
 }
 
-function Profile({ person, tier, picking, setPicking, copyTo }) {
+function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyTo }) {
   const awards = topAchievements(person)
-  const posts = feedPosts.filter(p => p.user.username === person.username)
-  const workouts = workoutsOf(person.username)
 
   return (
     <>
@@ -131,7 +139,7 @@ function Profile({ person, tier, picking, setPicking, copyTo }) {
       {/* Their posts */}
       <View style={{ gap: space[3] }}>
         <Text variant="overline" color={colors.textMuted}>Posts</Text>
-        {posts.map(p => <Post key={p.id} post={p} />)}
+        {posts.map(p => <Post key={p.id} post={p} me={me} />)}
         {!posts.length && (
           <EmptyState icon="📭" title="Nothing posted yet" description={`${person.name} hasn't shared a session here.`} />
         )}

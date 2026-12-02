@@ -138,3 +138,6 @@ export function rankFromSets(sets, { bodyweightKg, sex = 'male' } = {}) {
 
 /** Rank of a user record carrying bestSets, weightKg and sex. */
 export const rankOfUser = u => rankFromSets(u.bestSets, { bodyweightKg: u.weightKg, sex: u.sex })
+
+// Lifetime points = 20 × workout + 1 × active minute + 10 × streak day (activity).
+export const POINTS_FORMULA = 'Lifetime: 20 pts / workout · 1 pt / active minute · 10 pts / streak day'

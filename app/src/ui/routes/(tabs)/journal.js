@@ -11,7 +11,7 @@ import { space } from '@/ui/theme'
 // What the Journal needs: API calls + domain derivations. Module-level = stable for useLoad.
 async function loadJournal() {
   const [entries, saved, todayWorkout, me, progress] = await Promise.all([
-    api.journal.list(), api.saved.list(), api.plans.today(), api.me.get(), api.journal.progress(),
+    api.getJournal(), api.getSaved(), api.getTodayWorkout(), api.getMe(), api.getProgress(),
   ])
   return {
     ...journalOverview(entries, new Date()),
@@ -33,14 +33,14 @@ export default function JournalScreen() {
   async function addEntry(form) {
     const errors = validateEntryForm(form)
     if (Object.keys(errors).length) return { errors }
-    await api.journal.create(entryFromForm(form))
+    await api.createJournalEntry(entryFromForm(form))
     setSheetDate(null)
     showToast('Entry saved 💪')
     reload()
   }
 
   async function removeSaved(id) {
-    await api.saved.remove(id)
+    await api.removeSaved(id)
     showToast('Removed from saved')
     reload()
   }

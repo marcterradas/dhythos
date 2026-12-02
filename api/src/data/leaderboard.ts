@@ -1,8 +1,7 @@
-// Lifetime points = 20 × workout + 1 × active minute + 10 × streak day (activity).
-// dots = strength rank score, see src/ranking.js (skill). Both precomputed here; server-side later.
-export const POINTS_FORMULA = 'Lifetime: 20 pts / workout · 1 pt / active minute · 10 pts / streak day'
+import type { GlobalBoard, LeaderboardRow, ReviewSubmission, ReviewerStats } from 'shared/types'
+// points + dots precomputed here (formula: POINTS_FORMULA in shared/domain/ranking); server-side later.
 
-export const friendsBoard = [
+export const friendsBoard: LeaderboardRow[] = [
   { id: 'u1', name: 'Ava Smith', username: 'ava_fit', avatar: 'https://i.pravatar.cc/150?u=ava', dots: 318, workouts: 156, points: 1240, streak: 24, delta: 1 },
   { id: 'u_marc', name: 'Marc Terradas', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc', dots: 282, workouts: 142, points: 1105, streak: 18, delta: 2, me: true },
   { id: 'u2', name: 'Liam Turner', username: 'liam_lifts', avatar: 'https://i.pravatar.cc/150?u=liam', dots: 402, workouts: 168, points: 1080, streak: 9, delta: -2 },
@@ -14,7 +13,7 @@ export const friendsBoard = [
   { id: 'u8', name: 'Benjamin Hall', username: 'benji_balance', avatar: 'https://i.pravatar.cc/150?u=benjamin', dots: 128, workouts: 51, points: 410, streak: 3, delta: -1 },
 ]
 
-export const globalBoard = {
+export const globalBoard: GlobalBoard = {
   totalAthletes: 48213,
   top: [
     { id: 'g1', name: 'Kenji Watanabe', username: 'kenji_ultra', avatar: 'https://i.pravatar.cc/150?u=kenji', dots: 612, workouts: 412, points: 2840, streak: 88, delta: 0 },
@@ -33,7 +32,7 @@ export const globalBoard = {
 
 // Diamond+ lifts wait on community review before they score. `followed` = the current user follows them,
 // so it surfaces in the Home feed too; everything else only lives in the Explore review queue.
-export const reviewQueue = [
+export const reviewQueue: ReviewSubmission[] = [
   {
     id: 'rv1',
     athlete: { id: 'g3', name: 'Derek Ncube', username: 'derek_lifts', avatar: 'https://i.pravatar.cc/150?u=derek', dots: 641, bodyweightKg: 93, followed: true },
@@ -92,7 +91,7 @@ export const reviewQueue = [
 ]
 
 // Lifetime contribution of the current user as a reviewer. Server-side later.
-export const reviewerStats = {
+export const reviewerStats: ReviewerStats = {
   reviewed: 947,
   approved: 812,
   denied: 135,

@@ -28,3 +28,6 @@ export const WEEKDAYS = [
   { id: 'sat', label: 'Sat', long: 'Saturday' },
   { id: 'sun', label: 'Sun', long: 'Sunday' },
 ]
+
+// Exercise media license (hasaneyldrm/exercises-dataset NOTICE): keep the credit visible next to the images.
+export const EXERCISE_MEDIA_CREDIT = '© Gym visual — https://gymvisual.com/'

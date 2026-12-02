@@ -2,19 +2,35 @@ import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
 import { AppHeader, Card, Post, ProgressRing, ReviewCard, Row, Screen, StoriesRow, StoryViewer, Text } from '@/ui/components'
-import { feedPosts, stories, motivationalQuotes } from '@/api/mock/data/social'
-import { currentUser } from '@/api/mock/data/user'
-import { weeklyProgress } from '@/api/mock/data/workouts'
-import { followedReviews } from '@/api/mock/reviewsStore'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
+import { weekStrip } from 'shared/domain/journal'
 import { colors, fs, sport, space } from '@/ui/theme'
+
+async function loadHome() {
+  const [me, stories, posts, quote, entries, queue] = await Promise.all([
+    api.getMe(), api.getStories(), api.getFeed(), api.getQuote(), api.getJournal(), api.getReviewQueue(),
+  ])
+  return {
+    me, stories, posts, quote,
+    week: weekStrip(entries, new Date()),
+    // Only lifts from athletes you follow interrupt the feed; the rest live in Explore.
+    reviews: queue.filter(s => s.athlete.followed && !s.myVote),
+  }
+}
 
 // ponytail: the desktop aside (Challenges, Your reviews, FollowSuggestionsForYou) is dropped —
 // it was hidden below 960px and Screen caps at 720. Upgrade: render it under the week card if wanted.
 export default function HomeScreen() {
-  const { weeklyDone, weeklyGoal, streakDays, minutesThisWeek } = currentUser.stats
-  const quote = motivationalQuotes[new Date().getDate() % motivationalQuotes.length]
+  const { data, reload } = useLoad(loadHome)
   // Index of the story being viewed, or null when the viewer is closed.
   const [openStory, setOpenStory] = useState(null)
+
+  if (!data) return <Screen><AppHeader /></Screen>
+
+  const { me, stories, posts, quote, week, reviews } = data
+  const { weeklyDone, weeklyGoal, streakDays, minutesThisWeek } = me.stats
+  const vote = async (id, verdict) => { await api.voteReview(id, verdict); reload() }
 
   return (
     <Screen>
@@ -35,10 +51,10 @@ export default function HomeScreen() {
           </ProgressRing>
           <View style={st.weekRight}>
             <Row>
-              {weeklyProgress.map(d => (
-                <View key={d.day} style={st.wday}>
-                  <View style={[st.dot, d.done && { backgroundColor: sport[d.sport], borderColor: 'transparent' }]} />
-                  <Text variant="dim" style={{ fontSize: 10 }}>{d.day[0]}</Text>
+              {week.map(d => (
+                <View key={d.key} style={st.wday}>
+                  <View style={[st.dot, d.entry && { backgroundColor: sport[d.entry.sport], borderColor: 'transparent' }]} />
+                  <Text variant="dim" style={{ fontSize: 10 }}>{d.label[0]}</Text>
                 </View>
               ))}
             </Row>
@@ -50,11 +66,10 @@ export default function HomeScreen() {
       </Card>
 
       <View style={st.feed}>
-        {/* Only lifts from high-tier athletes you follow interrupt the feed; the rest live in Explore. */}
-        {followedReviews().map(s => (
-          <ReviewCard key={s.id} sub={s} reason={`You follow ${s.athlete.name} — their lift needs verifying`} />
+        {reviews.map(s => (
+          <ReviewCard key={s.id} sub={s} onVote={vote} reason={`You follow ${s.athlete.name} — their lift needs verifying`} />
         ))}
-        {feedPosts.map(p => <Post key={p.id} post={p} />)}
+        {posts.map(p => <Post key={p.id} post={p} me={me} />)}
       </View>
     </Screen>
   )

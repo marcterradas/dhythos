@@ -1,28 +1,31 @@
 import { useRef, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { AppHeader, Avatar, Button, Card, IconButton, Row, Screen, Text } from '@/ui/components'
-import { conversations as INITIAL } from '@/api/mock/data/conversations'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
 import { colors, fs, radius, space } from '@/ui/theme'
 
 // ponytail: mobile layout only (list OR chat). The old desktop split view (list + window side by side) is skipped.
 export default function MessagesScreen() {
-  const [conversations, setConversations] = useState(INITIAL)
+  const { data, reload } = useLoad(api.getConversations)
+  const conversations = data ?? []
   const [activeId, setActiveId] = useState(null)
   const [draft, setDraft] = useState('')
   const scrollRef = useRef(null)
   const active = conversations.find(c => c.id === activeId) || null
 
-  function selectChat(id) {
+  async function selectChat(id) {
     setActiveId(id)
-    setConversations(list => list.map(c => (c.id === id ? { ...c, unread: 0 } : c)))
+    await api.markConversationRead(id)
+    reload()
   }
 
-  function send() {
+  async function send() {
     const text = draft.trim()
     if (!text || !active) return
-    const msg = { id: Date.now(), text, isMe: true, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
-    setConversations(list => list.map(c => (c.id === activeId ? { ...c, messages: [...c.messages, msg] } : c)))
     setDraft('')
+    await api.sendMessage(activeId, text)
+    reload()
   }
 
   if (active) {

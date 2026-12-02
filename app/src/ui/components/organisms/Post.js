@@ -10,7 +10,6 @@ import Row from '@/ui/components/atoms/Row'
 import SportIcon from '@/ui/components/atoms/SportIcon'
 import Text from '@/ui/components/atoms/Text'
 import UserLink from '@/ui/components/molecules/UserLink'
-import { currentUser } from '@/api/mock/data/user'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
 // ponytail: single-hue sequential ramp (effort low→high), labels + gaps carry identity
@@ -43,7 +42,8 @@ const STATS = [
   ['distanceKm', 'km'], ['durationMin', 'min'], ['paceMinKm', '/km'], ['avgKmh', 'km/h'], ['calories', 'kcal'],
 ]
 
-export default function Post({ post }) {
+// `me` = current user ({ name, avatar }), used for the comments you add.
+export default function Post({ post, me }) {
   const [kudos, setKudos] = useState(post.kudos ?? 0)
   const [liked, setLiked] = useState(!!post.kudoed)
   const [showCommentInput, setShowCommentInput] = useState(false)
@@ -82,7 +82,7 @@ export default function Post({ post }) {
   function addComment() {
     const text = commentText.trim()
     if (!text) return
-    setComments([...comments, { user: currentUser.name, avatar: currentUser.avatar, text }])
+    setComments([...comments, { user: me.name, avatar: me.avatar, text }])
     setCommentText('')
     setShowCommentInput(false)
     setShowAllComments(true)
@@ -290,7 +290,7 @@ export default function Post({ post }) {
 
           {showCommentInput && (
             <Row style={{ paddingTop: space[1] }}>
-              <Avatar src={currentUser.avatar} size="xs" />
+              <Avatar src={me.avatar} size="xs" />
               <TextInput
                 autoFocus
                 value={commentText}

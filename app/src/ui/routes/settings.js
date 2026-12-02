@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Avatar, IconButton, Row, Screen, Text } from '@/ui/components'
-import { currentUser } from '@/api/mock/data/user'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
 import { colors, radius, space } from '@/ui/theme'
 
 const TOGGLES = [
@@ -12,6 +13,7 @@ const TOGGLES = [
 const LINKS = ['Help & support', 'Terms & privacy']
 
 export default function SettingsScreen() {
+  const { data: me } = useLoad(api.getMe)
   // ponytail: local state only, no persistence. Wire to a store/API when settings must survive reload.
   const [settings, setSettings] = useState({ push: true, publicProfile: true, units: 'metric' })
   const set = (key, value) => setSettings(x => ({ ...x, [key]: value }))
@@ -25,10 +27,10 @@ export default function SettingsScreen() {
 
       <View>
         <Pressable style={st.row} onPress={() => router.push('/profile')}>
-          <Avatar src={currentUser.avatar} size="md" />
+          <Avatar src={me?.avatar} size="md" />
           <View style={st.main}>
-            <Text>{currentUser.name}</Text>
-            <Text variant="muted" color={colors.textDim}>@{currentUser.username}</Text>
+            <Text>{me?.name ?? ' '}</Text>
+            <Text variant="muted" color={colors.textDim}>{me ? `@${me.username}` : ' '}</Text>
           </View>
           <Text style={st.chev}>›</Text>
         </Pressable>

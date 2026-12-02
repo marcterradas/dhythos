@@ -72,6 +72,56 @@ export interface LeaderboardRow extends UserRef {
   rank?: number
 }
 
+export interface GlobalBoard {
+  totalAthletes: number
+  top: LeaderboardRow[]
+  me: LeaderboardRow
+}
+
+/** Suggested athlete (api.users.suggestions). */
+export interface Friend extends UserRef {
+  id: string
+  /** Display label, e.g. 'Running'. */
+  sport: string
+  dots: number
+}
+
+/** Everything known about a person, merged from every slice (api.users.get). */
+export type Person = UserRef & Partial<Omit<User, keyof UserRef>> & Partial<Omit<LeaderboardRow, keyof UserRef>> & {
+  bodyweightKg?: number
+  followed?: boolean
+  sport?: string
+}
+
+// --- Reviews ---
+
+export type Verdict = 'valid' | 'invalid'
+
+/** A Diamond+ lift waiting on community review (api.reviews.queue). */
+export interface ReviewSubmission {
+  id: string
+  athlete: UserRef & { id: string; dots: number; bodyweightKg: number; followed: boolean }
+  exercise: string
+  weightKg: number
+  reps: number
+  pattern: 'push' | 'pull' | 'legs'
+  submittedAgo: string
+  videoSeconds: number
+  votes: { valid: number; invalid: number; needed: number }
+  /** Added by the API: the current user's vote. */
+  myVote?: Verdict | null
+}
+
+export interface ReviewerStats {
+  reviewed: number
+  approved: number
+  denied: number
+  /** 0..1 */
+  agreementRate: number
+  rank: number
+  totalReviewers: number
+}
+
 // --- Training ---
 
 export interface JournalEntry {
@@ -119,6 +169,29 @@ export interface Workout {
   exercises: WorkoutExercise[]
 }
 
+/** api.plans.today() */
+export interface TodayWorkout extends Workout {
+  scheduledFor: string
+  exerciseCount: number
+}
+
+/** Catalog program (api.exercises.plans). */
+export interface WorkoutPlan {
+  id: string
+  title: string
+  sport: SportId
+  durationMin: number
+  level: string
+}
+
+/** One trend line (api.journal.progress). */
+export interface ExerciseProgress {
+  id: string
+  name: string
+  unit: 'kg' | 'reps'
+  points: { date: Ymd; value: number }[]
+}
+
 export interface SavedWorkout extends Workout {
   savedAt: string
   from: Pick<UserRef, 'name' | 'username'>
@@ -143,12 +216,22 @@ export interface Post {
   sport?: SportId
   title: string
   text: string
-  media?: { type: 'image' | 'video'; url: string }[]
+  media?: { type: 'image' | 'video'; url: string; thumb?: string }[]
   kudos: number
   kudoed: boolean
   comments: Comment[]
   // ponytail: workout extras (stats, splits, hr, badge) left loose until the schema settles
   [extra: string]: unknown
+}
+
+export interface Challenge {
+  id: string
+  title: string
+  members: number
+  daysLeft: number
+  /** 0..1 */
+  progress: number
+  emoji: string
 }
 
 export interface StoryItem {
@@ -179,7 +262,8 @@ export interface Notification {
 }
 
 export interface Message {
-  id: number
+  /** number in fixtures, string when created by the mock. */
+  id: number | string
   text: string
   isMe: boolean
   time: string

@@ -1,8 +1,7 @@
+import type { ExerciseProgress, JournalEntry, TodayWorkout } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
 
-export { SPORT_TYPES, MOODS } from 'shared/domain/catalog'
-
-export const todayWorkout = {
+export const todayWorkout: TodayWorkout = {
   id: 'w_today',
   title: 'Upper Body — Pull Focus',
   sport: 'strength',
@@ -19,18 +18,16 @@ export const todayWorkout = {
   ],
 };
 
-export { ymd }
-
 // ponytail: mock dates are relative to today so the calendar/week strip never go stale
 const startOfToday = new Date()
 startOfToday.setHours(0, 0, 0, 0)
-function daysAgo(n) {
+function daysAgo(n: number) {
   const d = new Date(startOfToday)
   d.setDate(d.getDate() - n)
   return ymd(d)
 }
 
-export const journalEntries = [
+export const journalEntries: JournalEntry[] = [
   {
     id: 'j1',
     date: daysAgo(1),
@@ -103,39 +100,17 @@ export const journalEntries = [
 ];
 
 // ponytail: top set per session, one series per exercise — enough to draw a trend line
-const progressPoints = (start, step, weeks = 8) =>
+const progressPoints = (start: number, step: number, weeks = 8) =>
   Array.from({ length: weeks }, (_, i) => ({
     date: daysAgo((weeks - 1 - i) * 7),
     // deload dip every 3rd week so the line is not a perfect ramp
     value: Math.round((start + step * i - (i % 3 === 1 ? step * 0.8 : 0)) * 10) / 10,
   }))
 
-export const exerciseProgress = [
+export const exerciseProgress: ExerciseProgress[] = [
   { id: 'bench', name: 'Bench Press', unit: 'kg', points: progressPoints(82.5, 2.5) },
   { id: 'squat', name: 'Squat', unit: 'kg', points: progressPoints(100, 3.75) },
   { id: 'deadlift', name: 'Deadlift', unit: 'kg', points: progressPoints(130, 3.1) },
   { id: 'ohp', name: 'Overhead Press', unit: 'kg', points: progressPoints(50, 1.25) },
   { id: 'pullups', name: 'Pull Ups', unit: 'reps', points: progressPoints(8, 0.75) },
 ];
-
-export const recentActivity = [
-  { id: 'a1', when: '2h ago', text: 'Completed Upper Body — Pull Focus', icon: '✅' },
-  { id: 'a2', when: 'Yesterday', text: 'New PR — Bench Press 100kg × 5', icon: '🏆' },
-  { id: 'a3', when: '2d ago', text: '7-day streak unlocked', icon: '🔥' },
-  { id: 'a4', when: '3d ago', text: 'Joined challenge: April Mobility', icon: '🎯' },
-];
-
-export const weeklyProgress = [
-  { day: 'Mon', done: true, sport: 'strength' },
-  { day: 'Tue', done: true, sport: 'running' },
-  { day: 'Wed', done: true, sport: 'yoga' },
-  { day: 'Thu', done: true, sport: 'strength' },
-  { day: 'Fri', done: false, sport: null },
-  { day: 'Sat', done: false, sport: null },
-  { day: 'Sun', done: false, sport: null },
-];
-
-export const heatmap12w = Array.from({ length: 84 }, (_, i) => ({
-  day: i,
-  intensity: Math.max(0, Math.min(4, Math.round(Math.sin(i / 3) * 2 + (i % 7 === 0 ? 0 : 2)))),
-}));

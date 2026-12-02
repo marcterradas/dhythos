@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View } from 'react-native'
-import { EXERCISE_MEDIA_CREDIT } from '@/api/mock/data/exercises'
+import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
 import { colors, fs, radius, space } from '@/ui/theme'
 import Badge from '@/ui/components/atoms/Badge'
 import Row from '@/ui/components/atoms/Row'

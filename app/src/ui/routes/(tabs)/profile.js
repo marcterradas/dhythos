@@ -4,29 +4,36 @@ import { Link, router } from 'expo-router'
 import {
   AchievementTile, AppHeader, Avatar, Button, Card, Chip, IconButton, Input, Post, Row, Screen, Stat, Tabs, Text, Toast, TrainingSummary,
 } from '@/ui/components'
-import { currentUser, SEXES, bmi, bmiLabel, ageFrom } from '@/api/mock/data/user'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
+import { SEXES, bmi, bmiLabel, ageFrom } from 'shared/domain/body'
 import { TIERS, rankFromSets } from 'shared/domain/ranking'
-import { SPORT_TYPES, journalEntries } from '@/api/mock/data/workouts'
-import { userPosts } from '@/api/mock/data/social'
+import { SPORT_TYPES } from 'shared/domain/catalog'
 import { achievementStats, achievementsFrom } from 'shared/domain/achievements'
-import { reviewedCount } from '@/api/mock/reviewsStore'
 import { colors, fs, radius, space } from '@/ui/theme'
 
 const EDITABLE = ['name', 'username', 'avatar', 'bio', 'location', 'birthDate', 'sex', 'heightCm', 'weightKg', 'primarySport']
 
+async function loadProfile() {
+  const [me, entries, reviewer] = await Promise.all([api.getMe(), api.getJournal(), api.getReviewerStats()])
+  const posts = await api.getUserPosts(me.username)
+  return { user: me, entries, posts, reviewed: reviewer.reviewed }
+}
+
 export default function ProfileScreen() {
-  // ponytail: edits mutate the shared mock object so they stick while navigating; `user` is a
-  // copy in state only to trigger a re-render after saving.
-  const [user, setUser] = useState(() => ({ ...currentUser }))
+  const { data, reload } = useLoad(loadProfile)
   const [tab, setTab] = useState('posts')
   const [achFilter, setAchFilter] = useState('all')
   const [form, setForm] = useState(null) // null = edit sheet closed
   const [toast, setToast] = useState('')
 
+  if (!data) return <Screen><AppHeader /></Screen>
+  const { user, entries, posts: userPosts, reviewed } = data
+
   // A lighter athlete scores higher for the same lifts, so this reads the live weight.
   const rank = rankFromSets(user.bestSets, { bodyweightKg: user.weightKg, sex: user.sex })
   const achievements = achievementsFrom(achievementStats({
-    user, entries: journalEntries, reviewed: reviewedCount(), dots: rank.dots,
+    user, entries, reviewed, dots: rank.dots,
   }))
   // A ladder can be cleared many times over, so progress counts rungs, not achievements.
   const rungs = achievements.reduce((a, x) => ({ done: a.done + x.level, total: a.total + x.levels }), { done: 0, total: 0 })
@@ -48,14 +55,16 @@ export default function ProfileScreen() {
   const set = (k) => (v) => setForm(f => ({ ...f, [k]: v }))
   const canSave = !!(form?.name?.trim() && form?.username?.trim())
 
-  function saveProfile() {
+  async function saveProfile() {
     if (!canSave) return
+    const patch = {}
     for (const k of EDITABLE) {
       const v = form[k].trim()
-      currentUser[k] = k === 'heightCm' || k === 'weightKg' ? Number(v) || currentUser[k] : v
+      patch[k] = k === 'heightCm' || k === 'weightKg' ? Number(v) || user[k] : v
     }
-    currentUser.stats.weeklyGoal = Number(form.weeklyGoal) || currentUser.stats.weeklyGoal
-    setUser({ ...currentUser })
+    patch.stats = { ...user.stats, weeklyGoal: Number(form.weeklyGoal) || user.stats.weeklyGoal }
+    await api.updateMe(patch)
+    reload()
     setForm(null)
     setToast('Profile updated')
     setTimeout(() => setToast(''), 2000)
@@ -150,13 +159,13 @@ export default function ProfileScreen() {
 
         {tab === 'posts' && (
           <View style={{ gap: space[4] }}>
-            {userPosts.map(p => <Post key={p.id} post={p} />)}
+            {userPosts.map(p => <Post key={p.id} post={p} me={user} />)}
           </View>
         )}
 
         {tab === 'stats' && (
           <>
-            <Card padding="lg"><TrainingSummary /></Card>
+            <Card padding="lg"><TrainingSummary entries={entries} /></Card>
             <View style={{ gap: space[3] }}>
               <Text variant="overline" color={colors.textMuted} style={{ fontSize: fs.sm }}>Body & training</Text>
               <Card padding="md" style={st.bodyGrid}>

@@ -1,7 +1,8 @@
+import type { SavedWorkout } from 'shared/types'
 // Workouts kept for later: copied from another athlete's profile or saved from Explore.
 // ponytail: module-level array, same as the journal entries — survives navigation,
 // gone on reload. Swap for the API when saving is real.
-export const savedWorkouts = [
+export const savedWorkouts: SavedWorkout[] = [
   {
     id: 's1',
     title: 'Push — chest & triceps',

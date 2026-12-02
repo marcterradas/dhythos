@@ -1,4 +1,5 @@
-export const conversations = [
+import type { Conversation } from 'shared/types'
+export const conversations: Conversation[] = [
   {
     id: 1, name: 'Alice Johnson', avatar: 'https://i.pravatar.cc/150?u=alice', unread: 2, online: true,
     messages: [

@@ -4,7 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Button, Card, ExerciseCard, IconButton, Row, Screen, SportIcon, Text } from '@/ui/components'
 import { useTimer } from '@/ui/hooks/useTimer'
-import { WEEKDAYS, weeklyTemplates } from '@/api/mock/data/templates'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
+import { WEEKDAYS } from 'shared/domain/catalog'
 import { colors, radius, space } from '@/ui/theme'
 
 const REST_OPTIONS = [60, 90, 120, 180]
@@ -37,6 +39,7 @@ function fmtElapsed(ms) {
 
 export default function WorkoutScreen() {
   const insets = useSafeAreaInsets()
+  const { data: weeklyTemplates } = useLoad(api.getWeekPlan) // null until loaded
   const [sport, setSport] = useState('strength')
   const [mode, setMode] = useState('plan') // 'plan' = whole workout, 'focus' = one exercise at a time
   const [exercises, setExercises] = useState(INITIAL)
@@ -147,7 +150,7 @@ export default function WorkoutScreen() {
   }
 
   function loadTemplate(dayId, replace = false) {
-    const tpl = weeklyTemplates[dayId]
+    const tpl = weeklyTemplates?.[dayId]
     if (!tpl) return
     setSport(tpl.sport)
     const added = tpl.exercises.map(t => {
@@ -335,7 +338,7 @@ export default function WorkoutScreen() {
             <Text variant="muted" style={st.hint}>Tap a day to append its exercises. "Replace" clears your current list first.</Text>
             <ScrollView contentContainerStyle={{ gap: space[2] }}>
               {WEEKDAYS.map(d => {
-                const tpl = weeklyTemplates[d.id]
+                const tpl = weeklyTemplates?.[d.id]
                 return (
                   <Row key={d.id} gap={3} style={st.tpl}>
                     <Text variant="overline" weight="bold" align="center" style={{ width: 40 }}>{d.label}</Text>

@@ -1,4 +1,5 @@
-export const feedPosts = [
+import type { Challenge, Post, Story } from 'shared/types'
+export const feedPosts: Post[] = [
   {
     id: 'p1',
     type: 'workout',
@@ -110,14 +111,14 @@ export const feedPosts = [
   },
 ];
 
-export const challenges = [
+export const challenges: Challenge[] = [
   { id: 'c1', title: 'April Mobility', members: 1280, daysLeft: 4, progress: 0.7, emoji: '🧘' },
   { id: 'c2', title: '100 Pull-ups / week', members: 542, daysLeft: 11, progress: 0.4, emoji: '💪' },
   { id: 'c3', title: 'Run streak — 30 days', members: 2104, daysLeft: 22, progress: 0.25, emoji: '🏃' },
 ];
 
 // Instagram-style stories: one entry per user, each with a sequence of items.
-export const stories = [
+export const stories: Story[] = [
   {
     id: 's_you',
     user: { name: 'Your story', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc' },
@@ -165,7 +166,7 @@ export const stories = [
 ];
 
 
-export const userPosts = [
+export const userPosts: Post[] = [
   {
     id: 'up1',
     type: 'workout',
@@ -232,7 +233,7 @@ export const userPosts = [
   },
 ]
 
-export const motivationalQuotes = [
+export const motivationalQuotes: string[] = [
   'Show up, even when small. Especially when small.',
   'You don’t need more discipline. You need a smaller first step.',
   'Recovery is part of the workout, not a break from it.',

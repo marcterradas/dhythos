@@ -13,7 +13,6 @@
     "ios": "npm run ios --workspace=app",
     "android": "npm run android --workspace=app",
     "web": "npm run dev --workspace=web",
-    "api": "npm run dev --workspace=api",
-    "typecheck": "tsc -p app && tsc -p shared"
+    "typecheck": "tsc -p app && tsc -p api && tsc -p shared"
   }
 }

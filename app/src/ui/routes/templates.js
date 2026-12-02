@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { Badge, Button, Card, Chip, Icon, IconButton, Row, Screen, SportIcon, Text } from '@/ui/components'
-import { SPORT_TYPES } from '@/api/mock/data/workouts'
-import { WEEKDAYS, weeklyTemplates } from '@/api/mock/data/templates'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
+import { SPORT_TYPES, WEEKDAYS } from 'shared/domain/catalog'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
 const dow = new Date().getDay()
@@ -13,17 +14,18 @@ const blankSession = (day) => ({ id: `t_${day}_${Date.now()}`, title: 'New sessi
 
 export default function TemplatesScreen() {
   const [selectedDay, setSelectedDay] = useState(todayKey)
-  // ponytail: local copy only — edits are lost on leaving the screen (same as the old view). Upgrade: write back via saveToDay / API.
-  const [schedule, setSchedule] = useState(() => ({ ...weeklyTemplates }))
+  const { data: schedule, reload } = useLoad(api.getWeekPlan)
   const [editing, setEditing] = useState(false)
   const [newName, setNewName] = useState('')
+
+  if (!schedule) return <Screen />
 
   const current = schedule[selectedDay]
   const dayMeta = WEEKDAYS.find(d => d.id === selectedDay)
   const totalSessions = Object.values(schedule).filter(Boolean).length
 
-  // Immutable update of the selected day (React needs a new object to re-render).
-  const updateDay = (fn) => setSchedule(sch => ({ ...sch, [selectedDay]: fn(sch[selectedDay]) }))
+  // Every edit saves the selected day through the API, then reloads the plan.
+  const updateDay = async (fn) => { await api.setPlanDay(selectedDay, fn(schedule[selectedDay])); reload() }
 
   function selectDay(id) {
     setSelectedDay(id)

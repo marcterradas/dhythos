@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
-import { journalEntries, SPORT_TYPES, ymd } from '@/api/mock/data/workouts'
+import { SPORT_TYPES } from 'shared/domain/catalog'
+import { ymd } from 'shared/domain/dates'
 import { colors, radius, space, sportColor } from '@/ui/theme'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
@@ -9,10 +10,10 @@ const DAY_LABELS = ['M', '', 'W', '', 'F', '', 'S']
 // 0 = rest, 1–4 = intensity buckets (old CSS color-mix of accent over surface-2)
 const LEVEL_BG = [colors.surface2, 'rgba(182,243,107,0.3)', 'rgba(182,243,107,0.5)', 'rgba(182,243,107,0.75)', colors.accent]
 
-// ponytail: mock entries are the only source, computed once per render — swap for an API call, keep the shape
-function buildGrid() {
+// ponytail: computed every render from the journal entries the screen passes in
+function buildGrid(entries) {
   const byDate = new Map()
-  for (const e of journalEntries) {
+  for (const e of entries) {
     const prev = byDate.get(e.date)
     byDate.set(e.date, { minutes: (prev?.minutes || 0) + (e.durationMin || 0) })
   }
@@ -35,20 +36,21 @@ function buildGrid() {
   )
 }
 
-function buildSplit() {
-  const total = journalEntries.reduce((a, e) => a + (e.durationMin || 0), 0) || 1
+function buildSplit(entries) {
+  const total = entries.reduce((a, e) => a + (e.durationMin || 0), 0) || 1
   return SPORT_TYPES
     .map(sp => {
-      const min = journalEntries.filter(e => e.sport === sp.id).reduce((a, e) => a + (e.durationMin || 0), 0)
+      const min = entries.filter(e => e.sport === sp.id).reduce((a, e) => a + (e.durationMin || 0), 0)
       return { ...sp, min, pct: Math.round((min / total) * 100) }
     })
     .filter(sp => sp.min)
     .sort((a, b) => b.min - a.min)
 }
 
-export default function TrainingSummary() {
-  const grid = buildGrid()
-  const split = buildSplit()
+// `entries` = journal entries (api.getJournal).
+export default function TrainingSummary({ entries }) {
+  const grid = buildGrid(entries)
+  const split = buildSplit(entries)
   const activeDays = grid.flat().filter(d => d.level).length
 
   return (

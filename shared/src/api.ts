@@ -1,0 +1,54 @@
+// The API port as a type: whatever backs it (the `api` package on fixtures now, Supabase next)
+// must implement ApiContract, so `tsc` fails if a function goes missing or returns the wrong shape.
+// Import with: import type { ApiContract } from 'shared/api'
+import type {
+  Challenge, Conversation, Exercise, ExerciseProgress, Friend, GlobalBoard, JournalEntry,
+  LeaderboardRow, Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, SavedWorkout,
+  Story, TodayWorkout, User, Verdict, WeekdayId, WeeklyPlan, Workout, WorkoutPlan,
+} from 'shared/types'
+
+export interface ApiContract {
+  // Me
+  getMe(): Promise<User>
+  updateMe(patch: Partial<User>): Promise<User>
+  // Users
+  getUser(handle: string): Promise<Person | null>
+  getUserWorkouts(handle: string): Promise<Workout[]>
+  getUserPosts(handle: string): Promise<Post[]>
+  getSuggestions(): Promise<Friend[]>
+  // Journal
+  getJournal(): Promise<JournalEntry[]>
+  createJournalEntry(entry: Omit<JournalEntry, 'id'>): Promise<JournalEntry>
+  getProgress(): Promise<ExerciseProgress[]>
+  // Saved workouts
+  getSaved(): Promise<SavedWorkout[]>
+  saveWorkout(workout: Omit<SavedWorkout, 'id' | 'savedAt'>): Promise<SavedWorkout>
+  removeSaved(id: string): Promise<void>
+  // Weekly plan
+  getTodayWorkout(): Promise<TodayWorkout>
+  getWeekPlan(): Promise<WeeklyPlan>
+  setPlanDay(dayId: WeekdayId, workout: Workout | null): Promise<Workout | null>
+  // Feed
+  getFeed(): Promise<Post[]>
+  getStories(): Promise<Story[]>
+  getChallenges(): Promise<Challenge[]>
+  getQuote(): Promise<string>
+  // Leaderboard
+  getFriendsBoard(): Promise<LeaderboardRow[]>
+  getGlobalBoard(): Promise<GlobalBoard>
+  // Reviews
+  getReviewQueue(): Promise<ReviewSubmission[]>
+  getReviewerStats(): Promise<ReviewerStats>
+  voteReview(id: string, verdict: Verdict): Promise<{ id: string; myVote: Verdict | null }>
+  // Exercise catalog
+  getExercises(): Promise<Exercise[]>
+  getWorkoutPlans(): Promise<WorkoutPlan[]>
+  // Notifications
+  getNotifications(): Promise<Notification[]>
+  markNotificationRead(id: number): Promise<void>
+  markAllNotificationsRead(): Promise<void>
+  // Messages
+  getConversations(): Promise<Conversation[]>
+  markConversationRead(id: number): Promise<void>
+  sendMessage(conversationId: number, text: string): Promise<Message>
+}

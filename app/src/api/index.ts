@@ -1,22 +1,7 @@
-// The API port: the only door from the frontend to data. Screens call `api.<resource>.<method>()`
-// and never import fixtures. Every method is async and returns plain JSON, like HTTP would.
-//
-// Adapters implementing it:
-//   api/mock/  fake server on in-memory fixtures (now)
-//   api/http/  fetch() against the real backend (soon) — same resources, same method names
-//
-// Contract (keep both adapters in sync with this list):
-//   me            get() · update(patch)
-//   users         get(handle) · workouts(handle) · posts(handle) · suggestions()
-//   journal       list() · create(entry) · progress()
-//   saved         list() · add(workout) · remove(id)
-//   plans         today() · week() · setDay(dayId, workout | null)
-//   feed          posts() · stories() · challenges() · quote()
-//   leaderboard   friends() · global()
-//   reviews       queue() · stats() · vote(id, verdict)
-//   exercises     list() · plans()
-//   notifications list() · markRead(id) · markAllRead()
-//   messages      conversations() · send(conversationId, text)
-import * as mock from '@/api/mock/index'
+// The app's only door to data. Screens call `api.getX()` and never import fixtures.
+// Backed by the `api` workspace (fixtures now). To switch backend, change the import below;
+// the ApiContract annotation makes tsc check the new one has every function with the right types.
+import type { ApiContract } from 'shared/api'
+import * as backend from 'api'
 
-export const api = mock
+export const api: ApiContract = backend

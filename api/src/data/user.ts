@@ -1,14 +1,15 @@
-import { ymd } from '@/api/mock/data/workouts'
+import type { Friend, User } from 'shared/types'
+import { ymd } from 'shared/domain/dates'
 
 // ponytail: mock lifts stay inside the 90-day scoring window as time passes
-function setDay(n) {
+function setDay(n: number) {
   const d = new Date()
   d.setHours(0, 0, 0, 0)
   d.setDate(d.getDate() - n)
   return ymd(d)
 }
 
-export const currentUser = {
+export const currentUser: User = {
   id: 'u_marc',
   name: 'Marc Terradas',
   username: 'marc_fitness',
@@ -48,10 +49,8 @@ export const currentUser = {
   ],
 };
 
-export { SEXES, bmi, bmiLabel, ageFrom } from 'shared/domain/body' // ponytail: compat until screens import domain/body
-
 // dots = precomputed rank score; server-side later
-export const friends = [
+export const friends: Friend[] = [
   { id: 'u1', name: 'Ava Smith', username: 'ava_fit', avatar: 'https://i.pravatar.cc/150?u=ava', sport: 'Running', dots: 318 },
   { id: 'u2', name: 'Liam Turner', username: 'liam_lifts', avatar: 'https://i.pravatar.cc/150?u=liam', sport: 'Strength', dots: 402 },
   { id: 'u3', name: 'Maya Lee', username: 'maya_moves', avatar: 'https://i.pravatar.cc/150?u=maya', sport: 'Yoga', dots: 196 },

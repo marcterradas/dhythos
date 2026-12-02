@@ -4,12 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router'
 import {
   AppHeader, Avatar, Button, Card, Chip, EmptyState, ExerciseModal, IconButton, Leaderboard, ReviewQueue, Row, Screen, SportIcon, Text, UserLink,
 } from '@/ui/components'
-import { friends } from '@/api/mock/data/user'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
 import { tierFromDots } from 'shared/domain/ranking'
-import { EXERCISE_MEDIA_CREDIT, exercises, workoutPlans } from '@/api/mock/data/exercises'
-import { challenges, feedPosts } from '@/api/mock/data/social'
-import { friendsBoard, globalBoard } from '@/api/mock/data/leaderboard'
-import { pendingReviews } from '@/api/mock/reviewsStore'
+import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
 // Ranking and the review queue are full panels, not search filters: they take over the view (?tab=).
@@ -18,8 +16,19 @@ const PANELS = {
   review: { title: 'Review queue', sub: 'Vote on high-tier lifts waiting for the community.' },
 }
 
+async function loadExplore() {
+  const [friends, workoutPlans, exercises, challenges, feedPosts, friendsBoard, globalBoard, queue, reviewerStats] = await Promise.all([
+    api.getSuggestions(), api.getWorkoutPlans(), api.getExercises(), api.getChallenges(), api.getFeed(),
+    api.getFriendsBoard(), api.getGlobalBoard(), api.getReviewQueue(), api.getReviewerStats(),
+  ])
+  return {
+    sources: buildSources({ friends, workoutPlans, exercises, challenges, feedPosts }),
+    friendsBoard, globalBoard, queue, reviewerStats,
+  }
+}
+
 // ponytail: one row shape for every kind, so the list markup is written once
-const SOURCES = [
+const buildSources = ({ friends, workoutPlans, exercises, challenges, feedPosts }) => [
   {
     id: 'people', label: 'People', icon: '👥', action: 'Follow', done: 'Following',
     items: friends.map(u => ({
@@ -66,7 +75,6 @@ const DISCOVER = [
 ]
 const PREVIEW = 4
 const MEDALS = ['🥇', '🥈', '🥉']
-const topThree = friendsBoard.slice(0, 3)
 
 export default function ExploreScreen() {
   const { tab } = useLocalSearchParams()
@@ -78,9 +86,15 @@ export default function ExploreScreen() {
   const [kind, setKind] = useState(null) // null = every kind, grouped
   const [saved, setSaved] = useState(() => new Set()) // ponytail: "kind:id" set, no store until a backend
   const [openExercise, setOpenExercise] = useState(null)
+  const { data, reload } = useLoad(loadExplore)
+
+  if (!data) return <Screen><AppHeader /></Screen>
+  const { sources, friendsBoard, globalBoard, queue, reviewerStats } = data
+  const topThree = friendsBoard.slice(0, 3)
+  const vote = async (id, verdict) => { await api.voteReview(id, verdict); reload() }
 
   const q = query.trim().toLowerCase().replace(/^#/, '')
-  const matches = SOURCES.map(s => ({
+  const matches = sources.map(s => ({
     ...s,
     hits: s.items.filter(i => !q || i.terms.some(t => t.toLowerCase().includes(q))),
   }))
@@ -107,7 +121,7 @@ export default function ExploreScreen() {
     next.has(k) ? next.delete(k) : next.add(k)
     return next
   })
-  const pending = pendingReviews()
+  const pending = queue.filter(s => !s.myVote)
 
   return (
     <Screen>
@@ -123,8 +137,8 @@ export default function ExploreScreen() {
         <Text variant="muted">{panel ? PANELS[panel].sub : 'Athletes, workouts, exercises, challenges and posts.'}</Text>
       </View>
 
-      {panel === 'ranking' && <Leaderboard />}
-      {panel === 'review' && <ReviewQueue />}
+      {panel === 'ranking' && <Leaderboard friendsBoard={friendsBoard} globalBoard={globalBoard} />}
+      {panel === 'review' && <ReviewQueue queue={queue} stats={reviewerStats} onVote={vote} />}
 
       {!panel && (
         <>

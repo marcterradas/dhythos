@@ -8,18 +8,18 @@ import Text from '@/ui/components/atoms/Text'
 import EmptyState from '@/ui/components/molecules/EmptyState'
 import ReviewCard from '@/ui/components/organisms/ReviewCard'
 import { REVIEW_TIER, TIERS } from 'shared/domain/ranking'
-import { reviewerStats } from '@/api/mock/data/leaderboard'
-import { pendingReviews, reviewedCount, reviewerBadge } from '@/api/mock/reviewsStore'
+import { reviewerBadgeFor } from 'shared/domain/reviews'
 import { colors, radius, space } from '@/ui/theme'
 
 const reviewTier = TIERS.find(t => t.id === REVIEW_TIER)
 
-export default function ReviewQueue() {
+// `queue` = every submission with `myVote`, `stats` = reviewer stats, `onVote(id, verdict)` from the screen.
+export default function ReviewQueue({ queue: submissions, stats, onVote }) {
   const [filter, setFilter] = useState('all')
-  // Snapshot the queue once so a voted card stays visible with its "vote recorded" line.
-  const [all] = useState(pendingReviews)
-  const [, bump] = useState(0)
-  const badge = reviewerBadge()
+  // Cards voted here stay visible with their "vote recorded" line; earlier votes drop out.
+  const [votedNow, setVotedNow] = useState(() => new Set())
+  const all = submissions.filter(s => !s.myVote || votedNow.has(s.id))
+  const badge = reviewerBadgeFor(stats.reviewed)
   const followingCount = all.filter(s => s.athlete.followed).length
   const queue = filter === 'following' ? all.filter(s => s.athlete.followed) : all
 
@@ -32,12 +32,12 @@ export default function ReviewQueue() {
           <View style={{ flex: 1 }}>
             <Text weight="semibold">{badge.earned?.label ?? 'Not a reviewer yet'}</Text>
             <Text variant="dim" weight="medium">
-              {reviewedCount().toLocaleString()} lifts reviewed · {Math.round(reviewerStats.agreementRate * 100)}% agreement
+              {stats.reviewed.toLocaleString()} lifts reviewed · {Math.round(stats.agreementRate * 100)}% agreement
             </Text>
           </View>
           <Text weight="bold" style={styles.nums}>
-            #{reviewerStats.rank.toLocaleString()}
-            <Text variant="dim" weight="medium"> of {reviewerStats.totalReviewers.toLocaleString()}</Text>
+            #{stats.rank.toLocaleString()}
+            <Text variant="dim" weight="medium"> of {stats.totalReviewers.toLocaleString()}</Text>
           </Text>
         </Row>
 
@@ -74,7 +74,7 @@ export default function ReviewQueue() {
               key={s.id}
               sub={s}
               reason={s.athlete.followed ? `You follow ${s.athlete.name}` : ''}
-              onVote={() => bump(n => n + 1)}
+              onVote={(id, verdict) => { setVotedNow(v => new Set(v).add(id)); onVote(id, verdict) }}
             />
           ))}
         </View>

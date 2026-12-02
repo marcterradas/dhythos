@@ -1,4 +1,5 @@
-export const notifications = [
+import type { Notification } from 'shared/types'
+export const notifications: Notification[] = [
   { id: 1, type: 'like', user: 'Alice Johnson', avatar: 'https://i.pravatar.cc/150?u=alice', action: 'liked your workout', content: 'Upper Body Power', time: '5 min ago', read: false },
   { id: 2, type: 'comment', user: 'Coach Mike', avatar: 'https://i.pravatar.cc/150?u=mike', action: 'commented on your post', content: 'Great form on those squats! Keep it up.', time: '1 h ago', read: false },
   { id: 3, type: 'follow', user: 'Sarah Fit', avatar: 'https://i.pravatar.cc/150?u=sarah', action: 'started following you', content: null, time: '2 h ago', read: true },

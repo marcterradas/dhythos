@@ -1,16 +1,17 @@
-import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Avatar, EmptyState, IconButton, Row, Screen, Text } from '@/ui/components'
-import { notifications as INITIAL } from '@/api/mock/data/notifications'
+import { useLoad } from '@/ui/hooks/useLoad'
+import { api } from '@/api'
 import { colors, space } from '@/ui/theme'
 
 export default function NotificationsScreen() {
-  const [notifications, setNotifications] = useState(INITIAL)
+  const { data, reload } = useLoad(api.getNotifications)
+  const notifications = data ?? []
   const unreadCount = notifications.filter(n => !n.read).length
 
-  const markRead = id => setNotifications(list => list.map(n => (n.id === id ? { ...n, read: true } : n)))
-  const markAllRead = () => setNotifications(list => list.map(n => ({ ...n, read: true })))
+  const markRead = async id => { await api.markNotificationRead(id); reload() }
+  const markAllRead = async () => { await api.markAllNotificationsRead(); reload() }
 
   return (
     <Screen style={{ gap: space[5] }}>

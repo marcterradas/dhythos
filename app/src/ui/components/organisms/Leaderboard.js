@@ -7,8 +7,7 @@ import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
 import RankInfo from '@/ui/components/organisms/RankInfo'
 import UserLink from '@/ui/components/molecules/UserLink'
-import { TIERS, needsReview, tierFromDots } from 'shared/domain/ranking'
-import { POINTS_FORMULA, friendsBoard, globalBoard } from '@/api/mock/data/leaderboard'
+import { POINTS_FORMULA, TIERS, needsReview, tierFromDots } from 'shared/domain/ranking'
 import { colors, fs, radius, space } from '@/ui/theme'
 
 const MEDALS = ['🥇', '🥈', '🥉']
@@ -18,7 +17,8 @@ function Delta({ d }) {
   return <Text variant="dim" color={color} style={styles.nums}>{d > 0 ? `▲${d}` : d < 0 ? `▼${-d}` : '–'}</Text>
 }
 
-export default function Leaderboard() {
+// `friendsBoard` = rows, `globalBoard` = { totalAthletes, top, me } (api.getFriendsBoard / getGlobalBoard).
+export default function Leaderboard({ friendsBoard, globalBoard }) {
   const [tab, setTab] = useState('friends')
   const [infoOpen, setInfoOpen] = useState(false)
 

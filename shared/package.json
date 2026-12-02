@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./types": "./src/types.ts",
+    "./api": "./src/api.ts",
     "./domain/*": "./src/domain/*.js"
   }
 }
