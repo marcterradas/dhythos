@@ -6,7 +6,7 @@ Prototype of a social network built around a fitness journal: users log workouts
 - Owner is a Vue developer learning React — prefer plain, readable React (function components + hooks), explain React-specific idioms when non-obvious.
 - **Frontend prototype done on mock data.** All views of the old Vue 3 web prototype (git `7120d70`) ported to React Native (Expo), running on web + iOS (+ Android untested). Old source: `git show 7120d70:app/src/views/<View>.vue`.
 - **Architecture:** hexagonal (see below). Journal fully migrated (screen → `api` + `domain`). Mock API adapter covers every resource. Other 15 screens/components still import fixtures directly → migrate when wiring the real API.
-- **Deploy:** Vercel project `fitness-journal-app`, Root Directory `app`, Node 22. `app/vercel.json` builds with `npm run build:web` (`expo export --platform web` → `dist`, SPA rewrite). Pending: commit/push `vercel.json` + set Framework Preset Vite → Other (old preset ran `vite build` → failed). Verify the install resolves the `shared` workspace symlink with Root Directory `app` (if not, install from repo root).
+- **Deploy:** Vercel project `fitness-journal-app`, Root Directory `app`, Node 22. `app/vercel.json` builds with `npm run build:web` (`expo export --platform web` → `dist`, SPA rewrite). `vercel.json` committed + pushed. Check in Vercel dashboard: Framework Preset must be Other (old Vite preset ran `vite build` → failed). Verify the install resolves the `shared` workspace symlink with Root Directory `app` (if not, install from repo root).
 - No backend yet; root `api/` workspace is empty. No tests yet.
 
 ## Next task: real API
@@ -17,8 +17,8 @@ Prototype of a social network built around a fitness journal: users log workouts
 5. Decide fate of root `api/` workspace (likely removed if Supabase covers it; server logic → Postgres functions / Edge Functions). Ranking/achievements stay in `domain/` (shared with any server code).
 
 ## Stack
-- npm workspaces: `app` (frontend), `web` (landing page: Next.js 16, plain JS, App Router, still the default create-next-app template; run `npm run web`), `api` (backend placeholder, empty — may be dropped, see Next task), `packages/shared` (`shared`: shared TS types + domain, see below).
-- **TypeScript**, adopted incrementally: new code in `.ts/.tsx`, existing `.js` converted when touched (`allowJs`). `npm run typecheck` from root. Shared data shapes live in `packages/shared/src/types.ts` (`import type { User } from 'shared/types'`).
+- npm workspaces: `app` (frontend), `web` (landing page: Next.js 16, plain JS, App Router, still the default create-next-app template; run `npm run web`), `api` (backend placeholder, empty — may be dropped, see Next task), `shared/` (`shared`: shared TS types + domain, see below).
+- **TypeScript**, adopted incrementally: new code in `.ts/.tsx`, existing `.js` converted when touched (`allowJs`). `npm run typecheck` from root. Shared data shapes live in `shared/src/types.ts` (`import type { User } from 'shared/types'`).
 - `app`: Expo SDK 58 + React Native 0.88 + React 19, JS migrating to TypeScript. One codebase for iOS, Android and web (`react-native-web`).
 - **Minimal dependencies.** Justify every new one. Always add with `npx expo install <pkg>` (SDK-compatible versions).
 - Styling: `StyleSheet` from react-native. No UI kit, no CSS-in-JS lib.
@@ -27,10 +27,10 @@ Prototype of a social network built around a fitness journal: users log workouts
 - Expo APIs change every SDK — read `app/AGENTS.md` and versioned docs before using any Expo API.
 
 ## Architecture: hexagonal (ports & adapters)
-The core lives in `packages/shared` and is shared by every side; adapters live in each workspace.
+The core lives in `shared/` and is shared by every side; adapters live in each workspace.
 
 ```
-packages/shared/src/   core: types.ts (data shapes) + domain/ (business rules)
+shared/src/            core: types.ts (data shapes) + domain/ (business rules)
 app/src/api/           port + client adapters (mock now, supabase/http next)
 app/src/ui/            React
 api/ or Edge Functions server adapter, imports shared/domain
@@ -48,7 +48,7 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 - Caveat: Supabase Edge Functions run on Deno → importing `shared` there needs an import map or bundling step.
 
 **Folders**
-- `packages/shared/src/domain/` (was `app/src/domain`) — journal, ranking, achievements, reviews, body, dates, catalog, authRules, storyNav.
+- `shared/src/domain/` (was `app/src/domain`) — journal, ranking, achievements, reviews, body, dates, catalog, authRules, storyNav.
 - `api/` — the port. `api/index.ts` documents the contract (resources + methods) and picks the adapter: `export const api = mock`. All methods async, return plain JSON.
   - `api/mock/` — fake server adapter: `index.js` implements every resource on fixtures in `data/`; `server.js` adds latency + returns copies (screens can't mutate the "db"). `reviewsStore.js` = legacy sync store, delete when Home/Explore use `api.reviews`.
   - `api/http/` — next: same contract with `fetch()`. Switch in `api/index.ts` only.
@@ -66,11 +66,11 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 Exercise images in `app/assets/exercises/` (via `require`).
 
 ## Run
-- From root: `npm run app` (Expo app in browser) | `npm run ios` | `npm run android` | `npm run web` (Next landing page) | `npm run typecheck` (ios needs Xcode + simulator, android needs Android Studio + emulator, or scan the QR with Expo Go).
+- From root: `npm run webapp` (Expo app in browser) | `npm run ios` | `npm run android` | `npm run web` (Next landing page) | `npm run typecheck` (ios needs Xcode + simulator, android needs Android Studio + emulator, or scan the QR with Expo Go).
 - Sanity check: `cd app && npx expo-doctor`.
 
 ## Conventions
-- No relative imports: `@/` = `app/src`, `@assets/` = `app/assets`, `shared/` = packages/shared. Package name `shared` is a placeholder; renaming = find/replace `'shared/`.
+- No relative imports: `@/` = `app/src`, `@assets/` = `app/assets`, `shared/` = `shared/` (root). Package name `shared` is a placeholder; renaming = find/replace `'shared/`.
 - Versions: keep the range `npx expo install` writes (`~` = patch only; Expo packages are tied to the SDK, TS minors can add errors). Workspace deps use `"*"`.
 - Laziest working solution; mark simplifications with `ponytail:` comments.
 - Tests planned (not yet): unit tests on `domain/` (pure) and `api/mock` contract; no UI tests needed for logic.
