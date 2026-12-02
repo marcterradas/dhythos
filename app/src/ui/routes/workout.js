@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
-import { Button, Card, ExerciseCard, IconButton, Row, Screen, SportIcon, Text } from '@/ui/components'
+import { Button, Chip, EmptyState, ExerciseCard, ExerciseTable, IconButton, Row, Screen, SportIcon, StatRow, Text } from '@/ui/components'
 import { useTimer } from '@/ui/hooks/useTimer'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
@@ -41,7 +41,7 @@ export default function WorkoutScreen() {
   const insets = useSafeAreaInsets()
   const { data: weeklyTemplates } = useLoad(api.getWeekPlan) // null until loaded
   const [sport, setSport] = useState('strength')
-  const [mode, setMode] = useState('plan') // 'plan' = whole workout, 'focus' = one exercise at a time
+  const [mode, setMode] = useState('plan') // 'plan' = whole workout, 'focus' = one exercise at a time, 'review' = finish
   const [exercises, setExercises] = useState(INITIAL)
   const [current, setCurrent] = useState(0)
   const [toast, setToast] = useState('')
@@ -178,10 +178,15 @@ export default function WorkoutScreen() {
     Share.share({ title: 'Workout', message: lines.join('\n') || 'No sets logged yet' }).catch(() => showToast('Link copied · share anywhere'))
   }
 
+  function openReview() {
+    dismissRest()
+    setMode('review')
+  }
+
   function finish() {
     dismissRest()
     setStartedAt(null)
-    showToast('Workout saved 💪')
+    showToast('Workout saved')
     setTimeout(() => router.push('/journal'), 800)
   }
 
@@ -199,170 +204,193 @@ export default function WorkoutScreen() {
 
   const today = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())
   const floatBottom = insets.bottom + space[3]
+  const volumeLabel = `${Math.round(totalVolume).toLocaleString('en')} kg`
+
+  // Finish review: one row per exercise with completed sets (top set = heaviest).
+  const doneRows = exercises
+    .map(ex => {
+      const done = ex.sets.filter(x => x.completed)
+      if (!done.length) return null
+      const top = done.reduce((b, x) => (Number(x.weight) > Number(b.weight) ? x : b), done[0])
+      return { name: ex.name, sets: done.length, reps: top.reps, weightKg: Number(top.weight) || 0 }
+    })
+    .filter(Boolean)
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen style={{ gap: space[4], paddingBottom: restOpen ? 160 : space[10] }}>
-        {mode === 'plan' ? (
+        {mode === 'plan' && (
           <>
-            <Row>
-              <IconButton icon="back" label="Back" variant="filled" size={40} onPress={() => router.back()} />
+            <Row gap={2}>
+              <IconButton icon="back" label="Back" onPress={() => router.back()} />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text variant="overline" weight="medium">{today}</Text>
-                <Text variant="h1">Today's workout</Text>
+                <Text variant="h2">Workout</Text>
+                <Text variant="dim">{today}</Text>
               </View>
-              <Pressable style={st.iconBtn} onPress={() => setPickerOpen(true)} accessibilityRole="button" accessibilityLabel="Templates">
-                <Text>🗓</Text>
-              </Pressable>
-              <Pressable style={st.iconBtn} onPress={share} accessibilityRole="button" accessibilityLabel="Share workout">
-                <Text>↗</Text>
-              </Pressable>
+              <IconButton icon="calendar-outline" label="Load from weekly plan" onPress={() => setPickerOpen(true)} />
+              <IconButton icon="share-outline" label="Share workout" onPress={share} />
             </Row>
 
-            <Card padding="md" style={st.summary}>
-              <SportIcon sport={sport} size="md" />
-              <SumItem label="Sets">{completedCount}<Text variant="h2" color={colors.textDim}> / </Text>{totalSets}</SumItem>
-              <SumItem label="Exercises">{exercises.length}</SumItem>
-              <SumItem label={sessionRunning ? 'Elapsed' : 'kg volume'}>{sessionRunning ? elapsed : totalVolume.toLocaleString()}</SumItem>
+            <View style={{ gap: space[3] }}>
+              <Row justify="space-between">
+                <StatRow stats={[
+                  ['Sets', `${completedCount}/${totalSets}`],
+                  ['Exercises', exercises.length],
+                  sessionRunning ? ['Time', elapsed] : ['Volume', volumeLabel],
+                ]} />
+                <SportIcon sport={sport} size="sm" />
+              </Row>
               <ProgressBar pct={progressPct} />
-            </Card>
+            </View>
 
             {exercises.length > 0 && (
-              <Button size="lg" style={st.primary} onPress={startSession}>
-                {sessionRunning ? `Back to session · ${elapsed}` : 'Start workout →'}
-              </Button>
+              <Button size="lg" onPress={startSession}>{sessionRunning ? `Resume · ${elapsed}` : 'Start workout'}</Button>
             )}
 
-            {exercises.map((ex, ei) => <ExerciseCard key={ex.id} {...cardProps(ex, ei, false)} />)}
+            <View>
+              {exercises.map((ex, ei) => <ExerciseCard key={ex.id} {...cardProps(ex, ei, false)} />)}
+              {!exercises.length && <EmptyState icon="🏋️" title="No exercises" description="Add one, or load a day from your weekly plan." />}
+            </View>
 
-            <Pressable style={st.addExercise} onPress={addExercise} accessibilityRole="button">
-              <Text weight="semibold" color={colors.textMuted}>+ Add exercise</Text>
-            </Pressable>
-
-            {sessionRunning && (
-              <Button size="lg" style={[st.primary, { marginTop: space[3] }]} onPress={finish}>Finish workout</Button>
-            )}
+            <Button variant="secondary" onPress={addExercise}>+ Add exercise</Button>
+            {sessionRunning && <Button size="lg" onPress={openReview}>Finish workout</Button>}
           </>
-        ) : (
+        )}
+
+        {mode === 'focus' && (
           <>
-            <Row gap={3} style={st.focusBar}>
-              <IconButton icon="menu" label="Back to full workout" variant="filled" size={40} onPress={() => setMode('plan')} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text variant="h1" style={st.tabular}>{elapsed}</Text>
-                <Text variant="overline" weight="regular">Elapsed</Text>
-              </View>
-              <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                <Text variant="dim" color={colors.textMuted} style={st.tabular}>{completedCount}/{totalSets} sets</Text>
-                <Text variant="dim" color={colors.textMuted} style={st.tabular}>{totalVolume.toLocaleString()} kg</Text>
-              </View>
+            <View style={{ gap: space[3] }}>
+              <Row gap={2}>
+                <IconButton icon="list" label="All exercises" onPress={() => setMode('plan')} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text variant="dim">Elapsed</Text>
+                  <Text weight="bold" style={st.clock}>{elapsed}</Text>
+                </View>
+                <StatRow stats={[['Sets', `${completedCount}/${totalSets}`], ['Volume', volumeLabel]]} />
+              </Row>
               <ProgressBar pct={progressPct} />
-            </Row>
+            </View>
 
             <Row justify="space-between">
-              <Button size="sm" variant="secondary" disabled={current === 0} onPress={() => go(-1)}>← Prev</Button>
-              <Text variant="overline" weight="medium">Exercise {current + 1} of {exercises.length}</Text>
-              <Button size="sm" variant="secondary" disabled={current >= exercises.length - 1} onPress={() => go(1)}>Next →</Button>
+              <IconButton icon="chevron-back" label="Previous exercise" onPress={() => go(-1)} style={current === 0 && { opacity: 0.3 }} />
+              <View style={{ alignItems: 'center', gap: space[2] }}>
+                <Text variant="overline">Exercise {current + 1} of {exercises.length}</Text>
+                <Row gap={2}>
+                  {exercises.map((ex, ei) => (
+                    <Pressable key={ex.id} accessibilityLabel={ex.name} hitSlop={8} onPress={() => { setCurrent(ei); dismissRest() }}
+                      style={[st.dot, exerciseDone(ex) && st.dotDone, ei === current && st.dotActive]} />
+                  ))}
+                </Row>
+              </View>
+              <IconButton icon="chevron-forward" label="Next exercise" onPress={() => go(1)} style={current >= exercises.length - 1 && { opacity: 0.3 }} />
             </Row>
 
             {!!currentExercise && <ExerciseCard key={currentExercise.id} {...cardProps(currentExercise, current, true)} />}
 
-            <Row gap={3} justify="center" style={{ paddingVertical: space[1] }}>
-              {exercises.map((ex, ei) => (
-                <Pressable
-                  key={ex.id}
-                  accessibilityLabel={ex.name}
-                  hitSlop={8}
-                  onPress={() => { setCurrent(ei); dismissRest() }}
-                  style={[st.dot, exerciseDone(ex) && st.dotDone, ei === current && st.dotActive]}
-                />
-              ))}
-            </Row>
-
             {!!currentExercise && exerciseDone(currentExercise) && current < exercises.length - 1 && (
-              <Pressable style={st.nextCta} onPress={() => go(1)} accessibilityRole="button">
-                <Text variant="link">Next: {exercises[current + 1].name} →</Text>
-              </Pressable>
+              <Button variant="secondary" onPress={() => go(1)}>Next: {exercises[current + 1].name}</Button>
             )}
 
-            <Button size="lg" style={[st.primary, { marginTop: space[3] }]} onPress={finish}>Finish workout</Button>
+            <View style={st.restPick}>
+              <Text variant="overline">Rest</Text>
+              <Row gap={1}>
+                {REST_OPTIONS.map(o => (
+                  <Chip key={o} size="sm" active={restSeconds === o} onPress={() => setRestSeconds(o)}>{o >= 60 ? `${o / 60} min` : `${o}s`}</Chip>
+                ))}
+              </Row>
+            </View>
 
-            <Row justify="center">
-              <Text variant="overline" weight="medium">Rest</Text>
-              {REST_OPTIONS.map(o => (
-                <Pressable key={o} style={[st.restOpt, restSeconds === o && st.restOptOn]} onPress={() => setRestSeconds(o)} accessibilityRole="button" accessibilityState={{ selected: restSeconds === o }}>
-                  <Text variant="dim" weight="semibold" color={restSeconds === o ? colors.secondary : colors.textMuted}>{o >= 60 ? `${o / 60}m` : `${o}s`}</Text>
-                </Pressable>
-              ))}
+            <Button size="lg" onPress={openReview}>Finish workout</Button>
+          </>
+        )}
+
+        {mode === 'review' && (
+          <>
+            <Row gap={2}>
+              <IconButton icon="back" label="Back to workout" onPress={() => setMode('focus')} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text variant="h2">Finish workout</Text>
+                <Text variant="dim">{today}</Text>
+              </View>
             </Row>
+
+            <StatRow stats={[['Time', elapsed], ['Sets', `${completedCount}/${totalSets}`], totalVolume > 0 && ['Volume', volumeLabel]]} />
+            {doneRows.length
+              ? <ExerciseTable exercises={doneRows} kg />
+              : <EmptyState icon="⏳" title="No completed sets" description="Complete at least one set to save this workout." />}
+            {completedCount < totalSets && completedCount > 0 && (
+              <Text variant="dim">{totalSets - completedCount} planned sets not done: only completed sets are saved.</Text>
+            )}
+
+            {/* ponytail: saving is a toast + back to Journal until the API has saveWorkout(). Upgrade: satisfaction + private note (journal §6.7). */}
+            <Button size="lg" onPress={finish} disabled={!doneRows.length}>Save workout</Button>
+            <Button variant="ghost" onPress={() => setMode('focus')}>Back to workout</Button>
           </>
         )}
       </Screen>
 
       {/* Rest timer bar, floats over the list */}
       {restOpen && (
-        <View style={[st.rest, { bottom: floatBottom }]}>
-          <Text style={{ fontSize: 20 }}>⏱</Text>
+        <View style={[st.restWrap, { bottom: floatBottom }]} pointerEvents="box-none">
+        <View style={st.rest}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text variant="h2" color={colors.secondary} style={st.tabular}>{rest.formattedTime}</Text>
-            <Text variant="dim" color={colors.textMuted}>{rest.timeRemaining === 0 ? 'Rest over — go' : 'Rest'}</Text>
+            <Text variant="dim">{rest.timeRemaining === 0 ? 'Rest over — go' : 'Rest'}</Text>
+            <Text weight="bold" style={st.clock}>{rest.formattedTime}</Text>
           </View>
           <Row gap={1} wrap justify="flex-end">
-            <RestBtn label="−30s" onPress={() => addRest(-30)} />
-            <RestBtn label="+30s" onPress={() => addRest(30)} />
-            <RestBtn label={rest.isActive ? 'Pause' : 'Resume'} onPress={rest.toggle} />
-            <RestBtn label="Skip" skip onPress={dismissRest} />
+            <Button size="sm" variant="secondary" onPress={() => addRest(-15)}>−15s</Button>
+            <Button size="sm" variant="secondary" onPress={() => addRest(15)}>+15s</Button>
+            <Button size="sm" variant="secondary" onPress={rest.toggle}>{rest.isActive ? 'Pause' : 'Resume'}</Button>
+            <Button size="sm" onPress={dismissRest}>Skip</Button>
           </Row>
+        </View>
         </View>
       )}
 
       {/* ponytail: own toast instead of <Toast> — it must float above the rest bar (Toast has a fixed bottom). */}
       {!!toast && (
-        <View style={[st.toast, { bottom: floatBottom + (restOpen ? 90 : 0) }]} pointerEvents="none">
-          <Text variant="small" weight="semibold" color={colors.bg}>{toast}</Text>
+        <View style={[st.restWrap, { bottom: floatBottom + (restOpen ? 90 : 0) }]} pointerEvents="none">
+          <View style={st.toast}>
+            <Text variant="small" weight="semibold" color={colors.accentInk}>{toast}</Text>
+          </View>
         </View>
       )}
 
-      {/* Template picker drawer */}
+      {/* Weekly plan picker sheet */}
       <Modal visible={pickerOpen} transparent animationType="slide" onRequestClose={() => setPickerOpen(false)}>
         <View style={st.backdrop}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setPickerOpen(false)} accessibilityLabel="Close" />
           <View style={[st.sheet, { paddingBottom: insets.bottom + space[6] }]}>
             <View style={st.handle} />
-            <Row gap={3} justify="space-between" align="flex-start">
+            <Row justify="space-between">
               <View>
-                <Text variant="overline" weight="medium">Templates</Text>
-                <Text variant="h2" style={{ marginTop: 2 }}>Use a weekly plan</Text>
+                <Text variant="h3">Load from weekly plan</Text>
+                <Text variant="dim">Use adds the day's exercises · Replace clears the list first</Text>
               </View>
-              <IconButton icon="close" label="Close" variant="filled" size={32} onPress={() => setPickerOpen(false)} />
+              <IconButton icon="close" label="Close" onPress={() => setPickerOpen(false)} />
             </Row>
-            <Text variant="muted" style={st.hint}>Tap a day to append its exercises. "Replace" clears your current list first.</Text>
-            <ScrollView contentContainerStyle={{ gap: space[2] }}>
-              {WEEKDAYS.map(d => {
+            <ScrollView>
+              {WEEKDAYS.map((d, i) => {
                 const tpl = weeklyTemplates?.[d.id]
                 return (
-                  <Row key={d.id} gap={3} style={st.tpl}>
-                    <Text variant="overline" weight="bold" align="center" style={{ width: 40 }}>{d.label}</Text>
-                    {tpl ? <SportIcon sport={tpl.sport} size="sm" /> : <Text color={colors.textDim} align="center" style={{ width: 28 }}>—</Text>}
-                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                      <Text variant="small" weight="semibold">{tpl?.title || 'Rest day'}</Text>
+                  <Row key={d.id} gap={3} style={[st.tpl, i > 0 && st.tplSep]}>
+                    <Text variant="overline" style={{ width: 36 }}>{d.label}</Text>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text variant="small" weight="semibold" color={tpl ? colors.text : colors.textDim} numberOfLines={1}>{tpl?.title || 'Rest day'}</Text>
                       {!!tpl && <Text variant="dim">{tpl.exercises.length} exercises · {tpl.durationMin} min</Text>}
                     </View>
                     {!!tpl && (
-                      <View style={{ gap: space[1] }}>
-                        <Pressable style={st.tplBtn} onPress={() => loadTemplate(d.id, true)} accessibilityRole="button">
-                          <Text variant="dim" weight="semibold" color={colors.textMuted}>Replace</Text>
-                        </Pressable>
-                        <Pressable style={[st.tplBtn, st.tplBtnPrimary]} onPress={() => loadTemplate(d.id)} accessibilityRole="button">
-                          <Text variant="dim" weight="semibold" color={colors.accentInk}>Use</Text>
-                        </Pressable>
-                      </View>
+                      <Row gap={1}>
+                        <Button size="sm" variant="ghost" onPress={() => loadTemplate(d.id, true)}>Replace</Button>
+                        <Button size="sm" onPress={() => loadTemplate(d.id)}>Use</Button>
+                      </Row>
                     )}
                   </Row>
                 )
               })}
             </ScrollView>
-            <Pressable style={st.manage} onPress={() => { setPickerOpen(false); router.push('/templates') }} accessibilityRole="button">
-              <Text variant="muted">Edit weekly templates →</Text>
+            <Pressable style={{ alignSelf: 'center', padding: space[2] }} onPress={() => { setPickerOpen(false); router.push('/templates') }} accessibilityRole="link">
+              <Text variant="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }}>Edit weekly plan</Text>
             </Pressable>
           </View>
         </View>
@@ -371,63 +399,38 @@ export default function WorkoutScreen() {
   )
 }
 
-function SumItem({ label, children }) {
-  return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <Text variant="h2" style={st.tabular}>{children}</Text>
-      <Text variant="overline" weight="regular">{label}</Text>
-    </View>
-  )
-}
-
 function ProgressBar({ pct }) {
   return (
-    <View style={st.bar}>
+    <View style={st.bar} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: pct }}>
       <View style={[st.barFill, { width: `${pct}%` }]} />
     </View>
   )
 }
 
-function RestBtn({ label, onPress, skip }) {
-  return (
-    <Pressable style={[st.restBtn, skip && { borderColor: colors.borderStrong }]} onPress={onPress} accessibilityRole="button">
-      <Text variant="dim" weight="semibold" color={skip ? colors.textMuted : colors.secondary}>{label}</Text>
-    </Pressable>
-  )
-}
-
 const st = StyleSheet.create({
-  // ponytail: icon-only header buttons (old view hid the labels under 480px anyway)
-  iconBtn: { paddingVertical: space[2], paddingHorizontal: space[3], backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill },
-  tabular: { fontVariant: ['tabular-nums'] },
-
-  summary: { flexDirection: 'row', alignItems: 'center', gap: space[4], overflow: 'hidden' },
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: colors.surface2 },
+  clock: { fontSize: 28, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  bar: { height: 3, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
   barFill: { height: '100%', backgroundColor: colors.accent },
 
-  primary: { padding: space[4], borderRadius: radius.md },
-  addExercise: { backgroundColor: colors.bgElevated, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong, padding: space[4], borderRadius: radius.lg, alignItems: 'center' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.surface2 },
+  dotDone: { backgroundColor: colors.textMuted },
+  dotActive: { width: 18, backgroundColor: colors.accent },
+  restPick: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3], paddingVertical: space[2] },
 
-  focusBar: { backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, paddingVertical: space[3], paddingHorizontal: space[4], overflow: 'hidden' },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
-  dotDone: { backgroundColor: colors.accent, borderColor: colors.accent },
-  dotActive: { transform: [{ scale: 1.5 }], borderColor: colors.text },
-  nextCta: { paddingVertical: space[3], paddingHorizontal: space[4], backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accent, borderRadius: radius.md, alignItems: 'center' },
-
-  restOpt: { paddingVertical: 3, paddingHorizontal: space[3], borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill },
-  restOptOn: { backgroundColor: colors.secondarySoft, borderColor: colors.secondary },
-
-  rest: { position: 'absolute', left: space[4], right: space[4], maxWidth: 576, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[3], backgroundColor: '#1c2535', borderWidth: 1, borderColor: colors.secondary, borderRadius: radius.lg, paddingVertical: space[3], paddingHorizontal: space[4], shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 16, elevation: 8 },
-  restBtn: { paddingVertical: space[1], paddingHorizontal: space[3], borderWidth: 1, borderColor: colors.secondary, borderRadius: radius.pill },
-
-  toast: { position: 'absolute', alignSelf: 'center', backgroundColor: colors.text, paddingVertical: space[3], paddingHorizontal: space[5], borderRadius: radius.pill },
+  restWrap: { position: 'absolute', left: space[4], right: space[4], alignItems: 'center' },
+  rest: {
+    width: '100%', maxWidth: 576, flexDirection: 'row', flexWrap: 'wrap',
+    alignItems: 'center', gap: space[3], backgroundColor: colors.surface2, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong,
+    borderRadius: radius.lg, paddingVertical: space[3], paddingHorizontal: space[4],
+  },
+  toast: { backgroundColor: colors.accent, paddingVertical: space[3], paddingHorizontal: space[5], borderRadius: radius.md },
 
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 576, maxHeight: '88%', backgroundColor: colors.bgElevated, borderTopWidth: 1, borderColor: colors.border, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: space[4], paddingHorizontal: space[5], gap: space[3] },
-  handle: { width: 40, height: 4, backgroundColor: colors.borderStrong, borderRadius: radius.pill, alignSelf: 'center', marginBottom: space[2] },
-  hint: { backgroundColor: colors.surface, paddingVertical: space[2], paddingHorizontal: space[3], borderRadius: radius.md, overflow: 'hidden' },
-  tpl: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: space[3] },
-  tplBtn: { borderWidth: 1, borderColor: colors.border, paddingVertical: space[2], paddingHorizontal: space[3], borderRadius: radius.pill, alignItems: 'center' },
-  tplBtnPrimary: { backgroundColor: colors.accent, borderColor: colors.accent },
-  manage: { marginTop: space[2], padding: space[3], borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong, borderRadius: radius.md, alignItems: 'center' },
+  sheet: {
+    width: '100%', maxWidth: 576, maxHeight: '88%', backgroundColor: colors.bgElevated, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong,
+    borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingTop: space[3], paddingHorizontal: space[5], gap: space[3],
+  },
+  handle: { width: 36, height: 4, backgroundColor: colors.borderStrong, borderRadius: radius.pill, alignSelf: 'center' },
+  tpl: { paddingVertical: space[3], minHeight: 56 },
+  tplSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
 })

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
-import { Badge, Button, Card, Chip, Icon, IconButton, Row, Screen, SportIcon, Text } from '@/ui/components'
+import { Button, Chip, EmptyState, ExerciseTable, Icon, IconButton, Row, Screen, SectionTitle, SportIcon, StatRow, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { SPORT_TYPES, WEEKDAYS } from 'shared/domain/catalog'
-import { colors, fs, fw, radius, space } from '@/ui/theme'
+import { formatMinutes } from 'shared/domain/journal'
+import { colors, fs, radius, space } from '@/ui/theme'
 
 const dow = new Date().getDay()
 const todayKey = dow === 0 ? 'sun' : WEEKDAYS[dow - 1].id
@@ -57,140 +58,104 @@ export default function TemplatesScreen() {
   }
 
   return (
-    <Screen>
-      <Row gap={3}>
-        <IconButton icon="back" label="Back" variant="filled" size={40} onPress={() => router.back()} />
+    <Screen style={{ gap: space[4] }}>
+      <Row gap={2}>
+        <IconButton icon="back" label="Back" onPress={() => router.back()} />
         <View style={{ flex: 1 }}>
-          <Text variant="overline" style={st.eyebrow}>Weekly plan</Text>
-          <Text variant="h1">Templates</Text>
+          <Text variant="h2">Weekly plan</Text>
+          <Text variant="dim">{totalSessions} of 7 days planned</Text>
         </View>
         <Button size="sm" variant={editing ? 'primary' : 'secondary'} onPress={() => setEditing(!editing)}>
           {editing ? 'Done' : 'Edit'}
         </Button>
       </Row>
 
-      <Card padding="md">
-        <Row align="baseline">
-          <Text variant="h2">{totalSessions}<Text variant="h2" color={colors.textDim}> / </Text>7</Text>
-          <Text variant="overline" weight="regular">Days planned</Text>
-        </Row>
-        <Row gap={1} align="stretch">
-          {WEEKDAYS.map(d => {
-            const active = selectedDay === d.id
-            const has = !!schedule[d.id]
-            return (
-              <Pressable
-                key={d.id}
-                style={[st.day, todayKey === d.id && { borderColor: colors.secondary }, active && st.dayActive]}
-                onPress={() => selectDay(d.id)}
-              >
-                <Text variant="dim" weight="semibold" color={active ? colors.accentInk : has ? colors.text : colors.textMuted}>{d.label.toUpperCase()}</Text>
-                {has
-                  ? <SportIcon sport={schedule[d.id].sport} size="sm" />
-                  : <Text color={active ? colors.accentInk : colors.textDim}>—</Text>}
-              </Pressable>
-            )
-          })}
-        </Row>
-      </Card>
+      {/* Week strip, same language as the Journal: planned = grey + cream dot, today = ring, selected = cream */}
+      <View style={st.week}>
+        {WEEKDAYS.map(d => {
+          const active = selectedDay === d.id
+          const has = !!schedule[d.id]
+          return (
+            <Pressable key={d.id} style={st.dayCol} onPress={() => selectDay(d.id)} accessibilityRole="button"
+              accessibilityState={{ selected: active }} accessibilityLabel={`${d.long}: ${has ? schedule[d.id].title : 'rest'}`}>
+              <View style={[st.circle, has && st.planned, todayKey === d.id && st.today, active && st.active]}>
+                <Text variant="small" weight="semibold" color={active ? colors.accentInk : has ? colors.text : colors.textDim}>{d.label.slice(0, 2)}</Text>
+              </View>
+              <View style={[st.mark, has && { backgroundColor: colors.accent }]} />
+            </Pressable>
+          )
+        })}
+      </View>
 
-      {current ? (
-        <Card padding="lg" style={{ gap: space[4] }}>
-          <Row justify="space-between" align="flex-start">
-            <View style={{ flex: 1 }}>
-              <Text variant="overline" style={st.eyebrow}>{dayMeta.long}</Text>
-              <Text variant="h2">{current.title}</Text>
-            </View>
-            <SportIcon sport={current.sport} size="lg" />
-          </Row>
+      <View style={st.section}>
+        {current ? (
+          <>
+            <Row gap={3}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text variant="overline">{dayMeta.long}</Text>
+                <Text variant="h2">{current.title}</Text>
+              </View>
+              <SportIcon sport={current.sport} size="md" />
+            </Row>
+            <StatRow stats={[['Time', formatMinutes(current.durationMin)], ['Exercises', current.exercises.length]]} />
 
-          <Row wrap>
-            <Badge tone={current.sport} icon="⏱">{current.durationMin} min</Badge>
-            <Badge tone="neutral" icon="📋">{current.exercises.length} exercises</Badge>
-          </Row>
-
-          {editing && (
-            <View style={st.picker}>
-              <Text variant="overline" weight="regular">Sport</Text>
+            {editing && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[1] }}>
                 {SPORT_TYPES.map(s => (
-                  <Chip key={s.id} size="sm" active={current.sport === s.id} onPress={() => setSport(s.id)}>{s.emoji} {s.label}</Chip>
+                  <Chip key={s.id} size="sm" active={current.sport === s.id} onPress={() => setSport(s.id)}>{s.label}</Chip>
                 ))}
               </ScrollView>
-            </View>
-          )}
-
-          <View style={{ gap: space[2] }}>
-            {current.exercises.map((ex, i) => (
-              <View key={ex.id} style={st.exercise}>
-                <View style={st.num}><Text variant="dim" weight="bold" color={colors.textMuted}>{i + 1}</Text></View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text weight="medium">{ex.name}</Text>
-                  <Text variant="dim">{ex.sets} × {ex.reps}</Text>
-                </View>
-                {editing && (
-                  <IconButton label="Remove" size={28} style={st.remove} onPress={() => removeExercise(ex.id)}>
-                    <Icon name="close" size={16} color={colors.textDim} />
-                  </IconButton>
-                )}
-              </View>
-            ))}
-            {!current.exercises.length && (
-              <View style={[st.exercise, { justifyContent: 'center', padding: space[4] }]}>
-                <Text variant="muted" color={colors.textDim} style={{ fontStyle: 'italic' }}>No exercises yet</Text>
-              </View>
             )}
-          </View>
 
-          {editing && (
-            <Row>
-              <TextInput
-                style={st.addInput}
-                value={newName}
-                onChangeText={setNewName}
-                onSubmitEditing={addExercise}
-                placeholder="Add exercise (e.g. Pull ups)..."
-                placeholderTextColor={colors.textDim}
-                returnKeyType="done"
-              />
-              <Button size="sm" style={st.rect} onPress={addExercise}>Add</Button>
-            </Row>
-          )}
+            {editing ? (
+              <View style={st.table}>
+                {current.exercises.map(ex => (
+                  <Row key={ex.id} gap={2} style={{ minHeight: 40 }}>
+                    <Text variant="small" style={{ flex: 1 }} numberOfLines={1}>{ex.name}</Text>
+                    <Text variant="small" color={colors.textMuted}>{ex.sets} × {ex.reps}</Text>
+                    <IconButton label={`Remove ${ex.name}`} size={32} onPress={() => removeExercise(ex.id)}>
+                      <Icon name="close" size={16} color={colors.textDim} />
+                    </IconButton>
+                  </Row>
+                ))}
+                <Row gap={2}>
+                  <TextInput
+                    style={st.addInput}
+                    value={newName}
+                    onChangeText={setNewName}
+                    onSubmitEditing={addExercise}
+                    placeholder="Add exercise (e.g. Pull ups)"
+                    placeholderTextColor={colors.textDim}
+                    returnKeyType="done"
+                    accessibilityLabel="New exercise name"
+                  />
+                  <Button size="sm" onPress={addExercise}>Add</Button>
+                </Row>
+              </View>
+            ) : current.exercises.length
+              ? <ExerciseTable exercises={current.exercises} />
+              : <Text variant="dim">No exercises yet: tap Edit to add some.</Text>}
 
-          <Row>
-            <Button style={[st.rect, { flex: 1 }]} onPress={() => router.push('/workout')}>Start session →</Button>
-            {editing && (
-              <Pressable style={st.clear} onPress={clearDay} accessibilityRole="button">
-                <Text variant="muted">Mark as rest day</Text>
-              </Pressable>
-            )}
-          </Row>
-        </Card>
-      ) : (
-        <Card padding="lg" style={{ alignItems: 'center', gap: space[2] }}>
-          <Text style={{ fontSize: 40 }}>💤</Text>
-          <Text variant="h2">Rest day</Text>
-          <Text color={colors.textMuted} align="center">
-            No session planned for {dayMeta.long}. Recovery is part of training.
-          </Text>
-          <Button style={[st.rect, { marginTop: space[2] }]} onPress={planSession}>+ Plan a session</Button>
-        </Card>
-      )}
+            <Button onPress={() => router.push('/workout')}>Start session</Button>
+            {editing && <Button variant="ghost" onPress={clearDay}>Make it a rest day</Button>}
+          </>
+        ) : (
+          <EmptyState icon="💤" title="Rest day" description={`No session planned for ${dayMeta.long}. Recovery is part of training.`}>
+            <Button onPress={planSession}>Plan a session</Button>
+          </EmptyState>
+        )}
+      </View>
 
-      <Text variant="overline" color={colors.textMuted} style={{ marginTop: space[2] }}>Full week</Text>
-      <View style={st.all}>
-        {WEEKDAYS.map((d, i) => {
+      <View style={{ gap: 0 }}>
+        <SectionTitle>Full week</SectionTitle>
+        {WEEKDAYS.map(d => {
           const day = schedule[d.id]
           return (
-            <Pressable
-              key={d.id}
-              style={({ pressed }) => [st.allRow, i > 0 && st.allDivider, todayKey === d.id && { backgroundColor: colors.secondarySoft }, pressed && { backgroundColor: colors.surface2 }]}
-              onPress={() => selectDay(d.id)}
-            >
-              <Text variant="small" weight="semibold" style={{ width: 80 }}>{d.long}</Text>
-              {day ? <SportIcon sport={day.sport} size="sm" /> : <Text color={colors.textDim} align="center" style={{ width: 28 }}>—</Text>}
-              <Text variant="muted" style={{ flex: 1 }} numberOfLines={1}>{day ? day.title : 'Rest'}</Text>
-              <Text variant="dim">{day ? `${day.exercises.length} ex` : ''}</Text>
+            <Pressable key={d.id} onPress={() => selectDay(d.id)} accessibilityRole="button"
+              style={({ pressed }) => [st.allRow, pressed && { opacity: 0.7 }]}>
+              <Text variant="small" weight={selectedDay === d.id ? 'bold' : 'semibold'} style={{ width: 96 }}>{d.long}</Text>
+              <Text variant="small" color={day ? colors.text : colors.textDim} style={{ flex: 1 }} numberOfLines={1}>{day ? day.title : 'Rest'}</Text>
+              <Text variant="dim">{day ? `${day.exercises.length} ex · ${formatMinutes(day.durationMin)}` : ''}</Text>
             </Pressable>
           )
         })}
@@ -200,17 +165,15 @@ export default function TemplatesScreen() {
 }
 
 const st = StyleSheet.create({
-  eyebrow: { fontWeight: fw.medium, marginBottom: space[1] },
-  day: { flex: 1, minHeight: 72, alignItems: 'center', justifyContent: 'space-between', gap: space[1], paddingVertical: space[2], paddingHorizontal: 2, backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  dayActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  picker: { gap: space[2], paddingTop: space[2], borderTopWidth: 1, borderTopColor: colors.border },
-  exercise: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  num: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
-  remove: { borderWidth: 1, borderColor: colors.border },
-  addInput: { flex: 1, backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.border, color: colors.text, padding: space[3], borderRadius: radius.md, fontSize: fs.sm },
-  rect: { borderRadius: radius.md, paddingVertical: space[3], paddingHorizontal: space[5] },
-  clear: { paddingVertical: space[3], paddingHorizontal: space[4], borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, justifyContent: 'center' },
-  all: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, overflow: 'hidden' },
-  allRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], paddingHorizontal: space[4] },
-  allDivider: { borderTopWidth: 1, borderTopColor: colors.border },
+  week: { flexDirection: 'row', justifyContent: 'space-between' },
+  dayCol: { flex: 1, alignItems: 'center', gap: space[2], minHeight: 44 },
+  circle: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  planned: { backgroundColor: colors.surface2 },
+  today: { borderWidth: 1.5, borderColor: colors.accent },
+  active: { backgroundColor: colors.accent },
+  mark: { width: 4, height: 4, borderRadius: 2 },
+  section: { gap: space[3], paddingVertical: space[5], borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong },
+  table: { gap: space[1], paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  addInput: { flex: 1, height: 40, backgroundColor: colors.surface2, color: colors.text, paddingHorizontal: space[3], borderRadius: radius.sm, fontSize: fs.sm },
+  allRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 48, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 })
