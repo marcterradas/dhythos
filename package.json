@@ -9,7 +9,7 @@
     "packages/*"
   ],
   "scripts": {
-    "app": "npm run web --workspace=app",
+    "webapp": "npm run web --workspace=app",
     "ios": "npm run ios --workspace=app",
     "android": "npm run android --workspace=app",
     "web": "npm run dev --workspace=web",
