@@ -1,142 +1,97 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import Badge from '@/ui/components/atoms/Badge'
 import Button from '@/ui/components/atoms/Button'
-import Card from '@/ui/components/atoms/Card'
-import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
 import EmptyState from '@/ui/components/molecules/EmptyState'
+import ExerciseTable from '@/ui/components/molecules/ExerciseTable'
 import JournalEntry from '@/ui/components/molecules/JournalEntry'
-import SportIcon from '@/ui/components/atoms/SportIcon'
+import SectionTitle from '@/ui/components/molecules/SectionTitle'
+import StatRow from '@/ui/components/molecules/StatRow'
 import WorkoutCalendar from '@/ui/components/organisms/WorkoutCalendar'
-import { entryMeta } from 'shared/domain/journal'
-import { parseYmd } from 'shared/domain/dates'
-import { colors, radius, space, sportColor } from '@/ui/theme'
+import { formatMinutes } from 'shared/domain/journal'
+import { colors, space } from '@/ui/theme'
 
-const fmtShort = d => parseYmd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+const RECENT = 5
 
-// Log tab: today's plan, week strip / month calendar, recent sessions.
-// Props: data (journal.load() result), onNewEntry(date?)
+// Log tab, top to bottom: today's planned session (full, ready to start) → this week / month → sessions.
+// Sections are separated by hairlines like the Home timeline; no boxed cards. Props: data, onNewEntry(date?)
 export default function LogTab({ data, onNewEntry }) {
   const { todayWorkout: w, week, weekStats, entries } = data
   const [showMonth, setShowMonth] = useState(false)
   const [selected, setSelected] = useState(null)
   const [showAll, setShowAll] = useState(false)
-  const [openId, setOpenId] = useState(null)
-  const visible = showAll ? entries : entries.slice(0, 3)
+  const visible = showAll ? entries : entries.slice(0, RECENT)
 
   const pickDay = d => d.entry ? setSelected(selected?.id === d.entry.id ? null : d.entry) : onNewEntry(d.key)
 
   return (
     <>
-      <Card padding="lg">
-        <Row justify="space-between" align="flex-start">
-          <View style={{ flex: 1 }}>
-            <Text variant="overline" style={{ marginBottom: space[1] }}>Today's session</Text>
-            <Text variant="h2">{w.title}</Text>
-          </View>
-          <SportIcon sport={w.sport} size="lg" />
-        </Row>
-        <Row wrap>
-          <Badge tone={w.sport} icon="⏱">{w.durationMin} min</Badge>
-          <Badge tone="neutral" icon="📋">{w.exerciseCount} exercises</Badge>
-        </Row>
-        <View>
-          {w.exercises.slice(0, 4).map(ex => (
-            <View key={ex.name} style={st.listItem}>
-              <Text variant="small">{ex.name}</Text>
-              <Text variant="muted" color={colors.textDim}>{ex.sets} × {ex.reps}</Text>
-            </View>
-          ))}
-          {w.exercises.length > 4 && (
-            <Text variant="muted" color={colors.textDim} style={{ fontStyle: 'italic', paddingVertical: space[3] }}>+{w.exercises.length - 4} more</Text>
-          )}
-        </View>
-        <Button onPress={() => router.push('/workout')}>Start workout →</Button>
-      </Card>
+      <View style={st.section}>
+        <SectionTitle meta="Planned">Today</SectionTitle>
+        <Text variant="h2">{w.title}</Text>
+        <StatRow stats={[['Time', formatMinutes(w.durationMin)], ['Exercises', w.exerciseCount]]} />
+        <ExerciseTable exercises={w.exercises} />
+        <Button onPress={() => router.push('/workout')} style={{ alignSelf: 'stretch' }}>Start workout</Button>
+      </View>
 
-      <Card padding="lg">
-        <Row justify="space-between">
-          <View style={{ gap: 2, flexShrink: 1 }}>
-            <Text variant="label" weight="semibold">{showMonth ? 'This month' : 'This week'}</Text>
-            {!showMonth && <Text variant="dim">{weekStats.sessions} sessions · {weekStats.minutes} min</Text>}
-          </View>
-          <Pressable style={st.toggle} onPress={() => { setShowMonth(!showMonth); setSelected(null) }}>
-            <Text variant="dim" weight="medium" color={colors.textMuted}>{showMonth ? 'Week' : 'Month'}</Text>
-          </Pressable>
-        </Row>
+      <View style={st.section}>
+        <SectionTitle
+          meta={showMonth ? null : `${weekStats.sessions} session${weekStats.sessions === 1 ? '' : 's'} · ${formatMinutes(weekStats.minutes)}`}
+          action={showMonth ? 'Week' : 'Month'}
+          onAction={() => { setShowMonth(!showMonth); setSelected(null) }}
+        >
+          {showMonth ? 'This month' : 'This week'}
+        </SectionTitle>
 
-        {!showMonth && (
+        {showMonth ? <WorkoutCalendar entries={entries} /> : (
           <View style={st.week}>
             {week.map(d => {
               const active = !!selected && selected.id === d.entry?.id
               return (
-                <Pressable key={d.key} style={[st.weekDay, d.isFuture && { opacity: 0.45 }]} onPress={() => pickDay(d)}
-                  accessibilityLabel={d.entry ? d.entry.title : 'Log a session'}>
-                  <Text variant="dim" style={{ letterSpacing: 0.5 }}>{d.label.toUpperCase()}</Text>
-                  <View style={[st.circle, d.entry && st.circleDone, d.isToday && st.circleToday, active && st.circleActive]}>
-                    <Text variant="small" weight="semibold" color={active ? colors.accentInk : d.isToday ? colors.accent : undefined}>{d.day}</Text>
-                    {d.entry && <View style={[st.weekDot, { backgroundColor: sportColor(d.entry.sport) }]} />}
+                <Pressable key={d.key} style={st.day} onPress={() => pickDay(d)}
+                  accessibilityLabel={d.entry ? `${d.label}: ${d.entry.title}` : `${d.label}: log a session`}>
+                  <Text variant="dim">{d.label.slice(0, 1)}</Text>
+                  <View style={[st.circle, d.entry && st.done, d.isToday && st.today, active && st.active, d.isFuture && { opacity: 0.4 }]}>
+                    <Text variant="small" weight="semibold" color={active ? colors.accentInk : d.entry || d.isToday ? colors.text : colors.textDim}>{d.day}</Text>
                   </View>
+                  {/* done marker in cream: shape, not colour, carries the status */}
+                  <View style={[st.mark, d.entry && { backgroundColor: colors.accent }]} />
                 </Pressable>
               )
             })}
           </View>
         )}
-        {!showMonth && selected && <JournalEntry entry={selected} />}
-        {showMonth && <WorkoutCalendar entries={entries} />}
-      </Card>
+        {!showMonth && selected && <JournalEntry entry={selected} last />}
+      </View>
 
-      <Card padding="none" style={{ gap: 0 }}>
-        <View style={st.recentHead}>
-          <Text variant="label" weight="semibold">{showAll ? `All sessions (${entries.length})` : 'Recent sessions'}</Text>
-          {entries.length > 3 && (
-            <Pressable onPress={() => setShowAll(!showAll)}>
-              <Text variant="link">{showAll ? 'Show less' : 'See all →'}</Text>
-            </Pressable>
-          )}
-        </View>
-
+      <View style={[st.section, { borderBottomWidth: 0, paddingBottom: 0, gap: 0 }]}>
+        <SectionTitle meta={`${entries.length} logged`} action="+ Log session" onAction={() => onNewEntry()}>Sessions</SectionTitle>
         {!entries.length ? (
           <EmptyState icon="📓" title="No sessions yet" description="Log your first training session to start the journal.">
-            <Button onPress={() => onNewEntry()}>+ New entry</Button>
+            <Button onPress={() => onNewEntry()}>Log session</Button>
           </EmptyState>
-        ) : visible.map((e, i) => (
-          <View key={e.id} style={i > 0 && st.divider}>
-            <Pressable style={({ pressed }) => [st.recentItem, pressed && { backgroundColor: colors.surfaceHover }]}
-              onPress={() => setOpenId(openId === e.id ? null : e.id)}>
-              <SportIcon sport={e.sport} size="sm" />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="small" weight="medium">{e.title}</Text>
-                <Text variant="dim">{entryMeta(e)}</Text>
-              </View>
-              <Text variant="dim">{fmtShort(e.date)}</Text>
-              <Text variant="dim">{openId === e.id ? '▴' : '▾'}</Text>
-            </Pressable>
-            {openId === e.id && (
-              <View style={{ paddingHorizontal: space[3], paddingBottom: space[3] }}>
-                <JournalEntry entry={e} />
-              </View>
-            )}
-          </View>
-        ))}
-      </Card>
+        ) : visible.map((e, i) => <JournalEntry key={e.id} entry={e} last={i === visible.length - 1} />)}
+        {entries.length > RECENT && (
+          <Pressable onPress={() => setShowAll(!showAll)} accessibilityRole="button" style={st.more}>
+            <Text variant="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }}>
+              {showAll ? 'Show less' : `Show all ${entries.length} sessions`}
+            </Text>
+          </Pressable>
+        )}
+      </View>
     </>
   )
 }
 
 const st = StyleSheet.create({
-  listItem: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: colors.border },
-  toggle: { paddingVertical: space[1], paddingHorizontal: space[3], backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill },
-  week: { flexDirection: 'row', gap: space[1] },
-  weekDay: { flex: 1, alignItems: 'center', gap: space[2] },
-  circle: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  circleDone: { backgroundColor: colors.surfaceHover, borderColor: colors.borderStrong },
-  circleToday: { borderColor: colors.accent },
-  circleActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  weekDot: { position: 'absolute', bottom: 3, width: 6, height: 6, borderRadius: 3 },
-  recentHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space[4], borderBottomWidth: 1, borderBottomColor: colors.border },
-  divider: { borderTopWidth: 1, borderTopColor: colors.border },
-  recentItem: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], paddingHorizontal: space[4] },
+  section: { gap: space[3], paddingVertical: space[5], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+  week: { flexDirection: 'row', justifyContent: 'space-between' },
+  day: { flex: 1, alignItems: 'center', gap: space[2], minHeight: 44 },
+  circle: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  done: { backgroundColor: colors.surface2 },
+  today: { borderWidth: 1.5, borderColor: colors.accent },
+  active: { backgroundColor: colors.accent },
+  mark: { width: 4, height: 4, borderRadius: 2 },
+  more: { alignItems: 'center', paddingVertical: space[5], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderStrong },
 })

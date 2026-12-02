@@ -1,65 +1,40 @@
 import { StyleSheet, View } from 'react-native'
-import Badge from '@/ui/components/atoms/Badge'
-import Card from '@/ui/components/atoms/Card'
 import Row from '@/ui/components/atoms/Row'
 import SportIcon from '@/ui/components/atoms/SportIcon'
 import Text from '@/ui/components/atoms/Text'
-import { MOODS } from 'shared/domain/catalog'
+import StatRow from '@/ui/components/molecules/StatRow'
+import { MOODS, sportOf } from 'shared/domain/catalog'
+import { formatMinutes } from 'shared/domain/journal'
 import { parseYmd } from 'shared/domain/dates'
-import { colors, radius, space } from '@/ui/theme'
+import { colors, space } from '@/ui/theme'
 
-function rpeColor(rpe) {
-  if (rpe >= 8) return colors.danger
-  if (rpe >= 6) return colors.warning
-  if (rpe >= 4) return colors.accent
-  return colors.secondary
-}
+const fmtDate = ymd => new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(parseYmd(ymd))
 
-// One journal entry card. Props: entry, style.
-export default function JournalEntry({ entry, style }) {
-  const mood = MOODS.find(m => m.id === entry.mood)
-  // 'YYYY-MM-DD' alone parses as UTC; adding a time makes it local midnight.
-  const date = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-    .format(parseYmd(entry.date))
-
+// One logged session, same anatomy as a feed post: who/what → numbers (always visible) → private note.
+// Timeline item, not a card: the list draws the hairlines. Props: entry, last (no bottom hairline).
+export default function JournalEntry({ entry: e, last = false }) {
+  const mood = MOODS.find(m => m.id === e.mood)
   return (
-    <Card padding="md" style={style}>
-      <Row gap={3} align="flex-start">
-        <SportIcon sport={entry.sport} size="md" />
-        <View style={st.main}>
-          <Row gap={3} align="baseline" justify="space-between">
-            <Text variant="h3" weight="semibold" style={{ flex: 1 }}>{entry.title}</Text>
-            <Text variant="dim">{date}</Text>
-          </Row>
-          <Row wrap>
-            <Badge tone={entry.sport}>{entry.sport}</Badge>
-            {mood && <Badge tone="mood" icon={mood.emoji}>{mood.label}</Badge>}
-            {!!entry.durationMin && <Text variant="dim" color={colors.textMuted} style={st.chip}>⏱ {entry.durationMin} min</Text>}
-            {!!entry.distanceKm && <Text variant="dim" color={colors.textMuted} style={st.chip}>📍 {entry.distanceKm} km</Text>}
-            {!!entry.volumeKg && <Text variant="dim" color={colors.textMuted} style={st.chip}>🏋️ {entry.volumeKg.toLocaleString()} kg</Text>}
-          </Row>
+    <View style={[st.item, !last && st.sep]}>
+      <Row gap={3}>
+        <SportIcon sport={e.sport} size="sm" />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text weight="semibold" numberOfLines={1}>{e.title}</Text>
+          <Text variant="dim">{fmtDate(e.date)} · {sportOf(e.sport)?.label ?? e.sport}{mood ? ` · ${mood.label}` : ''}</Text>
         </View>
       </Row>
-
-      {!!entry.notes && <Text variant="muted" style={st.notes}>{entry.notes}</Text>}
-
-      {!!entry.rpe && (
-        <Row gap={3}>
-          <Text variant="dim">Effort (RPE)</Text>
-          <View style={st.bar}>
-            <View style={[st.fill, { width: `${entry.rpe * 10}%`, backgroundColor: rpeColor(entry.rpe) }]} />
-          </View>
-          <Text variant="dim" weight="semibold" color={colors.text}>{entry.rpe}/10</Text>
-        </Row>
-      )}
-    </Card>
+      <StatRow stats={[
+        e.durationMin && ['Time', formatMinutes(e.durationMin)],
+        e.distanceKm && ['Distance', `${e.distanceKm} km`],
+        e.volumeKg && ['Volume', `${e.volumeKg.toLocaleString('en')} kg`],
+        e.rpe && ['Effort', `${e.rpe}/10`],
+      ]} />
+      {!!e.notes && <Text variant="small" color={colors.textMuted} style={{ lineHeight: 21 }}>{e.notes}</Text>}
+    </View>
   )
 }
 
 const st = StyleSheet.create({
-  main: { flex: 1, minWidth: 0, gap: space[2] },
-  chip: { paddingVertical: 3, paddingHorizontal: 8, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
-  notes: { lineHeight: 21, borderLeftWidth: 2, borderLeftColor: colors.border, marginLeft: 20, paddingVertical: space[2], paddingLeft: space[3] },
-  bar: { flex: 1, height: 6, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.pill },
+  item: { gap: space[3], paddingVertical: space[4] },
+  sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
 })

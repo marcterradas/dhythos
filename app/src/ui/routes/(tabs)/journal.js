@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { View } from 'react-native'
-import { AppHeader, Button, LogTab, NewEntrySheet, ProgressTab, Row, SavedTab, Screen, Tabs, Text, Toast } from '@/ui/components'
+import { AppHeader, LogTab, NewEntrySheet, ProgressTab, SavedTab, Screen, Tabs, Toast } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useToast } from '@/ui/hooks/useToast'
 import { api } from '@/api'
 import { entryFromForm, journalOverview, validateEntryForm } from 'shared/domain/journal'
-import { rankOfUser } from 'shared/domain/ranking'
-import { space } from '@/ui/theme'
 
 // What the Journal needs: API calls + domain derivations. Module-level = stable for useLoad.
 async function loadJournal() {
@@ -15,18 +13,18 @@ async function loadJournal() {
   ])
   return {
     ...journalOverview(entries, new Date()),
-    saved, todayWorkout, goals: me.goals, rank: rankOfUser(me), exerciseProgress: progress,
+    saved, todayWorkout, goals: me.goals, exerciseProgress: progress,
   }
 }
 
-// Thin screen: UI-only state (tab, sheet) + wiring user actions to the API.
+// Main screen of the app. Thin: UI-only state (tab, sheet) + wiring user actions to the API.
 export default function JournalScreen() {
   const { data, reload } = useLoad(loadJournal)
   const [tab, setTab] = useState('log')
   const [sheetDate, setSheetDate] = useState(null) // null = closed
   const [toast, showToast] = useToast()
 
-  if (!data) return <Screen><AppHeader /></Screen>
+  if (!data) return <Screen><AppHeader title="Journal" /></Screen>
 
   const openSheet = (date = data.todayKey) => setSheetDate(date)
 
@@ -48,19 +46,12 @@ export default function JournalScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen>
-        <AppHeader />
-        <Row gap={4} align="flex-end" justify="space-between" wrap>
-          <View style={{ flexShrink: 1 }}>
-            <Text variant="h1">Training journal</Text>
-            <Text variant="muted" style={{ marginTop: space[1] }}>Your story, one session at a time.</Text>
-          </View>
-          <Button onPress={() => openSheet()}>+ New entry</Button>
-        </Row>
+        <AppHeader title="Journal" />
 
         <Tabs
           value={tab}
           onChange={setTab}
-          tabs={[{ id: 'log', label: 'Log' }, { id: 'progress', label: 'Progress' }, { id: 'saved', label: `Saved · ${data.saved.length}` }]}
+          tabs={[{ id: 'log', label: 'Log' }, { id: 'progress', label: 'Progress' }, { id: 'saved', label: `Saved ${data.saved.length}` }]}
         />
 
         {tab === 'log' && <LogTab data={data} onNewEntry={openSheet} />}

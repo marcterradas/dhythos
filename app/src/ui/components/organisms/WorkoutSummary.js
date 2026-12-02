@@ -2,7 +2,9 @@ import { StyleSheet, View } from 'react-native'
 import { externalVolumeKg, formatMinutes, workoutKind } from 'shared/domain/journal'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
-import { colors, fs, radius, space } from '@/ui/theme'
+import ExerciseTable from '@/ui/components/molecules/ExerciseTable'
+import StatRow from '@/ui/components/molecules/StatRow'
+import { colors, radius, space } from '@/ui/theme'
 
 // The workout is the post: always fully visible, never collapsed. Media comes after, smaller.
 // Two types — strength: stats + every exercise; cardio: stats + every split.
@@ -30,44 +32,14 @@ export default function WorkoutSummary({ post }) {
         volume > 0 && ['Volume', `${Math.round(volume).toLocaleString('en')} kg`],
         prs > 0 && ['PRs', prs],
       ]
-  ).filter(Boolean)
+  )
 
   const fastest = splits.length ? Math.min(...splits.map(x => x.sec)) : null
 
   return (
     <View style={{ gap: space[3] }}>
-      {stats.length > 0 && (
-        <View style={st.stats}>
-          {stats.map(([l, v], i) => (
-            <View key={l} style={[st.stat, i > 0 && st.divider]}>
-              <Text variant="dim">{l}</Text>
-              <Text weight="semibold" style={{ fontSize: fs.lg }}>{v}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {!cardio && exercises.length > 0 && (
-        <View style={st.table}>
-          <Row gap={2}>
-            <Text variant="overline" style={st.name}>Exercise</Text>
-            <Text variant="overline" style={st.num}>Sets</Text>
-            <Text variant="overline" style={st.num}>Reps</Text>
-            <Text variant="overline" style={st.kg}>Kg</Text>
-          </Row>
-          {exercises.map(ex => (
-            <Row key={ex.name} gap={2}>
-              <Row gap={2} style={st.name}>
-                <Text variant="small" numberOfLines={1} style={{ flexShrink: 1 }}>{ex.name}</Text>
-                {ex.pr && <Text variant="dim" weight="bold" color={colors.accentInk} style={st.pr}>PR</Text>}
-              </Row>
-              <Text variant="small" style={st.num}>{ex.sets}</Text>
-              <Text variant="small" style={st.num}>{ex.reps}</Text>
-              <Text variant="small" style={st.kg} color={ex.weightKg ? colors.text : colors.textDim}>{ex.weightKg || 'BW'}</Text>
-            </Row>
-          ))}
-        </View>
-      )}
+      <StatRow stats={stats} />
+      {!cardio && <ExerciseTable exercises={exercises} kg />}
 
       {cardio && splits.length > 0 && (
         <View style={st.table}>
@@ -92,14 +64,7 @@ export default function WorkoutSummary({ post }) {
 }
 
 const st = StyleSheet.create({
-  stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[3] },
-  stat: { gap: 2, paddingRight: space[4] },
-  divider: { paddingLeft: space[4], borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.borderStrong },
   table: { gap: space[2], paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  name: { flex: 1, minWidth: 0 },
-  num: { width: 40, textAlign: 'right' },
-  kg: { width: 52, textAlign: 'right' },
-  pr: { fontSize: 10, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: 4, overflow: 'hidden' },
   track: { flex: 1, height: 6, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
   bar: { height: '100%', backgroundColor: colors.textDim, borderRadius: radius.pill },
 })

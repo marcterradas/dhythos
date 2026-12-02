@@ -5,22 +5,25 @@ import Text from '@/ui/components/atoms/Text'
 import Wordmark from '@/ui/components/atoms/Wordmark'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
-// [route, label, icon, onMobile]. Chat + Notifications live in the mobile top bar, not the bottom bar.
+// [route, label, icon, onMobile]. Journal is the main view: first in the sidebar, centre of the bottom bar.
+// Chat + Notifications live in the mobile top bar, not the bottom bar.
 const ITEMS = [
+  ['journal', 'Journal', 'book', true],
   ['index', 'Home', 'home', true],
   ['search', 'Explore', 'compass', true],
-  ['journal', 'Journal', 'book', true],
   ['rankeds', 'Rankeds', 'trophy', true],
   ['messages', 'Chat', 'chatbubble-ellipses', false],
   ['notifications', 'Notifications', 'notifications', false],
   ['profile', 'Profile', 'person', true],
 ]
 
+const MOBILE_ORDER = ['index', 'search', 'journal', 'rankeds', 'profile']
+
 // Custom tab bar for expo-router <Tabs tabBar>: left sidebar when `wide`, bottom bar otherwise.
 // Active item = filled icon + cream text; inactive = outline icon + dim.
 export default function NavBar({ state, navigateToTab, insets, wide }) {
   const active = state.routes[state.index]?.name
-  const items = ITEMS.filter(i => wide || i[3])
+  const items = wide ? ITEMS : MOBILE_ORDER.map(n => ITEMS.find(i => i[0] === n))
 
   const item = ([name, label, icon]) => {
     const route = state.routes.find(r => r.name === name)

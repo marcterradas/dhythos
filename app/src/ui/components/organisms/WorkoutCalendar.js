@@ -3,12 +3,12 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import IconButton from '@/ui/components/atoms/IconButton'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
-import { SPORT_TYPES, sportOf } from 'shared/domain/catalog'
-import { entryMeta, monthGrid } from 'shared/domain/journal'
-import { parseYmd } from 'shared/domain/dates'
-import { colors, fs, radius, space, sportColor } from '@/ui/theme'
+import JournalEntry from '@/ui/components/molecules/JournalEntry'
+import { formatMinutes, monthGrid } from 'shared/domain/journal'
+import { colors, radius, space } from '@/ui/theme'
 
-// Month grid of journal entries. Grid math lives in domain/journal monthGrid().
+// Month grid of journal entries (grid math: domain/journal monthGrid()). Monochrome like the rest of the app:
+// trained day = grey fill + cream dot(s), today = cream ring, selected = cream fill. Tap a day → its sessions below.
 // Props: entries, initialDate, weekStartsOn (1 = Monday).
 export default function WorkoutCalendar({ entries, initialDate = new Date(), weekStartsOn = 1 }) {
   const [cursor, setCursor] = useState(() => new Date(initialDate.getFullYear(), initialDate.getMonth(), 1))
@@ -21,24 +21,21 @@ export default function WorkoutCalendar({ entries, initialDate = new Date(), wee
     setSelected(null)
   }
 
-  const selectCell = c => setSelected(selected?.key === c.key ? null : c)
-
   return (
-    <View style={st.cal}>
-      <Row gap={3} justify="space-between">
-        <IconButton icon="chevron-back" label="Previous month" variant="filled" onPress={() => shift(-1)} />
-        <View style={{ alignItems: 'center', gap: space[1] }}>
-          <Text variant="h3">{monthLabel}</Text>
+    <View style={{ gap: space[3] }}>
+      <Row justify="space-between">
+        <IconButton icon="chevron-back" label="Previous month" onPress={() => shift(-1)} />
+        <View style={{ alignItems: 'center', gap: 2 }}>
+          <Text weight="semibold">{monthLabel}</Text>
           <Text variant="dim">
-            {summary.sessions} sessions · {summary.minutes} min
-            {summary.km > 0 && ` · ${summary.km.toFixed(1)} km`}
+            {summary.sessions} session{summary.sessions === 1 ? '' : 's'} · {formatMinutes(summary.minutes)}{summary.km > 0 && ` · ${summary.km.toFixed(1)} km`}
           </Text>
         </View>
-        <IconButton icon="chevron-forward" label="Next month" variant="filled" onPress={() => shift(1)} />
+        <IconButton icon="chevron-forward" label="Next month" onPress={() => shift(1)} />
       </Row>
 
       <View style={st.row}>
-        {weekdays.map(d => <Text key={d} variant="dim" align="center" style={st.weekday}>{d.toUpperCase()}</Text>)}
+        {weekdays.map(d => <Text key={d} variant="dim" align="center" style={{ flex: 1 }}>{d.slice(0, 1)}</Text>)}
       </View>
 
       <View style={{ gap: space[1] }}>
@@ -49,21 +46,15 @@ export default function WorkoutCalendar({ entries, initialDate = new Date(), wee
               const active = selected?.key === c.key
               const has = c.entries.length > 0
               return (
-                <Pressable key={c.key} style={st.cellWrap} onPress={() => selectCell(c)} disabled={!has}>
-                  <View style={[st.cell, has && st.cellHas, c.isToday && st.cellToday, c.isFuture && { opacity: 0.55 }, active && st.cellActive]}>
-                    <Text variant="dim" weight={c.isToday ? 'bold' : 'semibold'} color={active ? colors.accentInk : c.isToday ? colors.accent : colors.text}>
-                      {c.day}
-                    </Text>
-                    {has && (
-                      <View style={st.marks}>
-                        {c.entries.slice(0, 3).map((e, i) => (
-                          <View key={e.id || i} style={[st.dot, { backgroundColor: sportColor(e.sport) }]} />
-                        ))}
-                        {c.entries.length > 3 && (
-                          <Text variant="dim" weight="semibold" color={active ? colors.accentInk : undefined} style={{ fontSize: 10 }}>+{c.entries.length - 3}</Text>
-                        )}
-                      </View>
-                    )}
+                <Pressable key={c.key} style={st.cellWrap} onPress={() => setSelected(active ? null : c)} disabled={!has}
+                  accessibilityLabel={`${c.day}${has ? `, ${c.entries.length} sessions` : ''}`}>
+                  <View style={[st.cell, has && st.has, c.isToday && st.today, active && st.active, c.isFuture && { opacity: 0.4 }]}>
+                    <Text variant="small" weight="semibold" color={active ? colors.accentInk : has || c.isToday ? colors.text : colors.textDim}>{c.day}</Text>
+                    <View style={st.marks}>
+                      {c.entries.slice(0, 3).map((e, i) => (
+                        <View key={e.id || i} style={[st.dot, { backgroundColor: active ? colors.accentInk : colors.accent }]} />
+                      ))}
+                    </View>
                   </View>
                 </Pressable>
               )
@@ -72,57 +63,18 @@ export default function WorkoutCalendar({ entries, initialDate = new Date(), wee
         ))}
       </View>
 
-      {selected && (
-        <View style={st.detail}>
-          <Row gap={1} justify="space-between">
-            <Text variant="small" weight="semibold">
-              {new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(parseYmd(selected.key))}
-            </Text>
-            <IconButton icon="close" label="Close" size={28} onPress={() => setSelected(null)} />
-          </Row>
-          {selected.entries.map(e => {
-            const m = sportOf(e.sport)
-            return (
-              <View key={e.id} style={st.detailItem}>
-                <View style={[st.detailIcon, { backgroundColor: sportColor(e.sport) + '2e' }]}>
-                  <Text style={{ fontSize: fs.md }}>{m?.emoji || '·'}</Text>
-                </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text variant="small" weight="semibold" numberOfLines={1}>{e.title}</Text>
-                  <Text variant="dim">{entryMeta(e)}</Text>
-                </View>
-              </View>
-            )
-          })}
-        </View>
-      )}
-
-      <View style={st.legend}>
-        {SPORT_TYPES.map(s => (
-          <Row key={s.id} gap={1}>
-            <View style={[st.legendDot, { backgroundColor: sportColor(s.id) }]} />
-            <Text variant="dim" color={colors.textMuted}>{s.label}</Text>
-          </Row>
-        ))}
-      </View>
+      {selected?.entries.map((e, i) => <JournalEntry key={e.id} entry={e} last={i === selected.entries.length - 1} />)}
     </View>
   )
 }
 
 const st = StyleSheet.create({
-  cal: { gap: space[3] },
   row: { flexDirection: 'row', gap: space[1] },
-  weekday: { flex: 1, paddingVertical: space[1] },
-  cellWrap: { flex: 1, aspectRatio: 1 },
-  cell: { flex: 1, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: space[1], justifyContent: 'space-between', alignItems: 'flex-start' },
-  cellHas: { backgroundColor: colors.surface2 },
-  cellToday: { borderColor: colors.accent },
-  cellActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  marks: { flexDirection: 'row', alignItems: 'center', gap: 3, flexWrap: 'wrap' },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  detail: { backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: space[3], gap: space[2] },
-  detailItem: { flexDirection: 'row', gap: space[3], alignItems: 'center', padding: space[2], borderRadius: radius.sm, backgroundColor: colors.surface },
-  detailIcon: { width: 32, height: 32, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3], paddingTop: space[2], borderTopWidth: 1, borderTopColor: colors.border },
-  legendDot: { width: 8, height: 8, borderRadius: 4 },
+  cellWrap: { flex: 1, aspectRatio: 1, maxHeight: 64 },
+  cell: { flex: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  has: { backgroundColor: colors.surface2 },
+  today: { borderWidth: 1.5, borderColor: colors.accent },
+  active: { backgroundColor: colors.accent },
+  marks: { flexDirection: 'row', gap: 2, height: 4 },
+  dot: { width: 4, height: 4, borderRadius: 2 },
 })

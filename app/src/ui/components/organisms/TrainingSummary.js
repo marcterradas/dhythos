@@ -7,8 +7,8 @@ import Text from '@/ui/components/atoms/Text'
 
 const WEEKS = 12
 const DAY_LABELS = ['M', '', 'W', '', 'F', '', 'S']
-// 0 = rest, 1–4 = intensity buckets (old CSS color-mix of accent over surface-2)
-const LEVEL_BG = [colors.surface2, 'rgba(182,243,107,0.3)', 'rgba(182,243,107,0.5)', 'rgba(182,243,107,0.75)', colors.accent]
+// 0 = rest, 1–4 = intensity buckets: cream at rising opacity (monochrome palette)
+const LEVEL_BG = [colors.surface2, 'rgba(245,243,238,0.25)', 'rgba(245,243,238,0.45)', 'rgba(245,243,238,0.7)', colors.accent]
 
 // ponytail: computed every render from the journal entries the screen passes in
 function buildGrid(entries) {
