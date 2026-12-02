@@ -4,8 +4,8 @@ import { AppHeader, Button, LogTab, NewEntrySheet, ProgressTab, Row, SavedTab, S
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useToast } from '@/ui/hooks/useToast'
 import { api } from '@/api'
-import { entryFromForm, journalOverview, validateEntryForm } from '@/domain/journal'
-import { rankOfUser } from '@/domain/ranking'
+import { entryFromForm, journalOverview, validateEntryForm } from 'shared/domain/journal'
+import { rankOfUser } from 'shared/domain/ranking'
 import { space } from '@/ui/theme'
 
 // What the Journal needs: API calls + domain derivations. Module-level = stable for useLoad.

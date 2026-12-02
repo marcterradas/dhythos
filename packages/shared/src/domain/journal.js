@@ -1,6 +1,6 @@
 // Journal rules: pure functions over plain entry objects. No React, no IO, no '@/' alias
 // (relative imports only), so any test runner can import this file directly.
-import { addDays, isYmd, mondayOf, parseYmd, ymd } from './dates.js'
+import { addDays, isYmd, mondayOf, parseYmd, ymd } from 'shared/domain/dates'
 
 /**
  * @typedef {{ id: string, date: string, sport: string, title: string, durationMin?: number,

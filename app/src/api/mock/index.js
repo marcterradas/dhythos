@@ -1,18 +1,18 @@
-// Mock adapter: implements the contract in api/index.js on top of ./data fixtures.
+// Mock adapter: implements the contract in api/index.ts on top of ./data fixtures.
 // ponytail: state lives in module memory — survives navigation, resets on reload.
-import { newId, respond } from './server.js'
-import { currentUser, friends } from './data/user.js'
-import { exerciseProgress, journalEntries, todayWorkout } from './data/workouts.js'
-import { savedWorkouts } from './data/saved.js'
-import { weeklyTemplates } from './data/templates.js'
-import { challenges, feedPosts, motivationalQuotes, stories, userPosts } from './data/social.js'
-import { friendsBoard, globalBoard, reviewQueue } from './data/leaderboard.js'
-import { exercises as exerciseList, workoutPlans } from './data/exercises.js'
-import { notifications as notificationList } from './data/notifications.js'
-import { conversations as conversationList } from './data/conversations.js'
-import { personOf } from './data/directory.js'
-import { workoutsOf } from './data/publicWorkouts.js'
-import { myVote, vote as castVote, reviewedCount } from './reviewsStore.js'
+import { newId, respond } from '@/api/mock/server'
+import { currentUser, friends } from '@/api/mock/data/user'
+import { exerciseProgress, journalEntries, todayWorkout } from '@/api/mock/data/workouts'
+import { savedWorkouts } from '@/api/mock/data/saved'
+import { weeklyTemplates } from '@/api/mock/data/templates'
+import { challenges, feedPosts, motivationalQuotes, stories, userPosts } from '@/api/mock/data/social'
+import { friendsBoard, globalBoard, reviewQueue } from '@/api/mock/data/leaderboard'
+import { exercises as exerciseList, workoutPlans } from '@/api/mock/data/exercises'
+import { notifications as notificationList } from '@/api/mock/data/notifications'
+import { conversations as conversationList } from '@/api/mock/data/conversations'
+import { personOf } from '@/api/mock/data/directory'
+import { workoutsOf } from '@/api/mock/data/publicWorkouts'
+import { myVote, vote as castVote, reviewedCount } from '@/api/mock/reviewsStore'
 
 const nowTime = () => new Date().toTimeString().slice(0, 5)
 

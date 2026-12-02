@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Button, Icon, Input, Row, Screen, Text } from '@/ui/components'
-import { validateAuth } from '@/domain/authRules'
+import { validateAuth } from 'shared/domain/authRules'
 import { colors, radius, space } from '@/ui/theme'
 
 const COPY = {

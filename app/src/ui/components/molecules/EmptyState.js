@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import { space } from '@/ui/theme'
-import Text from '../atoms/Text'
+import Text from '@/ui/components/atoms/Text'
 
 // Placeholder for empty lists. children = optional call to action.
 export default function EmptyState({ icon = '🌱', title = 'Nothing yet', description, children }) {

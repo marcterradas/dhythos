@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import IconButton from '../atoms/IconButton'
-import Row from '../atoms/Row'
-import Text from '../atoms/Text'
-import { SPORT_TYPES, sportOf } from '@/domain/catalog'
-import { entryMeta, monthGrid } from '@/domain/journal'
-import { parseYmd } from '@/domain/dates'
+import IconButton from '@/ui/components/atoms/IconButton'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
+import { SPORT_TYPES, sportOf } from 'shared/domain/catalog'
+import { entryMeta, monthGrid } from 'shared/domain/journal'
+import { parseYmd } from 'shared/domain/dates'
 import { colors, fs, radius, space, sportColor } from '@/ui/theme'
 
 // Month grid of journal entries. Grid math lives in domain/journal monthGrid().

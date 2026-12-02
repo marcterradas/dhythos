@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native'
 import { space } from '@/ui/theme'
-import Row from '../atoms/Row'
-import Text from '../atoms/Text'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
 
 // Heading with optional right-side action link.
 export default function SectionTitle({ children, action, onAction }) {

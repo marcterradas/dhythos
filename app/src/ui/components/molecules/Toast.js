@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import { colors, radius, space } from '@/ui/theme'
-import Text from '../atoms/Text'
+import Text from '@/ui/components/atoms/Text'
 
 // Floating message at the bottom; pair with useToast(). Pass children (e.g. a Link) instead of message to make it tappable.
 export default function Toast({ message, children }) {

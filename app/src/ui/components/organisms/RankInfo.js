@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native'
-import { PLACEMENT_SESSIONS, REVIEW_TIER, TIERS } from '@/domain/ranking'
+import { PLACEMENT_SESSIONS, REVIEW_TIER, TIERS } from 'shared/domain/ranking'
 import { colors, radius, space } from '@/ui/theme'
-import Row from '../atoms/Row'
-import Text from '../atoms/Text'
-import Dialog from '../molecules/Dialog'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
+import Dialog from '@/ui/components/molecules/Dialog'
 
 const reviewTier = TIERS.find(t => t.id === REVIEW_TIER)
 

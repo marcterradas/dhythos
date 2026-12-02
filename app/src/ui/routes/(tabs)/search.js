@@ -5,7 +5,7 @@ import {
   AppHeader, Avatar, Button, Card, Chip, EmptyState, ExerciseModal, IconButton, Leaderboard, ReviewQueue, Row, Screen, SportIcon, Text, UserLink,
 } from '@/ui/components'
 import { friends } from '@/api/mock/data/user'
-import { tierFromDots } from '@/domain/ranking'
+import { tierFromDots } from 'shared/domain/ranking'
 import { EXERCISE_MEDIA_CREDIT, exercises, workoutPlans } from '@/api/mock/data/exercises'
 import { challenges, feedPosts } from '@/api/mock/data/social'
 import { friendsBoard, globalBoard } from '@/api/mock/data/leaderboard'

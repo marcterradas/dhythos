@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native'
-import Badge from '../../atoms/Badge'
-import Card from '../../atoms/Card'
-import Row from '../../atoms/Row'
-import Text from '../../atoms/Text'
-import ExerciseProgress from '../ExerciseProgress'
-import { TIERS } from '@/domain/ranking'
+import Badge from '@/ui/components/atoms/Badge'
+import Card from '@/ui/components/atoms/Card'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
+import ExerciseProgress from '@/ui/components/organisms/ExerciseProgress'
+import { TIERS } from 'shared/domain/ranking'
 import { colors, radius, space } from '@/ui/theme'
 
 // Progress tab: last-30-days totals, exercise progress, goals, rank. Props: data

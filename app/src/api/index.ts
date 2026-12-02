@@ -17,6 +17,6 @@
 //   exercises     list() · plans()
 //   notifications list() · markRead(id) · markAllRead()
 //   messages      conversations() · send(conversationId, text)
-import * as mock from './mock/index.js'
+import * as mock from '@/api/mock/index'
 
 export const api = mock

@@ -1,4 +1,4 @@
-export { WEEKDAYS } from '../../../domain/catalog.js'
+export { WEEKDAYS } from 'shared/domain/catalog'
 
 export const weeklyTemplates = {
   mon: {

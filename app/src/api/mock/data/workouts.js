@@ -1,6 +1,6 @@
-import { ymd } from '../../../domain/dates.js'
+import { ymd } from 'shared/domain/dates'
 
-export { SPORT_TYPES, MOODS } from '../../../domain/catalog.js'
+export { SPORT_TYPES, MOODS } from 'shared/domain/catalog'
 
 export const todayWorkout = {
   id: 'w_today',

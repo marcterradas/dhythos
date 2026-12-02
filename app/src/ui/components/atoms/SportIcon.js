@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native'
-import { sportOf } from '@/domain/catalog'
+import { sportOf } from 'shared/domain/catalog'
 import { radius, sportColor } from '@/ui/theme'
 
 const SIZE = { sm: [28, 14], md: [40, 18], lg: [48, 22] }

@@ -1,6 +1,6 @@
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { colors, space } from '@/ui/theme'
-import Text from '../atoms/Text'
+import Text from '@/ui/components/atoms/Text'
 
 export default function StoriesRow({ stories, showAdd = false, onOpen }) {
   return (

@@ -1,6 +1,6 @@
 import { Pressable } from 'react-native'
 import { colors } from '@/ui/theme'
-import Icon from './Icon'
+import Icon from '@/ui/components/atoms/Icon'
 
 // Round tap target around an icon (back, close, header actions). `label` is required for a11y.
 // variant: plain | filled

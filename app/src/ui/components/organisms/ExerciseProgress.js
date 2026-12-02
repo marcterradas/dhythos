@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import Chip from '../atoms/Chip'
-import Row from '../atoms/Row'
-import Text from '../atoms/Text'
-import { trend } from '@/domain/journal'
-import { parseYmd } from '@/domain/dates'
+import Chip from '@/ui/components/atoms/Chip'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
+import { trend } from 'shared/domain/journal'
+import { parseYmd } from 'shared/domain/dates'
 import { colors, radius, space } from '@/ui/theme'
 
 const fmtDate = (d) => parseYmd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })

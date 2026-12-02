@@ -1,10 +1,10 @@
 import { Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { colors, radius, space } from '@/ui/theme'
-import Icon from '../atoms/Icon'
-import IconButton from '../atoms/IconButton'
-import Row from '../atoms/Row'
-import Text from '../atoms/Text'
+import Icon from '@/ui/components/atoms/Icon'
+import IconButton from '@/ui/components/atoms/IconButton'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
 
 // Top bar: brand + notifications + settings (old NavBar.vue).
 // ponytail: navigates with expo-router directly; for Storybook mock expo-router (or add onPress props then).

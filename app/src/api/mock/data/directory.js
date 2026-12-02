@@ -1,8 +1,8 @@
 // Every place a person shows up holds a slice of them: the feed knows their avatar, the board
 // knows their workouts, the queue knows their bodyweight. Merge once, look up by id or handle.
-import { currentUser, friends } from './user.js'
-import { friendsBoard, globalBoard, reviewQueue } from './leaderboard.js'
-import { feedPosts } from './social.js'
+import { currentUser, friends } from '@/api/mock/data/user'
+import { friendsBoard, globalBoard, reviewQueue } from '@/api/mock/data/leaderboard'
+import { feedPosts } from '@/api/mock/data/social'
 
 const SLICES = [
   [currentUser, ...friends],

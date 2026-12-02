@@ -1,6 +1,6 @@
 // ponytail: mock athletes carry no routine of their own — each gets a stable slice of the
 // shared template pool so their profile has something real to copy. Real data replaces this.
-import { weeklyTemplates } from './templates.js'
+import { weeklyTemplates } from '@/api/mock/data/templates'
 
 const POOL = Object.values(weeklyTemplates).filter(Boolean)
 

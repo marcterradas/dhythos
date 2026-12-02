@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import Text from '../atoms/Text'
+import Text from '@/ui/components/atoms/Text'
 
 // Big number + caption. align: center | start
 export default function Stat({ value, label, icon, align = 'center' }) {

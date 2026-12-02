@@ -1,11 +1,11 @@
 import { StyleSheet, View } from 'react-native'
-import Badge from '../atoms/Badge'
-import Card from '../atoms/Card'
-import Row from '../atoms/Row'
-import SportIcon from '../atoms/SportIcon'
-import Text from '../atoms/Text'
-import { MOODS } from '@/domain/catalog'
-import { parseYmd } from '@/domain/dates'
+import Badge from '@/ui/components/atoms/Badge'
+import Card from '@/ui/components/atoms/Card'
+import Row from '@/ui/components/atoms/Row'
+import SportIcon from '@/ui/components/atoms/SportIcon'
+import Text from '@/ui/components/atoms/Text'
+import { MOODS } from 'shared/domain/catalog'
+import { parseYmd } from 'shared/domain/dates'
 import { colors, radius, space } from '@/ui/theme'
 
 function rpeColor(rpe) {

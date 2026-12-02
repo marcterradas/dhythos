@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
-import Icon from '../atoms/Icon'
-import IconButton from '../atoms/IconButton'
-import Row from '../atoms/Row'
-import Text from '../atoms/Text'
+import Icon from '@/ui/components/atoms/Icon'
+import IconButton from '@/ui/components/atoms/IconButton'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
 
 // One exercise with its set rows (old ExerciseCard.vue).
 // Vue mutated the prop in place (v-model on exercise.name / set.weight); React can't, so field

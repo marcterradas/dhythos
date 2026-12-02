@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native'
 import { colors, radius, space } from '@/ui/theme'
-import Text from '../atoms/Text'
+import Text from '@/ui/components/atoms/Text'
 
 // Segmented pill tabs. tabs: [{ id, label }], value = selected id.
 export default function Tabs({ tabs, value, onChange }) {

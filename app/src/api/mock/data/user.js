@@ -1,4 +1,4 @@
-import { ymd } from './workouts.js'
+import { ymd } from '@/api/mock/data/workouts'
 
 // ponytail: mock lifts stay inside the 90-day scoring window as time passes
 function setDay(n) {
@@ -48,7 +48,7 @@ export const currentUser = {
   ],
 };
 
-export { SEXES, bmi, bmiLabel, ageFrom } from '../../../domain/body.js' // ponytail: compat until screens import domain/body
+export { SEXES, bmi, bmiLabel, ageFrom } from 'shared/domain/body' // ponytail: compat until screens import domain/body
 
 // dots = precomputed rank score; server-side later
 export const friends = [

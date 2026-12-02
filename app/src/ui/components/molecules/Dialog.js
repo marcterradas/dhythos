@@ -1,8 +1,8 @@
 import { Modal, Pressable, ScrollView, View } from 'react-native'
 import { colors, radius, space } from '@/ui/theme'
-import IconButton from '../atoms/IconButton'
-import Row from '../atoms/Row'
-import Text from '../atoms/Text'
+import IconButton from '@/ui/components/atoms/IconButton'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
 
 // Centered modal with header + scrollable body.
 export default function Dialog({ open, onClose, title, sub, children }) {

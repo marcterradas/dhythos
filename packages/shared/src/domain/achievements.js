@@ -1,7 +1,7 @@
 // Achievements are derived, never stored: every one reads a number the app already tracks
 // and compares it to a ladder of goals. Add a rung, not a migration.
-import { e1rm, loadOf, TIERS } from './ranking.js'
-import { REVIEWER_BADGES } from './reviews.js'
+import { e1rm, loadOf, TIERS } from 'shared/domain/ranking'
+import { REVIEWER_BADGES } from 'shared/domain/reviews'
 
 const norm = s => String(s || '').toLowerCase().replace(/[_-]+/g, ' ')
 

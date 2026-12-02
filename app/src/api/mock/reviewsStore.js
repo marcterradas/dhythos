@@ -1,7 +1,7 @@
 // LEGACY: sync vote store still used by Home/Explore components. Replaced by api.reviews
 // (api/mock/reviews.js) once those screens are wired to the API. Delete then.
-import { reviewQueue, reviewerStats } from './data/leaderboard.js'
-import { REVIEWER_BADGES, tally, reviewerBadgeFor } from '../../domain/reviews.js'
+import { reviewQueue, reviewerStats } from '@/api/mock/data/leaderboard'
+import { REVIEWER_BADGES, tally, reviewerBadgeFor } from 'shared/domain/reviews'
 
 export { REVIEWER_BADGES }
 

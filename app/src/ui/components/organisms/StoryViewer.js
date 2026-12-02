@@ -1,11 +1,11 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Image, Modal, Pressable, Share, StyleSheet, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import Icon from '../atoms/Icon'
-import IconButton from '../atoms/IconButton'
-import Row from '../atoms/Row'
-import Text from '../atoms/Text'
-import { step } from '@/domain/storyNav'
+import Icon from '@/ui/components/atoms/Icon'
+import IconButton from '@/ui/components/atoms/IconButton'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
+import { step } from 'shared/domain/storyNav'
 import { colors, fs, radius, space } from '@/ui/theme'
 
 const DURATION = 5000

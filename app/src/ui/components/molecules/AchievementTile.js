@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 import { colors, radius, space } from '@/ui/theme'
-import Text from '../atoms/Text'
+import Text from '@/ui/components/atoms/Text'
 
 // `style` lets the parent size the tile inside its wrap grid.
 export default function AchievementTile({ a, style }) {

@@ -5,10 +5,10 @@ import {
   AchievementTile, AppHeader, Avatar, Button, Card, Chip, IconButton, Input, Post, Row, Screen, Stat, Tabs, Text, Toast, TrainingSummary,
 } from '@/ui/components'
 import { currentUser, SEXES, bmi, bmiLabel, ageFrom } from '@/api/mock/data/user'
-import { TIERS, rankFromSets } from '@/domain/ranking'
+import { TIERS, rankFromSets } from 'shared/domain/ranking'
 import { SPORT_TYPES, journalEntries } from '@/api/mock/data/workouts'
 import { userPosts } from '@/api/mock/data/social'
-import { achievementStats, achievementsFrom } from '@/domain/achievements'
+import { achievementStats, achievementsFrom } from 'shared/domain/achievements'
 import { reviewedCount } from '@/api/mock/reviewsStore'
 import { colors, fs, radius, space } from '@/ui/theme'
 
