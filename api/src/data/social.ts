@@ -25,9 +25,6 @@ export const feedPosts: Post[] = [
       { km: 9, pace: '4:48', sec: 288 },
       { km: 10, pace: '4:43', sec: 283 },
     ],
-    hr: { avg: 162, max: 181, zones: [
-      { z: 1, min: 3 }, { z: 2, min: 9 }, { z: 3, min: 17 }, { z: 4, min: 15 }, { z: 5, min: 5 },
-    ] },
     badge: { label: 'Personal record', icon: '🏆' },
     kudos: 24,
     comments: [
@@ -44,6 +41,13 @@ export const feedPosts: Post[] = [
     sport: 'yoga',
     title: '30 days mobility — done',
     text: 'Started barely touching my toes. Today: full pancake. Slow wins.',
+    stats: { durationMin: 35 },
+    exercises: [
+      { name: 'Pancake Stretch', sets: 3, reps: 5, pr: true },
+      { name: 'Cossack Squat', sets: 3, reps: 8, weightKg: 8 },
+      { name: 'Jefferson Curl', sets: 3, reps: 6, weightKg: 10 },
+      { name: '90/90 Hip Switch', sets: 3, reps: 10 },
+    ],
     media: [
       { type: 'image', url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800' },
     ],
@@ -63,10 +67,7 @@ export const feedPosts: Post[] = [
       { type: 'video', url: 'https://www.w3schools.com/html/mov_bbb.mp4', thumb: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800' },
       { type: 'image', url: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800' },
     ],
-    stats: { distanceKm: 60.4, durationMin: 142, calories: 1340, elevationM: 420, avgKmh: 25.5 },
-    hr: { avg: 128, max: 156, zones: [
-      { z: 1, min: 12 }, { z: 2, min: 58 }, { z: 3, min: 42 }, { z: 4, min: 24 }, { z: 5, min: 6 },
-    ] },
+    stats: { distanceKm: 60.4, durationMin: 142, elevationM: 420, avgKmh: 25.5 },
     kudos: 18,
     comments: [],
     kudoed: false,
@@ -78,7 +79,7 @@ export const feedPosts: Post[] = [
     sport: 'strength',
     title: 'Push day — bench back over 100kg',
     text: 'First heavy push session after deload week. Everything moved well, no grind.',
-    stats: { durationMin: 64, calories: 390 },
+    stats: { durationMin: 64 },
     exercises: [
       { name: 'Bench Press', sets: 5, reps: 3, weightKg: 102.5, pr: true },
       { name: 'Incline DB Press', sets: 4, reps: 10, weightKg: 36 },
@@ -108,7 +109,7 @@ export const userPosts: Post[] = [
     sport: 'strength',
     title: 'Pull day — new PR on weighted pull-ups',
     text: 'Hit +22.5kg × 5. Three months of patient progression. The plan works.',
-    stats: { durationMin: 58, calories: 420 },
+    stats: { durationMin: 58 },
     badge: { label: 'Personal record', icon: '🏆' },
     exercises: [
       { name: 'Weighted Pull-ups', sets: 4, reps: 5, weightKg: 22.5, pr: true },
@@ -138,9 +139,6 @@ export const userPosts: Post[] = [
       { km: 4, pace: '5:27', sec: 327 },
       { km: 5, pace: '5:25', sec: 325 },
     ],
-    hr: { avg: 139, max: 148, zones: [
-      { z: 1, min: 8 }, { z: 2, min: 14 }, { z: 3, min: 6 }, { z: 4, min: 0 }, { z: 5, min: 0 },
-    ] },
     kudos: 12,
     comments: [],
     kudoed: false,
@@ -156,6 +154,12 @@ export const userPosts: Post[] = [
       { type: 'image', url: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800' },
     ],
     stats: { durationMin: 65 },
+    exercises: [
+      { name: 'Back Squat', sets: 5, reps: 5, weightKg: 110 },
+      { name: 'Romanian Deadlift', sets: 4, reps: 8, weightKg: 90 },
+      { name: 'Bulgarian Split Squat', sets: 3, reps: 10, weightKg: 20 },
+      { name: 'Leg Curl', sets: 3, reps: 12, weightKg: 45 },
+    ],
     kudos: 19,
     comments: [
       { user: 'Liam Turner', avatar: 'https://i.pravatar.cc/150?u=liam', text: 'Smart to ease back in' },

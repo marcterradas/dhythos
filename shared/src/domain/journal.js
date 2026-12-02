@@ -87,6 +87,9 @@ export function trend(points) {
 export const needsDistance = sport => DISTANCE_SPORTS.includes(sport)
 export const needsVolume = sport => sport === 'strength'
 
+/** The two workout types a post can share: cardio (distance sports) or strength (everything else). */
+export const workoutKind = sport => (DISTANCE_SPORTS.includes(sport) ? 'cardio' : 'strength')
+
 /** External-load volume (brief §6.8): Σ sets × reps × kg over loaded exercises only; bodyweight adds nothing. */
 export const externalVolumeKg = exercises =>
   (exercises ?? []).reduce((sum, ex) => sum + (ex.weightKg > 0 ? ex.sets * ex.reps * ex.weightKg : 0), 0)

@@ -12,9 +12,9 @@ import UserLink from '@/ui/components/molecules/UserLink'
 import WorkoutSummary from '@/ui/components/organisms/WorkoutSummary'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
-// The only post format (Strava-style): who/when → title + text → activity summary → media → actions → comments.
+// The only post format (Strava-style): who/when → title + text → workout data (always visible) → media (secondary) → actions → comments.
 // `me` = current user ({ name, avatar }), used for the comments you add.
-// `detail` = post detail screen: summary expanded, all comments, title not a link.
+// `detail` = post detail screen: all comments, title not a link.
 export default function Post({ post, me, detail = false }) {
   const [kudos, setKudos] = useState(post.kudos ?? 0)
   const [liked, setLiked] = useState(!!post.kudoed)
@@ -51,8 +51,8 @@ export default function Post({ post, me, detail = false }) {
     setActiveMedia(i)
   }
 
-  // 4:3 landscape under the summary (Strava-like), capped on desktop.
-  const mediaH = Math.min(mediaW * 0.75, 480)
+  // Media is secondary to the workout data: short 16:9 strip, capped on desktop.
+  const mediaH = Math.min(mediaW * 0.5625, 300)
 
   // Action row: comment, repost, like, save, share. Outline icon = off, filled = on.
   const actions = [
@@ -94,7 +94,7 @@ export default function Post({ post, me, detail = false }) {
         </View>
       )}
 
-      <WorkoutSummary post={post} expanded={detail} />
+      <WorkoutSummary post={post} />
 
       {media.length > 0 && (
         <View style={st.media} onLayout={e => setMediaW(e.nativeEvent.layout.width)}>
