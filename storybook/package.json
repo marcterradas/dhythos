@@ -1,0 +1,16 @@
+{
+  "name": "storybook-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "^11.0.1",
+    "@storybook/react-native-web-vite": "^11.0.1",
+    "storybook": "^11.0.1",
+    "vite": "^8.4.1"
+  }
+}

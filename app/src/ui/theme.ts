@@ -1,0 +1,80 @@
+// Design tokens. Palette spec: docs/design/design-system.md §2.2.
+// Black + cream, neutral greys (no tint), monochrome accent.
+// ponytail: accent = cream; to add a brand colour later, change accent/accentSoft/accentInk only.
+// Tokens in three layers (same shape as the portfolio's tokens.css):
+// 1. primitives: raw palette, base size, ratio, spacer. 2. derived: modular type scale + spacing from the primitives.
+// 3. semantic: what components use (`colors.text`, `fs.md`, `space[4]`). Re-theme by changing layer 3 only.
+// Mobile first: 16px body, nothing under 13px, touch targets ≥ 44px.
+
+// 1. Primitives
+const palette = {
+  black: '#000000', ink: '#0a0a0a', gray900: '#121212', gray850: '#1a1a1a', gray800: '#242424',
+  gray750: '#222222', gray700: '#333333', gray400: '#7d7d7d', gray300: '#a3a3a3', cream: '#f5f3ee',
+  blue: '#83b7dd', green: '#6fcf97', amber: '#e4b66b', red: '#e87979', violet: '#c084fc', rose: '#fb7185',
+}
+const baseSize = 16
+const ratio = 1.125
+const spacer = 16
+
+// 2. Derived: step n of the modular scale = baseSize · ratio^n.
+const step = (n: number) => Math.round(baseSize * ratio ** n)
+
+// 3. Semantic
+export const colors = {
+  bg: palette.black,
+  bgElevated: palette.ink,
+  surface: palette.gray900,
+  surface2: palette.gray850,
+  surfaceHover: palette.gray800,
+  border: palette.gray750,
+  borderStrong: palette.gray700,
+
+  text: palette.cream,
+  textMuted: palette.gray300,
+  textDim: palette.gray400,
+
+  accent: palette.cream,
+  accentSoft: 'rgba(245, 243, 238, 0.10)',
+  accentInk: palette.black,
+  secondary: palette.blue,
+  secondarySoft: 'rgba(131, 183, 221, 0.14)',
+
+  success: palette.green,
+  warning: palette.amber,
+  danger: palette.red,
+  dangerSoft: 'rgba(232, 121, 121, 0.14)',
+  rest: palette.violet,
+  mood: palette.rose,
+}
+
+export const sport = {
+  strength: '#fb923c',
+  cardio: '#f87171',
+  yoga: '#c084fc',
+  cycling: '#38bdf8',
+  running: '#4ade80',
+  swimming: '#22d3ee',
+}
+
+// Rankeds tiers (brief §7.2). Never the only cue: emblems also differ in shape + glyph and carry a text label.
+export const rank = {
+  initiate: '#8a8f98', bronze: '#c4834f', silver: '#c9ced6', gold: '#e4b66b', diamond: '#8fd3f4', titan: '#b38cff', unranked: '#5b5f66',
+} as const
+
+// 13 · 14 · 16 · 18 · 23 · 29 · 36. xs is the floor: never hard-code a smaller fontSize.
+export const fs = { xs: step(-2), sm: step(-1), md: step(0), lg: step(1), xl: step(3), xxl: step(5), xxxl: step(7) }
+export const fw = { regular: '400', medium: '500', semibold: '600', bold: '700', black: '800' } as const
+const SPACE_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12] as const
+export type SpaceKey = (typeof SPACE_STEPS)[number]
+export const space = Object.fromEntries(SPACE_STEPS.map(n => [n, (spacer / 4) * n])) as Record<SpaceKey, number>
+// Minimum height of anything tappable (Apple HIG / Material: 44–48).
+export const touch = 44
+// Brief §2.3: subtle 8–14px radii; pill only for avatars, dots and progress tracks.
+export const radius = { sm: 6, md: 10, lg: 14, xl: 20, pill: 999 }
+
+// Content column max width on web/tablet.
+export const layoutMax = 720
+// Breakpoints (px): `wide` = sidebar nav instead of bottom bar, `rail` = Home right rail.
+export const bp = { wide: 1024, rail: 1200 }
+
+export const sportColor = (id: string) => sport[id as keyof typeof sport] || colors.accent

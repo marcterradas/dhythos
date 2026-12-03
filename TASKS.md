@@ -4,13 +4,19 @@ Spec: [`docs/design/`](docs/design/README.md) (§ = section in the spec).
 **Current focus: design / frontend on mock data.** Backend, database and tests wait until the design phases are done.
 When a part is complete, remove its tasks here **and** its section from `docs/design/` (the code is the record from then on).
 Order: Home done → Journal → Explore (Discover · Rankeds in one tab, done as structure) → identity/social → privacy/a11y → extras.
-Code rules for every component: see CLAUDE.md › Components (no comments in templates, logic in hooks, all text through i18n).
+Code rules for every component: see CLAUDE.md › Components (no comments, docs in Storybook, typed props, logic in hooks, all text through i18n).
 
 ## 0. Code review (apply the component rules everywhere)
 - [ ] i18n setup: `t('key')` + one dictionary per language (en first, then es); locale from the device, switch in Settings. Decide lib (expo-localization + own `t()` vs i18next) before starting
 - [ ] Move every user-facing string out of components into the dictionaries
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
-- [ ] Remove comments inside JSX templates (keep the one-line header comment above each component)
+- [ ] Remove comments from components (docs move to Storybook; JSDoc only where types can't explain)
+- [ ] Convert components to `.tsx` with typed `Props`. Done: atoms, molecules, theme. Left: organisms, templates, hooks, routes
+
+## 0b. Storybook (component docs)
+- [ ] Stories for organisms + templates (all states/variants, fixture-shaped props). Atoms + molecules done
+- [ ] On-device `@storybook/react-native` only if needed later
+- [ ] Hook/logic docs: MDX pages for the main `useX()` hooks and domain flows where a story isn't enough
 - [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms. Done: Home, Journal (+ workout, session detail), Explore. Left: profile, u/[handle], notifications, settings, login, templates, post, StoryViewer/TrainingSummary/RankInfo/ExerciseModal
 
 
@@ -82,11 +88,21 @@ MVP rule: marks are derived from the Journal (`marksFrom` in `shared/domain/rank
 - [ ] Likes, comments, saves, reposts persisted (local state in `Post` now)
 - [ ] Feed pagination + new-posts indicator
 
-### Tests
-- [ ] Unit tests on `shared/domain` + `api` (when the MVP no-tests rule is lifted)
+### Tests (domain is the core)
+- [ ] Pick the runner: `node:test` (zero deps, TS via type stripping) vs Vitest; record decision
+- [ ] Test suite for `shared/src/domain`: journal, session (sets, validation, timers, finish), plan, rankeds + standards, achievements, body, dates, catalog, authRules
+- [ ] Property-based tests for numeric rules (thresholds, 1RM, streaks) if a dep is justified
+- [ ] Contract tests on the `api` package (fixtures match `ApiContract` + domain invariants)
+- [ ] Run the suite in the GitHub Actions PR check (with typecheck)
 
 ### Ops
+Webs (Expo web app + `web` landing) deploy through the Vercel Git integration; native apps build in GitHub Actions with Docker.
 - [ ] Vercel dashboard: Framework Preset = Other; confirm `shared` workspace resolves with Root Directory `app`
+- [ ] Vercel: second project for the `web` landing (Root Directory `web`, Next.js preset); preview deploys per PR on both
+- [ ] Dockerfile for the Android build (Node 22 + JDK + Android SDK; `expo prebuild` → Gradle `assembleRelease`/`bundleRelease`), build from repo root so workspaces resolve
+- [ ] GitHub Actions workflow: build the Docker image (cache layers), produce APK/AAB as artifacts; signing keystore from repo secrets
+- [ ] iOS build job: Docker can't run Xcode → `macos-latest` runner (`expo prebuild` + `xcodebuild`), certs/profiles from secrets
+- [ ] CI on PRs: `npm run typecheck` (+ `expo-doctor`) before the build jobs
 - [ ] Android smoke test (`npm run android`)
 
 ## Later
