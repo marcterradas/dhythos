@@ -1,0 +1,38 @@
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import IconButton from '@/ui/components/atoms/IconButton'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
+import { colors, radius, space } from '@/ui/theme'
+
+// Bottom sheet: backdrop closes it, header (overline + title + close), scrollable body.
+export default function Sheet({ visible, onClose, title, overline, children }) {
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={st.backdrop} onPress={onClose}>
+        {/* inner Pressable swallows taps so only the backdrop closes */}
+        <Pressable style={st.panel} onPress={() => {}} accessibilityLabel={title}>
+          <ScrollView contentContainerStyle={{ gap: space[3] }} keyboardShouldPersistTaps="handled">
+            <View style={st.handle} />
+            <Row justify="space-between" align="flex-start">
+              <View style={{ flex: 1 }}>
+                {!!overline && <Text variant="overline" style={{ marginBottom: space[1] }}>{overline}</Text>}
+                <Text variant="h2">{title}</Text>
+              </View>
+              <IconButton icon="close" label="Close" variant="filled" size={32} onPress={onClose} />
+            </Row>
+            {children}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  )
+}
+
+const st = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end', alignItems: 'center' },
+  panel: {
+    width: '100%', maxWidth: 576, maxHeight: '88%', backgroundColor: colors.bgElevated, borderTopWidth: 1, borderColor: colors.border,
+    borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: space[4], paddingHorizontal: space[5], paddingBottom: space[6],
+  },
+  handle: { width: 40, height: 4, backgroundColor: colors.borderStrong, borderRadius: radius.pill, alignSelf: 'center', marginBottom: space[2] },
+})

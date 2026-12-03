@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
 import Text from '@/ui/components/atoms/Text'
 import Wordmark from '@/ui/components/atoms/Wordmark'
+import ResumeBar from '@/ui/components/organisms/ResumeBar'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
 // [route, label, icon, onMobile]. Journal is the main view: first in the sidebar, centre of the bottom bar.
@@ -20,7 +21,8 @@ const MOBILE_ORDER = ['index', 'search', 'journal', 'rankeds', 'profile']
 
 // Custom tab bar for expo-router <Tabs tabBar>: left sidebar when `wide`, bottom bar otherwise.
 // Active item = filled icon + cream text; inactive = outline icon + dim.
-export default function NavBar({ state, navigateToTab, insets, wide }) {
+// `session` = running workout: a resume strip above the bottom bar / at the foot of the sidebar.
+export default function NavBar({ state, navigateToTab, insets, wide, session }) {
   const active = state.routes[state.index]?.name
   const items = wide ? ITEMS : MOBILE_ORDER.map(n => ITEMS.find(i => i[0] === n))
 
@@ -44,8 +46,15 @@ export default function NavBar({ state, navigateToTab, insets, wide }) {
     )
   }
 
+  const resume = session && <ResumeBar session={session} onPress={() => router.push('/workout')} />
+
   if (!wide) {
-    return <View accessibilityRole="tablist" style={[st.bottom, { paddingBottom: Math.max(insets.bottom, space[2]) }]}>{items.map(item)}</View>
+    return (
+      <View>
+        {!!resume && <View style={st.resumeMobile}>{resume}</View>}
+        <View accessibilityRole="tablist" style={[st.bottom, { paddingBottom: Math.max(insets.bottom, space[2]) }]}>{items.map(item)}</View>
+      </View>
+    )
   }
 
   return (
@@ -53,6 +62,7 @@ export default function NavBar({ state, navigateToTab, insets, wide }) {
       <View style={st.brand}><Wordmark size={20} /></View>
       <View accessibilityRole="tablist" style={{ gap: space[1] }}>{items.map(item)}</View>
       <View style={{ flex: 1 }} />
+      {resume}
       <Pressable onPress={() => router.push('/settings')} accessibilityRole="link" style={({ pressed }) => [st.sideItem, pressed && { opacity: 0.7 }]}>
         <Ionicons name="settings-outline" size={22} color={colors.textDim} />
         <Text style={[st.sideLabel, { color: colors.textDim }]}>Settings</Text>
@@ -66,6 +76,7 @@ const st = StyleSheet.create({
     flexDirection: 'row', backgroundColor: colors.bgElevated, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderStrong,
     paddingTop: space[2],
   },
+  resumeMobile: { paddingHorizontal: space[3], paddingBottom: space[2], backgroundColor: colors.bg },
   bottomItem: { flex: 1, alignItems: 'center', gap: 2, minHeight: 44, justifyContent: 'center' },
   bottomLabel: { fontSize: 10, fontWeight: fw.medium },
 

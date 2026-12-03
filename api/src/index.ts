@@ -3,11 +3,13 @@
 // Now: in-memory fixtures in ./data. Next: replace each body with a Supabase query, same signature.
 // ponytail: state lives in module memory — survives navigation, resets on reload.
 import type {
-  JournalEntry, Message, Post, ReviewerStats, SavedWorkout, Verdict, WeekdayId, Workout,
+  JournalEntry, Message, Post, ReviewerStats, SavedWorkout, Session, StartFrom, TodayWorkout, Verdict, WeekdayId, Workout,
 } from 'shared/types'
+import { WEEKDAYS } from 'shared/domain/catalog'
+import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
 import { newId, respond } from './respond'
 import { currentUser, friends } from './data/user'
-import { exerciseProgress, journalEntries, todayWorkout } from './data/workouts'
+import { exerciseProgress, journalEntries } from './data/workouts'
 import { savedWorkouts } from './data/saved'
 import { weeklyTemplates } from './data/templates'
 import { challenges, feedPosts, motivationalQuotes, userPosts } from './data/social'
@@ -41,6 +43,63 @@ export function createJournalEntry(entry: Omit<JournalEntry, 'id'>) {
 }
 export const getProgress = () => respond(exerciseProgress)
 
+// --- Active workout ---
+// ponytail: the draft lives in module memory + localStorage when there is one (web), so it survives
+// navigation everywhere and a refresh on web. Upgrade: a `drafts` table (or AsyncStorage on native).
+const DRAFT_KEY = 'fj.activeWorkout'
+type KV = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
+const kv = (globalThis as { localStorage?: KV }).localStorage
+let active: Session | null = (() => { try { return JSON.parse(kv?.getItem(DRAFT_KEY) ?? 'null') } catch { return null } })()
+function setActive(s: Session | null) {
+  active = s
+  if (s) kv?.setItem(DRAFT_KEY, JSON.stringify(s))
+  else kv?.removeItem(DRAFT_KEY)
+}
+
+export const getActiveWorkout = () => respond(active)
+
+export function startWorkout(from: StartFrom) {
+  if (active) return respond(active) // never silently overwrite a running workout
+  const pick = (): Pick<Workout, 'title' | 'sport' | 'exercises'> & { templateId?: string } | null => {
+    if (from.kind === 'plan') { const w = weeklyTemplates[from.day]; return w && { ...w, templateId: w.id } }
+    if (from.kind === 'saved') return savedWorkouts.find(w => w.id === from.id) ?? null
+    if (from.kind === 'repeat') {
+      const e = journalEntries.find(x => x.id === from.id)
+      return e ? { title: e.title, sport: e.sport, templateId: e.templateId ?? undefined,
+        exercises: (e.exercises ?? []).map(x => ({ name: x.name, sets: x.sets.length, reps: '', mode: x.mode })) } : null
+    }
+    return null
+  }
+  const src = pick()
+  setActive(startSession(
+    { title: src?.title ?? 'Workout', sport: src?.sport ?? 'strength', templateId: src?.templateId ?? null, lines: src?.exercises ?? [] },
+    journalEntries, Date.now(),
+  ))
+  return respond(active!)
+}
+
+export function saveActiveWorkout(session: Session) {
+  if (active?.id === session.id) setActive(session)
+  return respond(active ?? session)
+}
+
+export function discardActiveWorkout() {
+  setActive(null)
+  return respond()
+}
+
+export function finishWorkout(feedback: { satisfaction: number | null; reflection: string }): Promise<JournalEntry> {
+  const done = active && journalEntries.find(e => e.id === active!.id)
+  if (done) { setActive(null); return respond(done) }
+  if (!active) return Promise.reject(new Error('No workout in progress'))
+  // Server re-runs the domain validation: only completed, valid sets count.
+  if (!completedOnly(active.exercises).length) return Promise.reject(new Error('Complete at least one set to save'))
+  const entry = entryFromSession(active, feedback, Date.now()) as JournalEntry
+  journalEntries.unshift(entry)
+  setActive(null)
+  return respond(entry)
+}
+
 // --- Saved workouts ---
 export const getSaved = () => respond(savedWorkouts)
 export function saveWorkout(workout: Omit<SavedWorkout, 'id' | 'savedAt'>) {
@@ -55,7 +114,11 @@ export function removeSaved(id: string) {
 }
 
 // --- Weekly plan ---
-export const getTodayWorkout = () => respond(todayWorkout)
+export function getTodayWorkout(): Promise<TodayWorkout | null> {
+  const day = WEEKDAYS[(new Date().getDay() + 6) % 7].id as WeekdayId
+  const w = weeklyTemplates[day]
+  return respond(w && { ...w, day })
+}
 export const getWeekPlan = () => respond(weeklyTemplates)
 /** Put a workout on a weekday (null = rest). Fresh ids so editing the copy never touches the source. */
 export function setPlanDay(dayId: WeekdayId, workout: Workout | null) {

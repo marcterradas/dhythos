@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { router } from 'expo-router'
 import Button from '@/ui/components/atoms/Button'
 import Text from '@/ui/components/atoms/Text'
 import EmptyState from '@/ui/components/molecules/EmptyState'
@@ -15,8 +14,8 @@ import { colors, space } from '@/ui/theme'
 const RECENT = 5
 
 // Log tab, top to bottom: today's planned session (full, ready to start) → this week / month → sessions.
-// Sections are separated by hairlines like the Home timeline; no boxed cards. Props: data, onNewEntry(date?)
-export default function LogTab({ data, onNewEntry }) {
+// Sections are separated by hairlines like the Home timeline; no boxed cards. Props: data, onNewEntry(date?), onStartWorkout()
+export default function LogTab({ data, onNewEntry, onStartWorkout }) {
   const { todayWorkout: w, week, weekStats, entries } = data
   const [showMonth, setShowMonth] = useState(false)
   const [selected, setSelected] = useState(null)
@@ -28,11 +27,17 @@ export default function LogTab({ data, onNewEntry }) {
   return (
     <>
       <View style={st.section}>
-        <SectionTitle meta="Planned">Today</SectionTitle>
-        <Text variant="h2">{w.title}</Text>
-        <StatRow stats={[['Time', formatMinutes(w.durationMin)], ['Exercises', w.exerciseCount]]} />
-        <ExerciseTable exercises={w.exercises} />
-        <Button onPress={() => router.push('/workout')} style={{ alignSelf: 'stretch' }}>Start workout</Button>
+        <SectionTitle meta={w ? 'Planned' : 'Rest day'}>Today</SectionTitle>
+        {w ? (
+          <>
+            <Text variant="h2">{w.title}</Text>
+            <StatRow stats={[['Time', formatMinutes(w.durationMin)], ['Exercises', w.exercises.length]]} />
+            <ExerciseTable exercises={w.exercises} />
+          </>
+        ) : <Text variant="muted">Nothing planned. Recovery is part of training.</Text>}
+        <Button variant={w || data.active ? 'primary' : 'secondary'} onPress={onStartWorkout} style={{ alignSelf: 'stretch' }}>
+          {data.active ? 'Workout in progress' : 'Start workout'}
+        </Button>
       </View>
 
       <View style={st.section}>

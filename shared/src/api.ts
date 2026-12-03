@@ -4,7 +4,7 @@
 import type {
   Challenge, Conversation, Exercise, ExerciseProgress, Friend, GlobalBoard, JournalEntry,
   LeaderboardRow, Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, SavedWorkout,
-  TodayWorkout, User, Verdict, WeekdayId, WeeklyPlan, Workout, WorkoutPlan,
+  Session, StartFrom, TodayWorkout, User, Verdict, WeekdayId, WeeklyPlan, Workout, WorkoutPlan,
 } from 'shared/types'
 
 export interface ApiContract {
@@ -20,12 +20,20 @@ export interface ApiContract {
   getJournal(): Promise<JournalEntry[]>
   createJournalEntry(entry: Omit<JournalEntry, 'id'>): Promise<JournalEntry>
   getProgress(): Promise<ExerciseProgress[]>
+  // Active workout (one at a time). start never overwrites: it returns the running one if any.
+  getActiveWorkout(): Promise<Session | null>
+  startWorkout(from: StartFrom): Promise<Session>
+  saveActiveWorkout(session: Session): Promise<Session>
+  discardActiveWorkout(): Promise<void>
+  /** Idempotent: finishing the same session twice returns the same entry. Throws if nothing was completed. */
+  finishWorkout(feedback: { satisfaction: number | null; reflection: string }): Promise<JournalEntry>
   // Saved workouts
   getSaved(): Promise<SavedWorkout[]>
   saveWorkout(workout: Omit<SavedWorkout, 'id' | 'savedAt'>): Promise<SavedWorkout>
   removeSaved(id: string): Promise<void>
   // Weekly plan
-  getTodayWorkout(): Promise<TodayWorkout>
+  /** null = rest day. */
+  getTodayWorkout(): Promise<TodayWorkout | null>
   getWeekPlan(): Promise<WeeklyPlan>
   setPlanDay(dayId: WeekdayId, workout: Workout | null): Promise<Workout | null>
   // Feed

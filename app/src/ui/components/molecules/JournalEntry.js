@@ -5,6 +5,7 @@ import Text from '@/ui/components/atoms/Text'
 import StatRow from '@/ui/components/molecules/StatRow'
 import { MOODS, sportOf } from 'shared/domain/catalog'
 import { formatMinutes } from 'shared/domain/journal'
+import { SATISFACTION } from 'shared/domain/session'
 import { parseYmd } from 'shared/domain/dates'
 import { colors, space } from '@/ui/theme'
 
@@ -28,6 +29,8 @@ export default function JournalEntry({ entry: e, last = false }) {
         e.distanceKm && ['Distance', `${e.distanceKm} km`],
         e.volumeKg && ['Volume', `${e.volumeKg.toLocaleString('en')} kg`],
         e.rpe && ['Effort', `${e.rpe}/10`],
+        e.satisfaction && ['Felt', SATISFACTION[e.satisfaction - 1]],
+        e.exercises?.length && ['Sets', e.exercises.reduce((a, x) => a + x.sets.length, 0)],
       ]} />
       {!!e.notes && <Text variant="small" color={colors.textMuted} style={{ lineHeight: 21 }}>{e.notes}</Text>}
     </View>

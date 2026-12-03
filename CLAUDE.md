@@ -50,18 +50,18 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 - Caveat: Supabase Edge Functions run on Deno → importing `shared` there needs an import map or bundling step.
 
 **Folders**
-- `shared/src/domain/` (was `app/src/domain`) — journal, ranking, achievements, reviews, body, dates, catalog, authRules.
+- `shared/src/domain/` (was `app/src/domain`) — journal, session (active workout: set model, validation, timers, finish), ranking, achievements, reviews, body, dates, catalog, authRules.
 - `app/src/api/index.ts` — the app's only data import: `import * as backend from 'api'; export const api: ApiContract = backend`. Switch backend here.
 - Root `api/` workspace (package `api`, TypeScript) — the backend. `src/index.ts` = every contract function (async, plain JSON); `src/data/*.ts` = typed fixtures (the fake db); `src/respond.ts` = latency + copies (screens can't mutate the "db"); `assets/exercises/` = exercise images (bundled via `require`; real backend serves URLs). Inside `api/` imports are relative (package exports only `.`, so the app can't reach fixtures).
 - `ui/` — the whole frontend, React only.
   - `routes/` — Expo Router screens (set via `app.json` plugin option `"root": "src/ui/routes"`). Kept thin: a module-level `loadX()` (API calls + domain derivations) → `useLoad(loadX)`, UI-only state (tabs, open sheets), actions = validate with domain → call `api` → `reload()`. No business logic, no fixture imports. Param-dependent loader: `useLoad(useCallback(() => loadX(param), [param]))`.
   - `components/` — atomic design, one component per file, all re-exported from `components/index.js` (routes: `import { Text, Card } from '@/ui/components'`; inside components import the file directly, `@/ui/components/atoms/Text`, never the barrel, to avoid cycles).
     - `atoms/` Text (variants h1/h2/h3/body/small/muted/dim/label/overline/link), Row, Icon, IconButton, Avatar, Button, Card, Chip, Badge, Input, SportIcon.
-    - `molecules/` Stat, SectionTitle, EmptyState, Tabs, Toast, UserLink, Dialog, ProgressRing, AchievementTile, JournalEntry.
+    - `molecules/` Stat, SectionTitle, EmptyState, Tabs, Toast, UserLink, Dialog, Sheet, ProgressRing, AchievementTile, JournalEntry.
     - `organisms/` feature blocks (Post, Leaderboard, StoryViewer, AppHeader, ...); feature sections in `organisms/<feature>/` (journal).
     - `templates/` Screen.
     - Rules: organisms get data via props from the route too (Post `me`, Leaderboard boards, ReviewQueue `queue/stats/onVote`, TrainingSummary `entries`). Atoms/molecules take data via props only (no api/fixtures; navigation only as an `href`) → Storybook-ready. Screens compose atoms; no hand-rolled text styles (use `Text` variants). Styling stays `StyleSheet` (Tailwind/NativeWind deferred — swap inside atoms if ever).
-  - `hooks/` — `useLoad` (runs loader on focus, `reload()`), `useToast`, `useTimer`. `theme.js` tokens (+ `sportColor`; colors are UI, never in domain/data).
+  - `hooks/` — `useLoad` (runs loader on focus, `reload()`), `useToast`, `useActiveWorkout` (running workout for layouts). `theme.js` tokens (+ `sportColor`; colors are UI, never in domain/data).
 
 **Reference screen:** Journal (`ui/routes/(tabs)/journal.js`, `ui/components/organisms/journal/`, `domain/journal.js`). All screens follow it.
 

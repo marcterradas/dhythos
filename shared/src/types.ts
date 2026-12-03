@@ -135,8 +135,69 @@ export interface JournalEntry {
   mood?: MoodId
   /** Perceived effort 1..10 */
   rpe?: number
+  /** Private reflection, owner-only. */
   notes?: string
+  // Set when the entry comes from a tracked workout (brief §6.3, §6.7). Manual entries leave them out.
+  source?: 'live' | 'manual'
+  templateId?: string | null
+  /** epoch ms */
+  startedAt?: number
+  endedAt?: number
+  /** Completed sets only. */
+  exercises?: SessionExercise[]
+  /** 1 Very poor … 5 Excellent; null = skipped. */
+  satisfaction?: number | null
 }
+
+// --- Active workout (brief §6.3–6.5) ---
+
+/** How an exercise is measured; decides the set columns (domain/session MODES). */
+export type MeasureMode = 'loaded' | 'weighted_bw' | 'bodyweight' | 'assisted' | 'timed' | 'distance'
+export type SetField = 'externalLoadKg' | 'assistanceKg' | 'reps' | 'rpe' | 'durationSec' | 'distanceM'
+/** Canonical units (kg, s, m). Draft cells may hold the raw typed string; null = not entered (≠ 0). */
+export type SetValue = number | string | null
+
+export type SessionSet = Record<SetField, SetValue> & {
+  id: string
+  type: 'warmup' | 'working' | 'drop'
+  /** Planned target from the template, e.g. '8-10'. */
+  target: string | null
+  completed: boolean
+  completedAt: number | null
+  note: string
+}
+
+export interface SessionExercise {
+  id: string
+  name: string
+  mode: MeasureMode
+  note: string
+  restSec: number
+  /** Last comparable completed sets, by set index (read-only "Previous" column). */
+  previous: Partial<Record<SetField, number | null>>[]
+  sets: SessionSet[]
+}
+
+/** The one workout in progress (draft), saved after every edit. */
+export interface Session {
+  id: string
+  title: string
+  sport: SportId
+  date: Ymd
+  templateId: string | null
+  /** epoch ms */
+  startedAt: number
+  exercises: SessionExercise[]
+  /** Rest timer: running = endsAt set; paused = leftMs set. */
+  rest: { endsAt: number | null; leftMs: number | null } | null
+}
+
+/** What a new workout starts from (Start Workout sheet, brief §6.2). */
+export type StartFrom =
+  | { kind: 'empty' }
+  | { kind: 'plan'; day: WeekdayId }
+  | { kind: 'saved'; id: string }
+  | { kind: 'repeat'; id: string }
 
 /** Catalog exercise (api.exercises.list). */
 export interface Exercise {
@@ -159,6 +220,8 @@ export interface WorkoutExercise {
   sets: number
   /** Free text: '8-10', '5 min', '—'. */
   reps: string
+  /** Defaults to a guess from the name (domain/session modeFor). */
+  mode?: MeasureMode
 }
 
 export interface Workout {
@@ -169,10 +232,9 @@ export interface Workout {
   exercises: WorkoutExercise[]
 }
 
-/** api.plans.today() */
+/** api.getTodayWorkout(): today's day of the weekly plan. */
 export interface TodayWorkout extends Workout {
-  scheduledFor: string
-  exerciseCount: number
+  day: WeekdayId
 }
 
 /** Catalog program (api.exercises.plans). */
