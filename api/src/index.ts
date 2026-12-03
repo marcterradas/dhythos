@@ -6,6 +6,7 @@ import type {
   JournalEntry, Message, Post, ReviewerStats, SavedWorkout, Session, StartFrom, TodayWorkout, Verdict, WeekdayId, Workout,
 } from 'shared/types'
 import { WEEKDAYS } from 'shared/domain/catalog'
+import { ymd } from 'shared/domain/dates'
 import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
 import { newId, respond } from './respond'
 import { currentUser, friends } from './data/user'
@@ -37,6 +38,8 @@ export const getSuggestions = () => respond(friends)
 // --- Journal ---
 export const getJournal = () => respond(journalEntries)
 export function createJournalEntry(entry: Omit<JournalEntry, 'id'>) {
+  // Server re-checks what the form checked: done sessions can't be in the future (plan those instead).
+  if (!entry.title?.trim() || entry.date > ymd(new Date())) return Promise.reject(new Error('Invalid entry'))
   const created = { ...entry, id: newId('j') }
   journalEntries.unshift(created)
   return respond(created)

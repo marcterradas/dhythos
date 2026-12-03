@@ -8,6 +8,7 @@ import Text from '@/ui/components/atoms/Text'
 import Sheet from '@/ui/components/molecules/Sheet'
 import { MOODS, SPORT_TYPES } from 'shared/domain/catalog'
 import { blankEntryForm, needsDistance, needsVolume, validateEntryForm } from 'shared/domain/journal'
+import { ymd } from 'shared/domain/dates'
 import { colors, radius, space } from '@/ui/theme'
 
 // Bottom sheet with the new-entry form. Holds only form state; rules come from domain/journal.
@@ -17,7 +18,8 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
   const [form, setForm] = useState(() => blankEntryForm(date))
   const [errors, setErrors] = useState({})
   const set = patch => setForm(f => ({ ...f, ...patch }))
-  const canSave = !Object.keys(validateEntryForm(form)).length
+  const live = validateEntryForm(form, ymd(new Date()))
+  const canSave = !Object.keys(live).length
 
   async function save() {
     const result = await onSave(form)
@@ -27,7 +29,7 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
   return (
     <Sheet visible={visible} onClose={onClose} overline="Journal" title="New entry">
       {/* ponytail: plain YYYY-MM-DD text field, no date picker dep */}
-      <Input label="Date" error={errors.date} value={form.date} onChangeText={date => set({ date })} placeholder="YYYY-MM-DD" />
+      <Input label="Date" error={errors.date || live.date} value={form.date} onChangeText={date => set({ date })} placeholder="YYYY-MM-DD" />
 
       <Field label="Sport">
         <View style={st.chips}>

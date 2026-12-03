@@ -3,9 +3,18 @@
 Spec: [`docs/design/`](docs/design/README.md) (§ = section in the spec).
 **Current focus: design / frontend on mock data.** Backend, database and tests wait until the design phases are done.
 When a part is complete, remove its tasks here **and** its section from `docs/design/` (the code is the record from then on).
-Order follows the spec's priority (product.md §0), Home done: Explore → Journal → Rankeds → identity/social → privacy/a11y → extras.
+Order: Home done → Journal → Explore merged into Rankeds → identity/social → privacy/a11y → extras.
+Code rules for every component: see CLAUDE.md › Components (no comments in templates, logic in hooks, all text through i18n).
 
-## 1. Explore (§5)
+## 0. Code review (apply the component rules everywhere)
+- [ ] i18n setup: `t('key')` + one dictionary per language (en first, then es); locale from the device, switch in Settings. Decide lib (expo-localization + own `t()` vs i18next) before starting
+- [ ] Move every user-facing string out of components into the dictionaries
+- [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
+- [ ] Remove comments inside JSX templates (keep the one-line header comment above each component)
+- [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms; Journal first (reference screen)
+
+
+## 1. Explore (§5) — to be merged into Rankeds (one tab)
 - [ ] Vertical 9:16 video feed with like / vote / save / share rail (§5.2)
 - [ ] Recommended / Top Voted / Recent + filters (§5.2)
 - [ ] Browse: Trending, Community Favorites, Workouts, Athletes, Open Challenges, Community Posts (§5.3)
@@ -14,7 +23,7 @@ Order follows the spec's priority (product.md §0), Home done: Explore → Journ
 - [ ] Validation queue as its own entry: Approve / Reject / Unable to assess / Report, no self/duplicate votes (§5.5)
 
 ## 2. Journal (§6)
-- [ ] Calendar legend: completed / planned / rest / today (§6.1)
+- [ ] Log leftovers: desktop two-column (calendar | day), edit/delete a session with recalculation, date/type history filters, "Set rest day" from the calendar (§6.1, §6.2)
 - [ ] Active workout leftovers: ±2.5 kg quick buttons, warm-up/drop set types, supersets, search in Start sheet (§6.2, §6.4)
 - [ ] Exercise picker: search, Recent/Favorites/Custom, custom exercise (§6.6)
 - [ ] Finish leftovers: achievement candidates, "Save as routine", "Submit to Rankeds" after save (§6.7)

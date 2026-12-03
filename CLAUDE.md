@@ -73,4 +73,10 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 - No relative imports: `@/` = `app/src`, `@assets/` = `app/assets`, `shared/` = `shared/` (root). Package name `shared` is a placeholder; renaming = find/replace `'shared/`.
 - Versions: keep the range `npx expo install` writes (`~` = patch only; Expo packages are tied to the SDK, TS minors can add errors). Workspace deps use `"*"`.
 - Laziest working solution; mark simplifications with `ponytail:` comments.
+
+## Components (every component, new and existing)
+- **No comments inside JSX templates.** One short header comment above the component is fine.
+- **No logic in templates.** JSX only renders: values, simple conditionals (`a && <X/>`, `a ? <X/> : <Y/>`) and `.map`. Derivations, formatting, handlers, state → a `useX()` hook next to the component (UI logic) or `shared/domain` (business rules). Hooks and domain are what we unit-test.
+- **i18n:** the app ships in more than one language. No hard-coded user-facing strings in components: use `t('key')`. (Until the i18n task lands, new strings go in a single place per component so the move is mechanical.)
+- Dates/numbers formatted with `Intl` using the active locale, never fixed `'en-US'`.
 - Tests planned (not yet): unit tests on `domain/` (pure) and the `api` package; no UI tests needed for logic.

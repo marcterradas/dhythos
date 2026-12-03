@@ -21,7 +21,7 @@ export default function JournalEntry({ entry: e, last = false }) {
         <SportIcon sport={e.sport} size="sm" />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text weight="semibold" numberOfLines={1}>{e.title}</Text>
-          <Text variant="dim">{fmtDate(e.date)} · {sportOf(e.sport)?.label ?? e.sport}{mood ? ` · ${mood.label}` : ''}</Text>
+          <Text variant="dim">{fmtDate(e.date)} · {sportOf(e.sport)?.label ?? e.sport}{mood ? ` · ${mood.label}` : ''}{e.source === 'manual' ? ' · Manual' : ''}</Text>
         </View>
       </Row>
       <StatRow stats={[

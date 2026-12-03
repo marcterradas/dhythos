@@ -1,14 +1,13 @@
 // Journal rules: pure functions over plain entry objects. No React, no IO, no '@/' alias
 // (relative imports only), so any test runner can import this file directly.
 import { addDays, isYmd, mondayOf, parseYmd, ymd } from 'shared/domain/dates'
+import { WEEKDAYS } from 'shared/domain/catalog'
 
 /**
  * @typedef {{ id: string, date: string, sport: string, title: string, durationMin?: number,
  *   distanceKm?: number, volumeKg?: number, mood?: string, rpe?: number, notes?: string }} Entry
  */
 
-const WEEK_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const WEEKDAYS_FROM_SUNDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const DISTANCE_SPORTS = ['running', 'cycling', 'swimming']
 
 export const sortByDateDesc = entries => [...entries].sort((a, b) => b.date.localeCompare(a.date))
@@ -26,22 +25,6 @@ export const entryMeta = e => [
   e.volumeKg && `${e.volumeKg.toLocaleString()} kg`,
 ].filter(Boolean).join(' · ')
 
-/** Mon→Sun of the current week, each day with its entry (if any). */
-export function weekStrip(entries, today) {
-  const todayKey = ymd(today)
-  const monday = mondayOf(today)
-  return WEEK_LABELS.map((label, i) => {
-    const d = addDays(monday, i)
-    const key = ymd(d)
-    return {
-      label, key, day: d.getDate(),
-      entry: entries.find(e => e.date === key) || null,
-      isToday: key === todayKey,
-      isFuture: key > todayKey,
-    }
-  })
-}
-
 /** Sessions, hours and km over the last 30 days (today included). */
 export function last30Stats(entries, today) {
   const from = ymd(addDays(today, -29))
@@ -49,30 +32,55 @@ export function last30Stats(entries, today) {
   return { sessions: t.sessions, hours: Math.round(t.minutes / 6) / 10, km: Math.round(t.km) }
 }
 
-/** Month calendar: weekday headers + cells (blanks pad to full weeks). `month` is any date in it. */
-export function monthGrid(entries, month, today, weekStartsOn = 1) {
-  const todayKey = ymd(today)
-  const byDate = new Map()
-  for (const e of entries) byDate.set(e.date, [...(byDate.get(e.date) || []), e])
-  const year = month.getFullYear(), m = month.getMonth()
-  const offset = (new Date(year, m, 1).getDay() - weekStartsOn + 7) % 7
-  const last = new Date(year, m + 1, 0).getDate()
+/** Weekday id ('mon'…'sun') of a date, the key of the weekly plan. */
+export const weekdayId = d => WEEKDAYS[(d.getDay() + 6) % 7].id
 
-  const cells = Array.from({ length: offset }, (_, i) => ({ blank: true, key: `b${i}` }))
-  for (let d = 1; d <= last; d++) {
-    const key = ymd(new Date(year, m, d))
-    cells.push({ blank: false, key, day: d, isToday: key === todayKey, isFuture: key > todayKey, entries: byDate.get(key) || [] })
-  }
-  while (cells.length % 7) cells.push({ blank: true, key: `t${cells.length}` })
-
-  const start = weekStartsOn % 7
-  const prefix = ymd(month).slice(0, 7)
+/**
+ * One calendar day (brief §6.1): completed entries + the weekly plan's occurrence.
+ * Plans show for today and future only: a past plan not done is history, not a failure.
+ * A plan done that day (entry.templateId) shows once, as completed. rest = the plan says rest.
+ * `plan` = WeeklyPlan (weekday → workout | null), or null when unknown.
+ */
+export function dayInfo(date, entries, plan, todayKey) {
+  const key = ymd(date)
+  const done = entries.filter(e => e.date === key)
+  const occurrence = key >= todayKey && plan ? plan[weekdayId(date)] : undefined
   return {
-    weekdays: [...WEEKDAYS_FROM_SUNDAY.slice(start), ...WEEKDAYS_FROM_SUNDAY.slice(0, start)],
-    weeks: Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7)),
-    summary: totals(entries.filter(e => e.date.startsWith(prefix))),
+    key, day: date.getDate(), isToday: key === todayKey, isFuture: key > todayKey,
+    entries: done,
+    planned: occurrence && !done.some(e => e.templateId === occurrence.id) ? occurrence : null,
+    rest: occurrence === null && !done.length,
   }
 }
+
+/**
+ * Calendar around `anchor`: view 'week' (Mon→Sun) or 'month' (blanks pad to full weeks).
+ * Returns weekday headers, rows of days, and totals of the completed sessions in range.
+ */
+export function calendar(entries, plan, anchor, today, view = 'month') {
+  const todayKey = ymd(today)
+  let days, cells
+  if (view === 'week') {
+    const monday = mondayOf(anchor)
+    days = Array.from({ length: 7 }, (_, i) => dayInfo(addDays(monday, i), entries, plan, todayKey))
+    cells = days
+  } else {
+    const year = anchor.getFullYear(), m = anchor.getMonth()
+    const offset = (new Date(year, m, 1).getDay() + 6) % 7
+    days = Array.from({ length: new Date(year, m + 1, 0).getDate() }, (_, i) => dayInfo(new Date(year, m, i + 1), entries, plan, todayKey))
+    cells = [...Array.from({ length: offset }, (_, i) => ({ blank: true, key: `b${i}` })), ...days]
+    while (cells.length % 7) cells.push({ blank: true, key: `t${cells.length}` })
+  }
+  return {
+    weekdays: WEEKDAYS.map(d => d.label),
+    weeks: Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7)),
+    summary: totals(days.flatMap(d => d.entries)),
+  }
+}
+
+/** Shift the calendar anchor by one week or one month. */
+export const shiftAnchor = (anchor, view, delta) =>
+  (view === 'week' ? addDays(anchor, delta * 7) : new Date(anchor.getFullYear(), anchor.getMonth() + delta, 1))
 
 /** First/last/best of a progress series, for the exercise progress chart. */
 export function trend(points) {
@@ -102,11 +110,12 @@ export const blankEntryForm = date => ({
   distanceKm: '', volumeKg: '', mood: 'focused', rpe: 7, notes: '',
 })
 
-/** field → message; empty object = valid. */
-export function validateEntryForm(form) {
+/** field → message; empty object = valid. A future date can be planned, not logged as done. */
+export function validateEntryForm(form, todayKey) {
   const errors = {}
   if (!form.title.trim()) errors.title = 'Give the session a title.'
   if (!isYmd(form.date) || isNaN(parseYmd(form.date))) errors.date = 'Use YYYY-MM-DD.'
+  else if (form.date > todayKey) errors.date = "Can't log a session in the future. Plan it in the weekly plan."
   return errors
 }
 
@@ -122,18 +131,14 @@ export function entryFromForm(form) {
     mood: form.mood,
     rpe: form.rpe,
     notes: form.notes.trim(),
+    source: 'manual',
   }
 }
 
 /** Everything the Journal screen derives from the raw entries, for a given day. */
 export function journalOverview(entries, today) {
-  const week = weekStrip(entries, today)
-  const done = week.filter(d => d.entry)
-  return {
-    todayKey: ymd(today),
-    entries: sortByDateDesc(entries),
-    week,
-    weekStats: { sessions: done.length, minutes: done.reduce((a, d) => a + (d.entry.durationMin || 0), 0) },
-    last30: last30Stats(entries, today),
-  }
+  return { todayKey: ymd(today), entries: sortByDateDesc(entries), last30: last30Stats(entries, today) }
 }
+
+/** Sports present in the history, for the filter chips. */
+export const sportsIn = entries => [...new Set(entries.map(e => e.sport))]

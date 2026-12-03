@@ -9,12 +9,12 @@ import { entryFromForm, journalOverview, validateEntryForm } from 'shared/domain
 
 // What the Journal needs: API calls + domain derivations. Module-level = stable for useLoad.
 async function loadJournal() {
-  const [entries, saved, todayWorkout, me, progress, active] = await Promise.all([
-    api.getJournal(), api.getSaved(), api.getTodayWorkout(), api.getMe(), api.getProgress(), api.getActiveWorkout(),
+  const [entries, saved, todayWorkout, me, progress, active, plan] = await Promise.all([
+    api.getJournal(), api.getSaved(), api.getTodayWorkout(), api.getMe(), api.getProgress(), api.getActiveWorkout(), api.getWeekPlan(),
   ])
   return {
     ...journalOverview(entries, new Date()),
-    saved, todayWorkout, goals: me.goals, exerciseProgress: progress, active,
+    saved, todayWorkout, goals: me.goals, exerciseProgress: progress, active, plan,
     recent: entries.filter(e => e.exercises?.length).slice(0, 3),
   }
 }
@@ -32,7 +32,7 @@ export default function JournalScreen() {
   const openSheet = (date = data.todayKey) => setSheetDate(date)
 
   async function addEntry(form) {
-    const errors = validateEntryForm(form)
+    const errors = validateEntryForm(form, data.todayKey)
     if (Object.keys(errors).length) return { errors }
     await api.createJournalEntry(entryFromForm(form))
     setSheetDate(null)
