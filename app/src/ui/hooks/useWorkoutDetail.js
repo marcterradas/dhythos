@@ -8,6 +8,7 @@ import { SATISFACTION } from 'shared/domain/session'
 import { formatMinutes } from 'shared/domain/journal'
 import { sportOf } from 'shared/domain/catalog'
 import { parseYmd } from 'shared/domain/dates'
+import { candidates } from 'shared/domain/rankeds'
 import { kg, longDate, setLabel, signed } from '@/ui/format'
 
 async function loadDetail(id) {
@@ -33,6 +34,7 @@ export function buildDetail(entry, history) {
     ],
     prs: best.some(b => b.status === 'pr') ? `New best: ${best.filter(b => b.status === 'pr').map(b => b.name).join(', ')}` : null,
     exercises: exercises.map(x => ({ name: x.name, sets: x.sets.map(s => [setLabel(s, x.mode), s.rpe != null && `@${s.rpe}`].filter(Boolean).join(' ')).join('   ') })),
+    rankedsHref: candidates([entry]).length ? `/rankeds/submit?entry=${entry.id}` : null,
     felt: entry.satisfaction ? `Felt: ${SATISFACTION[entry.satisfaction - 1]}` : null,
     hasPrivate: !!(entry.satisfaction || entry.notes),
     note: entry.notes || null,

@@ -56,6 +56,11 @@ export const sport = {
   swimming: '#22d3ee',
 }
 
+// Rankeds tiers (brief §7.2). Never the only cue: emblems also differ in shape + glyph and carry a text label.
+export const rank = {
+  initiate: '#8a8f98', bronze: '#c4834f', silver: '#c9ced6', gold: '#e4b66b', diamond: '#8fd3f4', titan: '#b38cff', unranked: '#5b5f66',
+}
+
 // 13 · 14 · 16 · 18 · 23 · 29 · 36. xs is the floor: never hard-code a smaller fontSize.
 export const fs = { xs: step(-2), sm: step(-1), md: step(0), lg: step(1), xl: step(3), xxl: step(5), xxxl: step(7) }
 export const fw = { regular: '400', medium: '500', semibold: '600', bold: '700', black: '800' }

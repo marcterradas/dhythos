@@ -139,6 +139,9 @@ export interface JournalEntry {
   notes?: string
   // Set when the entry comes from a tracked workout (brief §6.3, §6.7). Manual entries leave them out.
   source?: 'live' | 'manual'
+  /** Cardio recorded with a route: exact elapsed seconds (Rankeds eligibility, §7.8). 'synthetic' = labelled demo data. */
+  gps?: 'device' | 'synthetic'
+  elapsedSec?: number
   templateId?: string | null
   /** epoch ms */
   startedAt?: number
@@ -380,4 +383,61 @@ export interface Conversation {
   unread: number
   online: boolean
   messages: Message[]
+}
+
+// --- Rankeds (brief §7) ---
+
+/** Competition division of the current proposal; not gender identity or profile data. */
+export type Division = 'Male' | 'Female'
+
+/** Validation states (§7.8). Official: approved (video verified), accepted-self, accepted-gps. */
+export type MarkStatus =
+  | 'draft' | 'pending-video' | 'submitted' | 'under-review' | 'approved' | 'accepted-self'
+  | 'rejected' | 'disputed' | 'appeal-pending' | 'gps-check' | 'accepted-gps' | 'flagged' | 'withdrawn'
+
+/** A submitted competition result, always from a logged Journal activity. */
+export interface Mark {
+  id: string
+  /** domain/rankeds EVENTS id. */
+  eventId: string
+  division: Division
+  /** Bodyweight at the date of the mark (strength only), never the latest profile weight. */
+  bodyweightKg: number | null
+  /** kg (strength) or elapsed seconds (cardio). */
+  value: number
+  date: Ymd
+  status: MarkStatus
+  /** Journal entry it came from. */
+  sourceId: string | null
+  submittedAt: string
+  /** Evidence video attached (prototype: simulated, nothing is uploaded). */
+  video: boolean
+  /** Every transition: who, when, why, under which standards version (§7.8). */
+  history: MarkEvent[]
+}
+
+export interface MarkEvent {
+  status: MarkStatus
+  at: string
+  actor: string
+  reason: string | null
+  version: string
+}
+
+/** api.submitMark(): the server recomputes the value from the Journal entry; the client never sends it. */
+export interface MarkSubmission {
+  entryId: string
+  eventId: string
+  division: Division
+  bodyweightKg: number | null
+  video: boolean
+  consent: boolean
+}
+
+export type MarkAction = 'attach' | 'appeal' | 'withdraw' | 'approve' | 'reject' | 'dispute' | 'pass' | 'flag'
+
+/** Opted-in competition data; null = not competing (boards stay browsable). */
+export interface Competitor {
+  division: Division
+  bodyweightKg: number
 }

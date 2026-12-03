@@ -3,7 +3,7 @@
 // Now: in-memory fixtures in ./data. Next: replace each body with a Supabase query, same signature.
 // ponytail: state lives in module memory — survives navigation, resets on reload.
 import type {
-  CustomExerciseInput, Exercise, JournalEntry, Message, PlanScope, Post, PublicRoutine, ReviewerStats, Routine, RoutineInput, Session, StartFrom, Verdict, Workout, Ymd,
+  CustomExerciseInput, Exercise, JournalEntry, Message, PlanScope, MarkAction, MarkSubmission, Mark, Post, PublicRoutine, ReviewerStats, Routine, RoutineInput, Session, StartFrom, Verdict, Workout, Ymd,
 } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
 import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
@@ -17,6 +17,8 @@ import { challenges, feedPosts, motivationalQuotes, userPosts } from './data/soc
 import { friendsBoard, globalBoard, reviewerStats, reviewQueue } from './data/leaderboard'
 import { exercises } from './data/exercises'
 import { publicRoutines } from './data/publicRoutines'
+import { competitor, marks } from './data/marks'
+import { STANDARDS_VERSION, OWNER_ACTIONS, alreadySubmitted, candidates, eventOf, initialStatus, potentialTier, transition } from 'shared/domain/rankeds'
 import { notifications } from './data/notifications'
 import { conversations } from './data/conversations'
 import { personOf } from './data/directory'
@@ -196,6 +198,40 @@ export const getFeed = () => respond(feedPosts)
 export const getPost = (id: string) => respond([...feedPosts, ...userPosts].find(p => p.id === id) ?? null)
 export const getChallenges = () => respond(challenges)
 export const getQuote = () => respond(motivationalQuotes[new Date().getDate() % motivationalQuotes.length])
+
+// --- Rankeds ---
+export const getRankeds = () => respond({ competitor: rankedsState.competitor, marks })
+const rankedsState = { competitor }
+const invalid = (errors: Record<string, string>) => Promise.reject(Object.assign(new Error('Invalid submission'), { errors }))
+/** Server re-runs everything: the value comes from the logged entry, never from the client. */
+export function submitMark(input: MarkSubmission) {
+  if (!input.consent) return invalid({ consent: 'Confirm you want to compete with this result.' })
+  const entry = journalEntries.find(e => e.id === input.entryId)
+  const found = entry && candidates([entry]).find(c => c.eventId === input.eventId)
+  const event = eventOf(input.eventId)
+  if (!found || !event) return invalid({ result: 'That result is not eligible.' })
+  if (alreadySubmitted(marks, input.entryId, input.eventId)) return invalid({ result: 'Already submitted from this result.' })
+  const bodyweightKg = event.kind === 'strength' ? input.bodyweightKg : null
+  const tier = potentialTier({ eventId: event.id, division: input.division, bodyweightKg, value: found.value })
+  if (tier.error) return invalid({ bodyweightKg: tier.error })
+  const at = new Date().toISOString()
+  const status = initialStatus(event, tier.tier!.id, input.video)
+  const mark: Mark = {
+    id: newId('mk'), eventId: event.id, division: input.division, bodyweightKg, value: found.value, date: found.date, status,
+    sourceId: entry!.id, submittedAt: at, video: input.video, history: [{ status, at, actor: 'You', reason: null, version: STANDARDS_VERSION }],
+  }
+  marks.unshift(mark)
+  // Submitting opts in; the division/bodyweight of this mark become the competition defaults.
+  if (!rankedsState.competitor && bodyweightKg) rankedsState.competitor = { division: input.division, bodyweightKg }
+  return respond(mark)
+}
+export function actOnMark(id: string, action: MarkAction, reason: string | null = null) {
+  const i = marks.findIndex(m => m.id === id)
+  if (i < 0) return Promise.reject(new Error('Mark not found'))
+  const actor = OWNER_ACTIONS.includes(action) ? 'You' : 'Demo admin'
+  try { marks[i] = transition(marks[i], eventOf(marks[i].eventId)!, action, { actor, at: new Date().toISOString(), reason }) } catch (e) { return Promise.reject(e) }
+  return respond(marks[i])
+}
 
 // --- Leaderboard ---
 export const getFriendsBoard = () => respond(friendsBoard)

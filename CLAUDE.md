@@ -50,7 +50,7 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 - Caveat: Supabase Edge Functions run on Deno → importing `shared` there needs an import map or bundling step.
 
 **Folders**
-- `shared/src/domain/` (was `app/src/domain`) — journal, session, plan (routines + weekly rules/exceptions) (active workout: set model, validation, timers, finish), ranking, achievements, reviews, body, dates, catalog, authRules.
+- `shared/src/domain/` (was `app/src/domain`) — journal, session, plan (routines + weekly rules/exceptions) (active workout: set model, validation, timers, finish), rankeds (+ standards = Appendix A data; replaces the legacy DOTS `ranking`), ranking, achievements, reviews, body, dates, catalog, authRules.
 - `app/src/api/index.ts` — the app's only data import: `import * as backend from 'api'; export const api: ApiContract = backend`. Switch backend here.
 - Root `api/` workspace (package `api`, TypeScript) — the backend. `src/index.ts` = every contract function (async, plain JSON); `src/data/*.ts` = typed fixtures (the fake db); `src/respond.ts` = latency + copies (screens can't mutate the "db"); `assets/exercises/` = exercise images (bundled via `require`; real backend serves URLs). Inside `api/` imports are relative (package exports only `.`, so the app can't reach fixtures).
 - `ui/` — the whole frontend, React only.

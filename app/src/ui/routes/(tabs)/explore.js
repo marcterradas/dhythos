@@ -1,9 +1,9 @@
 import { View } from 'react-native'
-import { AppHeader, DiscoverTab, Leaderboard, ReviewQueue, Screen, Tabs, Text } from '@/ui/components'
+import { AppHeader, DiscoverTab, RankedsTab, ReviewQueue, Screen, Tabs, Text } from '@/ui/components'
 import { useExplore } from '@/ui/hooks/useExplore'
 import { space } from '@/ui/theme'
 
-// Explore: Discover (search + curated lists) · Rankeds (leaderboard + tiers) · Review (community validation queue).
+// Explore: Discover (search + curated lists) · Rankeds (per-event ranks, marks, boards) · Review (community validation queue).
 // Review stays its own segment, never mixed into discovery (brief §5.5).
 export default function ExploreScreen() {
   const x = useExplore()
@@ -15,9 +15,9 @@ export default function ExploreScreen() {
       <Tabs value={x.tab} onChange={x.setTab} tabs={x.tabs} />
       {x.tab === 'discover' && <DiscoverTab data={x.data} onTab={x.setTab} />}
       {x.tab === 'rankeds' && (
-        <View style={{ gap: space[4] }}>
-          <Text variant="muted">Optional competition. Ranked by eligible marks, not app usage.</Text>
-          <Leaderboard friendsBoard={x.data.friendsBoard} globalBoard={x.data.globalBoard} />
+        <View>
+          <Text variant="muted">Optional competition. Each event ranks your best official mark against fixed standards.</Text>
+          <RankedsTab data={x.data} />
         </View>
       )}
       {x.tab === 'review' && (

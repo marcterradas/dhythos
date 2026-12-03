@@ -33,15 +33,10 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Cardio: manual entry + labelled synthetic-GPS demo (§6.12)
 
 ## 3. Rankeds (§7) — lives in Explore › Rankeds
-- [ ] Replace DOTS / 8-tier `domain/ranking` with spec model: 6 tiers (Initiate→Titan), per-event thresholds (§7.1, §7.6)
-- [ ] Load Appendix A as data (765 records, `provisional-v1`) + validation check (counts, monotonic, open class)
-- [ ] Tier calculation: strength by division + bodyweight category, cardio by time; equality qualifies (§7.6)
-- [ ] Rank emblems ×6, legible at 20–120 px (§7.2)
-- [ ] Rankeds overview: top-3 ranks, disciplines, next threshold (§7.3)
-- [ ] Event page: Overview / Leaderboard / Standards / My History + Rank Calculator (§7.5)
-- [ ] Submission flow from a Journal result, video for Diamond/Titan (§7.7)
-- [ ] Validation state machine + labelled demo admin approval (§7.8)
-- [ ] Leaderboard scopes Friends / Global / Territorial + filters, shared ranks on ties (§7.9)
+- [ ] Event page Leaderboard tab; My Marks filters (status/sport/date) (§7.3, §7.5)
+- [ ] Emblem artwork: swap the View/Ionicons emblems (`RankEmblem`) for six original vectors once react-native-svg lands (§7.2)
+- [ ] Submission leftovers: real video pick/preview/upload with progress + retry (needs expo-image-picker), appeal message, notify on invalidation, Review queue reads real pending marks (§7.7, §7.8, §5.5)
+- [ ] Leaderboard scopes Friends / Global / Territorial + filters, shared ranks on ties (§7.9). Replaces the legacy DOTS/points board still shown in Rankeds; then delete `shared/domain/ranking` (Review, profile, achievements still import it)
 - [ ] Duels (§7.10)
 - [ ] Promotion celebration + share card (§7.11)
 
@@ -63,12 +58,6 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Stats: month vs previous month, streak (§10.5)
 - [ ] Edit profile (handle validation, max 3 sports) (§10.1)
 - [ ] Private Saved library (§10.6)
-
-## 7. Chat & communities (§11)
-Out of v1: chat screen removed (old version: `git show be441a9:"app/src/ui/routes/(tabs)/messages.js"`). `api` conversations contract + fixtures kept.
-- [ ] DM list + conversation: drafts, failed/retry, shared cards (§11.1, §11.2)
-- [ ] New message / new group (§11.3)
-- [ ] Communities with channels and roles (§11.4)
 
 ## 8. Platform (§12–§14)
 - [ ] Notifications: tabs, grouping, mark read, preferences (§12)

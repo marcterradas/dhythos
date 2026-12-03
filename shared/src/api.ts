@@ -4,7 +4,7 @@
 import type {
   Challenge, Conversation, CustomExerciseInput, Exercise, ExerciseProgress, Friend, GlobalBoard, JournalEntry,
   LeaderboardRow, Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, Routine, RoutineInput, Plan, PlanScope, Ymd,
-  Session, StartFrom, User, Verdict, Workout, PublicRoutine,
+  Session, StartFrom, User, Verdict, Workout, PublicRoutine, Competitor, Mark, MarkAction, MarkSubmission,
 } from 'shared/types'
 
 export interface ApiContract {
@@ -60,6 +60,12 @@ export interface ApiContract {
   getExercises(): Promise<Exercise[]>
   createExercise(input: CustomExerciseInput): Promise<Exercise>
   toggleFavoriteExercise(id: string): Promise<{ id: string; favorite: boolean }>
+  /** Rankeds: my opt-in competition data (null = not competing) and every mark I submitted. */
+  getRankeds(): Promise<{ competitor: Competitor | null; marks: Mark[] }>
+  /** Opt-in submission of a Journal result (§7.7). Rejects with { errors } on invalid input or a duplicate. */
+  submitMark(input: MarkSubmission): Promise<Mark>
+  /** Owner: attach / appeal / withdraw. Demo admin (labelled, prototype only): approve / reject (reason) / dispute / pass / flag. */
+  actOnMark(id: string, action: MarkAction, reason?: string | null): Promise<Mark>
   getPublicRoutines(): Promise<PublicRoutine[]>
   getPublicRoutine(id: string): Promise<PublicRoutine | null>
   /** Clone into my routines (fresh ids, attribution, sourceId). Saving again makes another copy on purpose. */
