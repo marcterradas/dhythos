@@ -3,7 +3,7 @@
 Spec: [`docs/design/`](docs/design/README.md) (§ = section in the spec).
 **Current focus: design / frontend on mock data.** Backend, database and tests wait until the design phases are done.
 When a part is complete, remove its tasks here **and** its section from `docs/design/` (the code is the record from then on).
-Order: Home done → Journal → Explore merged into Rankeds → identity/social → privacy/a11y → extras.
+Order: Home done → Journal → Explore (Discover · Rankeds · Review in one tab, done as structure) → identity/social → privacy/a11y → extras.
 Code rules for every component: see CLAUDE.md › Components (no comments in templates, logic in hooks, all text through i18n).
 
 ## 0. Code review (apply the component rules everywhere)
@@ -11,16 +11,16 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Move every user-facing string out of components into the dictionaries
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
 - [ ] Remove comments inside JSX templates (keep the one-line header comment above each component)
-- [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms; Journal first (reference screen)
+- [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms. Done: Home, Journal (+ workout, session detail), Explore. Left: profile, u/[handle], notifications, settings, login, templates, post, StoryViewer/TrainingSummary/RankInfo/ReviewCard/ExerciseModal
 
 
-## 1. Explore (§5) — to be merged into Rankeds (one tab)
+## 1. Explore (§5) — one tab: Discover · Rankeds · Review (`/explore?tab=`)
 - [ ] Vertical 9:16 video feed with like / vote / save / share rail (§5.2)
 - [ ] Recommended / Top Voted / Recent + filters (§5.2)
 - [ ] Browse: Trending, Community Favorites, Workouts, Athletes, Open Challenges, Community Posts (§5.3)
 - [ ] Routine detail + "Save to Journal" = editable copy with attribution (§5.3)
 - [ ] Unified search across athletes, exercises, routines, posts, tags (§5.4)
-- [ ] Validation queue as its own entry: Approve / Reject / Unable to assess / Report, no self/duplicate votes (§5.5)
+- [ ] Review segment: Approve / Reject / Unable to assess / Report (reason required), no self/duplicate votes (§5.5)
 
 ## 2. Journal (§6)
 - [ ] Log leftovers: desktop two-column (calendar | day), date/type history filters, "Set rest day" from the calendar (§6.1, §6.2)
@@ -33,7 +33,7 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Goals CRUD (§6.11)
 - [ ] Cardio: manual entry + labelled synthetic-GPS demo (§6.12)
 
-## 3. Rankeds (§7)
+## 3. Rankeds (§7) — lives in Explore › Rankeds
 - [ ] Replace DOTS / 8-tier `domain/ranking` with spec model: 6 tiers (Initiate→Titan), per-event thresholds (§7.1, §7.6)
 - [ ] Load Appendix A as data (765 records, `provisional-v1`) + validation check (counts, monotonic, open class)
 - [ ] Tier calculation: strength by division + bodyweight category, cardio by time; equality qualifies (§7.6)

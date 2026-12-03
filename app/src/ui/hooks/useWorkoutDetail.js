@@ -31,9 +31,10 @@ export function buildDetail(entry, history) {
       entry.volumeKg && ['Volume', kg(entry.volumeKg)],
       entry.distanceKm && ['Distance', `${entry.distanceKm} km`],
     ],
-    prs: best.filter(b => b.status === 'pr').map(b => b.name).join(', '),
+    prs: best.some(b => b.status === 'pr') ? `New best: ${best.filter(b => b.status === 'pr').map(b => b.name).join(', ')}` : null,
     exercises: exercises.map(x => ({ name: x.name, sets: x.sets.map(s => [setLabel(s, x.mode), s.rpe != null && `@${s.rpe}`].filter(Boolean).join(' ')).join('   ') })),
-    felt: entry.satisfaction ? SATISFACTION[entry.satisfaction - 1] : null,
+    felt: entry.satisfaction ? `Felt: ${SATISFACTION[entry.satisfaction - 1]}` : null,
+    hasPrivate: !!(entry.satisfaction || entry.notes),
     note: entry.notes || null,
     charts: exercises.length > 0 && {
       volume: {
@@ -85,7 +86,8 @@ export function useWorkoutDetail(id) {
     startEdit: () => setForm({ title: entry.title, notes: entry.notes ?? '', satisfaction: entry.satisfaction ?? null }),
     cancelEdit: () => { setForm(null); setError(null) },
     setField: (k, v) => setForm(f => ({ ...f, [k]: v })),
-    toggleSatisfaction: n => setForm(f => ({ ...f, satisfaction: f.satisfaction === n ? null : n })),
+    feelings: form ? SATISFACTION.map((label, i) => ({ label, active: form.satisfaction === i + 1, onPress: () => setForm(f => ({ ...f, satisfaction: f.satisfaction === i + 1 ? null : i + 1 })) })) : [],
+    back: () => (router.canGoBack() ? router.back() : router.replace('/journal')),
     saveEdit: async () => {
       if (!form.title.trim()) return setError('Give the session a title.')
       await api.updateJournalEntry(id, form)

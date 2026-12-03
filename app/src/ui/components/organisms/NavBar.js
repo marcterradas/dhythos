@@ -11,13 +11,12 @@ import { colors, fs, fw, radius, space } from '@/ui/theme'
 const ITEMS = [
   ['journal', 'Journal', 'book', true],
   ['index', 'Home', 'home', true],
-  ['search', 'Explore', 'compass', true],
-  ['rankeds', 'Rankeds', 'trophy', true],
+  ['explore', 'Explore', 'compass', true],
   ['notifications', 'Notifications', 'notifications', false],
   ['profile', 'Profile', 'person', true],
 ]
 
-const MOBILE_ORDER = ['index', 'search', 'journal', 'rankeds', 'profile']
+const MOBILE_ORDER = ['index', 'explore', 'journal', 'profile']
 
 // Custom tab bar for expo-router <Tabs tabBar>: left sidebar when `wide`, bottom bar otherwise.
 // Active item = filled icon + cream text; inactive = outline icon + dim.

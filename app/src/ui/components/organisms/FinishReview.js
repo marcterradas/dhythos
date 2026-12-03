@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/atoms/Button'
 import Chip from '@/ui/components/atoms/Chip'
@@ -7,23 +6,16 @@ import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
 import EmptyState from '@/ui/components/molecules/EmptyState'
 import StatRow from '@/ui/components/molecules/StatRow'
-import { SATISFACTION } from 'shared/domain/session'
-import { formatMinutes } from 'shared/domain/journal'
-import { parseYmd } from 'shared/domain/dates'
+import { useFinishReview } from '@/ui/hooks/useFinishReview'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
-
-const fmtDate = d => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(parseYmd(d))
-const kg = n => `${Math.round(n).toLocaleString('en')} kg`
 
 // Finish review (brief §6.7): what was done, PRs, vs last time, then optional satisfaction + private note.
 // Nothing is published from here. Props: summary (domain finishSummary), saving, onSave({ satisfaction, reflection }),
 // onBack(), onDiscard()
-export default function FinishReview({ summary: s, saving, onSave, onBack, onDiscard }) {
-  const [satisfaction, setSatisfaction] = useState(null)
-  const [reflection, setReflection] = useState('')
-  const missed = s.totalSets - s.doneSets
+export default function FinishReview({ summary, saving, onSave, onBack, onDiscard }) {
+  const f = useFinishReview(summary, saving, onSave)
 
-  if (!s.doneSets) {
+  if (f.nothingDone) {
     return (
       <EmptyState icon="hourglass-outline" title="No completed sets" description="Complete at least one set to save this workout, or discard it.">
         <Row>
@@ -34,53 +26,42 @@ export default function FinishReview({ summary: s, saving, onSave, onBack, onDis
     )
   }
 
-  const delta = s.previous && s.volumeKg - s.previous.volumeKg
   return (
     <View style={{ gap: space[5] }}>
-      <StatRow stats={[['Time', formatMinutes(s.durationMin)], ['Sets', `${s.doneSets}/${s.totalSets}`], s.volumeKg > 0 && ['Volume', kg(s.volumeKg)]]} />
+      <StatRow stats={f.stats} />
 
       <View style={st.list}>
-        {s.rows.map(r => (
+        {f.rows.map(r => (
           <Row key={r.name} gap={2} style={st.row}>
-            <Text variant="small" style={{ flex: 1 }} numberOfLines={1}>{r.name}</Text>
-            {r.pr && <Text variant="dim" weight="bold" color={colors.accentInk} style={st.pr}>PR</Text>}
-            <Text variant="small" color={colors.textMuted}>{r.sets} set{r.sets === 1 ? '' : 's'}</Text>
+            <Text variant="small" style={st.grow} numberOfLines={1}>{r.name}</Text>
+            {r.pr && <Text variant="dim" color={colors.accentInk} style={st.pr}>PR</Text>}
+            <Text variant="muted">{r.setsLabel}</Text>
           </Row>
         ))}
       </View>
 
-      {(s.prs.length > 0 || s.previous) && (
+      {f.showNotes && (
         <View style={{ gap: space[1] }}>
-          {s.prs.length > 0 && <Text variant="small">New best estimated 1RM: {s.prs.join(', ')}</Text>}
-          {!!s.previous && s.previous.volumeKg > 0 && s.volumeKg > 0 && (
-            <Text variant="dim">
-              Volume vs last time ({fmtDate(s.previous.date)}): {delta >= 0 ? '+' : '−'}{kg(Math.abs(delta))}
-            </Text>
-          )}
+          {!!f.prs && <Text variant="small">{f.prs}</Text>}
+          {!!f.vsLast && <Text variant="dim">{f.vsLast}</Text>}
           <Text variant="dim">Volume = external load × reps of completed sets; bodyweight and timed sets not included.</Text>
         </View>
       )}
 
-      {missed > 0 && (
-        <Text variant="muted">{missed} planned set{missed === 1 ? ' was' : 's were'} not done. Only completed sets are saved.</Text>
-      )}
+      {!!f.missed && <Text variant="muted">{f.missed}</Text>}
 
       <View style={{ gap: space[2] }}>
         <Text variant="label">How did today's training feel? (optional)</Text>
         <Row wrap gap={2}>
-          {SATISFACTION.map((label, i) => (
-            <Chip key={label} size="sm" active={satisfaction === i + 1} onPress={() => setSatisfaction(v => (v === i + 1 ? null : i + 1))}>{label}</Chip>
-          ))}
+          {f.feelings.map(x => <Chip key={x.label} size="sm" active={x.active} onPress={x.onPress}>{x.label}</Chip>)}
         </Row>
       </View>
 
-      <Input label="Private note (only you see it)" value={reflection} onChangeText={setReflection} multiline
-        placeholder="Anything worth remembering?" style={{ minHeight: 72, textAlignVertical: 'top' }} />
+      <Input label="Private note (only you see it)" value={f.reflection} onChangeText={f.setReflection} multiline
+        placeholder="Anything worth remembering?" style={st.notes} />
 
       <View style={{ gap: space[2] }}>
-        <Button size="lg" disabled={saving} onPress={() => onSave({ satisfaction, reflection })}>
-          {saving ? 'Saving…' : missed > 0 ? 'Save completed sets' : 'Save workout'}
-        </Button>
+        <Button size="lg" disabled={saving} onPress={f.save}>{f.saveLabel}</Button>
         <Button variant="ghost" onPress={onBack}>Back to workout</Button>
       </View>
     </View>
@@ -88,6 +69,8 @@ export default function FinishReview({ summary: s, saving, onSave, onBack, onDis
 }
 
 const st = StyleSheet.create({
+  grow: { flex: 1 },
+  notes: { minHeight: 72, textAlignVertical: 'top' },
   list: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   row: { paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   pr: { fontSize: fs.xs, fontWeight: fw.bold, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: radius.sm, overflow: 'hidden' },

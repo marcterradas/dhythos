@@ -10,7 +10,6 @@ export default function AchievementTile({ a, style }) {
       <Icon name={a.earned ? a.icon : 'lock-closed-outline'} size={24} color={a.earned ? colors.accent : colors.textDim} />
       <Text variant="dim" color={colors.text} weight="semibold" align="center" numberOfLines={2}>{a.label}</Text>
 
-      {/* Rung pips: how far up this ladder you are at a glance */}
       <View style={st.pips}>
         {Array.from({ length: a.levels }, (_, i) => (
           <View key={i} style={[st.pip, i < a.level && st.pipOn]} />

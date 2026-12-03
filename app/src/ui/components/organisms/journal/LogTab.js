@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/atoms/Button'
 import Chip from '@/ui/components/atoms/Chip'
@@ -7,56 +6,39 @@ import JournalEntry from '@/ui/components/molecules/JournalEntry'
 import SectionTitle from '@/ui/components/molecules/SectionTitle'
 import WorkoutCalendar from '@/ui/components/organisms/WorkoutCalendar'
 import DayPanel from '@/ui/components/organisms/journal/DayPanel'
-import { dayInfo, sportsIn } from 'shared/domain/journal'
-import { sportOf } from 'shared/domain/catalog'
-import { parseYmd } from 'shared/domain/dates'
+import { useLog } from '@/ui/hooks/useLog'
 import { colors, space } from '@/ui/theme'
-
-const RECENT = 5
 
 // Log tab (brief §6.1–6.2), top to bottom: Start/Resume → calendar (week ⇄ month) with the selected day
 // (planned + done) → full history with a sport filter. Hairline sections, no boxed cards.
 // Props: data, onNewEntry(date?), onStartWorkout()
 export default function LogTab({ data, onNewEntry, onStartWorkout }) {
-  const { entries, plan, todayKey, active } = data
-  const [selected, setSelected] = useState(todayKey)
-  const [sport, setSport] = useState(null)
-  const [showAll, setShowAll] = useState(false)
-  const today = parseYmd(todayKey)
-  const day = dayInfo(parseYmd(selected), entries, plan, todayKey)
-  const sports = sportsIn(entries)
-  const history = sport ? entries.filter(e => e.sport === sport) : entries
-  const visible = showAll ? history : history.slice(0, RECENT)
-
+  const log = useLog(data)
   return (
     <>
-      <View style={[st.section, { paddingTop: space[4] }]}>
-        <Button size="lg" onPress={onStartWorkout}>{active ? 'Resume workout' : 'Start workout'}</Button>
+      <View style={[st.section, st.first]}>
+        <Button size="lg" onPress={onStartWorkout}>{log.startLabel}</Button>
       </View>
 
       <View style={st.section}>
-        <WorkoutCalendar entries={entries} plan={plan} today={today} selected={selected} onSelect={setSelected} />
-        <View style={st.day}><DayPanel day={day} onLog={onNewEntry} /></View>
+        <WorkoutCalendar entries={data.entries} plan={data.plan} today={log.today} selected={log.selected} onSelect={log.setSelected} />
+        <View style={st.day}><DayPanel day={log.day} onLog={onNewEntry} /></View>
       </View>
 
-      <View style={[st.section, { borderBottomWidth: 0, paddingBottom: 0, gap: space[2] }]}>
-        <SectionTitle meta={`${history.length} logged`} action="+ Log session" onAction={() => onNewEntry()}>Sessions</SectionTitle>
-        {sports.length > 1 && (
+      <View style={[st.section, st.last]}>
+        <SectionTitle meta={log.count} action="+ Log session" onAction={() => onNewEntry()}>Sessions</SectionTitle>
+        {log.filters.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-            <Chip size="sm" active={!sport} onPress={() => setSport(null)}>All</Chip>
-            {sports.map(s => <Chip key={s} size="sm" active={sport === s} onPress={() => setSport(s)}>{sportOf(s)?.label ?? s}</Chip>)}
+            {log.filters.map(f => <Chip key={f.id} size="sm" active={f.active} onPress={f.onPress}>{f.label}</Chip>)}
           </ScrollView>
         )}
-        {!entries.length ? (
+        {log.empty && (
           <EmptyState icon="book-outline" title="No sessions yet" description="Log your first training session to start the journal.">
             <Button onPress={() => onNewEntry()}>Log session</Button>
           </EmptyState>
-        ) : visible.map((e, i) => <JournalEntry key={e.id} entry={e} last={i === visible.length - 1} />)}
-        {history.length > RECENT && (
-          <Button variant="secondary" size="sm" onPress={() => setShowAll(!showAll)} style={st.more}>
-            {showAll ? 'Show less' : `Show all ${history.length} sessions`}
-          </Button>
         )}
+        {log.sessions.map(x => <JournalEntry key={x.entry.id} entry={x.entry} last={x.last} />)}
+        {!!log.moreLabel && <Button variant="secondary" size="sm" onPress={log.toggleAll} style={st.more}>{log.moreLabel}</Button>}
       </View>
     </>
   )
@@ -65,5 +47,7 @@ export default function LogTab({ data, onNewEntry, onStartWorkout }) {
 const st = StyleSheet.create({
   section: { gap: space[3], paddingVertical: space[5], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
   day: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  first: { paddingTop: space[4] },
+  last: { borderBottomWidth: 0, paddingBottom: 0, gap: space[2] },
   more: { alignSelf: 'center', marginTop: space[4] },
 })

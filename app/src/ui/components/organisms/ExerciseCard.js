@@ -1,19 +1,11 @@
-import { useState } from 'react'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import Button from '@/ui/components/atoms/Button'
 import Icon from '@/ui/components/atoms/Icon'
 import IconButton from '@/ui/components/atoms/IconButton'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
-import { MODES, REST_OPTIONS, clock } from 'shared/domain/session'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
-import { MODE_LABEL, setLabel } from '@/ui/format'
-
-// Column header per set field; weighted bodyweight says "+kg" so added load is never read as total load.
-const COL = { externalLoadKg: 'Kg', assistanceKg: 'Assist kg', reps: 'Reps', rpe: 'RPE', durationSec: 'Sec', distanceM: 'Metres' }
-const MODE_ORDER = Object.keys(MODE_LABEL)
-const REST_CYCLE = [...REST_OPTIONS, 0]
-const show = v => (v == null ? '' : String(v))
+import { useExerciseCard } from '@/ui/hooks/useExerciseCard'
 
 // One exercise of the active workout: header + set table (SET · PREVIOUS · <mode columns> · ✓). Brief §6.4.
 // Section with a hairline under it, not a boxed card.
@@ -21,126 +13,98 @@ const show = v => (v == null ? '' : String(v))
 // - Tap PREVIOUS to copy last session's set into the row (never completes it). Tap the set number for a note.
 // Props: exercise, index, focus, errors ({ [setId]: { field: msg } }), first, last,
 // onUpdate(next), onToggleSet(si), onAddSet(), onRemoveSet(si), onCopyPrevious(si), onMove(delta), onRemove()
-export default function ExerciseCard({ exercise, index, focus = false, errors = {}, first, last, onUpdate, onToggleSet, onAddSet, onRemoveSet, onCopyPrevious, onMove, onRemove }) {
-  const [collapsed, setCollapsed] = useState(false)
-  const [editingName, setEditingName] = useState(false)
-  const [openNote, setOpenNote] = useState(null)
-  const [confirmRemove, setConfirmRemove] = useState(false)
-
-  const { sets, mode } = exercise
-  const fields = MODES[mode]
-  const doneCount = sets.filter(x => x.completed).length
-  const done = sets.length > 0 && doneCount === sets.length
-  const showBody = focus || !collapsed
-
-  const editSet = (si, patch) => onUpdate({ ...exercise, sets: sets.map((x, i) => (i === si ? { ...x, ...patch } : x)) })
-  // Mode only changes before anything is logged: it would change what logged numbers mean.
-  const cycleMode = () => !doneCount && onUpdate({ ...exercise, mode: MODE_ORDER[(MODE_ORDER.indexOf(mode) + 1) % MODE_ORDER.length] })
-  const cycleRest = () => onUpdate({ ...exercise, restSec: REST_CYCLE[(REST_CYCLE.indexOf(exercise.restSec) + 1) % REST_CYCLE.length] })
-  const restText = exercise.restSec ? clock(exercise.restSec * 1000) : 'off'
-  const remove = () => (doneCount && !confirmRemove ? setConfirmRemove(true) : onRemove())
-
+export default function ExerciseCard(props) {
+  const { exercise, index, focus = false, first, last, onAddSet, onRemoveSet, onMove } = props
+  const c = useExerciseCard({ ...props, errors: props.errors ?? {} })
   return (
-    <View style={[st.section, focus && { borderBottomWidth: 0 }]}>
+    <View style={[st.section, focus && st.flat]}>
       <Row gap={3}>
-        <View style={[st.index, done && st.indexDone]}>
-          {done ? <Icon name="checkmark" size={16} color={colors.accentInk} /> : <Text variant="small" weight="bold">{index + 1}</Text>}
+        <View style={[st.index, c.done && st.indexDone]}>
+          {c.done ? <Icon name="checkmark" size={16} color={colors.accentInk} /> : <Text variant="small" weight="bold">{index + 1}</Text>}
         </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          {editingName ? (
-            <TextInput autoFocus selectTextOnFocus value={exercise.name} onChangeText={name => onUpdate({ ...exercise, name })}
-              onBlur={() => setEditingName(false)} onSubmitEditing={() => setEditingName(false)} style={st.nameInput} accessibilityLabel="Exercise name" />
+        <View style={st.grow}>
+          {c.editingName ? (
+            <TextInput autoFocus selectTextOnFocus value={exercise.name} onChangeText={c.rename}
+              onBlur={c.endRename} onSubmitEditing={c.endRename} style={st.nameInput} accessibilityLabel="Exercise name" />
           ) : (
-            <Pressable onPress={() => setEditingName(true)} accessibilityRole="button" accessibilityHint="Rename exercise">
-              <Text weight="semibold" numberOfLines={1} style={{ fontSize: focus ? fs.xl : fs.lg }}>{exercise.name}</Text>
+            <Pressable onPress={c.startRename} accessibilityRole="button" accessibilityHint="Rename exercise">
+              <Text weight="semibold" numberOfLines={1} style={focus ? st.nameFocus : st.name}>{exercise.name}</Text>
             </Pressable>
           )}
-          <Row gap={2} style={{ marginTop: space[2] }}>
-            <Button variant="secondary" size="sm" onPress={cycleMode} disabled={!!doneCount} color={colors.textMuted}
-              accessibilityLabel={`Measured as ${MODE_LABEL[mode]}${doneCount ? '' : ', tap to change'}`}>{MODE_LABEL[mode]}</Button>
-            <Button variant="secondary" size="sm" onPress={cycleRest} color={colors.textMuted}
-              accessibilityLabel={`Rest timer ${restText}, tap to change`}>{`Rest ${restText}`}</Button>
+          <Row gap={2} style={st.toggles}>
+            <Button variant="secondary" size="sm" onPress={c.cycleMode} disabled={c.modeLocked} color={colors.textMuted} accessibilityLabel={c.modeA11y}>{c.modeLabel}</Button>
+            <Button variant="secondary" size="sm" onPress={c.cycleRest} color={colors.textMuted} accessibilityLabel={c.restA11y}>{c.restLabel}</Button>
           </Row>
         </View>
-        <Text variant="small" weight="semibold" color={done ? colors.text : colors.textDim}>{doneCount}/{sets.length}</Text>
+        <Text variant="small" weight="semibold" color={c.done ? colors.text : colors.textDim}>{c.count}</Text>
         {!focus && (
-          <IconButton label={collapsed ? 'Expand' : 'Collapse'} size={32} onPress={() => setCollapsed(c => !c)}>
-            <Icon name={collapsed ? 'chevron-down' : 'chevron-up'} size={16} color={colors.textDim} />
+          <IconButton label={c.collapsed ? 'Expand' : 'Collapse'} size={32} onPress={c.toggleCollapsed}>
+            <Icon name={c.collapsed ? 'chevron-down' : 'chevron-up'} size={16} color={colors.textDim} />
           </IconButton>
         )}
       </Row>
 
-      {showBody && (
+      {c.showBody && (
         <View style={{ gap: space[1] }}>
           <Row gap={2} style={st.headRow}>
             <Text variant="overline" style={st.cNum}>Set</Text>
             <Text variant="overline" style={st.cPrev}>Previous</Text>
-            {fields.map(f => (
-              <Text key={f} variant="overline" align="center" style={f === 'rpe' ? st.cRpe : st.cFlex} numberOfLines={1}>
-                {f === 'externalLoadKg' && mode === 'weighted_bw' ? '+Kg' : COL[f]}
-              </Text>
+            {c.columns.map(col => (
+              <Text key={col.key} variant="overline" align="center" style={col.rpe ? st.cRpe : st.cFlex} numberOfLines={1}>{col.label}</Text>
             ))}
             <View style={st.cCheck} />
           </Row>
 
-          {sets.map((set, si) => {
-            const prev = setLabel(exercise.previous[si], mode)
-            const ro = set.completed
-            const err = errors[set.id] ?? {}
-            const firstErr = Object.values(err)[0]
-            return (
-              <View key={set.id}>
-                <Row gap={2} style={[st.setRow, ro && st.setDone]}>
-                  <Pressable style={st.cNum} onPress={() => setOpenNote(o => (o === si ? null : si))} accessibilityRole="button" accessibilityLabel={`Set ${si + 1} note`}>
-                    <Text variant="small" weight="semibold">{si + 1}</Text>
-                    {!!set.note && <View style={st.noteDot} />}
-                  </Pressable>
-                  <Pressable style={st.cPrev} onPress={() => onCopyPrevious(si)} disabled={!prev || ro}
-                    accessibilityRole="button" accessibilityLabel={prev ? `Copy previous: ${prev}` : 'No previous set'}>
-                    <Text variant="dim" color={prev ? colors.textMuted : colors.textDim} numberOfLines={1}>{prev ?? '—'}</Text>
-                  </Pressable>
-                  {fields.map(f => (
-                    <TextInput
-                      key={f}
-                      value={show(set[f])}
-                      onChangeText={t => editSet(si, { [f]: t })}
-                      placeholder={f === 'reps' && set.target ? set.target : f === 'rpe' ? '—' : ''}
-                      placeholderTextColor={colors.textDim}
-                      keyboardType={f === 'reps' ? 'number-pad' : 'decimal-pad'}
-                      editable={!ro}
-                      style={[st.input, f === 'rpe' ? st.cRpe : st.cFlex, ro && st.inputDone, err[f] && st.inputErr]}
-                      accessibilityLabel={`Set ${si + 1} ${COL[f]}`}
-                    />
-                  ))}
-                  <Pressable style={[st.cCheck, st.check, ro && st.checkOn]} onPress={() => onToggleSet(si)}
-                    accessibilityRole="checkbox" accessibilityState={{ checked: ro }} accessibilityLabel={`Complete set ${si + 1}`}>
-                    <Icon name="checkmark" size={18} color={ro ? colors.accentInk : colors.textDim} />
-                  </Pressable>
-                </Row>
-                {!!firstErr && <Text variant="dim" color={colors.danger} style={st.errText}>{firstErr}</Text>}
+          {c.rows.map(r => (
+            <View key={r.key}>
+              <Row gap={2} style={[st.setRow, r.done && st.setDone]}>
+                <Pressable style={st.cNum} onPress={r.toggleNote} accessibilityRole="button" accessibilityLabel={`Set ${r.n} note`}>
+                  <Text variant="small" weight="semibold">{r.n}</Text>
+                  {r.hasNote && <View style={st.noteDot} />}
+                </Pressable>
+                <Pressable style={st.cPrev} onPress={r.copyPrev} disabled={!r.hasPrev || r.done} accessibilityRole="button" accessibilityLabel={r.prevA11y}>
+                  <Text variant="dim" color={r.hasPrev ? colors.textMuted : colors.textDim} numberOfLines={1}>{r.prev}</Text>
+                </Pressable>
+                {r.inputs.map(i => (
+                  <TextInput
+                    key={i.key}
+                    value={i.value}
+                    onChangeText={i.onChange}
+                    placeholder={i.placeholder}
+                    placeholderTextColor={colors.textDim}
+                    keyboardType={i.keyboard}
+                    editable={!r.done}
+                    style={[st.input, i.rpe ? st.cRpe : st.cFlex, r.done && st.inputDone, i.error && st.inputErr]}
+                    accessibilityLabel={i.a11y}
+                  />
+                ))}
+                <Pressable style={[st.cCheck, st.check, r.done && st.checkOn]} onPress={r.toggle}
+                  accessibilityRole="checkbox" accessibilityState={{ checked: r.done }} accessibilityLabel={`Complete set ${r.n}`}>
+                  <Icon name="checkmark" size={18} color={r.done ? colors.accentInk : colors.textDim} />
+                </Pressable>
+              </Row>
+              {!!r.error && <Text variant="dim" color={colors.danger} style={st.errText}>{r.error}</Text>}
+              {r.noteOpen && (
+                <TextInput multiline value={r.note} onChangeText={r.setNote} placeholder="How did it feel? Any cues?"
+                  placeholderTextColor={colors.textDim} style={st.note} accessibilityLabel={`Set ${r.n} note`} />
+              )}
+            </View>
+          ))}
 
-                {openNote === si && (
-                  <TextInput multiline value={set.note} onChangeText={note => editSet(si, { note })} placeholder="How did it feel? Any cues?"
-                    placeholderTextColor={colors.textDim} style={st.note} accessibilityLabel={`Set ${si + 1} note`} />
-                )}
-              </View>
-            )
-          })}
-
-          {confirmRemove ? (
+          {c.confirmRemove ? (
             <Row gap={2} style={st.confirm}>
-              <Text variant="small" style={{ flex: 1 }}>Remove with {doneCount} completed set{doneCount === 1 ? '' : 's'}?</Text>
-              <Button variant="danger" size="sm" onPress={onRemove}>Remove</Button>
-              <Button variant="secondary" size="sm" onPress={() => setConfirmRemove(false)}>Keep</Button>
+              <Text variant="small" style={st.grow}>{c.confirmText}</Text>
+              <Button variant="danger" size="sm" onPress={props.onRemove}>Remove</Button>
+              <Button variant="secondary" size="sm" onPress={c.keep}>Keep</Button>
             </Row>
           ) : (
-            <Row gap={2} style={{ marginTop: space[2] }}>
+            <Row gap={2} style={st.toggles}>
               <Button variant="secondary" size="sm" onPress={onAddSet}>+ Add set</Button>
-              {sets.length > 0 && !sets.at(-1).completed && <Button variant="ghost" size="sm" onPress={() => onRemoveSet(sets.length - 1)}>Remove last</Button>}
-              <View style={{ flex: 1 }} />
+              {c.canRemoveLast && <Button variant="ghost" size="sm" onPress={() => onRemoveSet(exercise.sets.length - 1)}>Remove last</Button>}
+              <View style={st.grow} />
               {!first && <IconButton icon="arrow-up" label="Move exercise up" size={32} onPress={() => onMove(-1)} />}
               {!last && <IconButton icon="arrow-down" label="Move exercise down" size={32} onPress={() => onMove(1)} />}
-              <IconButton label="Remove exercise" size={32} onPress={remove}>
+              <IconButton label="Remove exercise" size={32} onPress={c.remove}>
                 <Icon name="trash-outline" size={16} color={colors.textDim} />
               </IconButton>
             </Row>
@@ -152,6 +116,11 @@ export default function ExerciseCard({ exercise, index, focus = false, errors = 
 }
 
 const st = StyleSheet.create({
+  flat: { borderBottomWidth: 0 },
+  grow: { flex: 1, minWidth: 0 },
+  name: { fontSize: fs.lg },
+  nameFocus: { fontSize: fs.xl },
+  toggles: { marginTop: space[2] },
   section: { gap: space[3], paddingVertical: space[5], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
   index: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
   indexDone: { backgroundColor: colors.accent },
@@ -161,7 +130,7 @@ const st = StyleSheet.create({
   setRow: { paddingVertical: space[1], paddingHorizontal: space[2], borderRadius: radius.md, minHeight: 48 },
   setDone: { backgroundColor: colors.surface },
   cNum: { width: 28, alignItems: 'center', justifyContent: 'center' },
-  cPrev: { width: 72, justifyContent: 'center' },
+  cPrev: { width: 88, justifyContent: 'center' },
   cFlex: { flex: 1, minWidth: 0 },
   cRpe: { width: 48 },
   cCheck: { width: 40 },

@@ -16,18 +16,18 @@ export default function SavedTab({ saved, onStart, onRemove }) {
     return <EmptyState icon="bookmark-outline" title="Nothing saved yet" description="Save a workout from another athlete's profile and it lands here." />
   }
 
-  return saved.map((w, i) => (
-    <View key={w.id} style={[st.item, i < saved.length - 1 && st.sep]}>
+  return saved.map(savedView).map(w => (
+    <View key={w.id} style={[st.item, !w.last && st.sep]}>
       <Row gap={3}>
         <SportIcon sport={w.sport} size="sm" />
-        <View style={{ flex: 1, minWidth: 0 }}>
+        <View style={st.grow}>
           <Text weight="semibold" numberOfLines={1}>{w.title}</Text>
           <Text variant="dim">
-            from <UserLink user={w.from} style={{ color: colors.textMuted, fontSize: fs.xs }}>{w.from.name}</UserLink> · saved {w.savedAt.toLowerCase()}
+            from <UserLink user={w.from} style={st.from}>{w.from.name}</UserLink>{w.savedLabel}
           </Text>
         </View>
       </Row>
-      <StatRow stats={[w.durationMin && ['Time', formatMinutes(w.durationMin)], ['Exercises', w.exercises.length]]} />
+      <StatRow stats={w.stats} />
       <ExerciseTable exercises={w.exercises} />
       <Row gap={2}>
         <Button size="sm" onPress={() => onStart(w.id)}>Start</Button>
@@ -37,7 +37,16 @@ export default function SavedTab({ saved, onStart, onRemove }) {
   ))
 }
 
+const savedView = (w, i, all) => ({
+  ...w,
+  last: i === all.length - 1,
+  savedLabel: ` · saved ${w.savedAt.toLowerCase()}`,
+  stats: [w.durationMin && ['Time', formatMinutes(w.durationMin)], ['Exercises', w.exercises.length]],
+})
+
 const st = StyleSheet.create({
+  grow: { flex: 1, minWidth: 0 },
+  from: { color: colors.textMuted, fontSize: fs.xs },
   item: { gap: space[3], paddingVertical: space[5] },
   sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
 })

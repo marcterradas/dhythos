@@ -9,7 +9,6 @@ export default function Dialog({ open, onClose, title, sub, children }) {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: space[4] }} onPress={onClose}>
-        {/* Inner Pressable swallows taps so only the backdrop closes. */}
         <Pressable
           style={{ width: '100%', maxWidth: 560, maxHeight: '85%', backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, overflow: 'hidden' }}
           onPress={() => {}}

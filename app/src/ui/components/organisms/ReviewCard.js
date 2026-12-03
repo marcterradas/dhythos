@@ -12,6 +12,7 @@ import { colors, fs, radius, space } from '@/ui/theme'
 
 // `reason`: Home shows it because you follow the athlete; Explore shows the whole queue.
 // `sub.myVote` comes from the API; `onVote(id, verdict)` lets the screen call it and reload.
+// ponytail: the video is a placeholder frame until uploads exist.
 export default function ReviewCard({ sub, reason = '', onVote }) {
   const tier = tierFromDots(sub.athlete.dots)
   const cast = sub.myVote
@@ -42,7 +43,6 @@ export default function ReviewCard({ sub, reason = '', onVote }) {
         <Text variant="dim" color={colors.textMuted}>{sub.exercise} · at {sub.athlete.bodyweightKg} kg bodyweight</Text>
       </View>
 
-      {/* ponytail: placeholder frame — real clips land when uploads exist */}
       <View style={styles.video}>
         <Icon name="play" size={28} color={colors.textMuted} />
         <Text variant="dim" color={colors.textMuted} style={styles.dur}>0:{sub.videoSeconds}</Text>

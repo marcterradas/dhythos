@@ -19,11 +19,9 @@ export default function ProgressRing({ value, size = 96, stroke = 8, color = col
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View style={[StyleSheet.absoluteFill, { borderRadius: half, borderWidth: stroke, borderColor: trackColor }]} />
-      {/* right half: 0 → 180° */}
       <View style={{ position: 'absolute', left: half, top: 0, width: half, height: size, overflow: 'hidden' }}>
         {arc(-135 + 360 * Math.min(p, 0.5), -half)}
       </View>
-      {/* left half: 180 → 360° */}
       <View style={{ position: 'absolute', left: 0, top: 0, width: half, height: size, overflow: 'hidden' }}>
         {arc(45 + 360 * Math.max(0, p - 0.5), 0)}
       </View>

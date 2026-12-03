@@ -1,66 +1,47 @@
-import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import Chip from '@/ui/components/atoms/Chip'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
-import { trend } from 'shared/domain/journal'
-import { parseYmd } from 'shared/domain/dates'
-import { colors, fs, radius, space } from '@/ui/theme'
-
-const fmtDate = (d) => parseYmd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+import { useExerciseProgress } from '@/ui/hooks/useExerciseProgress'
+import { colors, radius, space } from '@/ui/theme'
 
 // Top-set progress per exercise. Props: series ([{ id, name, unit, points: [{ date, value }] }]).
-// ponytail: old SVG line chart → column bars (no SVG lib); tap a bar instead of hover. Upgrade: react-native-svg.
+// ponytail: column bars (no SVG lib); tap a bar instead of hover. Upgrade: react-native-svg.
 export default function ExerciseProgress({ series }) {
-  const [selectedId, setSelectedId] = useState(series[0].id)
-  const [picked, setPicked] = useState(null)
-
-  const exercise = series.find(e => e.id === selectedId)
-  const pts = exercise.points
-  const { min, max, span, diff, pct } = trend(pts)
-  const activeIdx = picked ?? pts.length - 1
-  const active = pts[activeIdx]
-
+  const c = useExerciseProgress(series)
   return (
     <View style={{ gap: space[3] }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-        {series.map(e => (
-          <Chip key={e.id} size="sm" active={e.id === selectedId} onPress={() => { setSelectedId(e.id); setPicked(null) }}>
-            {e.name}
-          </Chip>
-        ))}
+        {c.chips.map(e => <Chip key={e.id} size="sm" active={e.active} onPress={e.onPress}>{e.label}</Chip>)}
       </ScrollView>
 
       <Row gap={3} justify="space-between" align="flex-start">
-        <View style={{ flex: 1 }}>
-          <Text weight="semibold">{exercise.name}</Text>
-          <Text variant="dim">Top set · last {pts.length} weeks</Text>
+        <View style={st.grow}>
+          <Text weight="semibold">{c.name}</Text>
+          <Text variant="dim">{c.sub}</Text>
         </View>
-        <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <Text variant="h2">{active.value}<Text variant="dim"> {exercise.unit}</Text></Text>
-          <Text variant="dim" color={diff < 0 ? colors.danger : colors.accent}>
-            {diff >= 0 ? '+' : ''}{diff}{exercise.unit} ({pct}%)
-          </Text>
+        <View style={st.right}>
+          <Text variant="h2">{c.value}<Text variant="dim">{c.unit}</Text></Text>
+          <Text variant="dim" color={c.deltaColor}>{c.delta}</Text>
         </View>
       </Row>
 
       <View>
-        <Text variant="dim" style={st.axis}>{max}{exercise.unit}</Text>
+        <Text variant="dim">{c.max}</Text>
         <View style={st.chart}>
-          {pts.map((p, i) => (
-            <Pressable key={i} style={st.col} onPress={() => setPicked(picked === i ? null : i)}>
-              {/* min still shows a stub (15%) so the lowest week is visible */}
-              <View style={[st.bar, { height: `${15 + ((p.value - min) / span) * 85}%` }, i === activeIdx && st.barActive]} />
+          {c.bars.map(b => (
+            <Pressable key={b.key} style={st.col} onPress={b.onPress} accessibilityRole="button" accessibilityLabel={b.label}>
+              <View style={[st.bar, { height: b.height }, b.active && st.barActive]} />
             </Pressable>
           ))}
         </View>
-        <Row justify="space-between" style={{ marginTop: 4 }}>
-          <Text variant="dim" style={st.axis}>{fmtDate(pts[0].date)}</Text>
-          <Text variant="dim" style={st.axis}>{fmtDate(pts.at(-1).date)}</Text>
+        <Row justify="space-between" style={st.axis}>
+          <Text variant="dim">{c.from}</Text>
+          <Text variant="dim">{c.to}</Text>
         </Row>
       </View>
 
-      <Text variant="dim">{fmtDate(active.date)} · {active.value}{exercise.unit}</Text>
+      <Text variant="dim">{c.caption}</Text>
     </View>
   )
 }
@@ -70,5 +51,7 @@ const st = StyleSheet.create({
   col: { flex: 1, height: '100%', justifyContent: 'flex-end' },
   bar: { backgroundColor: colors.accentSoft, borderTopLeftRadius: radius.sm / 2, borderTopRightRadius: radius.sm / 2, borderTopWidth: 2, borderTopColor: colors.accent },
   barActive: { backgroundColor: colors.accent },
-  axis: { fontSize: fs.xs },
+  axis: { marginTop: 4 },
+  grow: { flex: 1 },
+  right: { alignItems: 'flex-end', gap: 2 },
 })

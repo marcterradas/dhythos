@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import Avatar from '@/ui/components/atoms/Avatar'
 import Button from '@/ui/components/atoms/Button'
@@ -9,123 +8,103 @@ import Text from '@/ui/components/atoms/Text'
 import Icon from '@/ui/components/atoms/Icon'
 import RankInfo from '@/ui/components/organisms/RankInfo'
 import UserLink from '@/ui/components/molecules/UserLink'
-import { POINTS_FORMULA, TIERS, needsReview, tierFromDots } from 'shared/domain/ranking'
+import { POINTS_FORMULA } from 'shared/domain/ranking'
+import { useLeaderboard } from '@/ui/hooks/useLeaderboard'
 import { colors, fs, radius, space } from '@/ui/theme'
 
 
-function Delta({ d }) {
-  const color = d > 0 ? colors.success : d < 0 ? colors.danger : colors.textDim
-  return <Text variant="dim" color={color} style={styles.nums}>{d > 0 ? `▲${d}` : d < 0 ? `▼${-d}` : '–'}</Text>
-}
-
-// `friendsBoard` = rows, `globalBoard` = { totalAthletes, top, me } (api.getFriendsBoard / getGlobalBoard).
+// Leaderboard (all-time, never resets). `friendsBoard` = rows, `globalBoard` = { totalAthletes, top, me }.
 export default function Leaderboard({ friendsBoard, globalBoard }) {
-  const [tab, setTab] = useState('friends')
-  const [infoOpen, setInfoOpen] = useState(false)
-
-  const rows = tab === 'friends' ? friendsBoard : globalBoard.top
-  const podium = rows.slice(0, 3)
-  const rest = rows.slice(3)
-  const me = globalBoard.me
-  const meTier = tierFromDots(me.dots)
-
+  const b = useLeaderboard(friendsBoard, globalBoard)
   return (
     <View style={{ gap: space[4] }}>
       <Row>
-        <Chip active={tab === 'friends'} onPress={() => setTab('friends')}>Friends</Chip>
-        <Chip active={tab === 'global'} onPress={() => setTab('global')}>Global</Chip>
-        <Text variant="dim" style={{ marginLeft: 'auto' }}>All-time · never resets</Text>
+        {b.scopes.map(s => <Chip key={s.id} size="sm" active={s.active} onPress={s.onPress}>{s.label}</Chip>)}
+        <Text variant="dim" style={styles.right}>All-time · never resets</Text>
       </Row>
 
-      {/* Podium: 2nd, 1st, 3rd */}
       <Card padding="lg" style={styles.podium}>
-        {[podium[1], podium[0], podium[2]].map(u => {
-          const first = u === podium[0]
-          const t = tierFromDots(u.dots)
-          return (
-            <View key={u.id} style={[styles.spot, first && { paddingBottom: space[4] }]}>
-              <Text variant="h3" color={first ? colors.text : colors.textDim} style={styles.nums}>{podium.indexOf(u) + 1}</Text>
-              <Avatar src={u.avatar} size={first ? 'xl' : 'lg'} ring={first ? 'accent' : 'none'} />
-              <UserLink user={u} style={[styles.podiumName, u.me && { color: colors.accent }]}>
-                {u.me ? 'You' : u.name.split(' ')[0]}
-              </UserLink>
-              <Text variant="small" weight="bold" style={styles.nums}>{u.points.toLocaleString()} pts</Text>
-              <Text variant="dim" color={t.color}>{t.label} {t.division}</Text>
-            </View>
-          )
-        })}
+        {b.podium.map(u => (
+          <View key={u.id} style={[styles.spot, u.first && styles.spotFirst]}>
+            <Text variant="h3" color={u.first ? colors.text : colors.textDim}>{u.pos}</Text>
+            <Avatar src={u.avatar} size={u.first ? 'xl' : 'lg'} ring={u.first ? 'accent' : 'none'} />
+            <UserLink user={u} style={[styles.podiumName, u.me && styles.meName]}>{u.name}</UserLink>
+            <Text variant="small" weight="bold">{u.pts}</Text>
+            <Text variant="dim" color={u.tierColor}>{u.tier}</Text>
+          </View>
+        ))}
       </Card>
 
-      {/* Rest of the board */}
-      <Card padding="none" style={{ gap: 0, overflow: 'hidden' }}>
-        {rest.map((u, i) => (
+      <Card padding="none" style={styles.list}>
+        {b.rest.map(u => (
           <Row key={u.id} gap={3} style={[styles.row, u.me && styles.rowMe]}>
-            <Text variant="small" weight="bold" color={colors.textDim} style={styles.pos}>{i + 4}</Text>
+            <Text variant="small" weight="bold" color={colors.textDim} style={styles.pos}>{u.pos}</Text>
             <Avatar src={u.avatar} size="sm" />
             <View style={styles.who}>
-              <Text numberOfLines={1}>
-                <UserLink user={u} style={{ fontSize: fs.sm }}>{u.me ? 'You' : u.name}</UserLink>
-                <Text> </Text><Icon name={tierFromDots(u.dots).icon} size={12} color={colors.textDim} />
-              </Text>
-              <Text variant="dim">
-                <UserLink user={u} style={styles.handle}>@{u.username}</UserLink> · {u.streak}d streak
+              <Row gap={1}>
+                <UserLink user={u} style={styles.name}>{u.name}</UserLink>
+                <Icon name={u.icon} size={14} color={colors.textDim} />
+              </Row>
+              <Text variant="dim" numberOfLines={1}>
+                <UserLink user={u} style={styles.handle}>@{u.username}</UserLink>{u.meta}
               </Text>
             </View>
-            <Delta d={u.delta} />
-            <Text weight="bold" style={styles.nums}>{u.points.toLocaleString()}</Text>
+            <Text variant="dim" color={u.delta.color}>{u.delta.text}</Text>
+            <Text weight="bold">{u.pts}</Text>
           </Row>
         ))}
-
-        {tab === 'global' && (
-          <>
-            <Text variant="dim" align="center" style={styles.gap}>···</Text>
-            <Row gap={3} style={[styles.row, styles.rowMe, { borderBottomWidth: 0 }]}>
-              <Text variant="small" weight="bold" color={colors.textDim} style={styles.pos}>{me.rank.toLocaleString()}</Text>
-              <Avatar src={me.avatar} size="sm" />
-              <View style={styles.who}>
-                <Text variant="small" weight="semibold">You <Icon name={meTier.icon} size={12} color={colors.textDim} /></Text>
-                <Text variant="dim">
-                  top {Math.ceil((me.rank / globalBoard.totalAthletes) * 100)}% of {globalBoard.totalAthletes.toLocaleString()} athletes
-                </Text>
-              </View>
-              <Delta d={me.delta} />
-              <Text weight="bold" style={styles.nums}>{me.points.toLocaleString()}</Text>
-            </Row>
-          </>
+        {!!b.me && <Text variant="dim" align="center" style={styles.gap}>···</Text>}
+        {!!b.me && (
+          <Row gap={3} style={[styles.row, styles.rowMe, styles.last]}>
+            <Text variant="small" weight="bold" color={colors.textDim} style={styles.pos}>{b.me.pos}</Text>
+            <Avatar src={b.me.avatar} size="sm" />
+            <View style={styles.who}>
+              <Row gap={1}>
+                <Text variant="small" weight="semibold">You</Text>
+                <Icon name={b.me.icon} size={14} color={colors.textDim} />
+              </Row>
+              <Text variant="dim">{b.me.meta}</Text>
+            </View>
+            <Text variant="dim" color={b.me.delta.color}>{b.me.delta.text}</Text>
+            <Text weight="bold">{b.me.pts}</Text>
+          </Row>
         )}
       </Card>
 
-      {/* Tiers */}
       <Card>
         <Row justify="space-between">
           <Text variant="overline">Tiers · strength score</Text>
-          <Button variant="secondary" size="sm" onPress={() => setInfoOpen(true)}>How ranks work</Button>
+          <Button variant="secondary" size="sm" onPress={b.openInfo}>How ranks work</Button>
         </Row>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-          {TIERS.map(r => (
-            <View key={r.id} style={[styles.tier, { borderColor: r.color + '59', backgroundColor: r.color + '14' }]}>
-              <Icon name={r.icon} size={18} color={colors.textMuted} />
-              <Text variant="dim" weight="semibold" color={r.color}>
-                {r.label}{needsReview(r.id) && <> <Icon name="videocam-outline" size={11} color={colors.textDim} /></>}
-              </Text>
-              <Text variant="dim">{r.min}+</Text>
+          {b.tiers.map(t => (
+            <View key={t.id} style={[styles.tier, { borderColor: t.border, backgroundColor: t.bg }]}>
+              <Icon name={t.icon} size={18} color={colors.textMuted} />
+              <Row gap={1}>
+                <Text variant="dim" weight="semibold" color={t.color}>{t.label}</Text>
+                {t.video && <Icon name="videocam-outline" size={13} color={colors.textDim} />}
+              </Row>
+              <Text variant="dim">{t.min}</Text>
             </View>
           ))}
         </ScrollView>
       </Card>
 
       <Text variant="dim" align="center">{POINTS_FORMULA}</Text>
-      <Text variant="dim" align="center">
-        Tier = best push + pull + legs 1RM, scaled to bodyweight &amp; sex (DOTS) · from Diamond up, lifts are community-reviewed
-      </Text>
+      <Text variant="dim" align="center">Tier = best push + pull + legs 1RM, scaled to bodyweight & sex (DOTS) · from Diamond up, lifts are community-reviewed</Text>
 
-      <RankInfo open={infoOpen} onClose={() => setInfoOpen(false)} />
+      <RankInfo open={b.infoOpen} onClose={b.closeInfo} />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  nums: { fontVariant: ['tabular-nums'] },
+  right: { marginLeft: 'auto' },
+  spotFirst: { paddingBottom: space[4] },
+  meName: { color: colors.accent },
+  list: { gap: 0, overflow: 'hidden' },
+  name: { fontSize: fs.sm },
+  last: { borderBottomWidth: 0 },
   podium: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: space[6] },
   spot: { alignItems: 'center', gap: space[1], minWidth: 0 },
   podiumName: { fontSize: fs.sm, maxWidth: 112 },

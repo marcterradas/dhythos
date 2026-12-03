@@ -61,7 +61,7 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
     - `organisms/` feature blocks (Post, Leaderboard, StoryViewer, AppHeader, ...); feature sections in `organisms/<feature>/` (journal).
     - `templates/` Screen.
     - Rules: organisms get data via props from the route too (Post `me`, Leaderboard boards, ReviewQueue `queue/stats/onVote`, TrainingSummary `entries`). Atoms/molecules take data via props only (no api/fixtures; navigation only as an `href`) → Storybook-ready. Screens compose atoms; no hand-rolled text styles (use `Text` variants). Styling stays `StyleSheet` (Tailwind/NativeWind deferred — swap inside atoms if ever).
-  - `hooks/` — `useLoad` (runs loader on focus, `reload()`), `useToast`, `useActiveWorkout` (running workout for layouts). `theme.js` tokens (+ `sportColor`; colors are UI, never in domain/data).
+  - `hooks/` — `useLoad` (runs loader on focus, `reload()`), `useToast`, `useActiveWorkout` (running workout for layouts), plus one `useX` per screen/organism holding its state, derivations and actions (`useJournal`, `useWorkout`, `usePost`, `useExplore`, …): the component only renders what the hook returns. `theme.js` tokens (+ `sportColor`; colors are UI, never in domain/data).
 
 **Reference screen:** Journal (`ui/routes/(tabs)/journal.js`, `ui/components/organisms/journal/`, `domain/journal.js`). All screens follow it.
 
