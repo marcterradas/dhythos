@@ -3,20 +3,20 @@
 // Now: in-memory fixtures in ./data. Next: replace each body with a Supabase query, same signature.
 // ponytail: state lives in module memory — survives navigation, resets on reload.
 import type {
-  CustomExerciseInput, Exercise, JournalEntry, Message, Post, ReviewerStats, SavedWorkout, Session, StartFrom, TodayWorkout, Verdict, WeekdayId, Workout,
+  CustomExerciseInput, Exercise, JournalEntry, Message, PlanScope, Post, PublicRoutine, ReviewerStats, Routine, RoutineInput, Session, StartFrom, Verdict, Workout, Ymd,
 } from 'shared/types'
-import { WEEKDAYS } from 'shared/domain/catalog'
 import { ymd } from 'shared/domain/dates'
 import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
 import { validateCustomExercise } from 'shared/domain/exercises'
 import { newId, respond } from './respond'
 import { currentUser, friends } from './data/user'
 import { exerciseProgress, journalEntries } from './data/workouts'
-import { savedWorkouts } from './data/saved'
-import { weeklyTemplates } from './data/templates'
+import { plan, routines } from './data/routines'
+import { applyRating, copyName, dropRoutine, editPlan, validateRoutine } from 'shared/domain/plan'
 import { challenges, feedPosts, motivationalQuotes, userPosts } from './data/social'
 import { friendsBoard, globalBoard, reviewerStats, reviewQueue } from './data/leaderboard'
-import { exercises, workoutPlans } from './data/exercises'
+import { exercises } from './data/exercises'
+import { publicRoutines } from './data/publicRoutines'
 import { notifications } from './data/notifications'
 import { conversations } from './data/conversations'
 import { personOf } from './data/directory'
@@ -79,8 +79,7 @@ export const getActiveWorkout = () => respond(active)
 export function startWorkout(from: StartFrom) {
   if (active) return respond(active) // never silently overwrite a running workout
   const pick = (): Pick<Workout, 'title' | 'sport' | 'exercises'> & { templateId?: string } | null => {
-    if (from.kind === 'plan') { const w = weeklyTemplates[from.day]; return w && { ...w, templateId: w.id } }
-    if (from.kind === 'saved') return savedWorkouts.find(w => w.id === from.id) ?? null
+    if (from.kind === 'routine') { const r = routines.find(x => x.id === from.id); return r ? { ...r, templateId: r.id } : null }
     if (from.kind === 'repeat') {
       const e = journalEntries.find(x => x.id === from.id)
       return e ? { title: e.title, sport: e.sport, templateId: e.templateId ?? undefined,
@@ -118,34 +117,78 @@ export function finishWorkout(feedback: { satisfaction: number | null; reflectio
   return respond(entry)
 }
 
-// --- Saved workouts ---
-export const getSaved = () => respond(savedWorkouts)
-export function saveWorkout(workout: Omit<SavedWorkout, 'id' | 'savedAt'>) {
-  const created = { ...workout, id: newId('s'), savedAt: 'Just now' }
-  savedWorkouts.unshift(created)
+// --- Routines ---
+const withLastUsed = (r: Routine): Routine => ({
+  ...r,
+  lastUsed: journalEntries.filter(e => e.templateId === r.id).map(e => e.date).sort().at(-1) ?? null,
+})
+export const getRoutines = () => respond(routines.map(withLastUsed))
+export const getRoutine = (id: string) => respond(routines.find(r => r.id === id) ? withLastUsed(routines.find(r => r.id === id)!) : null)
+/** Server re-runs the same validation as the editor. Exercises get fresh ids so a copy never shares lines. */
+export function saveRoutine(input: RoutineInput) {
+  const errors = validateRoutine(input)
+  if (Object.keys(errors).length) return Promise.reject(Object.assign(new Error('Invalid routine'), { errors }))
+  const clean = {
+    title: input.title.trim(), sport: input.sport, notes: input.notes.trim(), durationMin: input.durationMin, from: input.from ?? null,
+    exercises: input.exercises.map(x => ({ id: x.id ?? newId('rx'), name: x.name.trim(), sets: x.sets, reps: String(x.reps ?? '').trim(), mode: x.mode, restSec: x.restSec })),
+  }
+  const existing = input.id ? routines.find(r => r.id === input.id) : null
+  if (existing) return respond(withLastUsed(Object.assign(existing, clean)))
+  const created: Routine = { ...clean, sourceId: input.sourceId ?? null, id: newId('rt'), createdAt: ymd(new Date()), lastUsed: null }
+  routines.unshift(created)
   return respond(created)
 }
-export function removeSaved(id: string) {
-  const i = savedWorkouts.findIndex(w => w.id === id)
-  if (i > -1) savedWorkouts.splice(i, 1)
+export function duplicateRoutine(id: string) {
+  const src = routines.find(r => r.id === id)
+  if (!src) return Promise.reject(new Error('Routine not found'))
+  const { id: _id, createdAt: _c, lastUsed: _l, ...rest } = src
+  return saveRoutine({ ...rest, title: copyName(src.title, routines.map(r => r.title)), exercises: rest.exercises.map(({ id: _x, ...x }) => x) })
+}
+export function deleteRoutine(id: string) {
+  const i = routines.findIndex(r => r.id === id)
+  if (i > -1) routines.splice(i, 1)
+  Object.assign(plan, dropRoutine(plan, id, ymd(new Date())))
   return respond()
 }
 
-// --- Weekly plan ---
-export function getTodayWorkout(): Promise<TodayWorkout | null> {
-  const day = WEEKDAYS[(new Date().getDay() + 6) % 7].id as WeekdayId
-  const w = weeklyTemplates[day]
-  return respond(w && { ...w, day })
+// --- Public routines (Explore › Workouts) ---
+// ponytail: one user, so my ratings are a module-level map. Upgrade: a routine_ratings table (user_id, routine_id, stars).
+const myRatings = new Map<string, number>()
+const asSeen = (p: (typeof publicRoutines)[number]): PublicRoutine => ({
+  ...p, myRating: myRatings.get(p.id) ?? null, savedAs: routines.find(r => r.sourceId === p.id)?.id ?? null,
+})
+export const getPublicRoutines = () => respond(publicRoutines.map(asSeen))
+export function getPublicRoutine(id: string) {
+  const p = publicRoutines.find(x => x.id === id)
+  return respond(p ? asSeen(p) : null)
 }
-export const getWeekPlan = () => respond(weeklyTemplates)
-/** Put a workout on a weekday (null = rest). Fresh ids so editing the copy never touches the source. */
-export function setPlanDay(dayId: WeekdayId, workout: Workout | null) {
-  weeklyTemplates[dayId] = workout && {
-    ...workout,
-    id: newId(`t_${dayId}`),
-    exercises: workout.exercises.map(e => ({ ...e, id: newId('ex') })),
-  }
-  return respond(weeklyTemplates[dayId])
+/** A personal, editable copy: attribution + sourceId; the public one is never touched by later edits. */
+export async function saveToJournal(publicId: string) {
+  const p = publicRoutines.find(x => x.id === publicId)
+  if (!p) throw new Error('Routine not found')
+  const taken = routines.map(r => r.title)
+  const created = await saveRoutine({
+    title: taken.includes(p.title) ? copyName(p.title, taken) : p.title, sport: p.sport, durationMin: p.durationMin,
+    notes: p.description, from: { name: p.creator.name, username: p.creator.username }, sourceId: p.id,
+    exercises: p.exercises.map(({ id: _x, ...x }) => x),
+  })
+  p.saves += 1
+  return created
+}
+export function rateRoutine(publicId: string, stars: number) {
+  const p = publicRoutines.find(x => x.id === publicId)
+  if (!p) return Promise.reject(new Error('Routine not found'))
+  try { Object.assign(p, applyRating(p.rating, p.ratings, myRatings.get(p.id) ?? null, stars)) } catch (e) { return Promise.reject(e) }
+  myRatings.set(p.id, stars)
+  return respond(asSeen(p))
+}
+
+// --- Weekly plan ---
+export const getPlan = () => respond(plan)
+export function setPlannedRoutines(date: Ymd, routineIds: string[], scope: PlanScope) {
+  const known = routineIds.filter(id => routines.some(r => r.id === id))
+  Object.assign(plan, editPlan(plan, date, known, scope, () => newId('pr')))
+  return respond(plan)
 }
 
 // --- Feed ---
@@ -190,7 +233,6 @@ export function toggleFavoriteExercise(id: string) {
   if (!favorites.delete(id)) favorites.add(id)
   return respond({ id, favorite: favorites.has(id) })
 }
-export const getWorkoutPlans = () => respond(workoutPlans)
 
 // --- Notifications ---
 export const getNotifications = () => respond(notifications)

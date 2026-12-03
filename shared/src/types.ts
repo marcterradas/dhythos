@@ -195,8 +195,7 @@ export interface Session {
 /** What a new workout starts from (Start Workout sheet, brief §6.2). */
 export type StartFrom =
   | { kind: 'empty' }
-  | { kind: 'plan'; day: WeekdayId }
-  | { kind: 'saved'; id: string }
+  | { kind: 'routine'; id: string }
   | { kind: 'repeat'; id: string }
 
 /** Catalog exercise (api.exercises.list). */
@@ -240,6 +239,8 @@ export interface WorkoutExercise {
   reps: string
   /** Defaults to a guess from the name (domain/session modeFor). */
   mode?: MeasureMode
+  /** Rest timer after each set, seconds (0 = off). Routines only. */
+  restSec?: number
 }
 
 export interface Workout {
@@ -250,18 +251,24 @@ export interface Workout {
   exercises: WorkoutExercise[]
 }
 
-/** api.getTodayWorkout(): today's day of the weekly plan. */
-export interface TodayWorkout extends Workout {
-  day: WeekdayId
-}
 
-/** Catalog program (api.exercises.plans). */
-export interface WorkoutPlan {
-  id: string
-  title: string
-  sport: SportId
-  durationMin: number
-  level: string
+/**
+ * A routine an athlete published (Explore › Workouts, brief §5.3). Saving it clones it into the user's
+ * routines (Routine.sourceId points back here); later changes to this one never overwrite that copy.
+ */
+export interface PublicRoutine extends Workout {
+  creator: Pick<UserRef, 'name' | 'username' | 'avatar'>
+  level: 'Beginner' | 'Intermediate' | 'Advanced' | 'All levels'
+  description: string
+  equipment: string[]
+  daysPerWeek: number | null
+  /** Average of 1–5 star ratings (a usefulness rating, not a competition vote). */
+  rating: number
+  ratings: number
+  saves: number
+  myRating: number | null
+  /** Id of my copy if I saved it (computed by the api). */
+  savedAs: string | null
 }
 
 /** One trend line (api.journal.progress). */
@@ -272,13 +279,47 @@ export interface ExerciseProgress {
   points: { date: Ymd; value: number }[]
 }
 
-export interface SavedWorkout extends Workout {
-  savedAt: string
-  from: Pick<UserRef, 'name' | 'username'>
+/**
+ * A routine (template, brief §6.9): ordered exercises with targets. Never a completed workout:
+ * editing it never touches logged sessions (they are snapshots) or a running copy.
+ */
+export interface Routine extends Workout {
+  notes: string
+  /** Imported from another athlete / Explore: attribution kept on the personal copy. */
+  from: Pick<UserRef, 'name' | 'username'> | null
+  createdAt: Ymd
+  /** Latest journal entry started from it (computed by the api). */
+  lastUsed: Ymd | null
+  /** PublicRoutine it was saved from, if any. */
+  sourceId: string | null
 }
 
-/** api.plans.week(): null = rest day. */
-export type WeeklyPlan = Record<WeekdayId, Workout | null>
+/** api.saveRoutine(): no id = create. */
+export type RoutineInput = Omit<Routine, 'id' | 'createdAt' | 'lastUsed'> & { id?: string }
+
+/** Weekly recurrence: `routineId` every `weekday` from `from` until `until` (inclusive, null = open). */
+export interface PlanRule {
+  id: string
+  weekday: WeekdayId
+  routineId: string
+  from: Ymd
+  until: Ymd | null
+}
+
+/** One date overriding the rules: exactly these routines that day ([] = rest / skipped). */
+export interface PlanException {
+  date: Ymd
+  routineIds: string[]
+}
+
+/** Weekly plan = recurrence definition + exceptions; occurrences are derived (domain/plan), never stored. */
+export interface Plan {
+  rules: PlanRule[]
+  exceptions: PlanException[]
+}
+
+/** Editing a planned date: only that date, or that weekday from that date on. */
+export type PlanScope = 'date' | 'series'
 
 // --- Social ---
 

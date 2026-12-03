@@ -10,7 +10,7 @@ import { colors, radius, space } from '@/ui/theme'
 // Journal calendar (brief §6.1), week or month. Monochrome; shape carries the status:
 // completed = grey fill + filled dot per session, planned = dashed outline + hollow dot, rest = dash,
 // today = cream ring, selected = cream fill.
-// Props: entries, plan (weekly plan), today, selected (ymd), onSelect(ymd)
+// Props: entries, schedule ({ plan, routines }), today, selected (ymd), onSelect(ymd)
 export default function WorkoutCalendar(props) {
   const cal = useWorkoutCalendar(props)
   return (
@@ -45,7 +45,7 @@ export default function WorkoutCalendar(props) {
                   <Text variant="small" weight="semibold" color={c.color}>{c.day}</Text>
                   <View style={st.marks}>
                     {c.dots.map(d => <View key={d.key} style={[st.dot, { backgroundColor: d.color }]} />)}
-                    {!!c.planned && <View style={[st.dot, st.hollow, c.ink && { borderColor: c.ink }]} />}
+                    {c.planned && <View style={[st.dot, st.hollow, c.ink && { borderColor: c.ink }]} />}
                     {c.rest && <View style={[st.dash, c.ink && { backgroundColor: c.ink }]} />}
                   </View>
                 </View>

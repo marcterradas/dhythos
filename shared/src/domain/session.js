@@ -79,7 +79,7 @@ export function previousSets(history, name) {
 }
 
 /**
- * New draft session. `plan` = { title, sport, templateId?, lines: [{ name, sets, reps, mode? }] }.
+ * New draft session. `plan` = { title, sport, templateId?, lines: [{ name, sets, reps, mode?, restSec? }] }.
  * Template targets are copied, never pre-filled as done values; Previous comes from history.
  */
 export function startSession(plan, history, now) {
@@ -96,13 +96,14 @@ export function startSession(plan, history, now) {
       mode: l.mode ?? modeFor(l.name, sport),
       count: Number(l.sets) || 1,
       target: l.reps && l.reps !== '—' ? String(l.reps) : null,
+      restSec: l.restSec,
     })),
   }
 }
 
-export function newExercise(name, id, history, { mode = modeFor(name), count = 1, target = null } = {}) {
+export function newExercise(name, id, history, { mode = modeFor(name), count = 1, target = null, restSec = undefined } = {}) {
   return {
-    id, name, mode, note: '', restSec: mode === 'distance' ? 0 : 120,
+    id, name, mode, note: '', restSec: restSec ?? (mode === 'distance' ? 0 : 120),
     previous: previousSets(history, name),
     sets: Array.from({ length: count }, (_, j) => blankSet(`${id}-${j}`, { target })),
   }

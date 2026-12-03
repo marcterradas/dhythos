@@ -18,7 +18,6 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Vertical 9:16 video feed with like / vote / save / share rail (§5.2)
 - [ ] Recommended / Top Voted / Recent + filters (§5.2)
 - [ ] Browse: Trending, Community Favorites, Workouts, Athletes, Open Challenges, Community Posts (§5.3)
-- [ ] Routine detail + "Save to Journal" = editable copy with attribution (§5.3)
 - [ ] Unified search across athletes, exercises, routines, posts, tags (§5.4)
 - [ ] Review segment: Approve / Reject / Unable to assess / Report (reason required), no self/duplicate votes (§5.5)
 
@@ -28,7 +27,7 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Library leftovers: edit custom exercise, sport filter, prior records/history + related tutorials in exercise details, replace exercise in a workout (§6.4, §6.6)
 - [ ] Finish leftovers: achievement candidates, "Save as routine", "Submit to Rankeds" after save (§6.7)
 - [ ] Detail leftovers: edit logged sets (now only title/feeling/note), tap-to-inspect bars, metric selector (best load / est. 1RM) on the comparison chart, pace-based % of best for cardio (§6.8)
-- [ ] Saved: routine editor + weekly plan with recurrence + exceptions (§6.9)
+- [ ] Saved leftovers: folders, Move/Share in the card menu, delete option "keep snapshots on planned days", reschedule / mark skipped for a missed planned day, weekly goal independent of streak, drag to reorder (§6.9)
 - [ ] Progress filters (period/sport/exercise) on real data (§6.10)
 - [ ] Goals CRUD (§6.11)
 - [ ] Cardio: manual entry + labelled synthetic-GPS demo (§6.12)

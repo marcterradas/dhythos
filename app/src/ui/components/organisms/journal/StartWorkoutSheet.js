@@ -10,7 +10,7 @@ import { colors, radius, space } from '@/ui/theme'
 
 // Start Workout choice (brief §6.2): Scheduled / Empty / Routine / Repeat.
 // With a workout already running it only offers Resume or Discard (confirmed): never a silent overwrite.
-// Props: visible, onClose, today (plan day | null), saved, recent (entries with exercises), active (session | null),
+// Props: visible, onClose, today (routines planned today, not done), routines, recent (entries with exercises), active (session | null),
 // onStart(from), onResume(), onDiscard()
 export default function StartWorkoutSheet(props) {
   const { visible, onClose, onResume } = props
@@ -42,7 +42,8 @@ export default function StartWorkoutSheet(props) {
   return (
     <Sheet visible={visible} onClose={onClose} overline="Journal" title="Start workout">
       <Group title="Scheduled today">
-        {s.today ? <Option {...s.today} /> : <Text variant="muted" style={st.pad}>Rest day: nothing scheduled.</Text>}
+        {s.today.map(o => <Option key={o.id} {...o} />)}
+        {!s.today.length && <Text variant="muted" style={st.pad}>Nothing left scheduled for today.</Text>}
       </Group>
 
       <Group>

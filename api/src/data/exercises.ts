@@ -1,7 +1,7 @@
 // Metro's `require` types for the image assets (expo is hoisted to the root node_modules).
 // ponytail: bundled images only work because the app bundles this package; real backend serves URLs.
 /// <reference types="expo/types" />
-import type { Exercise, MeasureMode, SportId, WorkoutPlan } from 'shared/types'
+import type { Exercise, MeasureMode, SportId } from 'shared/types'
 import { modeFor } from 'shared/domain/session'
 // Exercise data (names, muscles, equipment, targets, step-by-step instructions) from
 // hasaneyldrm/exercises-dataset (MIT). `source` is that dataset's record id, so a row can be traced or refreshed.
@@ -45,10 +45,3 @@ export const exercises: Exercise[] = [
   plain('e22', 'Cycling', 'Legs', 'Bike', 'Cardio', 'cycling', 'distance', ['ride', 'bike']),
 ]
 
-export const workoutPlans: WorkoutPlan[] = [
-  { id: 'wp1', title: 'Upper / Lower 4-day', sport: 'strength', durationMin: 60, level: 'Intermediate' },
-  { id: 'wp2', title: 'Push Pull Legs', sport: 'strength', durationMin: 70, level: 'Intermediate' },
-  { id: 'wp3', title: '5k beginner plan', sport: 'running', durationMin: 30, level: 'Beginner' },
-  { id: 'wp4', title: '30-day mobility', sport: 'yoga', durationMin: 20, level: 'All' },
-  { id: 'wp5', title: 'HIIT cardio blast', sport: 'cardio', durationMin: 25, level: 'Advanced' },
-];

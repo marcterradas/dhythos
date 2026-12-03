@@ -2,6 +2,7 @@
 // (relative imports only), so any test runner can import this file directly.
 import { addDays, isYmd, mondayOf, parseYmd, ymd } from 'shared/domain/dates'
 import { WEEKDAYS } from 'shared/domain/catalog'
+import { plannedOn } from 'shared/domain/plan'
 
 /**
  * @typedef {{ id: string, date: string, sport: string, title: string, durationMin?: number,
@@ -36,20 +37,21 @@ export function last30Stats(entries, today) {
 export const weekdayId = d => WEEKDAYS[(d.getDay() + 6) % 7].id
 
 /**
- * One calendar day (brief §6.1): completed entries + the weekly plan's occurrence.
+ * One calendar day (brief §6.1): completed entries + the routines the plan puts on it (domain/plan).
  * Plans show for today and future only: a past plan not done is history, not a failure.
- * A plan done that day (entry.templateId) shows once, as completed. rest = the plan says rest.
- * `plan` = WeeklyPlan (weekday → workout | null), or null when unknown.
+ * A planned routine done that day (entry.templateId) shows once, as completed. rest = nothing planned, nothing done.
+ * `schedule` = { plan, routines }, or null when unknown.
  */
-export function dayInfo(date, entries, plan, todayKey) {
+export function dayInfo(date, entries, schedule, todayKey) {
   const key = ymd(date)
   const done = entries.filter(e => e.date === key)
-  const occurrence = key >= todayKey && plan ? plan[weekdayId(date)] : undefined
+  const upcoming = key >= todayKey && schedule
+  const planned = upcoming ? plannedOn(schedule.plan, schedule.routines, key) : []
   return {
     key, day: date.getDate(), isToday: key === todayKey, isFuture: key > todayKey,
     entries: done,
-    planned: occurrence && !done.some(e => e.templateId === occurrence.id) ? occurrence : null,
-    rest: occurrence === null && !done.length,
+    planned: planned.filter(r => !done.some(e => e.templateId === r.id)),
+    rest: !!upcoming && !planned.length && !done.length,
   }
 }
 
@@ -57,17 +59,17 @@ export function dayInfo(date, entries, plan, todayKey) {
  * Calendar around `anchor`: view 'week' (Mon→Sun) or 'month' (blanks pad to full weeks).
  * Returns weekday headers, rows of days, and totals of the completed sessions in range.
  */
-export function calendar(entries, plan, anchor, today, view = 'month') {
+export function calendar(entries, schedule, anchor, today, view = 'month') {
   const todayKey = ymd(today)
   let days, cells
   if (view === 'week') {
     const monday = mondayOf(anchor)
-    days = Array.from({ length: 7 }, (_, i) => dayInfo(addDays(monday, i), entries, plan, todayKey))
+    days = Array.from({ length: 7 }, (_, i) => dayInfo(addDays(monday, i), entries, schedule, todayKey))
     cells = days
   } else {
     const year = anchor.getFullYear(), m = anchor.getMonth()
     const offset = (new Date(year, m, 1).getDay() + 6) % 7
-    days = Array.from({ length: new Date(year, m + 1, 0).getDate() }, (_, i) => dayInfo(new Date(year, m, i + 1), entries, plan, todayKey))
+    days = Array.from({ length: new Date(year, m + 1, 0).getDate() }, (_, i) => dayInfo(new Date(year, m, i + 1), entries, schedule, todayKey))
     cells = [...Array.from({ length: offset }, (_, i) => ({ blank: true, key: `b${i}` })), ...days]
     while (cells.length % 7) cells.push({ blank: true, key: `t${cells.length}` })
   }

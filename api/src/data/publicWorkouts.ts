@@ -1,9 +1,9 @@
 import type { Workout } from 'shared/types'
 // ponytail: mock athletes carry no routine of their own — each gets a stable slice of the
-// shared template pool so their profile has something real to copy. Real data replaces this.
-import { weeklyTemplates } from './templates'
+// user's own routines so their profile has something real to copy. Real data replaces this.
+import { routines } from './routines'
 
-const POOL = Object.values(weeklyTemplates).filter((w): w is Workout => w !== null)
+const POOL: Workout[] = routines.filter(r => !r.from).map(({ id, title, sport, durationMin, exercises }) => ({ id, title, sport, durationMin, exercises }))
 
 /** Three workouts for a handle, same three every time. */
 export function workoutsOf(handle = '') {

@@ -3,8 +3,14 @@ import { clock, elapsedMs, progress } from 'shared/domain/session'
 import { parseYmd } from 'shared/domain/dates'
 import { longDate } from '@/ui/format'
 
+const option = (r, onStart) => ({
+  id: r.id, sport: r.sport, title: r.title,
+  sub: [`${r.exercises.length} exercises`, r.durationMin && `${r.durationMin} min`].filter(Boolean).join(' · '),
+  onPress: () => onStart({ kind: 'routine', id: r.id }),
+})
+
 // Start Workout sheet options, display-ready. A running workout only offers Resume / Discard (confirmed).
-export function useStartWorkout({ today, saved, recent, active, onStart, onDiscard }) {
+export function useStartWorkout({ today, routines, recent, active, onStart, onDiscard }) {
   const [confirm, setConfirm] = useState(false)
   const p = active && progress(active)
   return {
@@ -17,17 +23,9 @@ export function useStartWorkout({ today, saved, recent, active, onStart, onDisca
     askDiscard: () => setConfirm(true),
     keep: () => setConfirm(false),
     discard: () => { setConfirm(false); onDiscard() },
-    today: today && {
-      id: 'today', sport: today.sport, title: today.title,
-      sub: `${today.exercises.length} exercises · ${today.durationMin} min`,
-      onPress: () => onStart({ kind: 'plan', day: today.day }),
-    },
+    today: today.map(r => option(r, onStart)),
     startEmpty: () => onStart({ kind: 'empty' }),
-    routines: saved.map(w => ({
-      id: w.id, sport: w.sport, title: w.title,
-      sub: [`${w.exercises.length} exercises`, w.durationMin && `${w.durationMin} min`].filter(Boolean).join(' · '),
-      onPress: () => onStart({ kind: 'saved', id: w.id }),
-    })),
+    routines: routines.filter(r => !today.includes(r)).map(r => option(r, onStart)),
     recent: recent.map(e => ({
       id: e.id, sport: e.sport, title: e.title,
       sub: `${longDate(parseYmd(e.date))} · ${e.exercises.length} exercises`,

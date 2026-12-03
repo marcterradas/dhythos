@@ -10,33 +10,34 @@ import { colors, space } from '@/ui/theme'
 
 // The selected calendar day (brief §6.1–6.2): planned and completed with distinct status, rest as
 // an intentional state, and the action that fits the date: past/today can be logged, the future only planned.
-// Props: day (domain dayInfo), onLog(ymd)
-export default function DayPanel({ day, onLog }) {
+// Props: day (domain dayInfo), onLog(ymd), onPlan(ymd), onStart(routineId)
+export default function DayPanel({ day, onLog, onPlan, onStart }) {
   const d = useDayPanel(day)
   return (
     <View style={{ gap: space[2] }}>
       <Text variant="overline">{d.title}</Text>
 
-      {!!d.planned && (
-        <View style={st.planned}>
+      {d.planned.map(r => (
+        <View key={r.id} style={st.planned}>
           <Row gap={3}>
-            <SportIcon sport={d.planned.sport} size="sm" />
+            <SportIcon sport={r.sport} size="sm" />
             <View style={st.grow}>
-              <Text weight="semibold" numberOfLines={1}>{d.planned.title}</Text>
-              <Text variant="dim">{d.planned.meta}</Text>
+              <Text weight="semibold" numberOfLines={1}>{r.title}</Text>
+              <Text variant="dim">{r.meta}</Text>
             </View>
+            {day.isToday && <Button size="sm" onPress={() => onStart(r.id)}>Start</Button>}
           </Row>
-          {d.planned.showTable && <ExerciseTable exercises={d.planned.exercises} />}
+          {r.showTable && <ExerciseTable exercises={r.exercises} />}
         </View>
-      )}
+      ))}
 
       {d.entries.map(x => <JournalEntry key={x.entry.id} entry={x.entry} last={x.last} />)}
 
       {!!d.emptyText && <Text variant="muted" style={st.empty}>{d.emptyText}</Text>}
 
-      <Row gap={3}>
+      <Row gap={3} wrap>
         {!!d.logLabel && <Button variant="secondary" size="sm" onPress={() => onLog(day.key)}>{d.logLabel}</Button>}
-        {d.canEditPlan && <Button variant="secondary" size="sm" href="/templates">Edit weekly plan</Button>}
+        {d.canPlan && <Button variant="secondary" size="sm" onPress={() => onPlan(day.key)}>{d.planLabel}</Button>}
       </Row>
     </View>
   )

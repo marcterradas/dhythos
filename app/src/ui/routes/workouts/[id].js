@@ -1,0 +1,101 @@
+import { StyleSheet, View } from 'react-native'
+import { useLocalSearchParams } from 'expo-router'
+import { Avatar, Button, EmptyState, Icon, IconButton, Row, Screen, SportIcon, StatRow, Text, Toast, UserLink } from '@/ui/components'
+import { usePublicRoutine } from '@/ui/hooks/usePublicRoutine'
+import { colors, space } from '@/ui/theme'
+
+// Published routine (Explore › Workouts, brief §5.3): who made it, the sequence, Save to Journal, star rating.
+export default function PublicRoutineScreen() {
+  const { id } = useLocalSearchParams()
+  const r = usePublicRoutine(String(id))
+
+  if (r.loading) return <Screen />
+  if (r.missing) {
+    return (
+      <Screen>
+        <EmptyState icon="search-outline" title="Workout not found" description="It may have been unpublished.">
+          <Button href="/explore">Back to Explore</Button>
+        </EmptyState>
+      </Screen>
+    )
+  }
+
+  return (
+    <View style={st.screen}>
+      <Screen style={st.body}>
+        <Row gap={2}>
+          <IconButton icon="back" label="Back" onPress={r.back} />
+          <Text variant="overline">Workout</Text>
+        </Row>
+
+        <Row gap={3} align="flex-start">
+          <SportIcon sport={r.sport} size="md" />
+          <View style={st.grow}>
+            <Text variant="h2">{r.title}</Text>
+            <Row gap={2}>
+              <Avatar src={r.creator.avatar} size="xs" />
+              <UserLink user={r.creator}>{r.creator.name}</UserLink>
+            </Row>
+          </View>
+        </Row>
+
+        <StatRow stats={r.stats} />
+        <Text variant="dim">{r.meta}</Text>
+        <Text variant="muted">{r.description}</Text>
+
+        <View style={st.section}>
+          <Text variant="label">Equipment</Text>
+          <Text>{r.equipment}</Text>
+        </View>
+
+        <View style={st.section}>
+          <Text variant="label">Exercises</Text>
+          {r.lines.map(l => (
+            <Row key={l.key} gap={3} style={st.line}>
+              <Text variant="small" weight="bold" color={colors.textDim} style={st.n}>{l.n}</Text>
+              <View style={st.grow}>
+                <Text weight="semibold">{l.name}</Text>
+                <Text variant="dim">{l.target}</Text>
+              </View>
+              {!!l.rest && <Text variant="dim">{l.rest}</Text>}
+            </Row>
+          ))}
+        </View>
+
+        <View style={st.section}>
+          {r.saved ? (
+            <>
+              <Text variant="muted">{r.savedText}</Text>
+              <Button href={r.openHref}>Open in Journal</Button>
+              <Button variant="ghost" onPress={r.save} disabled={r.busy}>Save another copy</Button>
+            </>
+          ) : (
+            <Button size="lg" onPress={r.save} disabled={r.busy}>Save to Journal</Button>
+          )}
+        </View>
+
+        <View style={st.section}>
+          <Text variant="label">Rate this workout</Text>
+          <Row gap={1}>
+            {r.stars.map(s => (
+              <IconButton key={s.n} label={s.label} size={44} onPress={s.onPress}>
+                <Icon name={s.on ? 'star' : 'star-outline'} size={24} color={s.on ? colors.warning : colors.textDim} />
+              </IconButton>
+            ))}
+          </Row>
+          <Text variant="dim">{r.ratingText}</Text>
+        </View>
+      </Screen>
+      <Toast message={r.toast} />
+    </View>
+  )
+}
+
+const st = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg },
+  body: { gap: space[4], paddingBottom: space[10] },
+  grow: { flex: 1, minWidth: 0, gap: space[1] },
+  section: { gap: space[3], paddingTop: space[4], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderStrong },
+  line: { minHeight: 44 },
+  n: { width: 20, textAlign: 'center' },
+})

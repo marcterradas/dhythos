@@ -11,10 +11,10 @@ const rangeLabel = (anchor, view) => {
 }
 
 // Calendar state (week ⇄ month, anchor) + display-ready cells. Grid math lives in domain/journal calendar().
-export function useWorkoutCalendar({ entries, plan, today, selected, onSelect }) {
+export function useWorkoutCalendar({ entries, schedule, today, selected, onSelect }) {
   const [view, setView] = useState('week')
   const [anchor, setAnchor] = useState(today)
-  const { weekdays, weeks, summary } = calendar(entries, plan, anchor, today, view)
+  const { weekdays, weeks, summary } = calendar(entries, schedule, anchor, today, view)
   const todayKey = ymd(today)
 
   const cell = c => {
@@ -22,11 +22,12 @@ export function useWorkoutCalendar({ entries, plan, today, selected, onSelect })
     const active = selected === c.key
     const has = c.entries.length > 0
     const ink = active ? colors.accentInk : null
-    const status = [has && `${c.entries.length} completed`, c.planned && `planned: ${c.planned.title}`, c.rest && 'rest day'].filter(Boolean).join(', ')
+    const planned = c.planned.length > 0
+    const status = [has && `${c.entries.length} completed`, planned && `planned: ${c.planned.map(r => r.title).join(', ')}`, c.rest && 'rest day'].filter(Boolean).join(', ')
     return {
       ...c,
-      active, has,
-      color: active ? colors.accentInk : has || c.isToday || c.planned ? colors.text : colors.textDim,
+      active, has, planned,
+      color: active ? colors.accentInk : has || c.isToday || planned ? colors.text : colors.textDim,
       dots: c.entries.slice(0, 3).map((e, i) => ({ key: e.id || i, color: ink ?? colors.accent })),
       ink,
       onPress: () => onSelect(c.key),

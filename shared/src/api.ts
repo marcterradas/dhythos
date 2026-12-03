@@ -3,8 +3,8 @@
 // Import with: import type { ApiContract } from 'shared/api'
 import type {
   Challenge, Conversation, CustomExerciseInput, Exercise, ExerciseProgress, Friend, GlobalBoard, JournalEntry,
-  LeaderboardRow, Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, SavedWorkout,
-  Session, StartFrom, TodayWorkout, User, Verdict, WeekdayId, WeeklyPlan, Workout, WorkoutPlan,
+  LeaderboardRow, Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, Routine, RoutineInput, Plan, PlanScope, Ymd,
+  Session, StartFrom, User, Verdict, Workout, PublicRoutine,
 } from 'shared/types'
 
 export interface ApiContract {
@@ -31,15 +31,19 @@ export interface ApiContract {
   discardActiveWorkout(): Promise<void>
   /** Idempotent: finishing the same session twice returns the same entry. Throws if nothing was completed. */
   finishWorkout(feedback: { satisfaction: number | null; reflection: string }): Promise<JournalEntry>
-  // Saved workouts
-  getSaved(): Promise<SavedWorkout[]>
-  saveWorkout(workout: Omit<SavedWorkout, 'id' | 'savedAt'>): Promise<SavedWorkout>
-  removeSaved(id: string): Promise<void>
+  // Routines (templates)
+  getRoutines(): Promise<Routine[]>
+  getRoutine(id: string): Promise<Routine | null>
+  /** Create (no id) or update. Re-validated with domain/plan validateRoutine; throws { errors } when invalid. */
+  saveRoutine(routine: RoutineInput): Promise<Routine>
+  /** Copy with a fresh id and a unique "(copy)" name. */
+  duplicateRoutine(id: string): Promise<Routine>
+  /** Removes it from future plan days. Past workouts are never touched. */
+  deleteRoutine(id: string): Promise<void>
   // Weekly plan
-  /** null = rest day. */
-  getTodayWorkout(): Promise<TodayWorkout | null>
-  getWeekPlan(): Promise<WeeklyPlan>
-  setPlanDay(dayId: WeekdayId, workout: Workout | null): Promise<Workout | null>
+  getPlan(): Promise<Plan>
+  /** Set the routines planned on `date` ([] = rest), for that date only or the whole series from it. */
+  setPlannedRoutines(date: Ymd, routineIds: string[], scope: PlanScope): Promise<Plan>
   // Feed
   getFeed(): Promise<Post[]>
   getPost(id: string): Promise<Post | null>
@@ -56,7 +60,12 @@ export interface ApiContract {
   getExercises(): Promise<Exercise[]>
   createExercise(input: CustomExerciseInput): Promise<Exercise>
   toggleFavoriteExercise(id: string): Promise<{ id: string; favorite: boolean }>
-  getWorkoutPlans(): Promise<WorkoutPlan[]>
+  getPublicRoutines(): Promise<PublicRoutine[]>
+  getPublicRoutine(id: string): Promise<PublicRoutine | null>
+  /** Clone into my routines (fresh ids, attribution, sourceId). Saving again makes another copy on purpose. */
+  saveToJournal(publicId: string): Promise<Routine>
+  /** 1–5 stars; rating again replaces my previous rating. */
+  rateRoutine(publicId: string, stars: number): Promise<PublicRoutine>
   // Notifications
   getNotifications(): Promise<Notification[]>
   markNotificationRead(id: number): Promise<void>

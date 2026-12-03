@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { tierFromDots } from 'shared/domain/ranking'
 
 // One row shape for every kind, so the list markup is written once.
-const sourcesFrom = ({ suggestions, workoutPlans, exercises, challenges, feed }) => [
+const sourcesFrom = ({ suggestions, routines, exercises, challenges, feed }) => [
   {
     id: 'people', label: 'People', action: 'Follow', done: 'Following',
     items: suggestions.map(u => ({
@@ -12,10 +12,11 @@ const sourcesFrom = ({ suggestions, workoutPlans, exercises, challenges, feed })
     })),
   },
   {
-    id: 'workouts', label: 'Workouts', action: 'Try', done: 'Saved',
-    items: workoutPlans.map(w => ({
-      id: w.id, title: w.title, sub: `${w.durationMin} min · ${w.level}`, sport: w.sport,
-      terms: [w.title, w.sport, w.level],
+    id: 'workouts', label: 'Workouts',
+    items: routines.map(w => ({
+      id: w.id, title: w.title, sport: w.sport, href: `/workouts/${w.id}`,
+      sub: `${w.creator.name} · ${w.durationMin} min · ${w.level} · ★ ${w.rating.toLocaleString(undefined, { minimumFractionDigits: 1 })}${w.savedAs ? ' · Saved' : ''}`,
+      terms: [w.title, w.sport, w.level, w.creator.name, ...w.exercises.map(x => x.name)],
     })),
   },
   {
@@ -53,7 +54,7 @@ const PREVIEW = 4
 /**
  * Discover segment: unified search over every kind, kind chips, curated lists when idle,
  * plus the two teasers (top of the board → Rankeds, pending reviews → Review).
- * ponytail: Follow/Try/Add/Join are local "kind:id" toggles until the API has those endpoints.
+ * ponytail: Follow/Add/Join are local "kind:id" toggles until the API has those endpoints.
  */
 export function useDiscover(data, setTab) {
   const [query, setQuery] = useState('')

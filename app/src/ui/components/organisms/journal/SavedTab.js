@@ -1,52 +1,109 @@
-import { StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import Button from '@/ui/components/atoms/Button'
+import Chip from '@/ui/components/atoms/Chip'
+import Icon from '@/ui/components/atoms/Icon'
+import IconButton from '@/ui/components/atoms/IconButton'
 import Row from '@/ui/components/atoms/Row'
 import SportIcon from '@/ui/components/atoms/SportIcon'
 import Text from '@/ui/components/atoms/Text'
 import EmptyState from '@/ui/components/molecules/EmptyState'
-import ExerciseTable from '@/ui/components/molecules/ExerciseTable'
-import StatRow from '@/ui/components/molecules/StatRow'
-import UserLink from '@/ui/components/molecules/UserLink'
-import { formatMinutes } from 'shared/domain/journal'
-import { colors, fs, space } from '@/ui/theme'
+import { useSavedTab } from '@/ui/hooks/useSavedTab'
+import { colors, fs, radius, space } from '@/ui/theme'
 
-// Saved routines, each fully visible (numbers + exercise table) and ready to start. Props: saved, onStart(id), onRemove(id)
-export default function SavedTab({ saved, onStart, onRemove }) {
-  if (!saved.length) {
-    return <EmptyState icon="bookmark-outline" title="Nothing saved yet" description="Save a workout from another athlete's profile and it lands here." />
-  }
+// Saved (brief §6.9): Routines (templates: start, edit, duplicate, delete) and Weekly plan (what repeats each weekday).
+// Deleting a routine only removes it from future plan days; logged workouts are snapshots and never change.
+// Props: data (journal), view ('routines' | 'plan'), onView(v), onStart(id), onDuplicate(id), onDelete(id), onPlan(ymd, scope)
+export default function SavedTab({ data, view, onView, ...actions }) {
+  const s = useSavedTab(data, actions)
+  return (
+    <>
+      <Row gap={2} style={st.top}>
+        <Chip size="sm" active={view === 'routines'} onPress={() => onView('routines')}>Routines</Chip>
+        <Chip size="sm" active={view === 'plan'} onPress={() => onView('plan')}>Weekly plan</Chip>
+      </Row>
 
-  return saved.map(savedView).map(w => (
-    <View key={w.id} style={[st.item, !w.last && st.sep]}>
-      <Row gap={3}>
-        <SportIcon sport={w.sport} size="sm" />
-        <View style={st.grow}>
-          <Text weight="semibold" numberOfLines={1}>{w.title}</Text>
-          <Text variant="dim">
-            from <UserLink user={w.from} style={st.from}>{w.from.name}</UserLink>{w.savedLabel}
-          </Text>
-        </View>
-      </Row>
-      <StatRow stats={w.stats} />
-      <ExerciseTable exercises={w.exercises} />
-      <Row gap={2}>
-        <Button size="sm" onPress={() => onStart(w.id)}>Start</Button>
-        <Button size="sm" variant="ghost" onPress={() => onRemove(w.id)}>Remove</Button>
-      </Row>
-    </View>
-  ))
+      {view === 'routines' && (
+        <>
+          <Row gap={2}>
+            <Row style={st.search}>
+              <Icon name="search-outline" size={18} color={colors.textDim} />
+              <TextInput value={s.query} onChangeText={s.setQuery} placeholder="Search routines or exercises" placeholderTextColor={colors.textDim}
+                style={st.input} autoCapitalize="none" autoCorrect={false} accessibilityLabel="Search routines" />
+            </Row>
+            <Button href="/routine/new">+ New</Button>
+          </Row>
+          {s.filters.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
+              {s.filters.map(f => <Chip key={f.id} size="sm" active={f.active} onPress={f.onPress}>{f.label}</Chip>)}
+            </ScrollView>
+          )}
+          {s.empty && <EmptyState icon="bookmark-outline" title="No routines yet" description="Create one, or save a workout from another athlete's profile." />}
+          {s.noMatch && <Text variant="muted">No routine matches that search.</Text>}
+          {s.routines.map(r => (
+            <View key={r.id} style={[st.item, !r.last && st.sep]}>
+              <Row gap={3} align="flex-start">
+                <SportIcon sport={r.sport} size="sm" />
+                <View style={st.body}>
+                  <View style={st.head}>
+                    <Text weight="semibold" numberOfLines={1}>{r.title}</Text>
+                    <Text variant="dim">{r.meta}</Text>
+                    {!!r.fromLabel && <Text variant="dim">{r.fromLabel}</Text>}
+                  </View>
+                  {!!r.notes && <Text variant="muted" numberOfLines={2}>{r.notes}</Text>}
+                  {r.confirming ? (
+                    <View style={st.confirm}>
+                      <Text variant="small">Delete “{r.title}”? It leaves your future plan days. Past workouts stay.</Text>
+                      <Row gap={2}>
+                        <Button variant="danger" size="sm" onPress={r.remove}>Delete</Button>
+                        <Button variant="secondary" size="sm" onPress={r.keep}>Keep</Button>
+                      </Row>
+                    </View>
+                  ) : (
+                    <Row gap={2}>
+                      <Button size="sm" onPress={r.start}>Start</Button>
+                      <Button variant="secondary" size="sm" href={r.editHref}>Edit</Button>
+                      <Button variant="secondary" size="sm" onPress={r.duplicate}>Duplicate</Button>
+                      <View style={st.grow} />
+                      <IconButton label={`Delete ${r.title}`} size={36} onPress={r.askDelete}>
+                        <Icon name="trash-outline" size={16} color={colors.textDim} />
+                      </IconButton>
+                    </Row>
+                  )}
+                </View>
+              </Row>
+            </View>
+          ))}
+        </>
+      )}
+
+      {view === 'plan' && (
+        <>
+          <Text variant="muted">Repeats every week. To change a single date, tap it in the Log calendar.</Text>
+          <View>
+            {s.week.map(d => (
+              <Row key={d.id} gap={3} style={st.day}>
+                <Text weight="semibold" style={st.weekday}>{d.label}</Text>
+                <Text variant="small" color={d.rest ? colors.textDim : colors.text} style={st.grow} numberOfLines={2}>{d.titles}</Text>
+                <Button variant="secondary" size="sm" onPress={d.edit}>Change</Button>
+              </Row>
+            ))}
+          </View>
+        </>
+      )}
+    </>
+  )
 }
 
-const savedView = (w, i, all) => ({
-  ...w,
-  last: i === all.length - 1,
-  savedLabel: ` · saved ${w.savedAt.toLowerCase()}`,
-  stats: [w.durationMin && ['Time', formatMinutes(w.durationMin)], ['Exercises', w.exercises.length]],
-})
-
 const st = StyleSheet.create({
-  grow: { flex: 1, minWidth: 0 },
-  from: { color: colors.textMuted, fontSize: fs.xs },
-  item: { gap: space[3], paddingVertical: space[5] },
+  top: { paddingTop: space[4] },
+  search: { flex: 1, backgroundColor: colors.surface2, borderRadius: radius.md, paddingHorizontal: space[3], minHeight: 44 },
+  input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
+  item: { paddingVertical: space[4] },
   sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+  body: { flex: 1, minWidth: 0, gap: space[3] },
+  head: { gap: 2, minHeight: 28, justifyContent: 'center' },
+  grow: { flex: 1, minWidth: 0 },
+  confirm: { gap: space[2], padding: space[3], borderRadius: radius.md, backgroundColor: colors.surface },
+  day: { minHeight: 56, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  weekday: { width: 96 },
 })

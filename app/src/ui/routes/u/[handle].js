@@ -7,6 +7,7 @@ import { api } from '@/api'
 import { tierFromDots, UNRANKED } from 'shared/domain/ranking'
 import { topAchievements } from 'shared/domain/achievements'
 import { WEEKDAYS } from 'shared/domain/catalog'
+import { nextDateOf, plannedIds } from 'shared/domain/plan'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
 async function loadAthlete(handle) {
@@ -28,8 +29,13 @@ export default function UserScreen() {
   const { me, person, workouts, posts } = data
   const tier = person?.dots ? tierFromDots(person.dots) : UNRANKED
 
+  // Copy = an imported routine (attribution kept) planned every <weekday> from the next one on.
   async function copyTo(workout, dayId) {
-    await api.setPlanDay(dayId, workout)
+    const { id: _id, ...rest } = workout
+    const routine = await api.saveRoutine({ ...rest, notes: '', from: { name: person.name, username: person.username }, exercises: rest.exercises.map(({ id: _x, ...x }) => x) })
+    const date = nextDateOf(dayId, new Date())
+    const plan = await api.getPlan()
+    await api.setPlannedRoutines(date, [...plannedIds(plan, date), routine.id], 'series')
     setPicking(null)
     setToast(`Copied to ${WEEKDAYS.find(d => d.id === dayId).long}`)
     setTimeout(() => setToast(''), 2400)
@@ -55,7 +61,7 @@ export default function UserScreen() {
 
       {!!toast && (
         <Toast>
-          {toast} · <Link href="/templates" style={{ color: colors.bg, fontWeight: fw.bold }}>View plan ›</Link>
+          {toast} · <Link href="/journal?tab=saved&view=plan" style={{ color: colors.bg, fontWeight: fw.bold }}>View plan ›</Link>
         </Toast>
       )}
     </View>

@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/atoms/Button'
 import Chip from '@/ui/components/atoms/Chip'
+import Text from '@/ui/components/atoms/Text'
 import EmptyState from '@/ui/components/molecules/EmptyState'
 import JournalEntry from '@/ui/components/molecules/JournalEntry'
 import SectionTitle from '@/ui/components/molecules/SectionTitle'
@@ -11,18 +12,19 @@ import { colors, space } from '@/ui/theme'
 
 // Log tab (brief §6.1–6.2), top to bottom: Start/Resume → calendar (week ⇄ month) with the selected day
 // (planned + done) → full history with a sport filter. Hairline sections, no boxed cards.
-// Props: data, onNewEntry(date?), onStartWorkout()
-export default function LogTab({ data, onNewEntry, onStartWorkout }) {
+// Props: data, onNewEntry(date?), onStartWorkout(), onPlan(ymd), onStartRoutine(id)
+export default function LogTab({ data, onNewEntry, onStartWorkout, onPlan, onStartRoutine }) {
   const log = useLog(data)
   return (
     <>
       <View style={[st.section, st.first]}>
         <Button size="lg" onPress={onStartWorkout}>{log.startLabel}</Button>
+        {!!log.next && <Text variant="dim" align="center">{log.next}</Text>}
       </View>
 
       <View style={st.section}>
-        <WorkoutCalendar entries={data.entries} plan={data.plan} today={log.today} selected={log.selected} onSelect={log.setSelected} />
-        <View style={st.day}><DayPanel day={log.day} onLog={onNewEntry} /></View>
+        <WorkoutCalendar entries={data.entries} schedule={data.schedule} today={log.today} selected={log.selected} onSelect={log.setSelected} />
+        <View style={st.day}><DayPanel day={log.day} onLog={onNewEntry} onPlan={onPlan} onStart={onStartRoutine} /></View>
       </View>
 
       <View style={[st.section, st.last]}>
