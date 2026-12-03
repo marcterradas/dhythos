@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   dur: {
     position: 'absolute', right: space[2], bottom: space[2], paddingHorizontal: 6, paddingVertical: 1,
-    borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.55)', fontSize: 10, overflow: 'hidden',
+    borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.55)', fontSize: fs.xs, overflow: 'hidden',
   },
   track: { height: 4, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: radius.pill },

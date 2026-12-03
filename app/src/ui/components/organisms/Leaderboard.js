@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import Avatar from '@/ui/components/atoms/Avatar'
+import Button from '@/ui/components/atoms/Button'
 import Card from '@/ui/components/atoms/Card'
 import Chip from '@/ui/components/atoms/Chip'
 import Row from '@/ui/components/atoms/Row'
@@ -98,9 +99,7 @@ export default function Leaderboard({ friendsBoard, globalBoard }) {
       <Card>
         <Row justify="space-between">
           <Text variant="overline">Tiers · strength score</Text>
-          <Pressable onPress={() => setInfoOpen(true)} accessibilityRole="button">
-            <Text variant="link" style={{ fontSize: fs.xs }}>How ranks work ›</Text>
-          </Pressable>
+          <Button variant="secondary" size="sm" onPress={() => setInfoOpen(true)}>How ranks work</Button>
         </Row>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
           {TIERS.map(r => (
@@ -109,7 +108,7 @@ export default function Leaderboard({ friendsBoard, globalBoard }) {
               <Text variant="dim" weight="semibold" color={r.color}>
                 {r.label}{needsReview(r.id) && <> <Icon name="videocam-outline" size={11} color={colors.textDim} /></>}
               </Text>
-              <Text variant="dim" style={{ fontSize: 10 }}>{r.min}+</Text>
+              <Text variant="dim">{r.min}+</Text>
             </View>
           ))}
         </ScrollView>

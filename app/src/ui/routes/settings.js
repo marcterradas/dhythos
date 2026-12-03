@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import { Avatar, IconButton, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
-import { colors, radius, space } from '@/ui/theme'
+import { colors, fs, radius, space } from '@/ui/theme'
 
 const TOGGLES = [
   { key: 'push', label: 'Push notifications' },
@@ -82,7 +82,7 @@ const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
   sep: { borderTopWidth: 1, borderTopColor: colors.border },
   main: { flex: 1, minWidth: 0, gap: 2 },
-  chev: { color: colors.textDim, fontSize: 18 },
+  chev: { color: colors.textDim, fontSize: fs.lg },
 
   toggle: { width: 42, height: 24, borderRadius: radius.pill, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, padding: 2 },
   toggleOn: { backgroundColor: colors.accent, borderColor: colors.accent },

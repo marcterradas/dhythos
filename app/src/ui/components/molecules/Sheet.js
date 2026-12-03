@@ -4,12 +4,11 @@ import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
 import { colors, radius, space } from '@/ui/theme'
 
-// Bottom sheet: backdrop closes it, header (overline + title + close), scrollable body.
-export default function Sheet({ visible, onClose, title, overline, children }) {
+// Bottom sheet: backdrop closes it, header (overline + title + close), scrollable body, optional fixed footer.
+export default function Sheet({ visible, onClose, title, overline, children, footer }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={st.backdrop} onPress={onClose}>
-        {/* inner Pressable swallows taps so only the backdrop closes */}
         <Pressable style={st.panel} onPress={() => {}} accessibilityLabel={title}>
           <ScrollView contentContainerStyle={{ gap: space[3] }} keyboardShouldPersistTaps="handled">
             <View style={st.handle} />
@@ -22,6 +21,7 @@ export default function Sheet({ visible, onClose, title, overline, children }) {
             </Row>
             {children}
           </ScrollView>
+          {!!footer && <View style={st.footer}>{footer}</View>}
         </Pressable>
       </Pressable>
     </Modal>
@@ -34,5 +34,6 @@ const st = StyleSheet.create({
     width: '100%', maxWidth: 576, maxHeight: '88%', backgroundColor: colors.bgElevated, borderTopWidth: 1, borderColor: colors.border,
     borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: space[4], paddingHorizontal: space[5], paddingBottom: space[6],
   },
+  footer: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   handle: { width: 40, height: 4, backgroundColor: colors.borderStrong, borderRadius: radius.pill, alignSelf: 'center', marginBottom: space[2] },
 })

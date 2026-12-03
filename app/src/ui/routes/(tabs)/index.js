@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Link, router } from 'expo-router'
-import { AppHeader, Avatar, Button, Post, Row, Screen, Text } from '@/ui/components'
+import { router } from 'expo-router'
+import { AppHeader, Avatar, Button, Post, Row, Screen, SectionTitle, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { colors, radius, space } from '@/ui/theme'
@@ -58,14 +58,14 @@ export default function HomeScreen() {
       {posts.length === 0 ? (
         <View style={st.end}>
           <Text weight="semibold">Follow athletes to build your feed</Text>
-          <Link href="/search" style={st.link}>Find athletes in Explore</Link>
+          <Button variant="secondary" size="sm" href="/search">Find athletes in Explore</Button>
         </View>
       ) : (
         <>
           {posts.map(p => <Post key={p.id} post={p} me={me} />)}
           <View style={st.end}>
             <Text weight="semibold">You&apos;re caught up</Text>
-            <Link href="/search" style={st.link}>Discover more in Explore</Link>
+            <Button variant="secondary" size="sm" href="/search">Discover more in Explore</Button>
           </View>
         </>
       )}
@@ -75,16 +75,12 @@ export default function HomeScreen() {
 
 function RailHead({ title, href }) {
   return (
-    <Row justify="space-between">
-      <Text variant="overline">{title}</Text>
-      <Link href={href} style={st.link}>See all</Link>
-    </Row>
+    <SectionTitle action="See all" href={href}>{title}</SectionTitle>
   )
 }
 
 const st = StyleSheet.create({
-  end: { alignItems: 'center', gap: space[1], paddingVertical: space[8] },
-  link: { fontSize: 13, color: colors.textMuted, textDecorationLine: 'underline' },
+  end: { alignItems: 'center', gap: space[3], paddingVertical: space[8] },
   railBlock: {
     gap: space[4], padding: space[4], borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong, backgroundColor: colors.bgElevated,

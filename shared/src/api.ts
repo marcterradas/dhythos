@@ -2,7 +2,7 @@
 // must implement ApiContract, so `tsc` fails if a function goes missing or returns the wrong shape.
 // Import with: import type { ApiContract } from 'shared/api'
 import type {
-  Challenge, Conversation, Exercise, ExerciseProgress, Friend, GlobalBoard, JournalEntry,
+  Challenge, Conversation, CustomExerciseInput, Exercise, ExerciseProgress, Friend, GlobalBoard, JournalEntry,
   LeaderboardRow, Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, SavedWorkout,
   Session, StartFrom, TodayWorkout, User, Verdict, WeekdayId, WeeklyPlan, Workout, WorkoutPlan,
 } from 'shared/types'
@@ -19,6 +19,10 @@ export interface ApiContract {
   // Journal
   getJournal(): Promise<JournalEntry[]>
   createJournalEntry(entry: Omit<JournalEntry, 'id'>): Promise<JournalEntry>
+  getJournalEntry(id: string): Promise<JournalEntry | null>
+  /** Only the owner's notes on a finished session; logged sets stay immutable here. */
+  updateJournalEntry(id: string, patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'>): Promise<JournalEntry>
+  deleteJournalEntry(id: string): Promise<void>
   getProgress(): Promise<ExerciseProgress[]>
   // Active workout (one at a time). start never overwrites: it returns the running one if any.
   getActiveWorkout(): Promise<Session | null>
@@ -50,6 +54,8 @@ export interface ApiContract {
   voteReview(id: string, verdict: Verdict): Promise<{ id: string; myVote: Verdict | null }>
   // Exercise catalog
   getExercises(): Promise<Exercise[]>
+  createExercise(input: CustomExerciseInput): Promise<Exercise>
+  toggleFavoriteExercise(id: string): Promise<{ id: string; favorite: boolean }>
   getWorkoutPlans(): Promise<WorkoutPlan[]>
   // Notifications
   getNotifications(): Promise<Notification[]>

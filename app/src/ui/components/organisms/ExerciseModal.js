@@ -2,6 +2,7 @@ import { Image, StyleSheet, View } from 'react-native'
 import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
 import { colors, fs, radius, space } from '@/ui/theme'
 import Badge from '@/ui/components/atoms/Badge'
+import Icon from '@/ui/components/atoms/Icon'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
 import Dialog from '@/ui/components/molecules/Dialog'
@@ -10,19 +11,19 @@ import Dialog from '@/ui/components/molecules/Dialog'
 export default function ExerciseModal({ exercise, onClose }) {
   const e = exercise
   return (
-    <Dialog open={!!e} onClose={onClose} title={e?.name} sub={e && `${e.bodyPart} · ${e.equipment}`}>
+    <Dialog open={!!e} onClose={onClose} title={e?.name} sub={e && [e.bodyPart, e.equipment].filter(Boolean).join(' · ')}>
       {!!e && (
         <>
-          {/* ponytail: still frame stands in for the demo clip; swap for expo-video when clips exist.
-              Image paths are web-root (/exercises/*.jpg) — need app/public/ or bundled assets to show. */}
-          <View style={styles.video}>
-            <Image source={e.image} style={styles.frame} resizeMode="contain" />
-            <View style={styles.play}><Text variant="muted" style={{ fontSize: fs.lg }}>▶</Text></View>
-            <Text variant="dim" color={colors.textMuted} style={styles.soon}>Demo video coming soon</Text>
-          </View>
+          {!!e.image && (
+            <View style={styles.video}>
+              <Image source={e.image} style={styles.frame} resizeMode="contain" />
+              <View style={styles.play}><Icon name="play" size={20} color={colors.textMuted} /></View>
+              <Text variant="dim" color={colors.textMuted} style={styles.soon}>Demo video coming soon</Text>
+            </View>
+          )}
 
           <Row wrap>
-            <Badge tone="accent">{e.muscle}</Badge>
+            {!!e.muscle && <Badge tone="accent">{e.muscle}</Badge>}
             {e.secondary.map(m => <Badge key={m}>{m}</Badge>)}
           </Row>
 
@@ -35,7 +36,8 @@ export default function ExerciseModal({ exercise, onClose }) {
             ))}
           </View>
 
-          <Text variant="dim" style={{ fontSize: 10 }}>{EXERCISE_MEDIA_CREDIT}</Text>
+          {!e.steps.length && <Text variant="muted">{e.custom ? 'Your own exercise: no instructions.' : 'Instructions coming soon.'}</Text>}
+          {!!e.image && <Text variant="dim">{EXERCISE_MEDIA_CREDIT}</Text>}
         </>
       )}
     </Dialog>
@@ -54,6 +56,6 @@ const styles = StyleSheet.create({
   },
   soon: {
     position: 'absolute', bottom: space[2], paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.pill,
-    overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.6)', fontSize: 10,
+    overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.6)', fontSize: fs.xs,
   },
 })

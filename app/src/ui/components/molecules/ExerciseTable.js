@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
-import { colors, space } from '@/ui/theme'
+import { colors, fs, fw, space } from '@/ui/theme'
 
 // Exercise / Sets / Reps [/ Kg] table, every row visible. exercises: [{ name, sets, reps, weightKg?, pr? }].
 // `kg` adds the load column (BW when there is none): use it for logged sessions, not plans.
@@ -35,5 +35,5 @@ const st = StyleSheet.create({
   name: { flex: 1, minWidth: 0 },
   num: { width: 48, textAlign: 'right' },
   kg: { width: 52, textAlign: 'right' },
-  pr: { fontSize: 10, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: 4, overflow: 'hidden' },
+  pr: { fontSize: fs.xs, fontWeight: fw.bold, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: 4, overflow: 'hidden' },
 })

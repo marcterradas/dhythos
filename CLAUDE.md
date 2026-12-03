@@ -79,4 +79,5 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 - **No logic in templates.** JSX only renders: values, simple conditionals (`a && <X/>`, `a ? <X/> : <Y/>`) and `.map`. Derivations, formatting, handlers, state → a `useX()` hook next to the component (UI logic) or `shared/domain` (business rules). Hooks and domain are what we unit-test.
 - **i18n:** the app ships in more than one language. No hard-coded user-facing strings in components: use `t('key')`. (Until the i18n task lands, new strings go in a single place per component so the move is mechanical.)
 - Dates/numbers formatted with `Intl` using the active locale, never fixed `'en-US'`.
+- **Mobile first.** Tokens in `ui/theme.js` (primitives → modular scale `baseSize · ratio^n` → semantic, like the portfolio's tokens.css). Never hard-code a `fontSize` or colour: use `fs`/`colors`; `fs.xs` (13) is the floor. Anything tappable with text is a `Button` (bordered, `href` for navigation, ≥ 44px target), never underlined text.
 - Tests planned (not yet): unit tests on `domain/` (pure) and the `api` package; no UI tests needed for logic.

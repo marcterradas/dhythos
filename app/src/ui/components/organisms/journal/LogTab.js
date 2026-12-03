@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/atoms/Button'
 import Chip from '@/ui/components/atoms/Chip'
-import Text from '@/ui/components/atoms/Text'
 import EmptyState from '@/ui/components/molecules/EmptyState'
 import JournalEntry from '@/ui/components/molecules/JournalEntry'
 import SectionTitle from '@/ui/components/molecules/SectionTitle'
@@ -54,11 +53,9 @@ export default function LogTab({ data, onNewEntry, onStartWorkout }) {
           </EmptyState>
         ) : visible.map((e, i) => <JournalEntry key={e.id} entry={e} last={i === visible.length - 1} />)}
         {history.length > RECENT && (
-          <Pressable onPress={() => setShowAll(!showAll)} accessibilityRole="button" style={st.more}>
-            <Text variant="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }}>
-              {showAll ? 'Show less' : `Show all ${history.length} sessions`}
-            </Text>
-          </Pressable>
+          <Button variant="secondary" size="sm" onPress={() => setShowAll(!showAll)} style={st.more}>
+            {showAll ? 'Show less' : `Show all ${history.length} sessions`}
+          </Button>
         )}
       </View>
     </>
@@ -68,5 +65,5 @@ export default function LogTab({ data, onNewEntry, onStartWorkout }) {
 const st = StyleSheet.create({
   section: { gap: space[3], paddingVertical: space[5], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
   day: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  more: { alignItems: 'center', paddingVertical: space[5], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderStrong },
+  more: { alignSelf: 'center', marginTop: space[4] },
 })

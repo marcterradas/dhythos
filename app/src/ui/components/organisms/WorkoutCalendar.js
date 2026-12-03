@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import Button from '@/ui/components/atoms/Button'
 import Chip from '@/ui/components/atoms/Chip'
 import IconButton from '@/ui/components/atoms/IconButton'
 import Row from '@/ui/components/atoms/Row'
@@ -35,9 +36,7 @@ export default function WorkoutCalendar({ entries, plan, today, selected, onSele
           <Chip size="sm" active={view === 'month'} onPress={() => setView('month')}>Month</Chip>
         </Row>
         {!atToday && (
-          <Pressable onPress={goToday} accessibilityRole="button" hitSlop={8}>
-            <Text variant="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }}>Today</Text>
-          </Pressable>
+          <Button variant="secondary" size="sm" onPress={goToday}>Today</Button>
         )}
       </Row>
 

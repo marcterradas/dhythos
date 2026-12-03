@@ -22,9 +22,9 @@ export const SATISFACTION = ['Very poor', 'Poor', 'Normal', 'Good', 'Excellent']
 // ponytail: name keywords → mode. Upgrade: the exercise catalog carries `mode` (picker, §6.6).
 /** @type {[import('shared/types').MeasureMode, string[]][]} */
 const MODE_KEYS = [
-  ['timed', ['plank', 'hold', 'hang', 'stretch', 'pose', 'flow', 'openers', 'twists', 'cat / cow', 'min ']],
   ['bodyweight', ['leg raise', 'push up', 'push-up']],
   ['weighted_bw', ['pull up', 'pull-up', 'chin up', 'dip']],
+  ['timed', ['plank', 'hold', 'hang', 'stretch', 'pose', 'flow', 'openers', 'twists', 'cat / cow', 'min ']],
 ]
 /** @returns {import('shared/types').MeasureMode} */
 export function modeFor(name, sport = 'strength') {

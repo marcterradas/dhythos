@@ -1,11 +1,13 @@
 // Metro's `require` types for the image assets (expo is hoisted to the root node_modules).
 // ponytail: bundled images only work because the app bundles this package; real backend serves URLs.
 /// <reference types="expo/types" />
-import type { Exercise, WorkoutPlan } from 'shared/types'
+import type { Exercise, MeasureMode, SportId, WorkoutPlan } from 'shared/types'
+import { modeFor } from 'shared/domain/session'
 // Exercise data (names, muscles, equipment, targets, step-by-step instructions) from
 // hasaneyldrm/exercises-dataset (MIT). `source` is that dataset's record id, so a row can be traced or refreshed.
 // Thumbnails in api/assets/exercises are 180x180 as the dataset's NOTICE requires; keep the credit visible.
-export const exercises: Exercise[] = [
+type Base = Omit<Exercise, 'mode' | 'sport' | 'synonyms'>
+const withImages: Base[] = [
   { id: 'e1', name: 'Bench Press', muscle: 'Pectorals', equipment: 'Barbell', bodyPart: 'Chest', secondary: ["Triceps", "Shoulders"], image: require('../../assets/exercises/bench-press.jpg'), source: '0025', steps: ["Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.", "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.", "Lift the barbell off the rack and hold it directly above your chest with your arms fully extended.", "Lower the barbell slowly towards your chest, keeping your elbows tucked in.", "Pause for a moment when the barbell touches your chest.", "Push the barbell back up to the starting position by extending your arms.", "Repeat for the desired number of repetitions."] },
   { id: 'e2', name: 'Pull Ups', muscle: 'Lats', equipment: 'Body Weight', bodyPart: 'Back', secondary: ["Biceps", "Forearms"], image: require('../../assets/exercises/pull-up.jpg'), source: '0652', steps: ["Hang from a pull-up bar with your palms facing away from you and your arms fully extended.", "Engage your core and squeeze your shoulder blades together.", "Pull your body up towards the bar by bending your elbows and bringing your chest towards the bar.", "Pause at the top of the movement, then slowly lower your body back down to the starting position.", "Repeat for the desired number of repetitions."] },
   { id: 'e3', name: 'Squat', muscle: 'Glutes', equipment: 'Barbell', bodyPart: 'Upper Legs', secondary: ["Quadriceps", "Hamstrings"], image: require('../../assets/exercises/squat.jpg'), source: '0043', steps: ["Stand with your feet shoulder-width apart, toes slightly turned out.", "Hold the barbell across your upper back, resting it on your traps or rear delts.", "Engage your core and keep your chest up as you begin to lower your body down.", "Bend at the knees and hips, pushing your hips back and down as if sitting into a chair.", "Lower yourself until your thighs are parallel to the ground or slightly below.", "Keep your knees in line with your toes and your weight in your heels.", "Drive through your heels to stand back up, extending your hips and knees.", "Repeat for the desired number of repetitions."] },
@@ -16,6 +18,31 @@ export const exercises: Exercise[] = [
   { id: 'e8', name: 'Plank', muscle: 'Abs', equipment: 'Body Weight', bodyPart: 'Waist', secondary: ["Obliques", "Shoulders"], image: require('../../assets/exercises/plank.jpg'), source: '0464', steps: ["Start in a high plank position with your hands directly under your shoulders and your body in a straight line from head to toe.", "Engage your core and glutes to maintain a stable position.", "Rotate your torso to the right, lifting your right arm and extending it towards the ceiling.", "Keep your hips and legs stable as you twist.", "Hold for a moment, then return to the starting position.", "Repeat the twist on the left side.", "Continue alternating sides for the desired number of repetitions."] },
   { id: 'e9', name: 'Romanian Deadlift', muscle: 'Glutes', equipment: 'Barbell', bodyPart: 'Upper Legs', secondary: ["Hamstrings", "Lower Back"], image: require('../../assets/exercises/romanian-deadlift.jpg'), source: '0085', steps: ["Stand with your feet shoulder-width apart and your toes pointing forward.", "Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.", "Bend at the hips, keeping your back straight and your knees slightly bent.", "Lower the barbell towards the ground, keeping it close to your body.", "Feel the stretch in your hamstrings as you lower the barbell.", "Once you feel a stretch in your hamstrings, push your hips forward and stand up straight.", "Squeeze your glutes at the top of the movement.", "Lower the barbell back down to the starting position and repeat for the desired number of repetitions."] },
   { id: 'e10', name: 'Face Pulls', muscle: 'Delts', equipment: 'Cable', bodyPart: 'Shoulders', secondary: ["Trapezius", "Rhomboids"], image: require('../../assets/exercises/face-pulls.jpg'), source: '0203', steps: ["Attach a rope handle to a low pulley cable machine.", "Stand facing the machine with your feet shoulder-width apart.", "Grasp the rope handle with an overhand grip, palms facing each other.", "Bend your knees slightly and hinge forward at the hips, keeping your back straight.", "Keep your elbows slightly bent and pull the rope towards your chest, squeezing your shoulder blades together.", "Pause for a moment at the top of the movement, then slowly release the tension and return to the starting position.", "Repeat for the desired number of repetitions."] },
+]
+
+const SYNONYMS: Record<string, string[]> = {
+  e1: ['flat bench', 'bench'], e2: ['pull-up', 'pullup'], e3: ['back squat'], e5: ['ohp', 'military press', 'shoulder press'],
+  e6: ['parallel bar dips'], e7: ['walking lunges'], e9: ['rdl'],
+}
+
+// Common exercises without media yet (brief §6.6: competitive events + everyday journal moves).
+const plain = (id: string, name: string, muscle: string, equipment: string, bodyPart: string, sport: SportId = 'strength', mode: MeasureMode = modeFor(name, sport), synonyms: string[] = []): Exercise =>
+  ({ id, name, muscle, equipment, bodyPart, sport, mode, synonyms, secondary: [], steps: [], source: '' })
+
+export const exercises: Exercise[] = [
+  ...withImages.map(e => ({ ...e, sport: 'strength' as const, mode: modeFor(e.name), synonyms: SYNONYMS[e.id] ?? [] })),
+  plain('e11', 'Barbell Row', 'Lats', 'Barbell', 'Back', 'strength', 'loaded', ['bent-over row', 'bb row']),
+  plain('e12', 'Lat Pulldown', 'Lats', 'Cable', 'Back'),
+  plain('e13', 'Bicep Curl', 'Biceps', 'Dumbbell', 'Upper Arms', 'strength', 'loaded', ['curl']),
+  plain('e14', 'Tricep Pushdown', 'Triceps', 'Cable', 'Upper Arms'),
+  plain('e15', 'Incline Dumbbell', 'Pectorals', 'Dumbbell', 'Chest', 'strength', 'loaded', ['incline press']),
+  plain('e16', 'Push Up', 'Pectorals', 'Body Weight', 'Chest', 'strength', 'bodyweight', ['press up', 'push-up']),
+  plain('e17', 'Dead Hang', 'Forearms', 'Body Weight', 'Back', 'strength', 'timed', ['bar hang']),
+  plain('e18', 'Hanging Leg Raise', 'Abs', 'Body Weight', 'Waist'),
+  plain('e19', 'Calf Raises', 'Calves', 'Machine', 'Lower Legs'),
+  plain('e20', 'Assisted Pull Up', 'Lats', 'Machine', 'Back', 'strength', 'assisted'),
+  plain('e21', 'Running', 'Legs', 'None', 'Cardio', 'running', 'distance', ['run', 'jog']),
+  plain('e22', 'Cycling', 'Legs', 'Bike', 'Cardio', 'cycling', 'distance', ['ride', 'bike']),
 ]
 
 export const workoutPlans: WorkoutPlan[] = [

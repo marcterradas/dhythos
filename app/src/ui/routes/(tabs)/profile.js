@@ -314,7 +314,7 @@ const st = StyleSheet.create({
   rankLink: { fontSize: fs.xs, fontWeight: '600' },
 
   highlights: { gap: space[2], padding: space[3], backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  hlChip: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.accentSoft, fontSize: 11 },
+  hlChip: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.accentSoft, fontSize: fs.xs },
 
   bodyGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: 0 },
   bodyItem: { width: '33.33%', gap: 2, paddingRight: space[2] },

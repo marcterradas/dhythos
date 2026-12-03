@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SPORT_TYPES } from 'shared/domain/catalog'
 import { ymd } from 'shared/domain/dates'
-import { colors, radius, space, sportColor } from '@/ui/theme'
+import { colors, fs, radius, space, sportColor } from '@/ui/theme'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
 
@@ -103,8 +103,8 @@ const st = StyleSheet.create({
   nums: { fontVariant: ['tabular-nums'] },
   col: { gap: 3 },
   grid: { gap: 3 },
-  tiny: { fontSize: 10 },
-  day: { fontSize: 10, height: 12, lineHeight: 12 },
+  tiny: { fontSize: fs.xs },
+  day: { fontSize: fs.xs, height: 16, lineHeight: 16 },
   cell: { width: 12, height: 12, borderRadius: 3 },
   bar: { flexDirection: 'row', gap: 2, height: 10, borderRadius: radius.pill, overflow: 'hidden' },
   splitLegend: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[2], columnGap: space[3] },

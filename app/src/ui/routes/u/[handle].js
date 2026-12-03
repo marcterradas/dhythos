@@ -55,7 +55,7 @@ export default function UserScreen() {
 
       {!!toast && (
         <Toast>
-          {toast} · <Link href="/templates" style={{ color: colors.bg, textDecorationLine: 'underline' }}>View plan</Link>
+          {toast} · <Link href="/templates" style={{ color: colors.bg, fontWeight: fw.bold }}>View plan ›</Link>
         </Toast>
       )}
     </View>

@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native'
-import { Link } from 'expo-router'
+import { StyleSheet, View } from 'react-native'
+import Button from '@/ui/components/atoms/Button'
 import Row from '@/ui/components/atoms/Row'
 import SportIcon from '@/ui/components/atoms/SportIcon'
 import Text from '@/ui/components/atoms/Text'
@@ -44,14 +44,10 @@ export default function DayPanel({ day, onLog }) {
 
       <Row gap={4}>
         {!isFuture && (
-          <Pressable onPress={() => onLog(day.key)} accessibilityRole="button" hitSlop={8}>
-            <Text variant="small" color={colors.textMuted} style={st.link}>{isToday ? '+ Log a finished session' : '+ Log a session for this day'}</Text>
-          </Pressable>
+          <Button variant="secondary" size="sm" onPress={() => onLog(day.key)}>{isToday ? '+ Log a finished session' : '+ Log a session for this day'}</Button>
         )}
         {(isFuture || isToday) && (
-          <Link href="/templates" accessibilityRole="link">
-            <Text variant="small" color={colors.textMuted} style={st.link}>Edit weekly plan</Text>
-          </Link>
+          <Button variant="secondary" size="sm" href="/templates">Edit weekly plan</Button>
         )}
       </Row>
     </View>
@@ -60,5 +56,4 @@ export default function DayPanel({ day, onLog }) {
 
 const st = StyleSheet.create({
   planned: { gap: space[2], paddingVertical: space[3], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-  link: { textDecorationLine: 'underline' },
 })

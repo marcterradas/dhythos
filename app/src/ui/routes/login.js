@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Button, Icon, Input, Row, Screen, Text, Wordmark } from '@/ui/components'
 import { validateAuth } from 'shared/domain/authRules'
@@ -75,9 +75,7 @@ export default function LoginScreen() {
             <Input label="Confirm password" placeholder="••••••••" secureTextEntry autoComplete="new-password" {...field('confirm')} />
           )}
           {mode === 'login' && (
-            <Pressable style={{ alignSelf: 'flex-end', marginTop: -space[2] }} onPress={() => switchMode('forgot')}>
-              <Text variant="link">Forgot password?</Text>
-            </Pressable>
+            <Button variant="ghost" size="sm" style={{ alignSelf: 'flex-end', marginTop: -space[2] }} onPress={() => switchMode('forgot')}>Forgot password?</Button>
           )}
           <Button size="lg" onPress={submit}>{copy.submit}</Button>
         </View>
@@ -105,9 +103,7 @@ export default function LoginScreen() {
 
       <Row gap={1} justify="center">
         <Text variant="muted">{mode === 'login' ? 'No account?' : 'Already have an account?'}</Text>
-        <Pressable onPress={() => switchMode(mode === 'login' ? 'signup' : 'login')}>
-          <Text variant="link">{mode === 'login' ? 'Sign up' : 'Log in'}</Text>
-        </Pressable>
+        <Button variant="secondary" size="sm" onPress={() => switchMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'Sign up' : 'Log in'}</Button>
       </Row>
     </Screen>
   )

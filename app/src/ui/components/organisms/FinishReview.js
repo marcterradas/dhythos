@@ -10,7 +10,7 @@ import StatRow from '@/ui/components/molecules/StatRow'
 import { SATISFACTION } from 'shared/domain/session'
 import { formatMinutes } from 'shared/domain/journal'
 import { parseYmd } from 'shared/domain/dates'
-import { colors, radius, space } from '@/ui/theme'
+import { colors, fs, fw, radius, space } from '@/ui/theme'
 
 const fmtDate = d => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(parseYmd(d))
 const kg = n => `${Math.round(n).toLocaleString('en')} kg`
@@ -90,5 +90,5 @@ export default function FinishReview({ summary: s, saving, onSave, onBack, onDis
 const st = StyleSheet.create({
   list: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   row: { paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  pr: { fontSize: 10, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: radius.sm, overflow: 'hidden' },
+  pr: { fontSize: fs.xs, fontWeight: fw.bold, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: radius.sm, overflow: 'hidden' },
 })

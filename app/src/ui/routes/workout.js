@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react'
 import { Pressable, Share, StyleSheet, TextInput, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
-import { Button, EmptyState, ExerciseCard, FinishReview, IconButton, Row, Screen, StatRow, Text } from '@/ui/components'
+import { Button, EmptyState, ExerciseCard, ExercisePicker, FinishReview, IconButton, Row, Screen, StatRow, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import {
   addSet, clock, copyPrevious, elapsedMs, finishSummary, newExercise, progress, restLeft, shiftRest, toggleRestPause, toggleSet,
 } from 'shared/domain/session'
 import { formatMinutes } from 'shared/domain/journal'
+import { recentExercises } from 'shared/domain/exercises'
 import { colors, fs, fw, layoutMax, radius, space } from '@/ui/theme'
 
 async function loadWorkout() {
-  const [session, history] = await Promise.all([api.getActiveWorkout(), api.getJournal()])
-  return { session, history }
+  const [session, history, exercises] = await Promise.all([api.getActiveWorkout(), api.getJournal(), api.getExercises()])
+  return { session, history, exercises, recent: recentExercises(history) }
 }
 
 // Active workout (brief §6.4–6.7). The session is the API's draft: every edit is saved straight away,
@@ -21,13 +22,14 @@ async function loadWorkout() {
 // Modes: 'plan' = whole list, 'focus' = one exercise at a time, 'review' = finish, 'saved' = done.
 export default function WorkoutScreen() {
   const insets = useSafeAreaInsets()
-  const { data } = useLoad(loadWorkout)
+  const { data, reload } = useLoad(loadWorkout)
   const [session, setSession] = useState(null)
   const [mode, setMode] = useState('plan')
   const [current, setCurrent] = useState(0)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(null)
+  const [picking, setPicking] = useState(false)
   const [now, setNow] = useState(Date.now())
 
   useEffect(() => { if (data) setSession(data.session) }, [data])
@@ -75,7 +77,20 @@ export default function WorkoutScreen() {
     if (current >= left.length) setCurrent(Math.max(0, left.length - 1))
     if (!left.length) setMode('plan')
   }
-  const addExercise = () => update({ ...session, exercises: [...exercises, newExercise('New exercise', `x${Date.now()}`, history)] })
+  function addExercises(list) {
+    const now = Date.now()
+    update({ ...session, exercises: [...exercises, ...list.map((e, i) => newExercise(e.name, `x${now}-${i}`, history, { mode: e.mode }))] })
+    setPicking(false)
+  }
+  async function createExercise(form) {
+    const created = await api.createExercise(form)
+    reload()
+    return created
+  }
+  async function toggleFavorite(id) {
+    await api.toggleFavoriteExercise(id)
+    reload()
+  }
 
   async function save(feedback) {
     if (saving) return // double tap: the API is idempotent too
@@ -112,7 +127,6 @@ export default function WorkoutScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {/* Sticky top bar: name, elapsed, progress, Finish */}
       {mode !== 'review' && (
         <SafeAreaView edges={['top']} style={st.topWrap}>
           <View style={st.top}>
@@ -137,7 +151,7 @@ export default function WorkoutScreen() {
               {exercises.map((e, i) => <ExerciseCard key={e.id} {...cardProps(e, i, false)} />)}
               {!exercises.length && <EmptyState icon="barbell-outline" title="No exercises yet" description="Add the first one to start logging." />}
             </View>
-            <Button variant="secondary" onPress={addExercise}>+ Add exercise</Button>
+            <Button variant="secondary" onPress={() => setPicking(true)}>+ Add exercises</Button>
           </>
         )}
 
@@ -181,7 +195,6 @@ export default function WorkoutScreen() {
         )}
       </Screen>
 
-      {/* Rest timer: one at a time, lives on the session (expiry timestamp) */}
       {!!rest && mode !== 'review' && (
         <View style={[st.restWrap, { bottom: insets.bottom + space[3] }]} pointerEvents="box-none">
           <View style={st.rest}>
@@ -198,6 +211,9 @@ export default function WorkoutScreen() {
           </View>
         </View>
       )}
+
+      <ExercisePicker visible={picking} onClose={() => setPicking(false)} exercises={data.exercises} recent={data.recent}
+        onAdd={addExercises} onCreate={createExercise} onToggleFavorite={toggleFavorite} />
     </View>
   )
 }
@@ -213,8 +229,9 @@ function Saved({ entry }) {
       <EmptyState icon="checkmark-circle-outline" title="Workout saved" description={entry.title}>
         <StatRow stats={[['Time', formatMinutes(entry.durationMin)], ['Exercises', entry.exercises.length], entry.volumeKg && ['Volume', `${entry.volumeKg.toLocaleString('en')} kg`]]} />
         <View style={{ gap: space[2], alignSelf: 'stretch', marginTop: space[4] }}>
-          <Button onPress={() => router.replace('/journal')}>Back to Journal</Button>
+          <Button onPress={() => router.replace(`/session/${entry.id}`)}>View workout</Button>
           <Button variant="secondary" onPress={share}>Share summary</Button>
+          <Button variant="ghost" onPress={() => router.replace('/journal')}>Back to Journal</Button>
         </View>
       </EmptyState>
     </Screen>
@@ -226,7 +243,7 @@ const st = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: space[2], width: '100%', maxWidth: layoutMax, alignSelf: 'center', paddingHorizontal: space[4], paddingVertical: space[2] },
   title: { color: colors.text, fontSize: fs.lg, fontWeight: fw.semibold, paddingVertical: 0 },
   nums: { fontVariant: ['tabular-nums'] },
-  clock: { fontSize: 28, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  clock: { fontSize: fs.xxl, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
   bar: { height: 2, backgroundColor: colors.surface2 },
   barFill: { height: '100%', backgroundColor: colors.accent },
 

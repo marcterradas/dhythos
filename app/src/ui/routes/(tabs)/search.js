@@ -127,9 +127,7 @@ export default function ExploreScreen() {
 
       <View style={{ paddingHorizontal: space[1], gap: space[1] }}>
         {!!panel && (
-          <Pressable onPress={() => openPanel(null)} style={{ marginBottom: space[1] }} accessibilityRole="link">
-            <Text variant="link" weight="regular">← Explore</Text>
-          </Pressable>
+          <Button variant="secondary" size="sm" onPress={() => openPanel(null)} style={{ alignSelf: 'flex-start', marginBottom: space[1] }}>← Explore</Button>
         )}
         <Text variant="h1">{panel ? PANELS[panel].title : 'Explore'}</Text>
         <Text variant="muted">{panel ? PANELS[panel].sub : 'Athletes, workouts, exercises, challenges and posts.'}</Text>
@@ -233,7 +231,7 @@ export default function ExploreScreen() {
                       <Pressable onPress={() => pick(sec.group.id)} accessibilityRole="button"><GoText>See all →</GoText></Pressable>
                     )}
                   </Row>
-                  {sec.group.id === 'exercises' && <Text variant="dim" style={{ fontSize: 10 }}>{EXERCISE_MEDIA_CREDIT}</Text>}
+                  {sec.group.id === 'exercises' && <Text variant="dim">{EXERCISE_MEDIA_CREDIT}</Text>}
                   {sec.hits.map(i => {
                     const k = `${sec.group.id}:${i.id}`
                     const done = saved.has(k)

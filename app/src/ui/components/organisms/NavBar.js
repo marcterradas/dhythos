@@ -78,7 +78,7 @@ const st = StyleSheet.create({
   },
   resumeMobile: { paddingHorizontal: space[3], paddingBottom: space[2], backgroundColor: colors.bg },
   bottomItem: { flex: 1, alignItems: 'center', gap: 2, minHeight: 44, justifyContent: 'center' },
-  bottomLabel: { fontSize: 10, fontWeight: fw.medium },
+  bottomLabel: { fontSize: fs.xs, fontWeight: fw.medium },
 
   side: {
     width: 232, paddingHorizontal: space[4], paddingBottom: space[6], gap: space[6],

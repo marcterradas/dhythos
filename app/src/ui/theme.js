@@ -1,30 +1,50 @@
-// Design tokens (rem → px, 1rem = 16). Palette spec: docs/design/design-system.md §2.2.
-// Black + cream, no green: neutral greys (no tint), cream text, monochrome accent.
+// Design tokens. Palette spec: docs/design/design-system.md §2.2.
+// Black + cream, neutral greys (no tint), monochrome accent.
 // ponytail: accent = cream; to add a brand colour later, change accent/accentSoft/accentInk only.
+// Tokens in three layers (same shape as the portfolio's tokens.css):
+// 1. primitives: raw palette, base size, ratio, spacer. 2. derived: modular type scale + spacing from the primitives.
+// 3. semantic: what components use (`colors.text`, `fs.md`, `space[4]`). Re-theme by changing layer 3 only.
+// Mobile first: 16px body, nothing under 13px, touch targets ≥ 44px.
+
+// 1. Primitives
+const palette = {
+  black: '#000000', ink: '#0a0a0a', gray900: '#121212', gray850: '#1a1a1a', gray800: '#242424',
+  gray750: '#222222', gray700: '#333333', gray400: '#7d7d7d', gray300: '#a3a3a3', cream: '#f5f3ee',
+  blue: '#83b7dd', green: '#6fcf97', amber: '#e4b66b', red: '#e87979', violet: '#c084fc', rose: '#fb7185',
+}
+const baseSize = 16
+const ratio = 1.125
+const spacer = 16
+
+// 2. Derived: step n of the modular scale = baseSize · ratio^n.
+const step = n => Math.round(baseSize * ratio ** n)
+
+// 3. Semantic
 export const colors = {
-  bg: '#000000',
-  bgElevated: '#0a0a0a',
-  surface: '#121212',
-  surface2: '#1a1a1a',
-  surfaceHover: '#242424',
-  border: '#222222',
-  borderStrong: '#333333',
+  bg: palette.black,
+  bgElevated: palette.ink,
+  surface: palette.gray900,
+  surface2: palette.gray850,
+  surfaceHover: palette.gray800,
+  border: palette.gray750,
+  borderStrong: palette.gray700,
 
-  text: '#f5f3ee',
-  textMuted: '#a3a3a3',
-  textDim: '#7d7d7d',
+  text: palette.cream,
+  textMuted: palette.gray300,
+  textDim: palette.gray400,
 
-  accent: '#f5f3ee',
+  accent: palette.cream,
   accentSoft: 'rgba(245, 243, 238, 0.10)',
-  accentInk: '#000000',
-  secondary: '#83b7dd',
+  accentInk: palette.black,
+  secondary: palette.blue,
   secondarySoft: 'rgba(131, 183, 221, 0.14)',
 
-  success: '#6fcf97',
-  warning: '#e4b66b',
-  danger: '#e87979',
-  rest: '#c084fc',
-  mood: '#fb7185',
+  success: palette.green,
+  warning: palette.amber,
+  danger: palette.red,
+  dangerSoft: 'rgba(232, 121, 121, 0.14)',
+  rest: palette.violet,
+  mood: palette.rose,
 }
 
 export const sport = {
@@ -36,9 +56,12 @@ export const sport = {
   swimming: '#22d3ee',
 }
 
-export const fs = { xs: 12, sm: 14, md: 16, lg: 18, xl: 22, xxl: 28, xxxl: 36 }
+// 13 · 14 · 16 · 18 · 23 · 29 · 36. xs is the floor: never hard-code a smaller fontSize.
+export const fs = { xs: step(-2), sm: step(-1), md: step(0), lg: step(1), xl: step(3), xxl: step(5), xxxl: step(7) }
 export const fw = { regular: '400', medium: '500', semibold: '600', bold: '700', black: '800' }
-export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48 }
+export const space = Object.fromEntries([1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => [n, (spacer / 4) * n]))
+// Minimum height of anything tappable (Apple HIG / Material: 44–48).
+export const touch = 44
 // Brief §2.3: subtle 8–14px radii; pill only for avatars, dots and progress tracks.
 export const radius = { sm: 6, md: 10, lg: 14, xl: 20, pill: 999 }
 

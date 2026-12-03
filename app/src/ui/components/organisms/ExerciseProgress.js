@@ -5,7 +5,7 @@ import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
 import { trend } from 'shared/domain/journal'
 import { parseYmd } from 'shared/domain/dates'
-import { colors, radius, space } from '@/ui/theme'
+import { colors, fs, radius, space } from '@/ui/theme'
 
 const fmtDate = (d) => parseYmd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
@@ -70,5 +70,5 @@ const st = StyleSheet.create({
   col: { flex: 1, height: '100%', justifyContent: 'flex-end' },
   bar: { backgroundColor: colors.accentSoft, borderTopLeftRadius: radius.sm / 2, borderTopRightRadius: radius.sm / 2, borderTopWidth: 2, borderTopColor: colors.accent },
   barActive: { backgroundColor: colors.accent },
-  axis: { fontSize: 10 },
+  axis: { fontSize: fs.xs },
 })

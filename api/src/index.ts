@@ -3,11 +3,12 @@
 // Now: in-memory fixtures in ./data. Next: replace each body with a Supabase query, same signature.
 // ponytail: state lives in module memory — survives navigation, resets on reload.
 import type {
-  JournalEntry, Message, Post, ReviewerStats, SavedWorkout, Session, StartFrom, TodayWorkout, Verdict, WeekdayId, Workout,
+  CustomExerciseInput, Exercise, JournalEntry, Message, Post, ReviewerStats, SavedWorkout, Session, StartFrom, TodayWorkout, Verdict, WeekdayId, Workout,
 } from 'shared/types'
 import { WEEKDAYS } from 'shared/domain/catalog'
 import { ymd } from 'shared/domain/dates'
 import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
+import { validateCustomExercise } from 'shared/domain/exercises'
 import { newId, respond } from './respond'
 import { currentUser, friends } from './data/user'
 import { exerciseProgress, journalEntries } from './data/workouts'
@@ -43,6 +44,20 @@ export function createJournalEntry(entry: Omit<JournalEntry, 'id'>) {
   const created = { ...entry, id: newId('j') }
   journalEntries.unshift(created)
   return respond(created)
+}
+export const getJournalEntry = (id: string) => respond(journalEntries.find(e => e.id === id) ?? null)
+export function updateJournalEntry(id: string, patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'>) {
+  const e = journalEntries.find(x => x.id === id)
+  const rate = patch.satisfaction
+  if (!e || !patch.title?.trim() || (rate != null && !(Number.isInteger(rate) && rate >= 1 && rate <= 5))) return Promise.reject(new Error('Invalid edit'))
+  Object.assign(e, { title: patch.title.trim(), notes: patch.notes?.trim() ?? '', satisfaction: rate ?? null })
+  return respond(e)
+}
+// Stats, calendar and charts derive from the entries on every load, so deleting recalculates them.
+export function deleteJournalEntry(id: string) {
+  const i = journalEntries.findIndex(e => e.id === id)
+  if (i > -1) journalEntries.splice(i, 1)
+  return respond()
 }
 export const getProgress = () => respond(exerciseProgress)
 
@@ -159,7 +174,22 @@ export function voteReview(id: string, verdict: Verdict) {
 }
 
 // --- Exercise catalog ---
-export const getExercises = () => respond(exercises)
+// ponytail: one user, so favorites are a module-level set. Upgrade: a user_favorites table.
+const favorites = new Set<string>(['e1', 'e3'])
+export const getExercises = () => respond(exercises.map(e => ({ ...e, favorite: favorites.has(e.id) })))
+export function createExercise(input: CustomExerciseInput) {
+  if (Object.keys(validateCustomExercise(input)).length) return Promise.reject(new Error('Invalid exercise'))
+  const created: Exercise = {
+    id: newId('cx'), name: input.name.trim(), sport: input.sport, mode: input.mode, muscle: input.muscle.trim(),
+    equipment: input.equipment.trim(), bodyPart: '', secondary: [], steps: [], synonyms: [], source: '', custom: true,
+  }
+  exercises.push(created)
+  return respond(created)
+}
+export function toggleFavoriteExercise(id: string) {
+  if (!favorites.delete(id)) favorites.add(id)
+  return respond({ id, favorite: favorites.has(id) })
+}
 export const getWorkoutPlans = () => respond(workoutPlans)
 
 // --- Notifications ---

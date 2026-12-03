@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native'
-import { colors, radius, space } from '@/ui/theme'
+import { colors, fs, radius, space } from '@/ui/theme'
 import Text from '@/ui/components/atoms/Text'
 import Icon from '@/ui/components/atoms/Icon'
 
@@ -37,5 +37,5 @@ const st = StyleSheet.create({
   pipOn: { backgroundColor: colors.accent, borderColor: 'transparent' },
   track: { width: '100%', height: 3, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
   bar: { height: '100%', backgroundColor: colors.accent },
-  meta: { fontSize: 10, fontVariant: ['tabular-nums'] },
+  meta: { fontSize: fs.xs, fontVariant: ['tabular-nums'] },
 })
