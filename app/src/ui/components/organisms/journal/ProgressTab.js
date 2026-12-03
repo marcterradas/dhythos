@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/base/Button'
 import Chip from '@/ui/components/base/Chip'
 import EmptyState from '@/ui/components/base/EmptyState'
@@ -8,9 +8,10 @@ import SectionTitle from '@/ui/components/base/SectionTitle'
 import ExerciseProgress from '@/ui/components/organisms/ExerciseProgress'
 import { useProgress } from '@/ui/hooks/useProgress'
 import { useT } from '@/ui/i18n'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { space, makeStyles } from '@/ui/theme'
 
-// Progress tab: filters → totals vs the period before → exercise trend → goals. Ranks live in Rankeds, not here.
+// Progress tab: filters → totals vs the period before → exercise trend with its weight goal on the chart.
+// The weekly goal lives in Saved › Weekly plan. Ranks live in Rankeds, not here.
 // Props: data (useJournal), onGoal(goal | {}), onStart, onBrowse
 export default function ProgressTab({ data, onGoal, onStart, onBrowse }) {
   const st = useSt()
@@ -48,40 +49,11 @@ export default function ProgressTab({ data, onGoal, onStart, onBrowse }) {
       )}
 
       {p.series.length > 0 && (
-        <View style={st.section}>
+        <View style={[st.section, st.last]}>
           <SectionTitle>{t('progress.exercise')}</SectionTitle>
-          <ExerciseProgress series={p.series} />
+          <ExerciseProgress series={p.series} goals={data.goals} onGoal={onGoal} />
         </View>
       )}
-
-      <View style={[st.section, st.last]}>
-        <SectionTitle meta={p.goalsMeta} action={p.newGoal} onAction={p.onNewGoal}>
-          {t('progress.goals')}
-        </SectionTitle>
-        {p.goals.map(g => (
-          <Pressable key={g.id} onPress={g.onPress} style={[st.goal, g.paused && st.paused]} accessibilityRole="button">
-            <Row justify="space-between" gap={3} align="flex-start">
-              <View style={st.grow}>
-                <Text variant="small" weight="semibold">
-                  {g.title}
-                </Text>
-                <Text variant="dim">{g.progress}</Text>
-                {!!g.due && <Text variant="dim">{g.due}</Text>}
-              </View>
-              <Text variant="small" weight="semibold" tone={g.reached ? 'accent' : 'default'}>
-                {g.paused ? t('goal.paused') : `${g.pct}%`}
-              </Text>
-            </Row>
-            <View
-              style={st.track}
-              accessibilityRole="progressbar"
-              accessibilityValue={{ min: 0, max: 100, now: g.pct }}
-            >
-              <View style={[st.fill, { width: g.width }]} />
-            </View>
-          </Pressable>
-        ))}
-      </View>
     </>
   )
 }
@@ -112,10 +84,5 @@ const useSt = makeStyles(colors =>
     chips: { gap: space[2] },
     stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: space[6] },
     stat: { gap: 2, minWidth: 120 },
-    goal: { gap: space[2], minHeight: 44 },
-    paused: { opacity: 0.6 },
-    grow: { flex: 1, gap: 2 },
-    track: { height: 4, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
-    fill: { height: '100%', backgroundColor: colors.accent, borderRadius: radius.pill },
   }),
 )

@@ -18,6 +18,10 @@ export function setLabel(s, mode) {
   return `${load ?? '—'} × ${s.reps}`
 }
 
+/** Set column header; weighted bodyweight says "+Kg" so added load is never read as total load. */
+export const colLabel = (field, mode) =>
+  t(field === 'externalLoadKg' && mode === 'weighted_bw' ? 'col.addedKg' : `col.${field}`)
+
 export const MODES_ORDER = ['loaded', 'weighted_bw', 'bodyweight', 'assisted', 'timed', 'distance']
 export const modeLabel = mode => t(`mode.${mode}`)
 

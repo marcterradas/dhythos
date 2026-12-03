@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/base/Button'
 import Icon from '@/ui/components/base/Icon'
+import Input from '@/ui/components/base/Input'
 import Row from '@/ui/components/base/Row'
 import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
@@ -52,13 +53,21 @@ export default function StartWorkoutSheet(props) {
 
   return (
     <Sheet visible={visible} onClose={onClose} overline={t('nav.journal')} title={t('log.start')}>
+      <Input
+        value={s.query}
+        onChangeText={s.setQuery}
+        placeholder={t('start.search')}
+        accessibilityLabel={t('start.search')}
+        autoCorrect={false}
+        autoCapitalize="none"
+      />
       <Group title={t('start.scheduled')}>
         {s.today.map(o => (
           <Option key={o.id} {...o} />
         ))}
         {!s.today.length && (
           <View style={st.pad}>
-            <Text variant="muted">{t('start.nothing')}</Text>
+            <Text variant="muted">{t(s.searching ? 'start.noMatch' : 'start.nothing')}</Text>
           </View>
         )}
       </Group>

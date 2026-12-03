@@ -3,13 +3,18 @@ import { formatMinutes } from 'shared/domain/journal'
 import { nextDateOf, weekRules } from 'shared/domain/plan'
 import { sportOf } from 'shared/domain/catalog'
 import { parseYmd } from 'shared/domain/dates'
+import { goalProgress, weeklyGoal } from 'shared/domain/goals'
 import { longDate, weekdayName } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
 const norm = s => String(s ?? '').toLowerCase()
 
-// Saved tab: routine library (search, sport filter, actions with delete confirm) and the weekly plan (one row per weekday).
-export function useSavedTab({ routines, plan, todayKey }, { onStart, onDuplicate, onDelete, onPlan }) {
+// Saved tab: routine library (search, sport filter, actions with delete confirm) and the weekly plan (one row per weekday)
+// with the weekly goal on top: workouts this week vs target, whatever the day (no streak to break).
+export function useSavedTab(
+  { routines, plan, todayKey, entries, goals },
+  { onStart, onDuplicate, onDelete, onPlan, onGoal },
+) {
   const t = useT()
   const [query, setQuery] = useState('')
   const [sport, setSport] = useState(null)
@@ -22,7 +27,19 @@ export function useSavedTab({ routines, plan, todayKey }, { onStart, onDuplicate
       (!q || [r.title, ...r.exercises.map(x => x.name)].some(x => norm(x).includes(q))),
   )
   const today = parseYmd(todayKey)
+  const weekly = weeklyGoal(goals)
+  const wp = weekly && goalProgress(weekly, entries, today)
   return {
+    weekGoal: weekly
+      ? {
+          label: t('goal.title.weekly', { count: weekly.target }),
+          value: t('goal.status.weekly', { current: wp.current, target: weekly.target }),
+          pct: wp.progress,
+          tag: wp.reached ? t('saved.goalMet') : undefined,
+          action: t('saved.change'),
+          edit: () => onGoal(weekly),
+        }
+      : { action: t('saved.setGoal'), edit: () => onGoal({}) },
     query,
     setQuery,
     filters:

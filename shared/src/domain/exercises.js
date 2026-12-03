@@ -26,12 +26,12 @@ export function matchesQuery(ex, query) {
 }
 
 /**
- * Picker results. tab: all | recent | favorites | custom. filters: { mode, muscle, equipment } (null = any).
+ * Picker results. tab: all | recent | favorites | custom. filters: { sport, mode, muscle, equipment } (null = any).
  * Recent keeps history order; the rest is alphabetical.
  */
 export function filterExercises(
   list,
-  { query = '', tab = 'all', mode = null, muscle = null, equipment = null } = {},
+  { query = '', tab = 'all', sport = null, mode = null, muscle = null, equipment = null } = {},
   recent = [],
 ) {
   const rank = new Map(recent.map((n, i) => [n, i]))
@@ -40,6 +40,7 @@ export function filterExercises(
       (tab !== 'recent' || rank.has(norm(ex.name))) &&
       (tab !== 'favorites' || ex.favorite) &&
       (tab !== 'custom' || ex.custom) &&
+      (!sport || ex.sport === sport) &&
       (!mode || ex.mode === mode) &&
       (!muscle || ex.muscle === muscle) &&
       (!equipment || ex.equipment === equipment) &&
@@ -52,16 +53,27 @@ export function filterExercises(
 
 /** Values available for each filter. */
 export const facets = list => ({
+  sports: [...new Set(list.map(e => e.sport).filter(Boolean))],
   modes: Object.keys(MODES).filter(m => list.some(e => e.mode === m)),
   muscles: [...new Set(list.map(e => e.muscle).filter(Boolean))].sort(),
   equipment: [...new Set(list.map(e => e.equipment).filter(Boolean))].sort(),
 })
 
 /** Existing exercise with the same name or synonym (asked before creating a duplicate). */
-export const findDuplicate = (list, name) =>
-  list.find(e => [e.name, ...(e.synonyms ?? [])].some(n => norm(n) === norm(name))) ?? null
+export const findDuplicate = (list, name, exceptId = null) =>
+  list.find(e => e.id !== exceptId && [e.name, ...(e.synonyms ?? [])].some(n => norm(n) === norm(name))) ?? null
 
 export const blankCustomExercise = () => ({ name: '', sport: 'strength', mode: 'loaded', muscle: '', equipment: '' })
+
+/** Custom exercise → form, to edit it. Workouts already logged keep their own copy of name and type. */
+export const customExerciseForm = e => ({
+  id: e.id,
+  name: e.name,
+  sport: e.sport,
+  mode: e.mode,
+  muscle: e.muscle ?? '',
+  equipment: e.equipment ?? '',
+})
 
 /** field → error code; empty = valid. Same check in the app (instant) and the api (trusted). */
 export function validateCustomExercise(form) {
@@ -94,4 +106,14 @@ export function validateCustomExercise(form) {
     throw new Error('exercises: recent order broken')
   if (filterExercises(list, { tab: 'custom' }).length !== 1 || !findDuplicate(list, 'flat-bench'))
     throw new Error('exercises: custom/duplicate broken')
+  if (
+    filterExercises(
+      [
+        { ...list[0], sport: 'strength' },
+        { ...list[1], sport: 'yoga' },
+      ],
+      { sport: 'yoga' },
+    ).length !== 1
+  )
+    throw new Error('exercises: sport filter broken')
 }

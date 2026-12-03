@@ -45,7 +45,7 @@ export function useJournal() {
   const [startOpen, setStartOpen] = useState(false)
   const [planDate, setPlanDate] = useState(null)
   const [selected, setSelected] = useState(null) // calendar day (null = today)
-  const [goalEdit, setGoalEdit] = useState(null) // null = closed, {} = new goal, a goal = editing it
+  const [goalEdit, setGoalEdit] = useState(null) // null = closed, {} = new weekly goal, { type: 'load', exercise } = new weight goal, a goal = editing it
   const [toast, showToast] = useToast()
   const t = useT()
   const tab = TABS.includes(params.tab) ? params.tab : 'log'
@@ -143,17 +143,11 @@ export function useJournal() {
     closeGoal: () => setGoalEdit(null),
     saveGoal: async form => {
       const input = goalFromForm(form)
-      const errors = validateGoal(input, data.todayKey)
+      const errors = validateGoal(input)
       if (Object.keys(errors).length) return { errors }
       await api.saveGoal({ ...input, id: goalEdit.id })
       setGoalEdit(null)
       showToast(t('goal.saved'))
-      reload()
-    },
-    setGoalStatus: async status => {
-      await api.setGoalStatus(goalEdit.id, status)
-      setGoalEdit(null)
-      showToast(t(`goal.toast.${status}`))
       reload()
     },
     deleteGoal: async () => {

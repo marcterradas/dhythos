@@ -56,20 +56,16 @@ Everything here is worked out from the logged sessions themselves, so editing or
 - **Filters:** a period (30 days, 3 months, 1 year, all time) and a sport (all, or one of the sports you've logged).
 - **Totals:** sessions, time, distance and lifted volume for the period. Distance and volume only show when there are some. Each total is compared with the period of the same length just before it, in amount and percent. When there was nothing before, it says "First recorded" instead of an impossible percentage. All time has nothing to compare with.
 - **Nothing in the period:** an invitation to start a workout or browse routines, instead of empty zeros.
-- **Exercise progress:** one chart per weight exercise, the most trained first, with a bar per session. The bar is the **best estimated single rep** of that session (the weight itself for a single, an estimate for 2 to 10 reps). Tapping a bar shows its date, the estimate and, separately, the **heaviest set actually lifted**, so an estimate is never mistaken for a real lift. **Open workout** goes to that session. It only shows for all sports or strength.
+- **Exercise progress:** one chart per weight exercise, the most trained first, with a bar per session. The bar is the **heaviest set actually lifted** that session (warm-ups don't count). Round reference lines (80, 90, 100, 110 kg…) give the scale: the app picks the smallest round step (1, 2.5, 5, 10, 20, 25, 50 or 100 kg) that fits every bar and the goal in at most five lines, starting one step below the lowest bar so none is empty. A dotted line ending in a dot marks the **current weight**, the heaviest set of the latest session (the big number in the header). The goal is the dashed line. Tapping a bar shows its date, that set, and the **estimated single rep** beside it (the weight itself for a single, an estimate for 2 to 10 reps), labelled as an estimate so it is never mistaken for a real lift. **Open workout** goes to that session. It only shows for all sports or strength.
 
-### Goals
+### Goals live on the chart
 
-A goal stores only what you want to reach. Its progress is always recalculated from the Journal, from the day the goal was created.
+There is no separate goals list. A goal is a target you can see against your own numbers:
 
-- **Consistency:** sessions in the current week, Monday to Sunday.
-- **Best load:** the heaviest completed set of one exercise.
-- **Reps:** the most reps in one completed set of one exercise.
-- **Distance:** kilometres of one sport added up.
-- **Time:** the best time over exactly one distance (5 km, 10 km, half marathon, marathon). Lower is better, so progress isn't "target ÷ time", which would look nearly done when it isn't. It runs from your first recorded time to the target, and the card says how many seconds are left to cut.
-- **Custom:** anything else, in your own words. It's the only kind you mark as done yourself.
+- **Weight goal:** "Bench Press 110 kg". **Set goal** on an exercise's chart draws it as a dashed line across the bars, and the header says how far you are ("10 kg to goal") or "Goal reached". It counts the heaviest completed set from the day the goal was set, so an old lift from before doesn't tick it off. One goal per exercise: setting it again changes it. **Edit goal** changes the target or deletes it (after confirming; workouts never change).
+- **Weekly goal:** how many workouts a week, shown in Saved › Weekly plan (see below).
 
-Goals can have an optional target date, be paused and resumed, edited or deleted (after confirming). Deleting a goal never touches workouts. Active goals come first, then paused, then done. Wrong input shows a message on the field: a target that isn't a positive number, sessions or reps that aren't whole numbers, a time not written as mm:ss, a target date in the past.
+Wrong input shows a message on the field: a target that isn't a number above 0, or sessions that aren't a whole number.
 
 Ranks are not here on purpose: they live in Explore › Rankeds.
 
@@ -88,6 +84,8 @@ A routine is a reusable workout template: a list of exercises with sets, a targe
 - **Delete** asks for confirmation first. The routine leaves every future day of the plan, from today on. Past workouts done with it stay exactly as they were.
 
 ### Weekly plan
+
+On top, the **weekly goal**: how many workouts this week (Monday to Sunday) against the target, e.g. "2 of 4 this week". Any workout on any day counts, planned or not, so missing a day never resets anything: there is no streak to break. With no weekly goal yet, a button sets one. **Change** edits the target or deletes the goal.
 
 One line per weekday with the routines planned on it, or "Rest". **Change** opens the planning panel for that weekday, set to "every week".
 
@@ -132,5 +130,7 @@ The **Start workout** panel offers four ways in:
 - **Empty workout:** start with nothing and add exercises as you go.
 - **Routines:** any other saved routine.
 - **Repeat a past workout:** one of the last three sessions with exercises. You get the same exercises and number of sets, with reps left blank to fill in fresh.
+
+A **search box** on top filters every option by its title or by any exercise in it ("bench" finds routines with a bench press).
 
 **Only one workout can run at a time.** If one is already running, the panel only offers **Resume** or **Discard**. Discard asks first and says what will be lost ("3 completed sets will be lost. This can't be undone."). Starting a new workout never silently replaces a running one.

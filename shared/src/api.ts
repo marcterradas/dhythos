@@ -8,7 +8,6 @@ import type {
   Friend,
   Goal,
   GoalInput,
-  GoalStatus,
   JournalEntry,
   Message,
   Notification,
@@ -42,17 +41,24 @@ export interface ApiContract {
   getJournal(): Promise<JournalEntry[]>
   createJournalEntry(entry: Omit<JournalEntry, 'id'>): Promise<JournalEntry>
   getJournalEntry(id: string): Promise<JournalEntry | null>
-  /** Only the owner's notes on a finished session; logged sets stay immutable here. */
-  updateJournalEntry(id: string, patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'>): Promise<JournalEntry>
+  /**
+   * The owner's edit of a finished session: title, notes, feeling, and optionally its logged sets
+   * (re-validated with domain/session editLoggedSets; volume is recomputed).
+   */
+  updateJournalEntry(
+    id: string,
+    patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'> & Partial<Pick<JournalEntry, 'exercises'>>,
+  ): Promise<JournalEntry>
   deleteJournalEntry(id: string): Promise<void>
   /** Attach / remove the video of an entry (only entries with video count for Rankeds). Prototype: no upload. */
   setEntryVideo(id: string, video: boolean): Promise<JournalEntry>
   // Goals (progress is derived from the Journal by domain/goals, never stored)
   getGoals(): Promise<Goal[]>
-  /** Create (no id) or edit. Re-validated with domain/goals validateGoal; throws { errors } when invalid. */
+  /**
+   * Create (no id) or edit. One weekly goal, one load goal per exercise: saving another replaces it.
+   * Re-validated with domain/goals validateGoal; throws { errors } when invalid.
+   */
   saveGoal(goal: GoalInput & { id?: string }): Promise<Goal>
-  /** Pause / resume (active), or mark a custom goal done. */
-  setGoalStatus(id: string, status: GoalStatus): Promise<Goal>
   deleteGoal(id: string): Promise<void>
   // Active workout (one at a time). start never overwrites: it returns the running one if any.
   getActiveWorkout(): Promise<Session | null>
@@ -87,6 +93,8 @@ export interface ApiContract {
   // Exercise catalog
   getExercises(): Promise<Exercise[]>
   createExercise(input: CustomExerciseInput): Promise<Exercise>
+  /** Edit one of my custom exercises. Logged workouts keep their own copy of the name and type. */
+  updateExercise(id: string, input: CustomExerciseInput): Promise<Exercise>
   toggleFavoriteExercise(id: string): Promise<{ id: string; favorite: boolean }>
   /** Rankeds: my competition data (null = not competing) and the marks derived from my Journal (entries with video only). */
   getRankeds(): Promise<{ competitor: Competitor | null; marks: Mark[] }>

@@ -3,7 +3,7 @@
 Spec: [`docs/design/`](docs/design/README.md) (§ = section in the spec).
 **Current focus: design / frontend on mock data.** Backend, database and tests wait until the design phases are done.
 When a part is complete, remove its tasks here **and** its section from `docs/design/` (the code is the record from then on).
-Order: Home done → Journal → Explore (Discover · Rankeds in one tab, done as structure) → identity/social → privacy/a11y → extras.
+Order: Home done → Journal done (MVP cut) → Explore (Discover · Rankeds in one tab, done as structure) → identity/social → privacy/a11y → extras.
 Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`storybook/docs/`).
 
 ## 0. Code review (apply the component rules everywhere)
@@ -25,12 +25,6 @@ Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`
 - [ ] Recommended / Top Voted / Recent + filters (§5.2)
 - [ ] Browse: Trending, Community Favorites, Workouts, Athletes, Community Posts (§5.3)
 - [ ] Unified search across athletes, exercises, routines, posts, tags (§5.4)
-
-## 2. Journal (§6) — MVP cut
-- [ ] Detail: edit logged sets (now only title/feeling/note) (§6.8)
-- [ ] Active workout: ±2.5 kg quick buttons, warm-up set type, replace exercise, search in the Start sheet (§6.4)
-- [ ] Library: edit custom exercise, sport filter (§6.6)
-- [ ] Saved: weekly goal independent of streak (§6.9). Missed-day move/skip done (Log › selected day)
 
 ## 3. Rankeds (§7) — lives in Explore › Rankeds
 - [ ] My Marks filters (sport/date); board row → mark detail when permitted; cross-category comparison placeholder (§7.3, §7.9)

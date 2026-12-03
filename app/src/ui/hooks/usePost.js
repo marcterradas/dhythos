@@ -91,7 +91,7 @@ export function usePost(post, me, detail, trackRef) {
   return {
     profileHref: `/u/${post.user.username}`,
     postHref: `/post/${post.id}`,
-    byline: ` @${post.user.username} · ${post.when}`,
+    byline: `@${post.user.username} · ${post.when}`,
     hasBody: !!(post.title || post.text || post.badge),
     actions,
     comments: allComments ? comments : comments.slice(0, 2),

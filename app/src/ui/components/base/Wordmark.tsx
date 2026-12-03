@@ -11,7 +11,7 @@ function useWordmark({ size = 'md' }: Props) {
   const colors = useColors()
   const f = SIZES[size]
   return {
-    mark: { width: f * 1.6, height: f * 1.6 },
+    mark: { width: f * 1.6, height: f * 1.6, tintColor: colors.text },
     name: { color: colors.text, fontSize: f, fontWeight: fw.black, letterSpacing: f * 0.28 },
   }
 }

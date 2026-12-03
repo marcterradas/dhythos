@@ -8,7 +8,8 @@ import { formatMinutes } from 'shared/domain/journal'
 import { sportOf } from 'shared/domain/catalog'
 import { parseYmd } from 'shared/domain/dates'
 import { candidates } from 'shared/domain/rankeds'
-import { kg, longDate, setLabel, signed } from '@/ui/format'
+import { MODES, editLoggedSets, setNumbers } from 'shared/domain/session'
+import { colLabel, kg, longDate, setLabel, signed } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
 async function loadDetail(id) {
@@ -105,13 +106,46 @@ const shareText = (entry, t) =>
     ),
   ].join('\n')
 
-// Completed workout screen: load, derive, and the owner's actions (edit notes, delete with confirm, share).
-// Share never includes the private note.
+const show = v => (v == null ? '' : String(v))
+
+/** Edit form rows: one per exercise, its sets as inputs per mode field, errors from editLoggedSets. */
+function setRows(exercises, setErrors, edit, t) {
+  return exercises.map((x, xi) => {
+    const numbers = setNumbers(x.sets)
+    return {
+      key: x.id ?? `${xi}`,
+      name: x.name,
+      columns: MODES[x.mode].map(f => ({ key: f, label: colLabel(f, x.mode) })),
+      sets: x.sets.map((s, si) => {
+        const err = setErrors[s.id] ?? {}
+        const first = Object.values(err)[0]
+        return {
+          key: s.id,
+          n: numbers[si],
+          inputs: MODES[x.mode].map(f => ({
+            key: f,
+            value: show(s[f]),
+            onChange: v => edit(xi, sets => sets.map((y, j) => (j === si ? { ...y, [f]: v } : y))),
+            keyboard: f === 'reps' ? 'number-pad' : 'decimal-pad',
+            a11y: t('card.inputA11y', { n: numbers[si], field: colLabel(f, x.mode) }),
+          })),
+          remove: () => edit(xi, sets => sets.filter((_, j) => j !== si)),
+          removeA11y: t('session.removeSet', { n: numbers[si], name: x.name }),
+          error: first ? t(`error.set.${first}`) : null,
+        }
+      }),
+    }
+  })
+}
+
+// Completed workout screen: load, derive, and the owner's actions (edit title/notes/feeling/sets, delete with confirm,
+// share). Edited sets are re-validated; an exercise left without sets disappears. Share never includes the private note.
 export function useWorkoutDetail(id) {
   const t = useT()
   const { data, reload } = useLoad(useCallback(() => loadDetail(id), [id]))
   const [form, setForm] = useState(null)
   const [error, setError] = useState(null)
+  const [setErrors, setSetErrors] = useState({})
   const [confirmDelete, setConfirmDelete] = useState(false)
   const entry = data?.entry
   const view = useMemo(() => entry && buildDetail(entry, data.history, t), [entry, data, t])
@@ -124,11 +158,26 @@ export function useWorkoutDetail(id) {
     error,
     confirmDelete,
     startEdit: () =>
-      setForm({ title: entry.title, notes: entry.notes ?? '', satisfaction: entry.satisfaction ?? null }),
+      setForm({
+        title: entry.title,
+        notes: entry.notes ?? '',
+        satisfaction: entry.satisfaction ?? null,
+        exercises: entry.exercises ?? [],
+      }),
     cancelEdit: () => {
       setForm(null)
       setError(null)
+      setSetErrors({})
     },
+    setRows: form
+      ? setRows(
+          form.exercises,
+          setErrors,
+          (xi, fn) =>
+            setForm(f => ({ ...f, exercises: f.exercises.map((x, i) => (i === xi ? { ...x, sets: fn(x.sets) } : x)) })),
+          t,
+        )
+      : [],
     setField: (k, v) => setForm(f => ({ ...f, [k]: v })),
     feelings: form
       ? [1, 2, 3, 4, 5].map((n, i) => ({
@@ -139,8 +188,11 @@ export function useWorkoutDetail(id) {
       : [],
     back: () => (router.canGoBack() ? router.back() : router.replace('/journal')),
     saveEdit: async () => {
+      const sets = editLoggedSets(form.exercises)
+      setSetErrors(sets.errors)
       if (!form.title.trim()) return setError(t('error.entry.title.required'))
-      await api.updateJournalEntry(id, form)
+      if (Object.keys(sets.errors).length) return
+      await api.updateJournalEntry(id, { ...form, exercises: entry.exercises ? form.exercises : undefined })
       setForm(null)
       setError(null)
       reload()

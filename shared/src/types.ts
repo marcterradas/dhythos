@@ -28,27 +28,21 @@ export interface BestSet {
   date: Ymd
 }
 
-export type GoalType = 'weekly' | 'load' | 'reps' | 'distance' | 'time' | 'custom'
-export type GoalStatus = 'active' | 'paused' | 'done'
+export type GoalType = 'weekly' | 'load'
 
 /** A personal goal's definition (brief §6.11). Progress is never stored: domain/goals goalProgress() derives it. */
 export interface GoalInput {
   type: GoalType
-  /** Canonical unit: sessions/week, kg, reps, km, or seconds (time). null for custom. */
-  target: number | null
+  /** Sessions per week (weekly) or kg (load). */
+  target: number
+  /** Load goals: the exercise whose chart shows the target. */
   exercise?: string
-  sport?: SportId
-  /** Time goals: the distance the time is for. */
-  distanceKm?: number
-  /** Custom goals: the athlete's own wording. */
-  label?: string
-  dueDate: Ymd | null
 }
 
 export interface Goal extends GoalInput {
   id: string
+  /** Load goals count sets from this day on. */
   startDate: Ymd
-  status: GoalStatus
 }
 
 /** Full profile (api.me.get). */

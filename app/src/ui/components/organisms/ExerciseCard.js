@@ -13,7 +13,7 @@ import { useT } from '@/ui/i18n'
 // - ✓ completes a set only when its values are valid (errors come back via `errors`); tap again to undo.
 // - Tap PREVIOUS to copy last session's set into the row (never completes it). Tap the set number for a note.
 // Props: exercise, index, focus, errors ({ [setId]: { field: msg } }), first, last,
-// onUpdate(next), onToggleSet(si), onAddSet(), onRemoveSet(si), onCopyPrevious(si), onMove(delta), onRemove()
+// onUpdate(next), onToggleSet(si), onAddSet(), onRemoveSet(si), onCopyPrevious(si), onMove(delta), onRemove(), onReplace()
 export default function ExerciseCard(props) {
   const colors = useColors()
   const st = useSt()
@@ -64,6 +64,16 @@ export default function ExerciseCard(props) {
             <Button variant="secondary" size="sm" onPress={c.cycleRest} accessibilityLabel={c.restA11y}>
               {c.restLabel}
             </Button>
+            {!!c.loadStep && (
+              <>
+                <Button variant="secondary" size="sm" onPress={c.lighter} accessibilityLabel={c.lighterA11y}>
+                  {`−${c.loadStep}`}
+                </Button>
+                <Button variant="secondary" size="sm" onPress={c.heavier} accessibilityLabel={c.heavierA11y}>
+                  {`+${c.loadStep}`}
+                </Button>
+              </>
+            )}
           </View>
         </View>
         <Text variant="small" weight="semibold" tone={c.done ? 'default' : 'dim'}>
@@ -108,7 +118,7 @@ export default function ExerciseCard(props) {
                   accessibilityRole="button"
                   accessibilityLabel={t('card.setNote', { n: r.n })}
                 >
-                  <Text variant="small" weight="semibold">
+                  <Text variant="small" weight="semibold" tone={r.warmup ? 'muted' : 'default'}>
                     {r.n}
                   </Text>
                   {r.hasNote && <View style={st.noteDot} />}
@@ -155,26 +165,33 @@ export default function ExerciseCard(props) {
                 </View>
               )}
               {r.noteOpen && (
-                <TextInput
-                  multiline
-                  value={r.note}
-                  onChangeText={r.setNote}
-                  placeholder={t('card.notePlaceholder')}
-                  placeholderTextColor={colors.textDim}
-                  style={st.note}
-                  accessibilityLabel={t('card.setNote', { n: r.n })}
-                />
+                <View style={st.setMenu}>
+                  <TextInput
+                    multiline
+                    value={r.note}
+                    onChangeText={r.setNote}
+                    placeholder={t('card.notePlaceholder')}
+                    placeholderTextColor={colors.textDim}
+                    style={st.note}
+                    accessibilityLabel={t('card.setNote', { n: r.n })}
+                  />
+                  <View style={st.setMenuAction}>
+                    <Button variant="ghost" size="sm" onPress={r.toggleWarmup}>
+                      {r.warmupLabel}
+                    </Button>
+                  </View>
+                </View>
               )}
             </View>
           ))}
 
-          {c.confirmRemove ? (
+          {c.confirming ? (
             <View style={st.confirm}>
               <Text variant="small" fill>
                 {c.confirmText}
               </Text>
-              <Button variant="danger" size="sm" onPress={props.onRemove}>
-                {t('common.remove')}
+              <Button variant="danger" size="sm" onPress={c.confirmed}>
+                {c.confirmAction}
               </Button>
               <Button variant="secondary" size="sm" onPress={c.keep}>
                 {t('common.keep')}
@@ -194,6 +211,13 @@ export default function ExerciseCard(props) {
               {!first && <IconButton icon="arrow-up" label={t('card.moveUp')} size="sm" onPress={() => onMove(-1)} />}
               {!last && <IconButton icon="arrow-down" label={t('card.moveDown')} size="sm" onPress={() => onMove(1)} />}
               <IconButton
+                icon="swap-horizontal"
+                tone="dim"
+                label={t('card.replaceExercise')}
+                size="sm"
+                onPress={c.replace}
+              />
+              <IconButton
                 icon="trash-outline"
                 tone="dim"
                 label={t('card.removeExercise')}
@@ -212,7 +236,7 @@ const useSt = makeStyles(colors =>
   StyleSheet.create({
     flat: { borderBottomWidth: 0 },
     grow: { flex: 1, minWidth: 0 },
-    toggles: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
+    toggles: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2], marginTop: space[2] },
     section: {
       gap: space[3],
       paddingVertical: space[5],
@@ -287,9 +311,9 @@ const useSt = makeStyles(colors =>
     },
     checkOn: { backgroundColor: colors.accent },
 
+    setMenu: { marginTop: space[1], marginLeft: 28 + space[4], gap: space[1] },
+    setMenuAction: { alignSelf: 'flex-start' },
     note: {
-      marginTop: space[1],
-      marginLeft: 28 + space[4],
       backgroundColor: colors.surface,
       borderRadius: radius.sm,
       color: colors.text,

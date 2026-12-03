@@ -7,7 +7,6 @@ import type {
   Exercise,
   Goal,
   GoalInput,
-  GoalStatus,
   JournalEntry,
   Message,
   PlanScope,
@@ -22,8 +21,8 @@ import type {
   Ymd,
 } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
-import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
-import { validateGoal } from 'shared/domain/goals'
+import { completedOnly, editLoggedSets, entryFromSession, startSession } from 'shared/domain/session'
+import { exerciseGoal, validateGoal, weeklyGoal } from 'shared/domain/goals'
 import { validateCustomExercise } from 'shared/domain/exercises'
 import { newId, respond } from './respond'
 import { currentUser, friends, goals } from './data/user'
@@ -65,12 +64,18 @@ export function createJournalEntry(entry: Omit<JournalEntry, 'id'>) {
   return respond(created)
 }
 export const getJournalEntry = (id: string) => respond(journalEntries.find(e => e.id === id) ?? null)
-export function updateJournalEntry(id: string, patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'>) {
+export function updateJournalEntry(
+  id: string,
+  patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'> & Partial<Pick<JournalEntry, 'exercises'>>,
+) {
   const e = journalEntries.find(x => x.id === id)
   const rate = patch.satisfaction
   if (!e || !patch.title?.trim() || (rate != null && !(Number.isInteger(rate) && rate >= 1 && rate <= 5)))
     return Promise.reject(new Error('Invalid edit'))
+  const sets = patch.exercises && editLoggedSets(patch.exercises)
+  if (sets && Object.keys(sets.errors).length) return Promise.reject(new Error('Invalid sets'))
   Object.assign(e, { title: patch.title.trim(), notes: patch.notes?.trim() ?? '', satisfaction: rate ?? null })
+  if (sets) Object.assign(e, { exercises: sets.exercises, volumeKg: sets.volumeKg || undefined })
   return respond(e)
 }
 export function setEntryVideo(id: string, video: boolean) {
@@ -89,28 +94,24 @@ export function deleteJournalEntry(id: string) {
 // --- Goals ---
 export const getGoals = () => respond(goals)
 export function saveGoal(input: GoalInput & { id?: string }) {
-  const today = ymd(new Date())
-  const errors = validateGoal(input, today)
+  const errors = validateGoal(input)
   if (Object.keys(errors).length) return Promise.reject(Object.assign(new Error('Invalid goal'), { errors }))
   const { id, ...fields } = input
-  if (id) {
-    const i = goals.findIndex(g => g.id === id)
-    if (i < 0) return Promise.reject(new Error('Goal not found'))
+  const same = id
+    ? goals.find(g => g.id === id)
+    : input.type === 'weekly'
+      ? weeklyGoal(goals)
+      : exerciseGoal(goals, input.exercise)
+  if (id && !same) return Promise.reject(new Error('Goal not found'))
+  if (same) {
     // The new definition replaces the old one whole, so fields of a previous type never linger.
-    goals[i] = { ...fields, id, startDate: goals[i].startDate, status: goals[i].status }
+    const i = goals.indexOf(same)
+    goals[i] = { ...fields, id: same.id, startDate: same.startDate }
     return respond(goals[i])
   }
-  const goal: Goal = { ...fields, id: newId('g'), startDate: today, status: 'active' }
+  const goal: Goal = { ...fields, id: newId('g'), startDate: ymd(new Date()) }
   goals.unshift(goal)
   return respond(goal)
-}
-export function setGoalStatus(id: string, status: GoalStatus) {
-  const g = goals.find(x => x.id === id)
-  if (!g) return Promise.reject(new Error('Goal not found'))
-  // Only custom goals are completed by hand; the others are reached by training.
-  if (status === 'done' && g.type !== 'custom') return Promise.reject(new Error('Only custom goals are marked done'))
-  g.status = status
-  return respond(g)
 }
 export function deleteGoal(id: string) {
   const i = goals.findIndex(g => g.id === id)
@@ -392,6 +393,18 @@ export function createExercise(input: CustomExerciseInput) {
   }
   exercises.push(created)
   return respond(created)
+}
+export function updateExercise(id: string, input: CustomExerciseInput) {
+  const e = exercises.find(x => x.id === id && x.custom)
+  if (!e || Object.keys(validateCustomExercise(input)).length) return Promise.reject(new Error('Invalid exercise'))
+  Object.assign(e, {
+    name: input.name.trim(),
+    sport: input.sport,
+    mode: input.mode,
+    muscle: input.muscle.trim(),
+    equipment: input.equipment.trim(),
+  })
+  return respond(e)
 }
 export function toggleFavoriteExercise(id: string) {
   if (!favorites.delete(id)) favorites.add(id)

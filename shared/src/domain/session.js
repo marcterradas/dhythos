@@ -23,6 +23,11 @@ const REQUIRED = {
 }
 const FIELDS = ['externalLoadKg', 'assistanceKg', 'reps', 'rpe', 'durationSec', 'distanceM']
 export const REST_OPTIONS = [60, 90, 120, 180]
+/** Kilogram field each mode loads (null = no load to adjust). */
+export const LOAD_FIELD = { loaded: 'externalLoadKg', weighted_bw: 'externalLoadKg', assisted: 'assistanceKg' }
+export const LOAD_STEP = 2.5
+/** Warm-up sets are logged but never count for volume or records. */
+export const isWorking = s => s.type !== 'warmup'
 
 // ponytail: name keywords → mode. Upgrade: the exercise catalog carries `mode` (picker, §6.6).
 /** @type {[import('shared/types').MeasureMode, string[]][]} */
@@ -209,6 +214,39 @@ export function addSet(ex, now) {
   return { ...ex, sets: [...ex.sets, blankSet(`${ex.id}-${now}`, { ...copy, target: last?.target ?? null })] }
 }
 
+/** Shift the load of every set not yet ticked by `delta` kg (never below 0). Empty loads start from 0. */
+export function shiftLoad(ex, delta) {
+  const f = LOAD_FIELD[ex.mode]
+  if (!f) return ex
+  const shift = v => Math.max(0, Math.round(((num(v) || 0) + delta) * 100) / 100)
+  return { ...ex, sets: ex.sets.map(s => (s.completed ? s : { ...s, [f]: shift(s[f]) })) }
+}
+
+/** Warm-up ⇄ working. */
+export const toggleWarmup = (ex, si) => ({
+  ...ex,
+  sets: ex.sets.map((s, i) => (i === si ? { ...s, type: isWorking(s) ? 'warmup' : 'working' } : s)),
+})
+
+/** Set labels as athletes write them: W for warm-ups, working sets numbered 1, 2, 3… */
+export function setNumbers(sets) {
+  let n = 0
+  return sets.map(s => (isWorking(s) ? String(++n) : 'W'))
+}
+
+/**
+ * Swap an exercise for another one: same number of sets, targets and rest, values cleared
+ * (they meant something else). The caller confirms first when sets were already ticked.
+ */
+export function replaceExercise(ex, name, mode, history, now) {
+  return newExercise(name, `${ex.id}r${now}`, history, {
+    mode,
+    count: Math.max(1, ex.sets.length),
+    target: ex.sets[0]?.target ?? null,
+    restSec: mode === 'distance' ? 0 : ex.restSec,
+  })
+}
+
 /** Copy the Previous column into a set (explicit action, never marks it complete). */
 export const copyPrevious = (ex, si) => ({
   ...ex,
@@ -223,7 +261,9 @@ export const volumeKg = exercises =>
     (sum, ex) =>
       sum +
       (['loaded', 'weighted_bw'].includes(ex.mode)
-        ? ex.sets.filter(s => s.completed).reduce((a, s) => a + (num(s.externalLoadKg) || 0) * (num(s.reps) || 0), 0)
+        ? ex.sets
+            .filter(s => s.completed && isWorking(s))
+            .reduce((a, s) => a + (num(s.externalLoadKg) || 0) * (num(s.reps) || 0), 0)
         : 0),
     0,
   )
@@ -231,7 +271,7 @@ export const volumeKg = exercises =>
 /** Best estimated 1RM (Epley, external load) among completed sets; 0 if none apply. */
 const bestE1rm = ex =>
   ['loaded', 'weighted_bw'].includes(ex.mode)
-    ? Math.max(0, ...ex.sets.filter(s => s.completed).map(s => e1rm(s.externalLoadKg, s.reps)))
+    ? Math.max(0, ...ex.sets.filter(s => s.completed && isWorking(s)).map(s => e1rm(s.externalLoadKg, s.reps)))
     : 0
 
 /** Exercises with their completed, valid sets only (what a finished workout stores). */
@@ -280,6 +320,24 @@ export function finishSummary(session, history, now) {
 }
 
 /**
+ * Edit the sets of a finished workout (brief §6.8). Every set left must still be valid for its exercise;
+ * exercises without sets are dropped. → { errors: { [setId]: { field: code } }, exercises, volumeKg }.
+ * Same check in the app and the api.
+ */
+export function editLoggedSets(exercises) {
+  const errors = {}
+  for (const ex of exercises)
+    for (const s of ex.sets) {
+      const e = setErrors(s, ex.mode)
+      if (Object.keys(e).length) errors[s.id] = e
+    }
+  const kept = exercises
+    .map(ex => ({ ...ex, sets: ex.sets.map(s => clean({ ...s, completed: true })) }))
+    .filter(ex => ex.sets.length)
+  return { errors, exercises: kept, volumeKg: Math.round(volumeKg(kept)) }
+}
+
+/**
  * Finished session → journal entry. id = session id, so saving twice can't create two workouts.
  * `untitled` = the client's (translated) name for a session whose title was cleared.
  * @param {{ satisfaction?: number | null, reflection?: string, untitled?: string }} [feedback]
@@ -318,6 +376,17 @@ export function entryFromSession(session, feedback, now) {
   }
   const hold = { mode: 'timed', sets: [blankSet('d', { durationSec: 60, completed: true })] }
   if (volumeKg([ex, hold]) !== 655) throw new Error('session: volume convention broken')
+  const warm = {
+    ...ex,
+    sets: [blankSet('w', { type: 'warmup', externalLoadKg: 40, reps: 5, completed: true }), ...ex.sets],
+  }
+  if (volumeKg([warm]) !== 655 || setNumbers(warm.sets).join() !== 'W,1,2,3')
+    throw new Error('session: warm-ups must not count')
+  const up = shiftLoad(ex, 2.5).sets
+  if (up[0].externalLoadKg !== 80 || up[2].externalLoadKg !== 92.5 || shiftLoad(ex, -100).sets[2].externalLoadKg !== 0)
+    throw new Error('session: load shift broken')
+  if (!editLoggedSets([{ mode: 'loaded', sets: [blankSet('x', { reps: 5 })] }]).errors.x)
+    throw new Error('session: edited sets must be re-validated')
   if (
     !setErrors(blankSet('e'), 'loaded').reps ||
     setErrors(blankSet('f', { reps: 5, externalLoadKg: 0 }), 'loaded').reps

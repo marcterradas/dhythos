@@ -102,6 +102,10 @@ export function useRoutineEditor(id) {
         reload()
         return created
       },
+      onEdit: async ({ id, ...f }) => {
+        await api.updateExercise(id, f)
+        reload()
+      },
       onToggleFavorite: async exId => {
         await api.toggleFavoriteExercise(exId)
         reload()

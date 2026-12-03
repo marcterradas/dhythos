@@ -14,13 +14,13 @@ import { useT } from '@/ui/i18n'
 import { SPORT_TYPES } from 'shared/domain/catalog'
 import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
 
-// Exercise library picker (brief §6.6): search, All/Recent/Favorites/Custom, filters, multi-select, create custom.
-// Props: visible, onClose, exercises, recent (names from history), onAdd(exercises), onCreate(form) → Promise<Exercise>,
-// onToggleFavorite(id)
-export default function ExercisePicker({ visible, onClose, exercises, recent, onAdd, onCreate, onToggleFavorite }) {
+// Exercise library picker (brief §6.6): search, All/Recent/Favorites/Custom, filters, multi-select, create/edit custom.
+// Props: visible, onClose, exercises, recent (names from history), single (pick one, to replace), onAdd(exercises),
+// onCreate(form) → Promise<Exercise>, onEdit(form) (optional), onToggleFavorite(id)
+export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...props }) {
   const colors = useColors()
   const st = useSt()
-  const p = useExercisePicker({ exercises, recent, onAdd, onCreate })
+  const p = useExercisePicker(props)
   const t = useT()
 
   if (p.form) {
@@ -29,14 +29,14 @@ export default function ExercisePicker({ visible, onClose, exercises, recent, on
         visible={visible}
         onClose={p.cancelCreate}
         overline={t('picker.library')}
-        title={t('picker.newExercise')}
+        title={p.formTitle}
         footer={
           <Row>
             <Button variant="secondary" fill onPress={p.cancelCreate}>
               {t('common.cancel')}
             </Button>
             <Button fill onPress={p.create}>
-              {t(p.duplicate ? 'picker.createAnyway' : 'picker.create')}
+              {p.submitLabel}
             </Button>
           </Row>
         }
@@ -84,7 +84,7 @@ export default function ExercisePicker({ visible, onClose, exercises, recent, on
       visible={visible}
       onClose={onClose}
       overline={t('picker.library')}
-      title={t('picker.title')}
+      title={p.title}
       footer={
         <Button disabled={!p.canAdd} onPress={p.add}>
           {p.addLabel}
@@ -166,6 +166,15 @@ export default function ExercisePicker({ visible, onClose, exercises, recent, on
             size="sm"
             onPress={() => onToggleFavorite(r.id)}
           />
+          {r.editable && (
+            <IconButton
+              icon="create-outline"
+              tone="dim"
+              label={t('picker.edit', { name: r.name })}
+              size="sm"
+              onPress={() => p.startEdit(r.id)}
+            />
+          )}
           <IconButton
             icon="information-circle-outline"
             tone="dim"

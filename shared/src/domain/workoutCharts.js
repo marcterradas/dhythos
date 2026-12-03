@@ -1,6 +1,6 @@
 // Completed-workout charts (brief §6.8): volume by exercise, vs previous equivalent session, % of personal best.
 // Pure functions over journal entries (entries carry completed sets only, see domain/session).
-import { e1rm, num } from 'shared/domain/session'
+import { e1rm, isWorking, num } from 'shared/domain/session'
 
 const LOADED = ['loaded', 'weighted_bw']
 const norm = s =>
@@ -11,12 +11,13 @@ const norm = s =>
 const round1 = n => Math.round(n * 10) / 10
 
 /** External-load volume of one exercise: Σ kg × reps. */
-const exVolume = ex => ex.sets.reduce((a, s) => a + (num(s.externalLoadKg) || 0) * (num(s.reps) || 0), 0)
+const exVolume = ex =>
+  ex.sets.filter(isWorking).reduce((a, s) => a + (num(s.externalLoadKg) || 0) * (num(s.reps) || 0), 0)
 
 /** Performance of one exercise in one session: best est. 1RM (kg) or longest hold (s); null = not comparable. */
 function performance(ex) {
   if (LOADED.includes(ex.mode)) {
-    const best = Math.max(0, ...ex.sets.map(s => e1rm(s.externalLoadKg, s.reps)))
+    const best = Math.max(0, ...ex.sets.filter(isWorking).map(s => e1rm(s.externalLoadKg, s.reps)))
     return best > 0 ? { value: best, unit: 'kg', metric: 'e1rm' } : null
   }
   if (ex.mode === 'timed') {

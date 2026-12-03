@@ -6,11 +6,12 @@ import Text from '@/ui/components/base/Text'
 import { useExerciseProgress } from '@/ui/hooks/useExerciseProgress'
 import { radius, space, makeStyles } from '@/ui/theme'
 
-// Best estimated 1RM per session, per exercise. Props: series (domain/progress exerciseSeries).
+// Heaviest set per session, per exercise, with the exercise's weight goal as a dashed line.
+// Props: series (domain/progress exerciseSeries), goals, onGoal(goal | { type: 'load', exercise })
 // ponytail: column bars (no SVG lib); tap a bar instead of hover. Upgrade: react-native-svg.
-export default function ExerciseProgress({ series }) {
+export default function ExerciseProgress({ series, goals, onGoal }) {
   const st = useSt()
-  const c = useExerciseProgress(series)
+  const c = useExerciseProgress(series, goals, onGoal)
   return (
     <View style={{ gap: space[3] }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
@@ -34,34 +35,67 @@ export default function ExerciseProgress({ series }) {
           <Text variant="dim" tone={c.deltaTone}>
             {c.delta}
           </Text>
+          {!!c.goal && (
+            <Text variant="dim" tone={c.goal.reached ? 'accent' : 'default'}>
+              {c.goal.status}
+            </Text>
+          )}
         </View>
       </Row>
 
-      <View>
-        <Text variant="dim">{c.max}</Text>
-        <View style={st.chart}>
-          {c.bars.map(b => (
-            <Pressable
-              key={b.key}
-              style={st.col}
-              onPress={b.onPress}
-              accessibilityRole="button"
-              accessibilityLabel={b.label}
-            >
-              <View style={[st.bar, { height: b.height }, b.active && st.barActive]} />
-            </Pressable>
+      <View style={st.plot}>
+        <View style={st.yAxis}>
+          {c.ticks.map(k => (
+            <View key={k.key} style={[st.tickLabel, { bottom: k.bottom }]}>
+              <Text variant="dim" align="right">
+                {k.label}
+              </Text>
+            </View>
           ))}
         </View>
-        <View style={st.axis}>
-          <Text variant="dim">{c.from}</Text>
-          <Text variant="dim">{c.to}</Text>
+        <View style={st.grow}>
+          <View style={st.chart}>
+            {c.ticks.map(k => (
+              <View key={k.key} style={[st.grid, { bottom: k.bottom }]} pointerEvents="none" />
+            ))}
+            {c.bars.map(b => (
+              <Pressable
+                key={b.key}
+                style={st.col}
+                onPress={b.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={b.label}
+              >
+                <View style={[st.bar, { height: b.height }, b.active && st.barActive]} />
+              </Pressable>
+            ))}
+            <View
+              style={[st.currentLine, { bottom: c.current.bottom }]}
+              pointerEvents="none"
+              accessibilityLabel={c.current.label}
+            >
+              <View style={st.currentDot} />
+            </View>
+            {!!c.goal && (
+              <View style={[st.goalLine, { bottom: c.goal.bottom }]} pointerEvents="none">
+                <View style={st.goalLabel}>
+                  <Text variant="dim">{c.goal.label}</Text>
+                </View>
+              </View>
+            )}
+          </View>
+          <View style={st.axis}>
+            <Text variant="dim">{c.from}</Text>
+            <Text variant="dim">{c.to}</Text>
+          </View>
         </View>
       </View>
 
-      <Row justify="space-between" gap={3}>
-        <Text variant="dim" fill>
-          {c.caption}
-        </Text>
+      <Text variant="dim">{c.caption}</Text>
+      <Row gap={2}>
+        <Button size="sm" variant="secondary" onPress={c.editGoal}>
+          {c.goalAction}
+        </Button>
         <Button size="sm" variant="secondary" href={c.openHref}>
           {c.openLabel}
         </Button>
@@ -72,14 +106,34 @@ export default function ExerciseProgress({ series }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    chart: {
-      height: 100,
-      flexDirection: 'row',
-      alignItems: 'flex-end',
-      gap: 3,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-      marginTop: 4,
+    plot: { flexDirection: 'row', gap: space[2], paddingTop: space[3] },
+    yAxis: { width: 32, height: 160 },
+    tickLabel: { position: 'absolute', right: 0, transform: [{ translateY: 8 }] },
+    chart: { height: 160, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+    grid: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    currentLine: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      height: 0,
+      borderWidth: 1,
+      borderStyle: 'dotted',
+      borderColor: colors.accent,
+    },
+    currentDot: {
+      position: 'absolute',
+      right: -4,
+      top: -4,
+      width: 7,
+      height: 7,
+      borderRadius: 4,
+      backgroundColor: colors.accent,
     },
     col: { flex: 1, height: '100%', justifyContent: 'flex-end' },
     bar: {
@@ -90,6 +144,16 @@ const useSt = makeStyles(colors =>
       borderTopColor: colors.accent,
     },
     barActive: { backgroundColor: colors.accent },
+    goalLine: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      height: 0,
+      borderWidth: 0.5,
+      borderStyle: 'dashed',
+      borderColor: colors.text,
+    },
+    goalLabel: { position: 'absolute', right: 0, bottom: 2, backgroundColor: colors.bg, paddingHorizontal: 4 },
     axis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
     grow: { flex: 1 },
     right: { alignItems: 'flex-end', gap: 2 },

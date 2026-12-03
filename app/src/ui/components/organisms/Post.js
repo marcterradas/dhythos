@@ -7,7 +7,6 @@ import Badge from '@/ui/components/base/Badge'
 import Button from '@/ui/components/base/Button'
 import Icon from '@/ui/components/base/Icon'
 import Row from '@/ui/components/base/Row'
-import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import UserLink from '@/ui/components/base/UserLink'
 import WorkoutSummary from '@/ui/components/organisms/WorkoutSummary'
@@ -35,10 +34,11 @@ export default function Post({ post, me, detail = false }) {
         <View style={st.who}>
           <Text numberOfLines={1}>
             <UserLink user={post.user}>{post.user.name}</UserLink>
-            <Text variant="dim">{p.byline}</Text>
+          </Text>
+          <Text variant="dim" numberOfLines={1}>
+            {p.byline}
           </Text>
         </View>
-        {!!post.sport && <SportIcon sport={post.sport} size="sm" />}
       </Row>
 
       {p.hasBody && (

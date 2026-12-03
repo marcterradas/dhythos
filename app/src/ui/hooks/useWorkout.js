@@ -11,6 +11,7 @@ import {
   finishSummary,
   newExercise,
   progress,
+  replaceExercise,
   restLeft,
   shiftRest,
   toggleRestPause,
@@ -47,7 +48,7 @@ export function useWorkout() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(null)
   const [routineId, setRoutineId] = useState(null) // routine created from the saved workout
-  const [picking, setPicking] = useState(false)
+  const [picking, setPicking] = useState(false) // false | 'add' | id of the exercise being replaced
   const [now, setNow] = useState(() => Date.now())
   const [loaded, setLoaded] = useState(null)
 
@@ -106,6 +107,7 @@ export function useWorkout() {
     onCopyPrevious: si => updateEx(e.id, x => copyPrevious(x, si)),
     onMove: d => move(i, d),
     onRemove: () => removeEx(e.id),
+    onReplace: () => setPicking(e.id),
   })
 
   return {
@@ -129,7 +131,7 @@ export function useWorkout() {
       )
       setMode('focus')
     },
-    openPicker: () => setPicking(true),
+    openPicker: () => setPicking('add'),
 
     focus: ex && {
       card: card(ex, current, true),
@@ -182,12 +184,18 @@ export function useWorkout() {
     },
 
     picker: {
-      visible: picking,
+      visible: !!picking,
+      single: picking !== 'add',
       onClose: () => setPicking(false),
       exercises: data.exercises,
       recent: data.recent,
       onAdd: list => {
         const stamp = Date.now()
+        setPicking(false)
+        if (picking !== 'add') {
+          const [pick] = list
+          return updateEx(picking, x => replaceExercise(x, pick.name, pick.mode, data.history, stamp))
+        }
         update({
           ...session,
           exercises: [
@@ -195,12 +203,15 @@ export function useWorkout() {
             ...list.map((e, i) => newExercise(e.name, `x${stamp}-${i}`, data.history, { mode: e.mode })),
           ],
         })
-        setPicking(false)
       },
       onCreate: async form => {
         const created = await api.createExercise(form)
         reload()
         return created
+      },
+      onEdit: async ({ id, ...form }) => {
+        await api.updateExercise(id, form)
+        reload()
       },
       onToggleFavorite: async id => {
         await api.toggleFavoriteExercise(id)

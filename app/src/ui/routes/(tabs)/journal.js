@@ -64,6 +64,7 @@ export default function JournalScreen() {
             onDuplicate={j.duplicateRoutine}
             onDelete={j.deleteRoutine}
             onPlan={j.openPlan}
+            onGoal={j.openGoal}
           />
         )}
       </Screen>
@@ -97,11 +98,10 @@ export default function JournalScreen() {
       )}
       {!!j.goalEdit && (
         <GoalSheet
-          key={j.goalEdit.id ?? 'new'}
+          key={j.goalEdit.id ?? j.goalEdit.exercise ?? 'new'}
           goal={j.goalEdit}
           onClose={j.closeGoal}
           onSave={j.saveGoal}
-          onStatus={j.setGoalStatus}
           onDelete={j.deleteGoal}
         />
       )}

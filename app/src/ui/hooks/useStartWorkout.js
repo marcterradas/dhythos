@@ -17,10 +17,18 @@ const option = (r, onStart, t) => ({
   onPress: () => onStart({ kind: 'routine', id: r.id }),
 })
 
-// Start Workout sheet options, display-ready. A running workout only offers Resume / Discard (confirmed).
+const norm = s => String(s ?? '').toLowerCase()
+/** Title or any exercise name contains the query. */
+const matches = (item, q) =>
+  !q || [item.title, ...(item.exercises ?? []).map(x => x.name)].some(x => norm(x).includes(q))
+
+// Start Workout sheet options, display-ready, filtered by the search box. A running workout only offers
+// Resume / Discard (confirmed).
 export function useStartWorkout({ today, routines, recent, active, onStart, onDiscard }) {
   const t = useT()
   const [confirm, setConfirm] = useState(false)
+  const [query, setQuery] = useState('')
+  const q = norm(query).trim()
   const [now] = useState(() => Date.now())
   const p = active && progress(active)
   return {
@@ -36,15 +44,20 @@ export function useStartWorkout({ today, routines, recent, active, onStart, onDi
       setConfirm(false)
       onDiscard()
     },
-    today: today.map(r => option(r, onStart, t)),
+    query,
+    setQuery,
+    searching: !!q,
+    today: today.filter(r => matches(r, q)).map(r => option(r, onStart, t)),
     startEmpty: () => onStart({ kind: 'empty' }),
-    routines: routines.filter(r => !today.includes(r)).map(r => option(r, onStart, t)),
-    recent: recent.map(e => ({
-      id: e.id,
-      sport: e.sport,
-      title: e.title,
-      sub: `${longDate(parseYmd(e.date))} · ${t('count.exercises', { count: e.exercises.length })}`,
-      onPress: () => onStart({ kind: 'repeat', id: e.id }),
-    })),
+    routines: routines.filter(r => !today.includes(r) && matches(r, q)).map(r => option(r, onStart, t)),
+    recent: recent
+      .filter(e => matches(e, q))
+      .map(e => ({
+        id: e.id,
+        sport: e.sport,
+        title: e.title,
+        sub: `${longDate(parseYmd(e.date))} · ${t('count.exercises', { count: e.exercises.length })}`,
+        onPress: () => onStart({ kind: 'repeat', id: e.id }),
+      })),
   }
 }

@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import BarRow from '@/ui/components/base/BarRow'
 import Button from '@/ui/components/base/Button'
 import Chip from '@/ui/components/base/Chip'
 import Icon from '@/ui/components/base/Icon'
@@ -13,7 +14,8 @@ import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
 
 // Saved (brief §6.9): Routines (templates: start, edit, duplicate, delete) and Weekly plan (what repeats each weekday).
 // Deleting a routine only removes it from future plan days; logged workouts are snapshots and never change.
-// Props: data (journal), view ('routines' | 'plan'), onView(v), onStart(id), onDuplicate(id), onDelete(id), onPlan(ymd, scope)
+// Props: data (journal), view ('routines' | 'plan'), onView(v), onStart(id), onDuplicate(id), onDelete(id), onPlan(ymd, scope),
+// onGoal(goal | {})
 export default function SavedTab({ data, view, onView, ...actions }) {
   const colors = useColors()
   const st = useSt()
@@ -119,6 +121,21 @@ export default function SavedTab({ data, view, onView, ...actions }) {
 
       {view === 'plan' && (
         <>
+          <View style={st.goal}>
+            {s.weekGoal.label ? (
+              <BarRow label={s.weekGoal.label} value={s.weekGoal.value} pct={s.weekGoal.pct} tag={s.weekGoal.tag} />
+            ) : (
+              <Text variant="muted">{t('saved.goalHint')}</Text>
+            )}
+            <Row gap={2}>
+              <Text variant="dim" fill>
+                {t('saved.goalNoStreak')}
+              </Text>
+              <Button variant="secondary" size="sm" onPress={s.weekGoal.edit}>
+                {s.weekGoal.action}
+              </Button>
+            </Row>
+          </View>
           <Text variant="muted">{t('saved.planHint')}</Text>
           <View>
             {s.week.map(d => (
@@ -170,5 +187,6 @@ const useSt = makeStyles(colors =>
       borderBottomColor: colors.border,
     },
     weekday: { width: 96 },
+    goal: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
   }),
 )

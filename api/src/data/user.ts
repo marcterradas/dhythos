@@ -45,36 +45,9 @@ export const currentUser: User = {
 }
 
 export const goals: Goal[] = [
-  { id: 'g1', type: 'reps', target: 10, exercise: 'Pull Ups', dueDate: null, startDate: setDay(60), status: 'active' },
-  {
-    id: 'g2',
-    type: 'time',
-    target: 22 * 60,
-    sport: 'running',
-    distanceKm: 5,
-    dueDate: null,
-    startDate: setDay(120),
-    status: 'active',
-  },
-  { id: 'g3', type: 'weekly', target: 4, dueDate: null, startDate: setDay(90), status: 'active' },
-  {
-    id: 'g4',
-    type: 'load',
-    target: 110,
-    exercise: 'Bench Press',
-    dueDate: null,
-    startDate: setDay(30),
-    status: 'active',
-  },
-  {
-    id: 'g5',
-    type: 'custom',
-    target: null,
-    label: 'Hold a 30 s front lever',
-    dueDate: null,
-    startDate: setDay(200),
-    status: 'paused',
-  },
+  { id: 'g1', type: 'weekly', target: 4, startDate: setDay(90) },
+  { id: 'g2', type: 'load', target: 110, exercise: 'Bench Press', startDate: setDay(30) },
+  { id: 'g3', type: 'load', target: 140, exercise: 'Back Squat', startDate: setDay(60) },
 ]
 
 export const friends: Friend[] = [

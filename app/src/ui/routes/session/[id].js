@@ -17,7 +17,8 @@ import { useT } from '@/ui/i18n'
 import { useLocalSearchParams } from 'expo-router'
 import { radius, space, makeStyles } from '@/ui/theme'
 
-// Completed workout (brief §6.8): header, sets, private reflection, the three charts; owner can edit notes or delete.
+// Completed workout (brief §6.8): header, sets, private reflection, the three charts; owner can edit (title, feeling,
+// note, logged sets) or delete.
 export default function SessionScreen() {
   const st = useSt()
   const { id } = useLocalSearchParams()
@@ -126,6 +127,49 @@ export default function SessionScreen() {
               onChangeText={v => d.setField('notes', v)}
               multiline
             />
+            {d.setRows.map(x => (
+              <View key={x.key} style={st.editEx}>
+                <Text weight="semibold">{x.name}</Text>
+                <Row gap={2}>
+                  <View style={st.cNum} />
+                  {x.columns.map(c => (
+                    <View key={c.key} style={st.cell}>
+                      <Text variant="overline" align="center">
+                        {c.label}
+                      </Text>
+                    </View>
+                  ))}
+                  <View style={st.cDel} />
+                </Row>
+                {x.sets.map(s => (
+                  <View key={s.key}>
+                    <Row gap={2}>
+                      <View style={st.cNum}>
+                        <Text variant="small" weight="semibold" align="center">
+                          {s.n}
+                        </Text>
+                      </View>
+                      {s.inputs.map(i => (
+                        <View key={i.key} style={st.cell}>
+                          <Input
+                            value={i.value}
+                            onChangeText={i.onChange}
+                            keyboardType={i.keyboard}
+                            accessibilityLabel={i.a11y}
+                          />
+                        </View>
+                      ))}
+                      <IconButton icon="close" tone="dim" size="sm" label={s.removeA11y} onPress={s.remove} />
+                    </Row>
+                    {!!s.error && (
+                      <Text variant="dim" tone="danger">
+                        {s.error}
+                      </Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            ))}
             <Button onPress={d.saveEdit}>{t('common.save')}</Button>
           </>
         )}
@@ -138,6 +182,10 @@ const useSt = makeStyles(colors =>
   StyleSheet.create({
     grow: { flex: 1 },
     exercise: { gap: 2 },
+    editEx: { gap: space[2] },
+    cNum: { width: 24 },
+    cell: { flex: 1, minWidth: 0 },
+    cDel: { width: 32 },
     section: {
       gap: space[3],
       paddingVertical: space[5],

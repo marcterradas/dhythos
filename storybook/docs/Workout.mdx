@@ -46,7 +46,8 @@ Other things you can do with sets:
 - **+ Add set** copies the weight and reps of the last set, ready to adjust. It isn't ticked.
 - **Remove last** removes the last set, but only if it isn't ticked.
 - **Tap "Previous"** to copy last time's numbers into the set. It never ticks it for you.
-- **Tap the set number** to write a note for that set ("felt heavy", "grip slipped").
+- **Tap the set number** to write a note for that set ("felt heavy", "grip slipped") or to mark it as a **warm-up**. Warm-ups show "W" instead of a number, the working sets are numbered 1, 2, 3… Warm-ups are kept in the log but never count for volume or records.
+- **−2.5 / +2.5** (exercises with kilograms) change the weight of every set not yet ticked by 2.5 kg, never below 0. Ticked sets stay as they are.
 - Removing an exercise that already has ticked sets asks for confirmation first.
 
 ## The rest timer
@@ -62,7 +63,7 @@ There is one rest timer for the whole workout, floating at the bottom of the scr
 - **Whole list:** every exercise on one scrolling page, to see the whole session at a glance.
 - **One exercise at a time:** a focused view with one exercise, dots to jump between them, and "Next: *exercise*" once the current one is complete. It opens on the first exercise that isn't finished yet.
 
-Exercises can be reordered, renamed, added from the library or removed at any time.
+Exercises can be reordered, renamed, added from the library, **replaced** or removed at any time. Replacing keeps the number of sets, the target and the rest time, but clears the numbers (they belonged to another exercise). If sets were already ticked, the app asks first.
 
 Leaving the screen never stops the workout. Only **Finish** or **Discard** end it.
 
@@ -87,10 +88,11 @@ After saving, the app confirms with the time, number of exercises and volume, an
 
 When adding exercises:
 
-- Tabs for **All**, **Recent** (what you've done lately), **Favorites** (starred) and **Custom** (your own), a search box, and filters by type, muscle and equipment.
+- Tabs for **All**, **Recent** (what you've done lately), **Favorites** (starred) and **Custom** (your own), a search box, and filters by sport, type, muscle and equipment.
 - Pick several at once and add them together.
 - Each exercise has an info card with its muscles, equipment and step-by-step instructions (demo videos are coming).
 - **Create your own exercise** if it isn't there: it needs a name (up to 60 characters), a type and a sport. If an exercise with the same name already exists, the app warns you and suggests using it, but you can still create yours. The new exercise is selected straight away.
+- **Your own exercises can be edited** later (name, type, sport, muscle, equipment). Workouts already logged keep the name and type they were saved with, so their numbers never change meaning. Renaming one means its "Previous" column starts fresh, because history is matched by name.
 
 ## A finished workout's page
 
@@ -98,7 +100,7 @@ When adding exercises:
 - Every exercise with its sets written the way athletes read them: "100 × 5 @8" (100 kg for 5 reps at effort 8), "+15 × 8" (15 kg added), "BW × 10" (bodyweight), "−20 × 6" (20 kg of assistance), "60s", "5000 m".
 - The private part (how it felt and your note), only visible to you.
 - **Rankeds:** if the workout contains an exercise that counts for Rankeds (such as a bench press or a 5 km run), you can attach a video of the effort. **Only workouts with a video count for Rankeds.**
-- You can edit the title, how it felt and the note, delete the workout (after confirming), or share a summary (without the note).
+- You can edit the title, how it felt, the note and **the logged sets**: change any number or remove a set. Every set is checked with the same rules as when ticking it, and an exercise left with no sets disappears. Volume, records and charts are recalculated from the edited sets. You can also delete the workout (after confirming), or share a summary (without the note).
 
 ### Three charts
 
@@ -126,4 +128,4 @@ The finish review, these charts and the strength achievements share one estimate
 
 - Videos for Rankeds are a switch on the workout page. Recording and uploading a real video comes later.
 - Exercise names, muscles, instructions and routine levels are only in English.
-- Warm-up and drop sets, supersets, ±2.5 kg quick buttons and editing a finished workout's sets are on the task list.
+- Drop sets and supersets come later. Adding new sets or exercises to a finished workout isn't possible yet, only editing or removing them.

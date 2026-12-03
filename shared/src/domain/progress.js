@@ -1,7 +1,7 @@
 // Progress tab (brief §6.10): long-term numbers computed from completed Journal entries, filtered by period and sport.
 import { addDays, parseYmd, ymd } from 'shared/domain/dates'
 import { totals } from 'shared/domain/journal'
-import { e1rm, num } from 'shared/domain/session'
+import { e1rm, isWorking, num } from 'shared/domain/session'
 
 /** Period id → length in days (null = all time). */
 export const PERIODS = { '30d': 30, '3m': 91, '1y': 365, all: null }
@@ -52,9 +52,10 @@ export function change(current, previous) {
 }
 
 /**
- * One trend per loaded exercise in the period, most trained first. A point per session: best estimated 1RM
- * (Epley, 1–10 reps, never a competition mark) and the heaviest set actually lifted, so the two are never confused.
- * → [{ id, name, unit: 'kg', points: [{ date, value, topKg, topReps, entryId }] }]
+ * One trend per loaded exercise in the period, most trained first. A point per session: the heaviest working set
+ * actually lifted (what a weight goal means), with the best estimated 1RM (Epley, 1–10 reps, never a competition
+ * mark) alongside, so the two are never confused.
+ * → [{ id, name, unit: 'kg', points: [{ date, value, topReps, e1rm, entryId }] }]
  */
 export function exerciseSeries(entries, { period, sport }, today) {
   if (sport && sport !== 'strength') return []
@@ -63,21 +64,40 @@ export function exerciseSeries(entries, { period, sport }, today) {
   for (const e of pick(entries, null, r.from, r.to).sort((a, b) => a.date.localeCompare(b.date)))
     for (const ex of e.exercises ?? []) {
       if (!LOADED.includes(ex.mode)) continue
-      const sets = ex.sets.filter(s => s.completed)
-      const value = Math.max(0, ...sets.map(s => e1rm(s.externalLoadKg, s.reps)))
-      if (!value) continue
+      const sets = ex.sets.filter(s => s.completed && isWorking(s))
       const top = sets.reduce((best, s) => (num(s.externalLoadKg) > num(best.externalLoadKg) ? s : best), sets[0])
+      if (!(num(top?.externalLoadKg) > 0)) continue
       const key = norm(ex.name)
       if (!byName.has(key)) byName.set(key, { id: key, name: ex.name, unit: 'kg', points: [] })
       byName.get(key).points.push({
         date: e.date,
-        value: Math.round(value * 2) / 2,
-        topKg: num(top.externalLoadKg),
+        value: num(top.externalLoadKg),
         topReps: num(top.reps),
+        e1rm: Math.round(Math.max(0, ...sets.map(s => e1rm(s.externalLoadKg, s.reps))) * 2) / 2,
         entryId: e.id,
       })
     }
   return [...byName.values()].sort((a, b) => b.points.length - a.points.length)
+}
+
+const STEPS = [1, 2.5, 5, 10, 20, 25, 50, 100, 200]
+
+/**
+ * Chart scale with round reference lines (10 kg, 20 kg…): the smallest round step that covers every value in at
+ * most `maxTicks` lines. Starts one step below the lowest value so no bar has zero height; never below 0.
+ * → { from, to, ticks: [from, …, to] }
+ */
+export function niceAxis(values, maxTicks = 5) {
+  const lo = Math.min(...values)
+  const hi = Math.max(...values)
+  for (const step of STEPS) {
+    let from = Math.floor(lo / step) * step
+    if (from === lo && from > 0) from -= step
+    const to = Math.max(from + step, Math.ceil(hi / step) * step)
+    const n = Math.round((to - from) / step)
+    if (n + 1 <= maxTicks || step === STEPS.at(-1))
+      return { from, to, ticks: Array.from({ length: n + 1 }, (_, i) => from + i * step) }
+  }
 }
 
 // ponytail: assert self-check (brief §6.13 "period filter changes actual chart data"); becomes a unit test.
@@ -101,9 +121,11 @@ export function exerciseSeries(entries, { period, sport }, today) {
   if (s.current.sessions !== 1 || s.previous.sessions !== 2 || s.current.volumeKg !== 500)
     throw new Error('progress: period bounds')
   const series = exerciseSeries(list, { period: '3m', sport: null }, today)
-  if (series[0].points.length !== 2 || series[0].points[1].value !== 116.5 || series[0].points[1].topKg !== 110)
-    throw new Error('progress: a 12-rep set is no 1RM estimate, but it is still the heaviest set lifted')
+  if (series[0].points.length !== 2 || series[0].points[1].value !== 110 || series[0].points[1].e1rm !== 116.5)
+    throw new Error('progress: the bar is the heaviest set lifted; a 12-rep set is no 1RM estimate')
   if (exerciseSeries(list, { period: '3m', sport: 'running' }, today).length) throw new Error('progress: sport filter')
+  if (niceAxis([90, 100, 110]).ticks.join() !== '80,90,100,110' || niceAxis([15, 50]).ticks.join() !== '10,20,30,40,50')
+    throw new Error('progress: chart axis')
   if (change(5, 0).pct !== null || change(5, null) !== null || change(6, 4).pct !== 50)
     throw new Error('progress: change')
 }
