@@ -48,9 +48,7 @@ export const feedPosts: Post[] = [
       { name: 'Jefferson Curl', sets: 3, reps: 6, weightKg: 10 },
       { name: '90/90 Hip Switch', sets: 3, reps: 10 },
     ],
-    media: [
-      { type: 'image', url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800' },
-    ],
+    media: [{ type: 'image', url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800' }],
     badge: { label: '30-day streak', icon: 'flame-outline' },
     kudos: 41,
     comments: [],
@@ -64,7 +62,11 @@ export const feedPosts: Post[] = [
     title: 'Group ride — 60k coastal',
     text: 'Easy spin with the crew. No watts goals, just vibes.',
     media: [
-      { type: 'video', url: 'https://www.w3schools.com/html/mov_bbb.mp4', thumb: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800' },
+      {
+        type: 'video',
+        url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+        thumb: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800',
+      },
       { type: 'image', url: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800' },
     ],
     stats: { distanceKm: 60.4, durationMin: 142, elevationM: 420, avgKmh: 25.5 },
@@ -88,12 +90,10 @@ export const feedPosts: Post[] = [
       { name: 'Tricep Pushdown', sets: 3, reps: 12, weightKg: 22 },
     ],
     kudos: 9,
-    comments: [
-      { user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Triple plates incoming' },
-    ],
+    comments: [{ user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Triple plates incoming' }],
     kudoed: false,
   },
-];
+]
 
 export const userPosts: Post[] = [
   {
@@ -113,9 +113,7 @@ export const userPosts: Post[] = [
       { name: 'Bicep Curls', sets: 3, reps: 12, weightKg: 14 },
     ],
     kudos: 31,
-    comments: [
-      { user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Absolute unit' },
-    ],
+    comments: [{ user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Absolute unit' }],
     kudoed: false,
   },
   {
@@ -144,9 +142,7 @@ export const userPosts: Post[] = [
     sport: 'strength',
     title: 'Leg day — squats back after 2 weeks off',
     text: 'Lower back is finally OK. Started conservative at 80% of max. Felt great to squat heavy again.',
-    media: [
-      { type: 'image', url: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800' },
-    ],
+    media: [{ type: 'image', url: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800' }],
     stats: { durationMin: 65 },
     exercises: [
       { name: 'Back Squat', sets: 5, reps: 5, weightKg: 110 },
@@ -155,9 +151,7 @@ export const userPosts: Post[] = [
       { name: 'Leg Curl', sets: 3, reps: 12, weightKg: 45 },
     ],
     kudos: 19,
-    comments: [
-      { user: 'Liam Turner', avatar: 'https://i.pravatar.cc/150?u=liam', text: 'Smart to ease back in' },
-    ],
+    comments: [{ user: 'Liam Turner', avatar: 'https://i.pravatar.cc/150?u=liam', text: 'Smart to ease back in' }],
     kudoed: false,
   },
 ]
@@ -168,4 +162,4 @@ export const motivationalQuotes: string[] = [
   'Recovery is part of the workout, not a break from it.',
   'Compare today to yesterday-you, not anyone else.',
   'Progress is quiet. Trust the boring work.',
-];
+]

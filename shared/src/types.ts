@@ -28,11 +28,27 @@ export interface BestSet {
   date: Ymd
 }
 
-export interface Goal {
+export type GoalType = 'weekly' | 'load' | 'reps' | 'distance' | 'time' | 'custom'
+export type GoalStatus = 'active' | 'paused' | 'done'
+
+/** A personal goal's definition (brief §6.11). Progress is never stored: domain/goals goalProgress() derives it. */
+export interface GoalInput {
+  type: GoalType
+  /** Canonical unit: sessions/week, kg, reps, km, or seconds (time). null for custom. */
+  target: number | null
+  exercise?: string
+  sport?: SportId
+  /** Time goals: the distance the time is for. */
+  distanceKm?: number
+  /** Custom goals: the athlete's own wording. */
+  label?: string
+  dueDate: Ymd | null
+}
+
+export interface Goal extends GoalInput {
   id: string
-  label: string
-  /** 0..1 */
-  progress: number
+  startDate: Ymd
+  status: GoalStatus
 }
 
 /** Full profile (api.me.get). */
@@ -56,7 +72,6 @@ export interface User extends UserRef {
     minutesThisWeek: number
   }
   bestSets: BestSet[]
-  goals: Goal[]
 }
 
 export interface Friend extends UserRef {
@@ -223,14 +238,6 @@ export interface PublicRoutine extends Workout {
   myRating: number | null
   /** Id of my copy if I saved it (computed by the api). */
   savedAs: string | null
-}
-
-/** One trend line (api.journal.progress). */
-export interface ExerciseProgress {
-  id: string
-  name: string
-  unit: 'kg' | 'reps'
-  points: { date: Ymd; value: number }[]
 }
 
 /**

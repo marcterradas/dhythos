@@ -188,4 +188,7 @@ export const workout = {
   'public.rated': 'Rated {stars}',
   'public.youRated': 'You rated it {stars}. Tap to change.',
   'public.howUseful': 'How useful was it? Ratings help others pick.',
+  'workout.saveRoutine': 'Save as routine',
+  'workout.editRoutine': 'Edit the new routine',
+  'workout.routineSaved': 'Saved to your routines. The private note is not copied.',
 }

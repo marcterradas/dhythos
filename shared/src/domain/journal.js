@@ -29,13 +29,6 @@ export const entryMeta = e =>
     .filter(Boolean)
     .join(' · ')
 
-/** Sessions, hours and km over the last 30 days (today included). */
-export function last30Stats(entries, today) {
-  const from = ymd(addDays(today, -29))
-  const t = totals(entries.filter(e => e.date >= from))
-  return { sessions: t.sessions, hours: Math.round(t.minutes / 6) / 10, km: Math.round(t.km) }
-}
-
 /** Weekday id ('mon'…'sun') of a date, the key of the weekly plan. */
 export const weekdayId = d => WEEKDAYS[(d.getDay() + 6) % 7].id
 
@@ -50,6 +43,10 @@ export function dayInfo(date, entries, schedule, todayKey) {
   const done = entries.filter(e => e.date === key)
   const upcoming = key >= todayKey && schedule
   const planned = upcoming ? plannedOn(schedule.plan, schedule.routines, key) : []
+  const missed =
+    !upcoming && schedule
+      ? plannedOn(schedule.plan, schedule.routines, key).filter(r => !done.some(e => e.templateId === r.id))
+      : []
   return {
     key,
     day: date.getDate(),
@@ -58,6 +55,8 @@ export function dayInfo(date, entries, schedule, todayKey) {
     entries: done,
     planned: planned.filter(r => !done.some(e => e.templateId === r.id)),
     rest: !!upcoming && !planned.length && !done.length,
+    /** Past planned routines that weren't done. Never shown on the calendar (no guilt), only offered to move or skip. */
+    missed,
   }
 }
 
@@ -157,7 +156,7 @@ export function entryFromForm(form) {
 
 /** Everything the Journal screen derives from the raw entries, for a given day. */
 export function journalOverview(entries, today) {
-  return { todayKey: ymd(today), entries: sortByDateDesc(entries), last30: last30Stats(entries, today) }
+  return { todayKey: ymd(today), entries: sortByDateDesc(entries) }
 }
 
 /** Sports present in the history, for the filter chips. */

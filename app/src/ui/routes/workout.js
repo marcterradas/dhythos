@@ -195,11 +195,17 @@ function Saved({ s }) {
     <Screen>
       <EmptyState icon="checkmark-circle-outline" title={t('workout.saved')} description={s.title}>
         <StatRow stats={s.stats} />
+        {!!s.routineNote && <Text variant="dim">{s.routineNote}</Text>}
         <View style={st.savedActions}>
           <Button onPress={s.view}>{t('workout.view')}</Button>
           <Button variant="secondary" onPress={s.share}>
             {t('workout.shareSummary')}
           </Button>
+          {s.canSaveRoutine && (
+            <Button variant="secondary" onPress={s.routine}>
+              {s.routineLabel}
+            </Button>
+          )}
           <Button variant="ghost" onPress={s.back}>
             {t('common.backJournal')}
           </Button>

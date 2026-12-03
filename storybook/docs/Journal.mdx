@@ -13,7 +13,7 @@ What happens during a workout (logging sets, finishing, the workout page, editin
 
 - **Planned and done are different things.** A routine on the plan is an intention. A session in the log is a fact. The calendar always shows them differently, and a plan never turns into a "done" session by itself.
 - **The past is never rewritten.** A logged workout is a snapshot. Editing or deleting a routine, or changing the weekly plan, never changes what was already logged.
-- **Missing a plan isn't failing.** A planned day in the past that wasn't trained simply disappears from the calendar. The app doesn't show missed workouts as red marks.
+- **Missing a plan isn't failing.** A planned day in the past that wasn't trained simply disappears from the calendar. The app doesn't show missed workouts as red marks. Selecting that day still lets you move the routine to today or skip it.
 
 ## Log tab
 
@@ -41,23 +41,40 @@ How the app decides what a day shows, with today being Wednesday 7 January, a we
 
 Tapping a day shows what's on it, and the actions depend on the date:
 
-- **A past day:** you can log a session you did that day ("+ Log a session for this day"). You can't plan the past.
+- **A past day:** you can log a session you did that day ("+ Log a session for this day"). You can't plan the past. A routine planned that day and not done shows under "Planned, not done", with **Move to today** (it leaves that day and joins today's plan) or **Skip** (it just leaves that day). Both change only those two dates; the weekly plan stays.
 - **Today:** you can log a finished session, change the plan, and start any planned routine straight away. The first planned routine also shows its exercises, so you know what's coming.
 - **A future day:** you can only plan it. A session can't be logged in the future.
+- **Make it a rest day:** today or a future day with something planned can be cleared in one tap. Only that date changes; the weekly plan stays.
 
 An empty day says "Rest day. Recovery is part of training." when it's a rest day, and "No workout recorded." otherwise.
 
 ### History
 
 - The newest five sessions first, with a button to show all of them.
-- If you train more than one sport, chips let you filter the history by sport.
+- Filters: a period (30 days, 3 months, 1 year, all time) and, if you train more than one sport, a sport. When nothing matches, it says so instead of showing an empty list.
 - Each session shows its date, sport, mood and whether it was logged by hand, plus time, distance, volume, effort (out of 10), how it felt and number of sets. Anything that wasn't recorded is left out, never shown as zero.
 
 ## Progress tab
 
-- **Last 30 days:** number of sessions, hours (to one decimal) and kilometres. Today counts. Kilometres only show if there are any.
-- **Exercise progress:** for each main exercise, the best set of each week as a bar chart, with the change from the first to the last week in kilograms and percent. Tap a bar to see its date and value. The lowest week always keeps a small bar so it never disappears.
-- **Goals:** each personal goal with a progress bar in percent.
+Everything here is worked out from the logged sessions themselves, so editing or deleting a workout changes the numbers straight away.
+
+- **Filters:** a period (30 days, 3 months, 1 year, all time) and a sport (all, or one of the sports you've logged).
+- **Totals:** sessions, time, distance and lifted volume for the period. Distance and volume only show when there are some. Each total is compared with the period of the same length just before it, in amount and percent. When there was nothing before, it says "First recorded" instead of an impossible percentage. All time has nothing to compare with.
+- **Nothing in the period:** an invitation to start a workout or browse routines, instead of empty zeros.
+- **Exercise progress:** one chart per weight exercise, the most trained first, with a bar per session. The bar is the **best estimated single rep** of that session (the weight itself for a single, an estimate for 2 to 10 reps). Tapping a bar shows its date, the estimate and, separately, the **heaviest set actually lifted**, so an estimate is never mistaken for a real lift. **Open workout** goes to that session. It only shows for all sports or strength.
+
+### Goals
+
+A goal stores only what you want to reach. Its progress is always recalculated from the Journal, from the day the goal was created.
+
+- **Consistency:** sessions in the current week, Monday to Sunday.
+- **Best load:** the heaviest completed set of one exercise.
+- **Reps:** the most reps in one completed set of one exercise.
+- **Distance:** kilometres of one sport added up.
+- **Time:** the best time over exactly one distance (5 km, 10 km, half marathon, marathon). Lower is better, so progress isn't "target ÷ time", which would look nearly done when it isn't. It runs from your first recorded time to the target, and the card says how many seconds are left to cut.
+- **Custom:** anything else, in your own words. It's the only kind you mark as done yourself.
+
+Goals can have an optional target date, be paused and resumed, edited or deleted (after confirming). Deleting a goal never touches workouts. Active goals come first, then paused, then done. Wrong input shows a message on the field: a target that isn't a positive number, sessions or reps that aren't whole numbers, a time not written as mm:ss, a target date in the past.
 
 Ranks are not here on purpose: they live in Explore › Rankeds.
 

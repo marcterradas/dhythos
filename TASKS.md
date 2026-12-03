@@ -9,7 +9,6 @@ Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`
 ## 0. Code review (apply the component rules everywhere)
 - [ ] Fixtures send display text (`post.when` "2h ago", `badge.label`): API should return a timestamp / badge id, app formats with `Intl.RelativeTimeFormat` + `t()`
 - [ ] Catalog/fixture content is English data: exercise names, muscles, equipment, steps, routine level, Rankeds event labels, achievement labels/groups, notification text. Localize in the API (per-locale fields) when the backend lands
-- [ ] Persist the chosen language (in-memory now, resets to device language on reload)
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
 - [ ] Remove comments from components (docs move to Storybook; JSDoc only where types can't explain)
 - [ ] Convert components to `.tsx` with typed `Props`. Done: atoms, molecules, theme. Left: organisms, templates, hooks, routes
@@ -27,16 +26,11 @@ Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`
 - [ ] Browse: Trending, Community Favorites, Workouts, Athletes, Community Posts (§5.3)
 - [ ] Unified search across athletes, exercises, routines, posts, tags (§5.4)
 
-## 2. Journal (§6)
-- [ ] Log leftovers: desktop two-column (calendar | day), date/type history filters, "Set rest day" from the calendar (§6.1, §6.2)
-- [ ] Active workout leftovers: ±2.5 kg quick buttons, warm-up/drop set types, supersets, search in Start sheet (§6.2, §6.4)
-- [ ] Library leftovers: edit custom exercise, sport filter, prior records/history + related tutorials in exercise details, replace exercise in a workout (§6.4, §6.6)
-- [ ] Finish leftovers: achievement candidates, "Save as routine" (§6.7)
-- [ ] Detail leftovers: edit logged sets (now only title/feeling/note), tap-to-inspect bars, metric selector (best load / est. 1RM) on the comparison chart, pace-based % of best for cardio (§6.8)
-- [ ] Saved leftovers: folders, Move/Share in the card menu, delete option "keep snapshots on planned days", reschedule / mark skipped for a missed planned day, weekly goal independent of streak, drag to reorder (§6.9)
-- [ ] Progress filters (period/sport/exercise) on real data (§6.10)
-- [ ] Goals CRUD (§6.11)
-- [ ] Cardio: manual entry + labelled synthetic-GPS demo (§6.12)
+## 2. Journal (§6) — MVP cut
+- [ ] Detail: edit logged sets (now only title/feeling/note) (§6.8)
+- [ ] Active workout: ±2.5 kg quick buttons, warm-up set type, replace exercise, search in the Start sheet (§6.4)
+- [ ] Library: edit custom exercise, sport filter (§6.6)
+- [ ] Saved: weekly goal independent of streak (§6.9). Missed-day move/skip done (Log › selected day)
 
 ## 3. Rankeds (§7) — lives in Explore › Rankeds
 - [ ] My Marks filters (sport/date); board row → mark detail when permitted; cross-category comparison placeholder (§7.3, §7.9)
@@ -107,6 +101,7 @@ Webs (Expo web app + `web` landing) deploy through the Vercel Git integration; n
 - [ ] Android smoke test (`npm run android`)
 
 ## Later
+- [ ] Journal polish (§6, out of the MVP cut): supersets, drop sets, routine folders, drag to reorder, tap-to-inspect chart bars, metric selector (best load / est. 1RM) on the comparison chart, pace-based % of best for cardio, achievement candidates in the finish review (needs §9), exercise history + related tutorials in exercise details, Move/Share in the routine card menu, delete option "keep snapshots on planned days", cardio synthetic-GPS demo (§6.12)
 - [ ] Challenges (§8), removed from the MVP in Dec 2026: hub My / Discover / Invitations / Completed + detail page; join / leave / create; progress derived from saved activities. Old Discover list + fixture in git history
 - [ ] Real video for Rankeds: pick/record + upload (expo-image-picker + Storage); now `video` is a flag toggled on the session page
 - [ ] Fake-video reports → moderation: link a post's video to its Journal entry, drop the mark when a report is upheld, notify the owner (now reports are only stored)
@@ -117,3 +112,4 @@ Webs (Expo web app + `web` landing) deploy through the Vercel Git integration; n
 - [ ] Subscription screen (labelled demo, no charge) (§15)
 - [ ] Wearable / GPX imports (§6.12)
 - [ ] Spanish / Catalan localisation (§14.1)
+- [ ] Persist the chosen language (in-memory now, resets to the device language on reload). Needs storage: AsyncStorage (new dep) or the Settings store when it lands

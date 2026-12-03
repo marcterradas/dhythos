@@ -17,6 +17,7 @@ import {
   toggleSet,
 } from 'shared/domain/session'
 import { formatMinutes } from 'shared/domain/journal'
+import { routineFromEntry } from 'shared/domain/plan'
 import { recentExercises } from 'shared/domain/exercises'
 import { kg } from '@/ui/format'
 import { useT } from '@/ui/i18n'
@@ -45,6 +46,7 @@ export function useWorkout() {
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(null)
+  const [routineId, setRoutineId] = useState(null) // routine created from the saved workout
   const [picking, setPicking] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [loaded, setLoaded] = useState(null)
@@ -59,7 +61,7 @@ export function useWorkout() {
   }, [])
 
   if (!data || saved || !session)
-    return { loading: !data, saved: saved && savedView(saved, t), empty: !!data && !session }
+    return { loading: !data, saved: saved && savedView(saved, t, routineId, setRoutineId), empty: !!data && !session }
 
   const { exercises, rest } = session
   const p = progress(session)
@@ -209,7 +211,7 @@ export function useWorkout() {
 }
 
 // After saving: confirmation + next steps. The private note never goes into the share text.
-function savedView(entry, t) {
+function savedView(entry, t, routineId, setRoutineId) {
   return {
     title: entry.title,
     stats: [
@@ -229,5 +231,13 @@ function savedView(entry, t) {
         ].join('\n'),
       }).catch(() => {}),
     back: () => router.replace('/journal'),
+    canSaveRoutine: !!entry.exercises.length,
+    routineLabel: t(routineId ? 'workout.editRoutine' : 'workout.saveRoutine'),
+    routine: async () => {
+      if (routineId) return router.push(`/routine/${routineId}`)
+      const created = await api.saveRoutine(routineFromEntry(entry))
+      setRoutineId(created.id)
+    },
+    routineNote: routineId && t('workout.routineSaved'),
   }
 }

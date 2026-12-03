@@ -196,4 +196,7 @@ export const workout: Dict = {
   'public.rated': 'Valorado con {stars}',
   'public.youRated': 'Le diste {stars}. Toca para cambiar.',
   'public.howUseful': '¿Te ha sido útil? Las valoraciones ayudan a otros a elegir.',
+  'workout.saveRoutine': 'Guardar como rutina',
+  'workout.editRoutine': 'Editar la nueva rutina',
+  'workout.routineSaved': 'Guardada en tus rutinas. La nota privada no se copia.',
 }

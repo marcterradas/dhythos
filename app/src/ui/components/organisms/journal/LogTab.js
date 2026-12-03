@@ -6,15 +6,14 @@ import EmptyState from '@/ui/components/base/EmptyState'
 import JournalEntry from '@/ui/components/base/JournalEntry'
 import SectionTitle from '@/ui/components/base/SectionTitle'
 import WorkoutCalendar from '@/ui/components/organisms/WorkoutCalendar'
-import DayPanel from '@/ui/components/organisms/journal/DayPanel'
 import { useLog } from '@/ui/hooks/useLog'
 import { useT } from '@/ui/i18n'
 import { colors, space } from '@/ui/theme'
 
 // Log tab (brief §6.1–6.2), top to bottom: Start/Resume → calendar (week ⇄ month) with the selected day
 // (planned + done) → full history with a sport filter. Hairline sections, no boxed cards.
-// Props: data, onNewEntry(date?), onStartWorkout(), onPlan(ymd), onStartRoutine(id)
-export default function LogTab({ data, onNewEntry, onStartWorkout, onPlan, onStartRoutine }) {
+// Props: data, selected (ymd), onSelect(ymd), dayPanel (the selected day, rendered under the calendar), onNewEntry(date?), onStartWorkout()
+export default function LogTab({ data, selected, onSelect, dayPanel, onNewEntry, onStartWorkout }) {
   const log = useLog(data)
   const t = useT()
   return (
@@ -35,27 +34,19 @@ export default function LogTab({ data, onNewEntry, onStartWorkout, onPlan, onSta
           entries={data.entries}
           schedule={data.schedule}
           today={log.today}
-          selected={log.selected}
-          onSelect={log.setSelected}
+          selected={selected}
+          onSelect={onSelect}
         />
-        <View style={st.day}>
-          <DayPanel day={log.day} onLog={onNewEntry} onPlan={onPlan} onStart={onStartRoutine} />
-        </View>
+        {!!dayPanel && <View style={st.day}>{dayPanel}</View>}
       </View>
 
       <View style={[st.section, st.last]}>
         <SectionTitle meta={log.count} action={t('log.add')} onAction={() => onNewEntry()}>
           {t('log.sessions')}
         </SectionTitle>
-        {log.filters.length > 0 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-            {log.filters.map(f => (
-              <Chip key={f.id} size="sm" active={f.active} onPress={f.onPress}>
-                {f.label}
-              </Chip>
-            ))}
-          </ScrollView>
-        )}
+        <ChipRow items={log.ranges} />
+        {log.filters.length > 0 && <ChipRow items={log.filters} />}
+        {!!log.noMatch && <Text variant="muted">{log.noMatch}</Text>}
         {log.empty && (
           <EmptyState icon="book-outline" title={t('log.emptyTitle')} description={t('log.emptyText')}>
             <Button onPress={() => onNewEntry()}>{t('log.logSession')}</Button>
@@ -73,6 +64,18 @@ export default function LogTab({ data, onNewEntry, onStartWorkout, onPlan, onSta
         )}
       </View>
     </>
+  )
+}
+
+function ChipRow({ items }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
+      {items.map(f => (
+        <Chip key={f.id} size="sm" active={f.active} onPress={f.onPress}>
+          {f.label}
+        </Chip>
+      ))}
+    </ScrollView>
   )
 }
 

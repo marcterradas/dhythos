@@ -6,8 +6,8 @@ import { useT } from '@/ui/i18n'
 // Selected calendar day, display-ready. Past/today can be logged; today/future can change what's planned.
 export function useDayPanel(day) {
   const t = useT()
-  const { planned, entries, rest, isToday, isFuture } = day
-  const empty = !planned.length && !entries.length
+  const { planned, entries, rest, isToday, isFuture, missed } = day
+  const empty = !planned.length && !entries.length && !missed.length
   return {
     title: isToday ? t('common.today') : fullDate(parseYmd(day.key)),
     planned: planned.map((r, i) => ({
@@ -23,5 +23,11 @@ export function useDayPanel(day) {
     logLabel: isFuture ? null : t(isToday ? 'day.logToday' : 'day.logPast'),
     canPlan: isFuture || isToday,
     planLabel: t(planned.length ? 'day.changePlan' : 'day.planRoutine'),
+    canRest: (isFuture || isToday) && planned.length > 0,
+    restLabel: t('plan.makeRest'),
+    missed,
+    missedLabel: t('day.missed'),
+    moveLabel: t('day.moveToday'),
+    skipLabel: t('day.skip'),
   }
 }

@@ -14,11 +14,11 @@ export const routines: Routine[] = [
     lastUsed: null,
     sourceId: null,
     exercises: [
-      { id: 'e1', name: 'Pull Ups',         sets: 4, reps: '8-10' },
-      { id: 'e2', name: 'Barbell Row',      sets: 4, reps: '8'    },
-      { id: 'e3', name: 'Lat Pulldown',     sets: 3, reps: '10-12'},
-      { id: 'e4', name: 'Face Pulls',       sets: 3, reps: '15'   },
-      { id: 'e5', name: 'Bicep Curl',       sets: 3, reps: '12'   },
+      { id: 'e1', name: 'Pull Ups', sets: 4, reps: '8-10' },
+      { id: 'e2', name: 'Barbell Row', sets: 4, reps: '8' },
+      { id: 'e3', name: 'Lat Pulldown', sets: 3, reps: '10-12' },
+      { id: 'e4', name: 'Face Pulls', sets: 3, reps: '15' },
+      { id: 'e5', name: 'Bicep Curl', sets: 3, reps: '12' },
     ],
   },
   {
@@ -33,8 +33,8 @@ export const routines: Routine[] = [
     sourceId: null,
     exercises: [
       { id: 'r1', name: '10 min warm-up jog', sets: 1, reps: '—' },
-      { id: 'r2', name: '20 min Z2 steady',   sets: 1, reps: '—' },
-      { id: 'r3', name: '5 min cool-down',    sets: 1, reps: '—' },
+      { id: 'r2', name: '20 min Z2 steady', sets: 1, reps: '—' },
+      { id: 'r3', name: '5 min cool-down', sets: 1, reps: '—' },
     ],
   },
   {
@@ -48,11 +48,11 @@ export const routines: Routine[] = [
     lastUsed: null,
     sourceId: null,
     exercises: [
-      { id: 'p1', name: 'Bench Press',        sets: 4, reps: '6-8'   },
-      { id: 'p2', name: 'Dips',               sets: 4, reps: '8-10'  },
-      { id: 'p3', name: 'Overhead Press',     sets: 3, reps: '8'     },
-      { id: 'p4', name: 'Incline Dumbbell',   sets: 3, reps: '10'    },
-      { id: 'p5', name: 'Tricep Pushdown',    sets: 3, reps: '12'    },
+      { id: 'p1', name: 'Bench Press', sets: 4, reps: '6-8' },
+      { id: 'p2', name: 'Dips', sets: 4, reps: '8-10' },
+      { id: 'p3', name: 'Overhead Press', sets: 3, reps: '8' },
+      { id: 'p4', name: 'Incline Dumbbell', sets: 3, reps: '10' },
+      { id: 'p5', name: 'Tricep Pushdown', sets: 3, reps: '12' },
     ],
   },
   {
@@ -66,11 +66,11 @@ export const routines: Routine[] = [
     lastUsed: null,
     sourceId: null,
     exercises: [
-      { id: 'm1', name: 'Hip openers',     sets: 1, reps: '5 min' },
-      { id: 'm2', name: 'T-spine twists',  sets: 1, reps: '5 min' },
-      { id: 'm3', name: 'Pigeon pose',     sets: 1, reps: '4 min' },
-      { id: 'm4', name: 'Couch stretch',   sets: 1, reps: '4 min' },
-      { id: 'm5', name: 'Cat / cow',       sets: 1, reps: '5 min' },
+      { id: 'm1', name: 'Hip openers', sets: 1, reps: '5 min' },
+      { id: 'm2', name: 'T-spine twists', sets: 1, reps: '5 min' },
+      { id: 'm3', name: 'Pigeon pose', sets: 1, reps: '4 min' },
+      { id: 'm4', name: 'Couch stretch', sets: 1, reps: '4 min' },
+      { id: 'm5', name: 'Cat / cow', sets: 1, reps: '5 min' },
     ],
   },
   {
@@ -84,11 +84,11 @@ export const routines: Routine[] = [
     lastUsed: null,
     sourceId: null,
     exercises: [
-      { id: 'l1', name: 'Back Squat',          sets: 5, reps: '5'   },
-      { id: 'l2', name: 'Romanian Deadlift',   sets: 4, reps: '8'   },
-      { id: 'l3', name: 'Walking Lunges',      sets: 3, reps: '12'  },
-      { id: 'l4', name: 'Calf Raises',         sets: 4, reps: '15'  },
-      { id: 'l5', name: 'Hanging Leg Raise',   sets: 3, reps: '10'  },
+      { id: 'l1', name: 'Back Squat', sets: 5, reps: '5' },
+      { id: 'l2', name: 'Romanian Deadlift', sets: 4, reps: '8' },
+      { id: 'l3', name: 'Walking Lunges', sets: 3, reps: '12' },
+      { id: 'l4', name: 'Calf Raises', sets: 4, reps: '15' },
+      { id: 'l5', name: 'Hanging Leg Raise', sets: 3, reps: '10' },
     ],
   },
   {
@@ -101,9 +101,7 @@ export const routines: Routine[] = [
     createdAt: '2026-09-01',
     lastUsed: null,
     sourceId: null,
-    exercises: [
-      { id: 'c1', name: 'Coastal route Z2', sets: 1, reps: '60-90 min' },
-    ],
+    exercises: [{ id: 'c1', name: 'Coastal route Z2', sets: 1, reps: '60-90 min' }],
   },
   {
     id: 's1',
@@ -178,7 +176,11 @@ export const routines: Routine[] = [
 // Every routine of the user's own week repeats on its weekday; Sunday is rest.
 export const plan: Plan = {
   rules: (['mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const).map(weekday => ({
-    id: `pr_${weekday}`, weekday, routineId: `t_${weekday}`, from: '2026-09-01', until: null,
+    id: `pr_${weekday}`,
+    weekday,
+    routineId: `t_${weekday}`,
+    from: '2026-09-01',
+    until: null,
   })),
   exceptions: [],
 }

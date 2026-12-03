@@ -4,17 +4,17 @@ import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useToast } from '@/ui/hooks/useToast'
 import { useT } from '@/ui/i18n'
-import { entryFromForm, journalOverview, validateEntryForm } from 'shared/domain/journal'
+import { dayInfo, entryFromForm, journalOverview, validateEntryForm } from 'shared/domain/journal'
 import { nextPlanned, plannedOn } from 'shared/domain/plan'
 import { parseYmd } from 'shared/domain/dates'
+import { goalFromForm, validateGoal } from 'shared/domain/goals'
 
 async function loadJournal() {
-  const [entries, routines, plan, me, progress, active] = await Promise.all([
+  const [entries, routines, plan, goals, active] = await Promise.all([
     api.getJournal(),
     api.getRoutines(),
     api.getPlan(),
-    api.getMe(),
-    api.getProgress(),
+    api.getGoals(),
     api.getActiveWorkout(),
   ])
   const overview = journalOverview(entries, new Date())
@@ -27,8 +27,7 @@ async function loadJournal() {
     schedule: { plan, routines },
     todayRoutines: plannedOn(plan, routines, overview.todayKey).filter(r => !doneToday.includes(r.id)),
     next: nextPlanned(plan, routines, entries, today),
-    goals: me.goals,
-    exerciseProgress: progress,
+    goals,
     active,
     recent: entries.filter(e => e.exercises?.length).slice(0, 3),
   }
@@ -45,6 +44,8 @@ export function useJournal() {
   const [sheetDate, setSheetDate] = useState(null)
   const [startOpen, setStartOpen] = useState(false)
   const [planDate, setPlanDate] = useState(null)
+  const [selected, setSelected] = useState(null) // calendar day (null = today)
+  const [goalEdit, setGoalEdit] = useState(null) // null = closed, {} = new goal, a goal = editing it
   const [toast, showToast] = useToast()
   const t = useT()
   const tab = TABS.includes(params.tab) ? params.tab : 'log'
@@ -65,6 +66,7 @@ export function useJournal() {
     tab,
     setTab: id => router.setParams({ tab: id === 'log' ? undefined : id, view: undefined }),
     tabs: TABS.map(id => ({ id, label: t(`journal.${id}`) })),
+    browseRoutines: () => router.setParams({ tab: 'saved', view: undefined }),
     view,
     setView: v => router.setParams({ view: v === 'plan' ? 'plan' : undefined }),
     toast,
@@ -107,6 +109,25 @@ export function useJournal() {
       reload()
     },
 
+    selected: selected ?? data?.todayKey,
+    setSelected,
+    day: data && dayInfo(parseYmd(selected ?? data.todayKey), data.entries, data.schedule, data.todayKey),
+    setRest: async date => {
+      await api.setPlannedRoutines(date, [], 'date')
+      showToast(t('journal.restSet'))
+      reload()
+    },
+    moveMissed: async (id, from) => {
+      await api.reschedulePlanned(id, from, data.todayKey)
+      showToast(t('journal.movedToday'))
+      reload()
+    },
+    skipMissed: async (id, from) => {
+      await api.reschedulePlanned(id, from, null)
+      showToast(t('journal.skipped'))
+      reload()
+    },
+
     planDate,
     openPlan: (date, scope = 'date') => setPlanDate({ date, scope }),
     closePlan: () => setPlanDate(null),
@@ -114,6 +135,31 @@ export function useJournal() {
       await api.setPlannedRoutines(planDate.date, ids, scope)
       setPlanDate(null)
       showToast(t(scope === 'date' ? 'journal.planUpdatedDay' : 'journal.planUpdatedWeek'))
+      reload()
+    },
+
+    goalEdit,
+    openGoal: (goal = {}) => setGoalEdit(goal),
+    closeGoal: () => setGoalEdit(null),
+    saveGoal: async form => {
+      const input = goalFromForm(form)
+      const errors = validateGoal(input, data.todayKey)
+      if (Object.keys(errors).length) return { errors }
+      await api.saveGoal({ ...input, id: goalEdit.id })
+      setGoalEdit(null)
+      showToast(t('goal.saved'))
+      reload()
+    },
+    setGoalStatus: async status => {
+      await api.setGoalStatus(goalEdit.id, status)
+      setGoalEdit(null)
+      showToast(t(`goal.toast.${status}`))
+      reload()
+    },
+    deleteGoal: async () => {
+      await api.deleteGoal(goalEdit.id)
+      setGoalEdit(null)
+      showToast(t('goal.deleted'))
       reload()
     },
   }

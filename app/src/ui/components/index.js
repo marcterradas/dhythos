@@ -44,6 +44,8 @@ export { default as WorkoutSummary } from '@/ui/components/organisms/WorkoutSumm
 export { default as WorkoutCalendar } from '@/ui/components/organisms/WorkoutCalendar'
 export { default as Screen } from '@/ui/components/templates/Screen'
 export { default as LogTab } from '@/ui/components/organisms/journal/LogTab'
+export { default as DayPanel } from '@/ui/components/organisms/journal/DayPanel'
+export { default as GoalSheet } from '@/ui/components/organisms/journal/GoalSheet'
 export { default as PlanSheet } from '@/ui/components/organisms/journal/PlanSheet'
 export { default as DiscoverTab } from '@/ui/components/organisms/explore/DiscoverTab'
 export { default as RankedsTab } from '@/ui/components/organisms/explore/RankedsTab'

@@ -5,8 +5,10 @@ import type {
   Conversation,
   CustomExerciseInput,
   Exercise,
-  ExerciseProgress,
   Friend,
+  Goal,
+  GoalInput,
+  GoalStatus,
   JournalEntry,
   Message,
   Notification,
@@ -45,7 +47,13 @@ export interface ApiContract {
   deleteJournalEntry(id: string): Promise<void>
   /** Attach / remove the video of an entry (only entries with video count for Rankeds). Prototype: no upload. */
   setEntryVideo(id: string, video: boolean): Promise<JournalEntry>
-  getProgress(): Promise<ExerciseProgress[]>
+  // Goals (progress is derived from the Journal by domain/goals, never stored)
+  getGoals(): Promise<Goal[]>
+  /** Create (no id) or edit. Re-validated with domain/goals validateGoal; throws { errors } when invalid. */
+  saveGoal(goal: GoalInput & { id?: string }): Promise<Goal>
+  /** Pause / resume (active), or mark a custom goal done. */
+  setGoalStatus(id: string, status: GoalStatus): Promise<Goal>
+  deleteGoal(id: string): Promise<void>
   // Active workout (one at a time). start never overwrites: it returns the running one if any.
   getActiveWorkout(): Promise<Session | null>
   /** `untitled`: translated name for a workout whose source has no title. */
@@ -67,6 +75,8 @@ export interface ApiContract {
   getPlan(): Promise<Plan>
   /** Set the routines planned on `date` ([] = rest), for that date only or the whole series from it. */
   setPlannedRoutines(date: Ymd, routineIds: string[], scope: PlanScope): Promise<Plan>
+  /** A missed planned routine: move it from a past date to today or later, or skip it (to = null). */
+  reschedulePlanned(routineId: string, from: Ymd, to: Ymd | null): Promise<Plan>
   // Feed
   getFeed(): Promise<Post[]>
   getPost(id: string): Promise<Post | null>

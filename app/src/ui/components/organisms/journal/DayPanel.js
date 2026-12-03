@@ -11,8 +11,9 @@ import { colors, space } from '@/ui/theme'
 
 // The selected calendar day (brief §6.1–6.2): planned and completed with distinct status, rest as
 // an intentional state, and the action that fits the date: past/today can be logged, the future only planned.
-// Props: day (domain dayInfo), onLog(ymd), onPlan(ymd), onStart(routineId)
-export default function DayPanel({ day, onLog, onPlan, onStart }) {
+// Props: day (domain dayInfo), onLog(ymd), onPlan(ymd), onStart(routineId), onRest(ymd),
+// onMove(routineId, ymd) / onSkip(routineId, ymd) for a missed planned routine.
+export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, onSkip }) {
   const d = useDayPanel(day)
   const t = useT()
   return (
@@ -39,6 +40,26 @@ export default function DayPanel({ day, onLog, onPlan, onStart }) {
         </View>
       ))}
 
+      {d.missed.map(r => (
+        <View key={r.id} style={st.planned}>
+          <Text variant="dim">{d.missedLabel}</Text>
+          <Row gap={3}>
+            <SportIcon sport={r.sport} size="sm" />
+            <Text weight="semibold" numberOfLines={1} fill>
+              {r.title}
+            </Text>
+          </Row>
+          <Row gap={2}>
+            <Button size="sm" variant="secondary" onPress={() => onMove(r.id, day.key)}>
+              {d.moveLabel}
+            </Button>
+            <Button size="sm" variant="secondary" onPress={() => onSkip(r.id, day.key)}>
+              {d.skipLabel}
+            </Button>
+          </Row>
+        </View>
+      ))}
+
       {d.entries.map(x => (
         <JournalEntry key={x.entry.id} entry={x.entry} last={x.last} />
       ))}
@@ -58,6 +79,11 @@ export default function DayPanel({ day, onLog, onPlan, onStart }) {
         {d.canPlan && (
           <Button variant="secondary" size="sm" onPress={() => onPlan(day.key)}>
             {d.planLabel}
+          </Button>
+        )}
+        {d.canRest && (
+          <Button variant="secondary" size="sm" onPress={() => onRest(day.key)}>
+            {d.restLabel}
           </Button>
         )}
       </Row>

@@ -1,11 +1,12 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import Button from '@/ui/components/base/Button'
 import Chip from '@/ui/components/base/Chip'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { useExerciseProgress } from '@/ui/hooks/useExerciseProgress'
 import { colors, radius, space } from '@/ui/theme'
 
-// Top-set progress per exercise. Props: series ([{ id, name, unit, points: [{ date, value }] }]).
+// Best estimated 1RM per session, per exercise. Props: series (domain/progress exerciseSeries).
 // ponytail: column bars (no SVG lib); tap a bar instead of hover. Upgrade: react-native-svg.
 export default function ExerciseProgress({ series }) {
   const c = useExerciseProgress(series)
@@ -56,7 +57,14 @@ export default function ExerciseProgress({ series }) {
         </View>
       </View>
 
-      <Text variant="dim">{c.caption}</Text>
+      <Row justify="space-between" gap={3}>
+        <Text variant="dim" fill>
+          {c.caption}
+        </Text>
+        <Button size="sm" variant="secondary" href={c.openHref}>
+          {c.openLabel}
+        </Button>
+      </Row>
     </View>
   )
 }

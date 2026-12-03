@@ -1,6 +1,8 @@
 import { View } from 'react-native'
 import {
   AppHeader,
+  DayPanel,
+  GoalSheet,
   LogTab,
   NewEntrySheet,
   PlanSheet,
@@ -25,6 +27,17 @@ export default function JournalScreen() {
       </Screen>
     )
 
+  const dayPanel = (
+    <DayPanel
+      day={j.day}
+      onLog={j.openEntry}
+      onPlan={j.openPlan}
+      onStart={j.startRoutine}
+      onRest={j.setRest}
+      onMove={j.moveMissed}
+      onSkip={j.skipMissed}
+    />
+  )
   return (
     <View style={{ flex: 1 }}>
       <Screen>
@@ -33,13 +46,16 @@ export default function JournalScreen() {
         {j.tab === 'log' && (
           <LogTab
             data={j.data}
+            selected={j.selected}
+            onSelect={j.setSelected}
+            dayPanel={dayPanel}
             onNewEntry={j.openEntry}
             onStartWorkout={j.openStart}
-            onPlan={j.openPlan}
-            onStartRoutine={j.startRoutine}
           />
         )}
-        {j.tab === 'progress' && <ProgressTab data={j.data} />}
+        {j.tab === 'progress' && (
+          <ProgressTab data={j.data} onGoal={j.openGoal} onStart={j.openStart} onBrowse={j.browseRoutines} />
+        )}
         {j.tab === 'saved' && (
           <SavedTab
             data={j.data}
@@ -78,6 +94,16 @@ export default function JournalScreen() {
           todayKey={j.data.todayKey}
           onClose={j.closePlan}
           onSave={j.savePlan}
+        />
+      )}
+      {!!j.goalEdit && (
+        <GoalSheet
+          key={j.goalEdit.id ?? 'new'}
+          goal={j.goalEdit}
+          onClose={j.closeGoal}
+          onSave={j.saveGoal}
+          onStatus={j.setGoalStatus}
+          onDelete={j.deleteGoal}
         />
       )}
       <Toast message={j.toast} />

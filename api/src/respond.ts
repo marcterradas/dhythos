@@ -6,7 +6,9 @@ const LATENCY_MS = 120
 export function respond(): Promise<void>
 export function respond<T>(value: T): Promise<T>
 export function respond(value?: unknown) {
-  return new Promise(resolve => setTimeout(() => resolve(value === undefined ? undefined : JSON.parse(JSON.stringify(value))), LATENCY_MS))
+  return new Promise(resolve =>
+    setTimeout(() => resolve(value === undefined ? undefined : JSON.parse(JSON.stringify(value))), LATENCY_MS),
+  )
 }
 
 let seq = 1

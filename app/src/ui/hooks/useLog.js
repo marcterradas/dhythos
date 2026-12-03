@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { dayInfo, sportsIn } from 'shared/domain/journal'
+import { sportsIn } from 'shared/domain/journal'
+import { PERIODS, periodRange } from 'shared/domain/progress'
 import { sportOf } from 'shared/domain/catalog'
 import { parseYmd } from 'shared/domain/dates'
 import { longDate } from '@/ui/format'
@@ -7,21 +8,25 @@ import { useT } from '@/ui/i18n'
 
 const RECENT = 5
 
-// Log tab: selected calendar day, sport filter over the history, show all / recent.
-export function useLog({ entries, schedule, todayKey, active, next }) {
+// Log tab: history with sport + period filters, show all / recent. The selected day lives in useJournal.
+export function useLog({ entries, todayKey, active, next }) {
   const t = useT()
-  const [selected, setSelected] = useState(todayKey)
+  const [range, setRange] = useState('all')
   const [sport, setSport] = useState(null)
   const [showAll, setShowAll] = useState(false)
-  const history = sport ? entries.filter(e => e.sport === sport) : entries
+  const { from } = periodRange(range, parseYmd(todayKey))
+  const history = entries.filter(e => (!sport || e.sport === sport) && (!from || e.date >= from))
   const sports = sportsIn(entries)
   const sessions = showAll ? history : history.slice(0, RECENT)
   return {
     startLabel: t(active ? 'log.resume' : 'log.start'),
     today: parseYmd(todayKey),
-    selected,
-    setSelected,
-    day: dayInfo(parseYmd(selected), entries, schedule, todayKey),
+    ranges: Object.keys(PERIODS).map(id => ({
+      id,
+      label: t(`progress.period.${id}`),
+      active: range === id,
+      onPress: () => setRange(id),
+    })),
     next:
       next &&
       t('log.next', {
@@ -42,6 +47,7 @@ export function useLog({ entries, schedule, todayKey, active, next }) {
           ]
         : [],
     empty: !entries.length,
+    noMatch: !!entries.length && !history.length && t('log.noMatch'),
     sessions: sessions.map((e, i) => ({ entry: e, last: i === sessions.length - 1 })),
     moreLabel:
       history.length > RECENT ? (showAll ? t('log.showLess') : t('log.showAll', { count: history.length })) : null,

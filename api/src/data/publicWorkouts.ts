@@ -3,7 +3,9 @@ import type { Workout } from 'shared/types'
 // user's own routines so their profile has something real to copy. Real data replaces this.
 import { routines } from './routines'
 
-const POOL: Workout[] = routines.filter(r => !r.from).map(({ id, title, sport, durationMin, exercises }) => ({ id, title, sport, durationMin, exercises }))
+const POOL: Workout[] = routines
+  .filter(r => !r.from)
+  .map(({ id, title, sport, durationMin, exercises }) => ({ id, title, sport, durationMin, exercises }))
 
 /** Three workouts for a handle, same three every time. */
 export function workoutsOf(handle = '') {

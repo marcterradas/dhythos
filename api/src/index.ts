@@ -5,6 +5,9 @@
 import type {
   CustomExerciseInput,
   Exercise,
+  Goal,
+  GoalInput,
+  GoalStatus,
   JournalEntry,
   Message,
   PlanScope,
@@ -20,12 +23,13 @@ import type {
 } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
 import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
+import { validateGoal } from 'shared/domain/goals'
 import { validateCustomExercise } from 'shared/domain/exercises'
 import { newId, respond } from './respond'
-import { currentUser, friends } from './data/user'
-import { exerciseProgress, journalEntries } from './data/workouts'
+import { currentUser, friends, goals } from './data/user'
+import { journalEntries } from './data/workouts'
 import { plan, routines } from './data/routines'
-import { applyRating, copyName, dropRoutine, editPlan, validateRoutine } from 'shared/domain/plan'
+import { applyRating, copyName, dropRoutine, editPlan, reschedule, validateRoutine } from 'shared/domain/plan'
 import { feedPosts, motivationalQuotes, userPosts } from './data/social'
 import { exercises } from './data/exercises'
 import { publicRoutines } from './data/publicRoutines'
@@ -81,7 +85,38 @@ export function deleteJournalEntry(id: string) {
   if (i > -1) journalEntries.splice(i, 1)
   return respond()
 }
-export const getProgress = () => respond(exerciseProgress)
+
+// --- Goals ---
+export const getGoals = () => respond(goals)
+export function saveGoal(input: GoalInput & { id?: string }) {
+  const today = ymd(new Date())
+  const errors = validateGoal(input, today)
+  if (Object.keys(errors).length) return Promise.reject(Object.assign(new Error('Invalid goal'), { errors }))
+  const { id, ...fields } = input
+  if (id) {
+    const i = goals.findIndex(g => g.id === id)
+    if (i < 0) return Promise.reject(new Error('Goal not found'))
+    // The new definition replaces the old one whole, so fields of a previous type never linger.
+    goals[i] = { ...fields, id, startDate: goals[i].startDate, status: goals[i].status }
+    return respond(goals[i])
+  }
+  const goal: Goal = { ...fields, id: newId('g'), startDate: today, status: 'active' }
+  goals.unshift(goal)
+  return respond(goal)
+}
+export function setGoalStatus(id: string, status: GoalStatus) {
+  const g = goals.find(x => x.id === id)
+  if (!g) return Promise.reject(new Error('Goal not found'))
+  // Only custom goals are completed by hand; the others are reached by training.
+  if (status === 'done' && g.type !== 'custom') return Promise.reject(new Error('Only custom goals are marked done'))
+  g.status = status
+  return respond(g)
+}
+export function deleteGoal(id: string) {
+  const i = goals.findIndex(g => g.id === id)
+  if (i > -1) goals.splice(i, 1)
+  return respond()
+}
 
 // --- Active workout ---
 // ponytail: the draft lives in module memory + localStorage when there is one (web), so it survives
@@ -282,6 +317,16 @@ export function setPlannedRoutines(date: Ymd, routineIds: string[], scope: PlanS
   Object.assign(
     plan,
     editPlan(plan, date, known, scope, () => newId('pr')),
+  )
+  return respond(plan)
+}
+/** Move a planned routine from one date to another (to = null: skip it). Only past dates can be skipped or moved from, onto today or later. */
+export function reschedulePlanned(routineId: string, from: Ymd, to: Ymd | null) {
+  const today = ymd(new Date())
+  if (from >= today || (to && to < today)) return Promise.reject(new Error('Invalid reschedule'))
+  Object.assign(
+    plan,
+    reschedule(plan, routineId, from, to, () => newId('pr')),
   )
   return respond(plan)
 }

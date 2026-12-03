@@ -1,4 +1,4 @@
-import type { Friend, User } from 'shared/types'
+import type { Friend, Goal, User } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
 
 // ponytail: mock lifts stay inside the 90-day scoring window as time passes
@@ -42,20 +42,78 @@ export const currentUser: User = {
     { exercise: 'Dips', weightKg: 15, reps: 8, date: setDay(9) },
     { exercise: 'Romanian Deadlift', weightKg: 110, reps: 8, date: setDay(13) },
   ],
-  goals: [
-    { id: 'g1', label: 'Pull-ups @ bw +20kg × 5', progress: 0.6 },
-    { id: 'g2', label: 'Run 5k under 22:00', progress: 0.45 },
-    { id: 'g3', label: '4 sessions / week', progress: 0.8 },
-  ],
-};
+}
+
+export const goals: Goal[] = [
+  { id: 'g1', type: 'reps', target: 10, exercise: 'Pull Ups', dueDate: null, startDate: setDay(60), status: 'active' },
+  {
+    id: 'g2',
+    type: 'time',
+    target: 22 * 60,
+    sport: 'running',
+    distanceKm: 5,
+    dueDate: null,
+    startDate: setDay(120),
+    status: 'active',
+  },
+  { id: 'g3', type: 'weekly', target: 4, dueDate: null, startDate: setDay(90), status: 'active' },
+  {
+    id: 'g4',
+    type: 'load',
+    target: 110,
+    exercise: 'Bench Press',
+    dueDate: null,
+    startDate: setDay(30),
+    status: 'active',
+  },
+  {
+    id: 'g5',
+    type: 'custom',
+    target: null,
+    label: 'Hold a 30 s front lever',
+    dueDate: null,
+    startDate: setDay(200),
+    status: 'paused',
+  },
+]
 
 export const friends: Friend[] = [
   { id: 'u1', name: 'Ava Smith', username: 'ava_fit', avatar: 'https://i.pravatar.cc/150?u=ava', sport: 'Running' },
-  { id: 'u2', name: 'Liam Turner', username: 'liam_lifts', avatar: 'https://i.pravatar.cc/150?u=liam', sport: 'Strength' },
+  {
+    id: 'u2',
+    name: 'Liam Turner',
+    username: 'liam_lifts',
+    avatar: 'https://i.pravatar.cc/150?u=liam',
+    sport: 'Strength',
+  },
   { id: 'u3', name: 'Maya Lee', username: 'maya_moves', avatar: 'https://i.pravatar.cc/150?u=maya', sport: 'Yoga' },
   { id: 'u4', name: 'Noah Reed', username: 'noah_runs', avatar: 'https://i.pravatar.cc/150?u=noah', sport: 'Cycling' },
-  { id: 'u5', name: 'Isabella Cruz', username: 'isabella_cycle', avatar: 'https://i.pravatar.cc/150?u=isabella', sport: 'Cycling' },
-  { id: 'u6', name: 'Lucas Kim', username: 'lucas_lifts', avatar: 'https://i.pravatar.cc/150?u=lucas', sport: 'Strength' },
-  { id: 'u7', name: 'Charlotte Young', username: 'charlotte_y', avatar: 'https://i.pravatar.cc/150?u=charlotte', sport: 'Swimming' },
-  { id: 'u8', name: 'Benjamin Hall', username: 'benji_balance', avatar: 'https://i.pravatar.cc/150?u=benjamin', sport: 'Yoga' },
-];
+  {
+    id: 'u5',
+    name: 'Isabella Cruz',
+    username: 'isabella_cycle',
+    avatar: 'https://i.pravatar.cc/150?u=isabella',
+    sport: 'Cycling',
+  },
+  {
+    id: 'u6',
+    name: 'Lucas Kim',
+    username: 'lucas_lifts',
+    avatar: 'https://i.pravatar.cc/150?u=lucas',
+    sport: 'Strength',
+  },
+  {
+    id: 'u7',
+    name: 'Charlotte Young',
+    username: 'charlotte_y',
+    avatar: 'https://i.pravatar.cc/150?u=charlotte',
+    sport: 'Swimming',
+  },
+  {
+    id: 'u8',
+    name: 'Benjamin Hall',
+    username: 'benji_balance',
+    avatar: 'https://i.pravatar.cc/150?u=benjamin',
+    sport: 'Yoga',
+  },
+]

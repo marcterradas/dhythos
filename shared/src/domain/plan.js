@@ -42,6 +42,21 @@ export function editPlan(plan, key, ids, scope, makeId) {
   }
 }
 
+/**
+ * A missed (or any) planned routine moved from one date to another: gone from `from`, added to `to`, both as
+ * single-date changes so the weekly rule is untouched. `to` null = just skip it on `from`.
+ */
+export function reschedule(plan, routineId, from, to, makeId) {
+  const skipped = editPlan(
+    plan,
+    from,
+    plannedIds(plan, from).filter(id => id !== routineId),
+    'date',
+    makeId,
+  )
+  return to ? editPlan(skipped, to, [...plannedIds(skipped, to), routineId], 'date', makeId) : skipped
+}
+
 /** Deleting a routine: gone from today on (rules end yesterday, future exceptions lose it). History untouched. */
 export function dropRoutine(plan, routineId, todayKey) {
   return {
@@ -113,6 +128,34 @@ export function validateRoutine(r) {
   return errors
 }
 
+/**
+ * A finished workout → a new routine (brief §6.7 "Save as routine"): same exercises, number of completed sets and
+ * their most frequent reps as the target. The private note is never copied. Validated like any routine.
+ */
+export function routineFromEntry(entry) {
+  const reps = sets => {
+    const counts = new Map()
+    for (const s of sets)
+      if (s.reps != null && s.reps !== '') counts.set(String(s.reps), (counts.get(String(s.reps)) ?? 0) + 1)
+    return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
+  }
+  return {
+    title: entry.title.trim().slice(0, 60),
+    sport: entry.sport,
+    durationMin: Math.min(600, Math.max(1, entry.durationMin || 1)),
+    notes: '',
+    from: null,
+    sourceId: null,
+    exercises: (entry.exercises ?? []).map(x => ({
+      name: x.name,
+      sets: Math.min(20, Math.max(1, x.sets.length)),
+      reps: reps(x.sets),
+      mode: x.mode,
+      restSec: x.restSec ?? 0,
+    })),
+  }
+}
+
 /** "Push", taken → "Push (copy)", then "Push (copy 2)"… */
 export function copyName(title, taken) {
   const base = `${title.replace(/ \(copy( \d+)?\)$/, '')} (copy`
@@ -148,7 +191,23 @@ export function applyRating(avg, count, mine, stars) {
   const gone = dropRoutine(plan, 'push', '2026-01-10')
   if (plannedIds(gone, '2026-01-05').join() !== 'push' || plannedIds(gone, '2026-01-12').length)
     throw new Error('plan: delete broken')
+  const moved = reschedule(plan, 'push', '2026-01-05', '2026-01-07', id)
+  if (
+    plannedIds(moved, '2026-01-05').length ||
+    plannedIds(moved, '2026-01-07').join() !== 'push' ||
+    plannedIds(moved, '2026-01-12').join() !== 'push'
+  )
+    throw new Error('plan: reschedule broken')
   if (copyName('Push (copy)', ['Push (copy)']) !== 'Push (copy 2)') throw new Error('plan: copy name broken')
   if (applyRating(4, 3, null, 5).rating !== 4.3 || applyRating(4, 3, 3, 5).ratings !== 3)
     throw new Error('plan: rating broken')
+  const r = routineFromEntry({
+    title: 'Push',
+    sport: 'strength',
+    durationMin: 50,
+    notes: 'private',
+    exercises: [{ name: 'Bench', mode: 'loaded', restSec: 120, sets: [{ reps: 5 }, { reps: 5 }, { reps: 3 }] }],
+  })
+  if (r.notes || r.exercises[0].sets !== 3 || r.exercises[0].reps !== '5' || Object.keys(validateRoutine(r)).length)
+    throw new Error('plan: save as routine broken')
 }
