@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
-import Button from '@/ui/components/atoms/Button'
-import RankEmblem from '@/ui/components/atoms/RankEmblem'
-import Row from '@/ui/components/atoms/Row'
-import Text from '@/ui/components/atoms/Text'
+import Button from '@/ui/components/base/Button'
+import RankEmblem from '@/ui/components/base/RankEmblem'
+import Row from '@/ui/components/base/Row'
+import Text from '@/ui/components/base/Text'
 import { colors, radius, space } from '@/ui/theme'
 
 // Profile rank shelf (brief §7.11): up to three event ranks, best first; no overall rank, no points.

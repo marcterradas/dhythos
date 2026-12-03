@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
-import Text from '@/ui/components/atoms/Text'
-import Wordmark from '@/ui/components/atoms/Wordmark'
+import Text from '@/ui/components/base/Text'
+import Wordmark from '@/ui/components/base/Wordmark'
 import ResumeBar from '@/ui/components/organisms/ResumeBar'
 import { colors, radius, space } from '@/ui/theme'
 

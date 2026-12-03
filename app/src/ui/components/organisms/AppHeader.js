@@ -2,9 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { colors, space, touch } from '@/ui/theme'
 import { useWide } from '@/ui/hooks/useWide'
-import IconButton from '@/ui/components/atoms/IconButton'
-import Text from '@/ui/components/atoms/Text'
-import Wordmark from '@/ui/components/atoms/Wordmark'
+import IconButton from '@/ui/components/base/IconButton'
+import Text from '@/ui/components/base/Text'
+import Wordmark from '@/ui/components/base/Wordmark'
 
 // Compact top bar. Phone: wordmark + notifications (not in the bottom bar).
 // Wide: the sidebar carries brand and notifications, so just the page `title`.

@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import Chip from '@/ui/components/atoms/Chip'
-import Row from '@/ui/components/atoms/Row'
-import Text from '@/ui/components/atoms/Text'
+import Chip from '@/ui/components/base/Chip'
+import Row from '@/ui/components/base/Row'
+import Text from '@/ui/components/base/Text'
 import { useExerciseProgress } from '@/ui/hooks/useExerciseProgress'
 import { colors, radius, space } from '@/ui/theme'
 

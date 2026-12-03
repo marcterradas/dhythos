@@ -2,8 +2,8 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 import { SPORT_TYPES } from 'shared/domain/catalog'
 import { ymd } from 'shared/domain/dates'
 import { colors, radius, space, sportColor } from '@/ui/theme'
-import Row from '@/ui/components/atoms/Row'
-import Text from '@/ui/components/atoms/Text'
+import Row from '@/ui/components/base/Row'
+import Text from '@/ui/components/base/Text'
 
 const WEEKS = 12
 const DAY_LABELS = ['M', '', 'W', '', 'F', '', 'S']

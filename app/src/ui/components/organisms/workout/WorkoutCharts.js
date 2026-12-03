@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native'
-import Text from '@/ui/components/atoms/Text'
-import BarRow from '@/ui/components/molecules/BarRow'
-import SectionTitle from '@/ui/components/molecules/SectionTitle'
+import Text from '@/ui/components/base/Text'
+import BarRow from '@/ui/components/base/BarRow'
+import SectionTitle from '@/ui/components/base/SectionTitle'
 import { colors, space } from '@/ui/theme'
 
 // The three session charts of a completed workout (brief §6.8). Display-ready data from useWorkoutDetail.

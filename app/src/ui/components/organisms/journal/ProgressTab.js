@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native'
-import Row from '@/ui/components/atoms/Row'
-import Text from '@/ui/components/atoms/Text'
-import SectionTitle from '@/ui/components/molecules/SectionTitle'
-import StatRow from '@/ui/components/molecules/StatRow'
+import Row from '@/ui/components/base/Row'
+import Text from '@/ui/components/base/Text'
+import SectionTitle from '@/ui/components/base/SectionTitle'
+import StatRow from '@/ui/components/base/StatRow'
 import ExerciseProgress from '@/ui/components/organisms/ExerciseProgress'
 import { colors, radius, space } from '@/ui/theme'
 

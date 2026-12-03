@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import Icon from '@/ui/components/atoms/Icon'
-import Text from '@/ui/components/atoms/Text'
+import Icon from '@/ui/components/base/Icon'
+import Text from '@/ui/components/base/Text'
 import { clock, elapsedMs, progress } from 'shared/domain/session'
 import { colors, radius, space } from '@/ui/theme'
 

@@ -1,11 +1,11 @@
 import { Image, StyleSheet, View } from 'react-native'
 import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
 import { colors, radius, space } from '@/ui/theme'
-import Badge from '@/ui/components/atoms/Badge'
-import Icon from '@/ui/components/atoms/Icon'
-import Row from '@/ui/components/atoms/Row'
-import Text from '@/ui/components/atoms/Text'
-import Dialog from '@/ui/components/molecules/Dialog'
+import Badge from '@/ui/components/base/Badge'
+import Icon from '@/ui/components/base/Icon'
+import Row from '@/ui/components/base/Row'
+import Text from '@/ui/components/base/Text'
+import Dialog from '@/ui/components/base/Dialog'
 
 // Open whenever `exercise` is set; onClose clears it in the parent.
 export default function ExerciseModal({ exercise, onClose }) {

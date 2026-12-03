@@ -1,0 +1,45 @@
+import { Pressable, StyleSheet } from 'react-native'
+import { colors, touch } from '@/ui/theme'
+import Icon from '@/ui/components/base/Icon'
+import type { IconButtonProps as Props, IconSize } from '@/ui/components/types'
+
+const SIZES = {
+  sm: { box: 32, icon: 'md' },
+  md: { box: 36, icon: 'lg' },
+  lg: { box: 44, icon: 'xl' },
+} satisfies Record<string, { box: number; icon: IconSize }>
+
+function useIconButton({ size = 'md', variant = 'plain', disabled }: Props) {
+  const s = SIZES[size]
+  return {
+    icon: s.icon,
+    slop: (touch - s.box) / 2,
+    style: ({ pressed }: { pressed: boolean }) => [
+      st.base,
+      { width: s.box, height: s.box, borderRadius: s.box / 2, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+      variant === 'filled' && st.filled,
+    ],
+  }
+}
+
+export default function IconButton(props: Props) {
+  const b = useIconButton(props)
+  return (
+    <Pressable
+      onPress={props.onPress}
+      disabled={props.disabled}
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      accessibilityState={{ disabled: !!props.disabled }}
+      hitSlop={b.slop}
+      style={b.style}
+    >
+      <Icon name={props.icon} size={b.icon} tone={props.tone} />
+    </Pressable>
+  )
+}
+
+const st = StyleSheet.create({
+  base: { alignItems: 'center', justifyContent: 'center' },
+  filled: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
+})

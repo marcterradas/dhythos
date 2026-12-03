@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native'
-import Row from '@/ui/components/atoms/Row'
-import Text from '@/ui/components/atoms/Text'
-import ExerciseTable from '@/ui/components/molecules/ExerciseTable'
-import StatRow from '@/ui/components/molecules/StatRow'
+import Row from '@/ui/components/base/Row'
+import Text from '@/ui/components/base/Text'
+import ExerciseTable from '@/ui/components/base/ExerciseTable'
+import StatRow from '@/ui/components/base/StatRow'
 import { useWorkoutSummary } from '@/ui/hooks/useWorkoutSummary'
 import { colors, radius, space } from '@/ui/theme'
 

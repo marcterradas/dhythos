@@ -7,8 +7,6 @@ import type { fw, rank, SpaceKey, sport, Tone } from '@/ui/theme'
 
 // Design-system API: the fixed parameters of every atom and molecule. Components map these keys to styles.
 
-// Atoms
-
 export type IconAlias =
   | 'house'
   | 'book'
@@ -147,8 +145,6 @@ export type WordmarkProps = {
   /** Symbol alone, for tight spots. */
   markOnly?: boolean
 }
-
-// Molecules
 
 /** The fields of `achievementsFrom()` (shared/domain/achievements) the tile reads. */
 export type Achievement = {
