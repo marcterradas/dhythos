@@ -11,17 +11,11 @@ import {
 } from 'shared/domain/rankeds'
 import { ymd } from 'shared/domain/dates'
 import { markValue, shortDate } from '@/ui/format'
+import { useT } from '@/ui/i18n'
 
 const PAGE = 10
-const SCOPES = [
-  ['friends', 'Friends'],
-  ['global', 'Global'],
-  ['territorial', 'Territorial'],
-]
-const PERIODS = [
-  ['lifetime', 'Lifetime'],
-  ['month', 'This month'],
-]
+const SCOPES = ['friends', 'global', 'territorial']
+const PERIODS = ['lifetime', 'month']
 
 /** Category (lower bound) to start on: mine when competing in that division, else the lightest. */
 const defaultCategory = (eventId, division, competitor) => {
@@ -37,6 +31,7 @@ const defaultCategory = (eventId, division, competitor) => {
  * Props via args: entries (BoardEntry[]), competitor, eventId (fixed event: event page) or initialEventId.
  */
 export function useLeaderboard({ entries, competitor, eventId: fixed, initialEventId }) {
+  const t = useT()
   const start = fixed ?? initialEventId ?? EVENTS[0].id
   const [eventId, setEventId] = useState(start)
   const [division, setDivision] = useState(competitor?.division ?? 'Male')
@@ -64,17 +59,23 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
     monthStart: ymd(new Date(today.getFullYear(), today.getMonth(), 1)),
     territory: region && { country: region.country, city: territory === 'city' ? region.city : null },
   })
-  const row = r => ({
-    id: r.athlete.id,
-    href: `/u/${r.athlete.username}`,
-    position: String(r.position),
-    name: r.me ? 'You' : r.athlete.name,
-    avatar: r.athlete.avatar,
-    me: r.me,
-    tier: r.tier.id,
-    value: markValue(event, r.value),
-    sub: `${r.tier.label} · ${shortDate(r.date)}`,
-  })
+  const row = r => {
+    const name = r.me ? t('common.you') : r.athlete.name
+    const value = markValue(event, r.value)
+    const sub = `${t(`tier.${r.tier.id}`)} · ${shortDate(r.date)}`
+    return {
+      id: r.athlete.id,
+      href: `/u/${r.athlete.username}`,
+      position: String(r.position),
+      name,
+      avatar: r.athlete.avatar,
+      me: r.me,
+      tier: r.tier.id,
+      value,
+      sub,
+      a11y: `${r.position}. ${name}, ${value}, ${sub}`,
+    }
+  }
   const shown = rows.slice(0, limit)
   const mine = rows.find(r => r.me)
   const groupLabel =
@@ -83,9 +84,9 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
 
   return {
     fixed: !!fixed,
-    scopes: SCOPES.map(([id, label]) => ({
+    scopes: SCOPES.map(id => ({
       id,
-      label,
+      label: t(`board.scope.${id}`),
       active: scope === id,
       onPress: () => {
         setScope(id)
@@ -103,7 +104,7 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
         : [],
     disciplines: DISCIPLINES.map(d => ({
       id: d.id,
-      label: d.label,
+      label: t(`discipline.${d.id}`),
       active: d.id === event.discipline,
       onPress: () => pickEvent(EVENTS.find(e => e.discipline === d.id).id),
     })),
@@ -115,6 +116,7 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
     })),
     divisions: DIVISIONS.map(d => ({
       id: d,
+      label: t(`division.${d}`),
       active: d === division,
       onPress: () => {
         setDivision(d)
@@ -134,30 +136,31 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
             },
           }))
         : [],
-    periods: PERIODS.map(([id, label]) => ({ id, label, active: period === id, onPress: () => setPeriod(id) })),
+    periods: PERIODS.map(id => ({
+      id,
+      label: t(`board.period.${id}`),
+      active: period === id,
+      onPress: () => setPeriod(id),
+    })),
     context: [
       event.label,
-      division,
+      t(`division.${division}`),
       groupLabel,
-      SCOPES.find(s => s[0] === scope)[1],
-      PERIODS.find(p => p[0] === period)[1],
-      `${rows.length} athlete${rows.length === 1 ? '' : 's'}`,
+      t(`board.scope.${scope}`),
+      t(`board.period.${period}`),
+      t('count.athletes', { count: rows.length }),
     ]
       .filter(Boolean)
       .join(' · '),
     scopeNote:
-      scope === 'friends'
-        ? 'Friends = you and the athletes you follow (demo definition).'
-        : scope === 'territorial'
-          ? 'Territorial uses the region athletes chose to share, never GPS.'
-          : null,
+      scope === 'friends' ? t('board.friendsNote') : scope === 'territorial' ? t('board.territorialNote') : null,
     empty: !rows.length,
-    emptyText: noRegion
-      ? 'Add a region to your competition data to see territorial boards.'
-      : 'No eligible marks for these filters yet.',
+    emptyText: noRegion ? t('board.noRegion') : t('board.empty'),
     rows: shown.map(row),
     me: mine && !shown.includes(mine) ? row(mine) : null,
     more: rows.length > limit ? () => setLimit(l => l + PAGE) : null,
-    tieNote: 'Tied results share a position (demo policy, not a final sporting rule).',
+    tieNote: t('board.tieNote'),
+    moreLabel: t('board.more'),
+    meTitle: t('board.yourPosition'),
   }
 }

@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { StyleSheet, View, type ViewStyle } from 'react-native'
 import Text from '@/ui/components/base/Text'
 import { colors, rank, space } from '@/ui/theme'
+import { useT } from '@/ui/i18n'
 import type { RankEmblemProps as Props } from '@/ui/components/types'
 
 type Glyph = keyof typeof Ionicons.glyphMap
@@ -27,9 +28,8 @@ const SHAPES = {
 } satisfies Record<keyof typeof rank, Shape>
 const SIZES = { xs: 24, sm: 32, md: 44, lg: 72, xl: 96 }
 
-const copy = { emblem: (tier: string, pending: boolean) => `${tier} emblem${pending ? ', pending' : ''}` }
-
 function useRankEmblem({ tier = 'unranked', size: sizeKey = 'sm', pending = false }: Props) {
+  const t = useT()
   const size = SIZES[sizeKey]
   const s: Shape = SHAPES[tier] ?? SHAPES.unranked
   const c = rank[tier] ?? rank.unranked
@@ -60,7 +60,7 @@ function useRankEmblem({ tier = 'unranked', size: sizeKey = 'sm', pending = fals
     } as ViewStyle,
     glyphSize: Math.max(10, size * (s.glyphScale ?? 0.42)),
     glyphColor: tier === 'unranked' ? colors.textDim : c,
-    a11y: copy.emblem(tier, pending),
+    a11y: t(pending ? 'rank.emblemPending' : 'rank.emblem', { tier: t(`tier.${tier}`) }),
   }
 }
 

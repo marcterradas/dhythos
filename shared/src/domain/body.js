@@ -12,12 +12,13 @@ export function bmi(weightKg, heightCm) {
   return weightKg / (heightCm / 100) ** 2
 }
 
-export function bmiLabel(value) {
-  if (value === null) return '—'
-  if (value < 18.5) return 'Underweight'
-  if (value < 25) return 'Healthy'
-  if (value < 30) return 'Overweight'
-  return 'Obese'
+/** BMI class code ('under' | 'healthy' | 'over' | 'obese'), null without a value. The UI translates it. */
+export function bmiClass(value) {
+  if (value === null) return null
+  if (value < 18.5) return 'under'
+  if (value < 25) return 'healthy'
+  if (value < 30) return 'over'
+  return 'obese'
 }
 
 export function ageFrom(birthDate, now = new Date()) {

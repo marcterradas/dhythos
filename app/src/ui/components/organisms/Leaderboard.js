@@ -22,7 +22,7 @@ export default function Leaderboard(props) {
       <Row gap={2} wrap>
         {b.divisions.map(d => (
           <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>
-            {d.id}
+            {d.label}
           </Chip>
         ))}
         {b.periods.map(p => (
@@ -50,12 +50,12 @@ export default function Leaderboard(props) {
       </View>
       {!!b.more && (
         <Button variant="secondary" onPress={b.more}>
-          Show more
+          {b.moreLabel}
         </Button>
       )}
       {!!b.me && (
         <View style={st.mine}>
-          <Text variant="overline">Your position</Text>
+          <Text variant="overline">{b.meTitle}</Text>
           <BoardRow r={b.me} />
         </View>
       )}
@@ -81,11 +81,7 @@ function ChipRow({ items }) {
 function BoardRow({ r }) {
   return (
     <Link href={r.href} asChild>
-      <Pressable
-        style={r.me ? st.rowMe : st.row}
-        accessibilityRole="link"
-        accessibilityLabel={`${r.position}. ${r.name}, ${r.value}, ${r.sub}`}
-      >
+      <Pressable style={r.me ? st.rowMe : st.row} accessibilityRole="link" accessibilityLabel={r.a11y}>
         <View style={st.pos}>
           <Text weight="bold" tone="dim" align="center">
             {r.position}

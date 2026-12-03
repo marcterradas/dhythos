@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { router } from 'expo-router'
 import { eventRanks, groupOf, leaderboard, topRanks } from 'shared/domain/rankeds'
 import { markValue } from '@/ui/format'
+import { getLocale, useT } from '@/ui/i18n'
 
 // One row shape for every kind, so the list markup is written once.
-const sourcesFrom = ({ suggestions, routines, exercises, feed }) => [
+const sourcesFrom = ({ suggestions, routines, exercises, feed }, t) => [
   {
     id: 'people',
-    label: 'People',
-    action: 'Follow',
-    done: 'Following',
+    label: t('discover.people'),
+    action: t('common.follow'),
+    done: t('common.following'),
     items: suggestions.map(u => ({
       id: u.id,
       title: u.name,
@@ -21,21 +22,29 @@ const sourcesFrom = ({ suggestions, routines, exercises, feed }) => [
   },
   {
     id: 'workouts',
-    label: 'Workouts',
+    label: t('discover.workouts'),
     items: routines.map(w => ({
       id: w.id,
       title: w.title,
       sport: w.sport,
       href: `/workouts/${w.id}`,
-      sub: `${w.creator.name} · ${w.durationMin} min · ${w.level} · ★ ${w.rating.toLocaleString(undefined, { minimumFractionDigits: 1 })}${w.savedAs ? ' · Saved' : ''}`,
+      sub: [
+        w.creator.name,
+        t('count.minutes', { count: w.durationMin }),
+        w.level,
+        `★ ${w.rating.toLocaleString(getLocale(), { minimumFractionDigits: 1 })}`,
+        w.savedAs && t('discover.saved'),
+      ]
+        .filter(Boolean)
+        .join(' · '),
       terms: [w.title, w.sport, w.level, w.creator.name, ...w.exercises.map(x => x.name)],
     })),
   },
   {
     id: 'exercises',
-    label: 'Exercises',
-    action: 'Add',
-    done: 'Added',
+    label: t('discover.exercises'),
+    action: t('discover.add'),
+    done: t('discover.added'),
     items: exercises.map(e => ({
       id: e.id,
       title: e.name,
@@ -48,7 +57,7 @@ const sourcesFrom = ({ suggestions, routines, exercises, feed }) => [
   },
   {
     id: 'posts',
-    label: 'Posts',
+    label: t('discover.posts'),
     items: feed.map(p => ({
       id: p.id,
       title: p.title,
@@ -63,9 +72,9 @@ const sourcesFrom = ({ suggestions, routines, exercises, feed }) => [
 
 const TRENDING = ['#PullUpProgress', '#April30Mobility', '#Sub50_10k', '#PostureFix', '#ZeroSugarApril']
 const DISCOVER = [
-  { id: 'people', label: 'Athletes to follow', take: 4 },
-  { id: 'workouts', label: 'Popular workouts', take: 4 },
-  { id: 'exercises', label: 'Exercises to learn', take: 4 },
+  { id: 'people', label: 'discover.athletesToFollow', take: 4 },
+  { id: 'workouts', label: 'discover.popularWorkouts', take: 4 },
+  { id: 'exercises', label: 'discover.exercisesToLearn', take: 4 },
 ]
 const PREVIEW = 4
 
@@ -75,15 +84,16 @@ const PREVIEW = 4
  * ponytail: Follow/Add are local "kind:id" toggles until the API has those endpoints.
  */
 export function useDiscover(data, setTab) {
+  const t = useT()
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState(null)
   const [saved, setSaved] = useState(() => new Set())
   const [openExercise, setOpenExercise] = useState(null)
 
   const q = query.trim().toLowerCase().replace(/^#/, '')
-  const matches = sourcesFrom(data).map(s => ({
+  const matches = sourcesFrom(data, t).map(s => ({
     ...s,
-    hits: s.items.filter(i => !q || i.terms.some(t => t.toLowerCase().includes(q))),
+    hits: s.items.filter(i => !q || i.terms.some(term => term.toLowerCase().includes(q))),
   }))
   const groups = matches.filter(g => g.hits.length && (!kind || kind === g.id))
   const total = groups.reduce((a, g) => a + g.hits.length, 0)
@@ -111,7 +121,7 @@ export function useDiscover(data, setTab) {
         const g = matches.find(s => s.id === d.id)
         return {
           id: g.id,
-          label: d.label,
+          label: t(d.label),
           rows: g.hits.slice(0, d.take).map(i => row(g, i)),
           more: g.hits.length > d.take,
         }
@@ -150,23 +160,28 @@ export function useDiscover(data, setTab) {
       })),
     idle,
     nothing: !idle && !total,
-    nothingText: query ? `No matches for "${query}".` : 'Try a different filter.',
-    resultsLabel: `${total} result${total === 1 ? '' : 's'}${q ? ` for “${query}”` : ''}`,
+    nothingTitle: t('discover.nothing'),
+    nothingText: query ? t('discover.noMatches', { query }) : t('discover.tryFilter'),
+    resultsLabel: q ? t('discover.resultsFor', { count: total, query }) : t('discover.results', { count: total }),
     sections: sections.map(s => ({ ...s, seeAll: s.more ? () => pick(s.id) : null, credit: s.id === 'exercises' })),
-    trending: TRENDING.map(t => ({ tag: t, onPress: () => setQuery(t) })),
-    topTitle: `Friends · ${best.label}`,
+    trending: TRENDING.map(tag => ({ tag, onPress: () => setQuery(tag) })),
+    topTitle: t('discover.friendsTop', { event: best.label }),
+    rankedsAction: t('nav.rankeds'),
+    trendingTitle: t('discover.trending'),
+    searchPlaceholder: t('discover.searchPlaceholder'),
+    searchLabel: t('discover.search'),
+    clearLabel: t('picker.clear'),
+    seeAll: t('common.seeAll'),
     top: friends.slice(0, 3).map(r => ({
       id: r.athlete.id,
       pos: r.position,
       me: r.me,
       avatar: r.athlete.avatar,
-      name: r.me ? 'You' : r.athlete.name,
+      name: r.me ? t('common.you') : r.athlete.name,
       tier: r.tier.id,
       pts: markValue(best, r.value),
     })),
-    myRank: mine
-      ? `You're #${mine.position} of ${friends.length} among friends`
-      : 'Log a ranked lift or run with a video to get on the board.',
+    myRank: mine ? t('discover.myRank', { position: mine.position, count: friends.length }) : t('discover.getOnBoard'),
     toRankeds: () => setTab('rankeds'),
     openExercise,
     closeExercise: () => setOpenExercise(null),

@@ -7,10 +7,9 @@ Order: Home done → Journal → Explore (Discover · Rankeds in one tab, done a
 Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`storybook/docs/`).
 
 ## 0. Code review (apply the component rules everywhere)
-- [ ] Move every user-facing string into the i18n dictionaries. Done: Settings, Home (+ NavBar, AppHeader, ResumeBar, Post, WorkoutSummary, ExerciseTable), Journal tab (Log/Progress/Saved + sheets, calendar, JournalEntry), workout, session/[id], routine/[id], workouts/[id] (+ ExerciseCard, ExercisePicker, ExerciseModal, FinishReview, WorkoutCharts), `format.js`. Next: Explore, profile, notifications, login, other base `copy` objects (RankEmblem, AchievementTile, Sheet, Dialog, EmptyState)
 - [ ] Fixtures send display text (`post.when` "2h ago", `badge.label`): API should return a timestamp / badge id, app formats with `Intl.RelativeTimeFormat` + `t()`
-- [ ] Drop display labels from `shared/domain` once no screen reads them: `SPORT_TYPES.label`, `MOODS.label`, `WEEKDAYS.label/long`, `SATISFACTION`; default session title `'Workout'`. Remaining validators → error codes as screens are converted
-- [ ] Catalog/fixture content is English data: exercise names, muscles, equipment, steps, routine level. Localize in the API (per-locale fields) when the backend lands
+- [ ] Drop display labels from `shared/domain` (screens now translate by id): `SPORT_TYPES.label`, `MOODS.label`, `WEEKDAYS.label/long`, `SATISFACTION`, `TIERS`/`UNRANKED.label`, `DISCIPLINES.label`, `SEXES.label`; default session title `'Workout'`
+- [ ] Catalog/fixture content is English data: exercise names, muscles, equipment, steps, routine level, Rankeds event labels, achievement labels/groups, notification text. Localize in the API (per-locale fields) when the backend lands
 - [ ] Persist the chosen language (in-memory now, resets to device language on reload)
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
 - [ ] Remove comments from components (docs move to Storybook; JSDoc only where types can't explain)
@@ -20,7 +19,6 @@ Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`
 - [ ] Stories for organisms + templates (all states/variants, fixture-shaped props). Atoms + molecules done
 - [ ] On-device `@storybook/react-native` only if needed later
 - [ ] Logic docs (MDX) for the remaining screens: Explore, Rankeds, profile, notifications
-- [ ] Unify the two Epley 1RM functions `session.e1rm` / `workoutCharts.estimate1rm` (see Logic › Workout note)
 - [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms. Done: Home, Journal (+ workout, session detail), Explore. Left: profile, u/[handle], notifications, settings, login, templates, post, StoryViewer/TrainingSummary/RankInfo/ExerciseModal
 
 

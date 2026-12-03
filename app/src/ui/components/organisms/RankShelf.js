@@ -12,9 +12,9 @@ export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
   return (
     <View style={st.wrap}>
       <Row justify="space-between">
-        <Text variant="overline">Rankeds</Text>
+        <Text variant="overline">{shelf.title}</Text>
         <Button size="sm" variant="secondary" href={href}>
-          Leaderboards
+          {shelf.action}
         </Button>
       </Row>
       {!shelf.ranks.length && <Text variant="muted">{shelf.emptyText}</Text>}

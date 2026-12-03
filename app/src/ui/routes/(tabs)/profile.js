@@ -23,11 +23,12 @@ import {
 } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
-import { SEXES, bmi, bmiLabel, ageFrom } from 'shared/domain/body'
+import { SEXES, bmi, bmiClass, ageFrom } from 'shared/domain/body'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { SPORT_TYPES } from 'shared/domain/catalog'
 import { achievementStats, achievementsFrom } from 'shared/domain/achievements'
 import { colors, radius, space } from '@/ui/theme'
+import { getLocale, useT } from '@/ui/i18n'
 
 const EDITABLE = [
   'name',
@@ -42,6 +43,9 @@ const EDITABLE = [
   'primarySport',
 ]
 
+const oneDecimal = n =>
+  n ? n.toLocaleString(getLocale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 }) : '—'
+
 async function loadProfile() {
   const [me, entries, board] = await Promise.all([api.getMe(), api.getJournal(), api.getBoardEntries()])
   const posts = await api.getUserPosts(me.username)
@@ -49,6 +53,7 @@ async function loadProfile() {
 }
 
 export default function ProfileScreen() {
+  const t = useT()
   const { data, reload } = useLoad(loadProfile)
   const [tab, setTab] = useState('posts')
   const [achFilter, setAchFilter] = useState('all')
@@ -81,7 +86,8 @@ export default function ProfileScreen() {
 
   const age = ageFrom(user.birthDate)
   const bmiValue = bmi(user.weightKg, user.heightCm)
-  const sportLabel = SPORT_TYPES.find(sp => sp.id === user.primarySport)?.label || '—'
+  const sportLabel = SPORT_TYPES.some(sp => sp.id === user.primarySport) ? t(`sport.${user.primarySport}`) : '—'
+  const bmiText = v => (v ? t(`bmi.${bmiClass(v)}`) : '—')
 
   function openEdit() {
     const f = {}
@@ -103,23 +109,23 @@ export default function ProfileScreen() {
     await api.updateMe(patch)
     reload()
     setForm(null)
-    setToast('Profile updated')
+    setToast(t('profile.updated'))
     setTimeout(() => setToast(''), 2000)
   }
 
   const formBmi = form && bmi(Number(form.weightKg), Number(form.heightCm))
   const tabs = [
-    { id: 'posts', label: `Posts · ${userPosts.length}` },
-    { id: 'stats', label: 'Stats' },
-    { id: 'awards', label: `Awards · ${rungs.done}` },
+    { id: 'posts', label: t('profile.tab.posts', { count: userPosts.length }) },
+    { id: 'stats', label: t('profile.tab.stats') },
+    { id: 'awards', label: t('profile.tab.awards', { count: rungs.done }) },
   ]
   const body = [
-    [user.heightCm || '—', 'cm', 'Height'],
-    [user.weightKg || '—', 'kg', 'Weight'],
-    [bmiValue ? bmiValue.toFixed(1) : '—', '', `BMI · ${bmiLabel(bmiValue)}`],
-    [age ?? '—', '', 'Years old'],
-    [sportLabel, '', 'Main sport', true],
-    [user.stats.weeklyDone, `/${user.stats.weeklyGoal}`, 'Weekly goal'],
+    [user.heightCm || '—', 'cm', t('profile.height')],
+    [user.weightKg || '—', 'kg', t('profile.weight')],
+    [oneDecimal(bmiValue), '', t('profile.bmi', { class: bmiText(bmiValue) })],
+    [age ?? '—', '', t('profile.age')],
+    [sportLabel, '', t('profile.mainSport'), true],
+    [user.stats.weeklyDone, `/${user.stats.weeklyGoal}`, t('profile.weeklyGoal')],
   ]
 
   return (
@@ -132,11 +138,11 @@ export default function ProfileScreen() {
             <Avatar src={user.avatar} size="xl" ring="accent" />
             <Row wrap>
               <Button variant="secondary" size="sm" onPress={openEdit}>
-                Edit profile
+                {t('profile.edit')}
               </Button>
               <IconButton
                 icon="settings-outline"
-                label="Settings"
+                label={t('nav.settings')}
                 variant="filled"
                 onPress={() => router.push('/settings')}
               />
@@ -155,9 +161,9 @@ export default function ProfileScreen() {
           {/* Achievement highlights, so awards read without switching tabs */}
           <Pressable style={st.highlights} onPress={() => setTab('awards')} accessibilityRole="button">
             <Row align="baseline" justify="space-between">
-              <Text variant="overline">Achievements</Text>
+              <Text variant="overline">{t('profile.achievements')}</Text>
               <Text variant="dim" tone="accent">
-                {rungs.done} of {rungs.total} tiers ›
+                {t('profile.tiersOf', { done: rungs.done, total: rungs.total })} ›
               </Text>
             </Row>
             <Row gap={1} wrap>
@@ -171,7 +177,7 @@ export default function ProfileScreen() {
               {!!nextUp && (
                 <View style={[st.hlChip, { backgroundColor: colors.surface }]}>
                   <Text variant="dim" weight="semibold">
-                    Next: {nextUp.label} · {Math.round(nextUp.progress * 100)}%
+                    {t('profile.nextChip', { name: nextUp.label, pct: Math.round(nextUp.progress * 100) })}
                   </Text>
                 </View>
               )}
@@ -179,10 +185,10 @@ export default function ProfileScreen() {
           </Pressable>
 
           <View style={st.stats}>
-            <Stat value={user.stats.workouts} label="workouts" />
-            <Stat value={user.stats.followers} label="followers" />
-            <Stat value={user.stats.following} label="following" />
-            <Stat value={user.stats.streakDays} label="day streak" />
+            <Stat value={user.stats.workouts} label={t('profile.workouts')} />
+            <Stat value={user.stats.followers} label={t('profile.followers')} />
+            <Stat value={user.stats.following} label={t('profile.following')} />
+            <Stat value={user.stats.streakDays} label={t('profile.streak')} />
           </View>
         </Card>
 
@@ -203,7 +209,7 @@ export default function ProfileScreen() {
             </Card>
             <View style={{ gap: space[3] }}>
               <Text variant="overline" tone="muted">
-                Body & training
+                {t('profile.body')}
               </Text>
               <Card padding="md">
                 <View style={st.bodyGrid}>
@@ -233,11 +239,9 @@ export default function ProfileScreen() {
           <View style={{ gap: space[4] }}>
             <Row gap={3} justify="space-between">
               <Text variant="overline" tone="muted">
-                Achievements
+                {t('profile.achievements')}
               </Text>
-              <Text variant="dim">
-                {rungs.done} of {rungs.total} tiers cleared
-              </Text>
+              <Text variant="dim">{t('profile.tiersCleared', { done: rungs.done, total: rungs.total })}</Text>
             </Row>
 
             {!!nextUp && (
@@ -246,7 +250,7 @@ export default function ProfileScreen() {
                   <Icon name={nextUp.icon} size="xl" tone="accent" />
                   <View style={{ flex: 1, gap: space[2] }}>
                     <Text variant="small" weight="semibold">
-                      Next up · {nextUp.label}
+                      {t('profile.nextUp', { name: nextUp.label })}
                     </Text>
                     <View style={st.lp}>
                       <View
@@ -261,13 +265,13 @@ export default function ProfileScreen() {
 
             <Row wrap>
               <Chip size="sm" active={achFilter === 'all'} onPress={() => setAchFilter('all')}>
-                All
+                {t('common.all')}
               </Chip>
               <Chip size="sm" active={achFilter === 'earned'} onPress={() => setAchFilter('earned')}>
-                Earned
+                {t('profile.earned')}
               </Chip>
               <Chip size="sm" active={achFilter === 'locked'} onPress={() => setAchFilter('locked')}>
-                In progress
+                {t('profile.inProgress')}
               </Chip>
             </Row>
 
@@ -300,17 +304,23 @@ export default function ProfileScreen() {
                 <Row gap={3} justify="space-between" align="flex-start">
                   <View>
                     <Text variant="overline" weight="medium">
-                      Profile
+                      {t('nav.profile')}
                     </Text>
-                    <Text variant="h2">Edit profile</Text>
+                    <Text variant="h2">{t('profile.edit')}</Text>
                   </View>
-                  <IconButton icon="close" label="Close" size="sm" variant="filled" onPress={() => setForm(null)} />
+                  <IconButton
+                    icon="close"
+                    label={t('common.close')}
+                    size="sm"
+                    variant="filled"
+                    onPress={() => setForm(null)}
+                  />
                 </Row>
 
                 <Row wrap>
                   <Avatar src={form.avatar} size="lg" ring="accent" />
                   <Field
-                    label="Avatar URL"
+                    label={t('profile.avatarUrl')}
                     value={form.avatar}
                     onChangeText={set('avatar')}
                     placeholder="https://…"
@@ -319,44 +329,49 @@ export default function ProfileScreen() {
                 </Row>
 
                 <Row gap={3} wrap align="flex-start">
-                  <Field label="Name" value={form.name} onChangeText={set('name')} />
-                  <Field label="Username" value={form.username} onChangeText={set('username')} autoCapitalize="none" />
+                  <Field label={t('login.name')} value={form.name} onChangeText={set('name')} />
+                  <Field
+                    label={t('profile.username')}
+                    value={form.username}
+                    onChangeText={set('username')}
+                    autoCapitalize="none"
+                  />
                 </Row>
 
                 <Field
-                  label="Bio"
+                  label={t('profile.bio')}
                   value={form.bio}
                   onChangeText={set('bio')}
                   multiline
-                  placeholder="What are you training for?"
+                  placeholder={t('profile.bioPlaceholder')}
                 />
 
                 <Row gap={3} wrap align="flex-start">
-                  <Field label="Location" value={form.location} onChangeText={set('location')} />
+                  <Field label={t('profile.location')} value={form.location} onChangeText={set('location')} />
                   {/* ponytail: plain YYYY-MM-DD text, no date picker (would need a dep) */}
                   <Field
-                    label="Date of birth"
+                    label={t('profile.birthDate')}
                     value={form.birthDate}
                     onChangeText={set('birthDate')}
-                    placeholder="YYYY-MM-DD"
+                    placeholder={t('entry.datePlaceholder')}
                   />
                 </Row>
 
                 <Row gap={3} wrap align="flex-start">
                   <Field
-                    label="Height (cm)"
+                    label={t('profile.heightCm')}
                     value={form.heightCm}
                     onChangeText={set('heightCm')}
                     keyboardType="numeric"
                   />
                   <Field
-                    label="Weight (kg)"
+                    label={t('profile.weightKg')}
                     value={form.weightKg}
                     onChangeText={set('weightKg')}
                     keyboardType="decimal-pad"
                   />
                   <Field
-                    label="Sessions / week"
+                    label={t('profile.sessionsWeek')}
                     value={form.weeklyGoal}
                     onChangeText={set('weeklyGoal')}
                     keyboardType="numeric"
@@ -364,7 +379,7 @@ export default function ProfileScreen() {
                 </Row>
 
                 <View style={st.field}>
-                  <Text variant="label">Main sport</Text>
+                  <Text variant="label">{t('profile.mainSport')}</Text>
                   <Row wrap>
                     {SPORT_TYPES.map(sp => (
                       <Chip
@@ -373,18 +388,18 @@ export default function ProfileScreen() {
                         active={form.primarySport === sp.id}
                         onPress={() => set('primarySport')(sp.id)}
                       >
-                        {sp.label}
+                        {t(`sport.${sp.id}`)}
                       </Chip>
                     ))}
                   </Row>
                 </View>
 
                 <View style={st.field}>
-                  <Text variant="label">Sex</Text>
+                  <Text variant="label">{t('profile.sex')}</Text>
                   <Row wrap>
                     {SEXES.map(sx => (
                       <Chip key={sx.id} size="sm" active={form.sex === sx.id} onPress={() => set('sex')(sx.id)}>
-                        {sx.label}
+                        {t(`sex.${sx.id}`)}
                       </Chip>
                     ))}
                   </Row>
@@ -392,16 +407,16 @@ export default function ProfileScreen() {
 
                 <View style={st.hint}>
                   <Text variant="muted">
-                    BMI preview: {formBmi ? formBmi.toFixed(1) : '—'} · {bmiLabel(formBmi)}
+                    {t('profile.bmiPreview', { value: oneDecimal(formBmi), class: bmiText(formBmi) })}
                   </Text>
                 </View>
 
                 <View style={st.actions}>
                   <Button variant="secondary" onPress={() => setForm(null)} fill>
-                    Cancel
+                    {t('common.cancel')}
                   </Button>
                   <Button disabled={!canSave} onPress={saveProfile} fill>
-                    Save changes
+                    {t('profile.saveChanges')}
                   </Button>
                 </View>
               </ScrollView>

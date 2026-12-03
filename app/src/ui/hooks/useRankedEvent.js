@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { router } from 'expo-router'
 import { api } from '@/api'
 import {
-  DISCIPLINES,
   DIVISIONS,
   STANDARDS_VERSION,
   TIERS,
@@ -15,23 +14,20 @@ import {
 } from 'shared/domain/rankeds'
 import { gapValue, markValue, shortDate } from '@/ui/format'
 import { useLoad } from '@/ui/hooks/useLoad'
+import { useT } from '@/ui/i18n'
 
 const loadRankeds = async () => {
   const [rankeds, board] = await Promise.all([api.getRankeds(), api.getBoardEntries()])
   return { ...rankeds, board }
 }
-const TABS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'board', label: 'Leaderboard' },
-  { id: 'standards', label: 'Standards' },
-  { id: 'history', label: 'My history' },
-]
+const TABS = ['overview', 'board', 'standards', 'history']
 
 /**
  * Event page (brief §7.5): rank + next threshold + tier rail, Standards for a division/category
  * (selected = my competition data, else a browsing filter), My history, and the Rank Calculator.
  */
 export function useRankedEvent(eventId) {
+  const t = useT()
   const event = eventOf(eventId)
   const { data } = useLoad(loadRankeds)
   const [tab, setTab] = useState('overview')
@@ -39,7 +35,13 @@ export function useRankedEvent(eventId) {
   const [category, setCategory] = useState(null)
   const [calcOpen, setCalcOpen] = useState(false)
 
-  if (!event) return { missing: true }
+  if (!event)
+    return {
+      missing: true,
+      missingTitle: t('event.notFound'),
+      missingText: t('event.notFoundText'),
+      goRankeds: t('event.goRankeds'),
+    }
   if (!data) return { loading: true }
 
   const { competitor, marks } = data
@@ -57,37 +59,51 @@ export function useRankedEvent(eventId) {
   const current = off ? tierIndex(off.tier.id) : -1
 
   return {
-    breadcrumb: `Rankeds / ${DISCIPLINES.find(d => d.id === event.discipline).label}`,
+    breadcrumb: `${t('nav.rankeds')} / ${t(`discipline.${event.discipline}`)}`,
+    backLabel: t('common.back'),
+    calcLabel: t('calc.title'),
     title: event.label,
     note: event.note,
-    tabs: TABS,
+    tabs: TABS.map(id => ({ id, label: t(`event.tab.${id}`) })),
     tab,
     setTab,
     back: () => (router.canGoBack() ? router.back() : router.replace('/explore?tab=rankeds')),
 
     overview: {
       tier: off?.tier.id ?? 'unranked',
-      tierLabel: off ? off.tier.label : 'Unranked',
-      context: off ? [div, categoryLabel(off.group)].filter(Boolean).join(' · ') : null,
-      best: off && `Best ${v(off.mark.value)} · ${shortDate(off.mark.date)}`,
-      next: off && (off.next ? `Next: ${off.next.tier.label} at ${v(off.next.threshold)}` : 'Highest tier reached'),
-      gap: off?.next ? `${gapValue(event, off.next.gap)} to go` : null,
+      tierLabel: t(`tier.${off?.tier.id ?? 'unranked'}`),
+      context: off ? [t(`division.${div}`), categoryLabel(off.group)].filter(Boolean).join(' · ') : null,
+      best: off && t('event.best', { value: v(off.mark.value), date: shortDate(off.mark.date) }),
+      next:
+        off &&
+        (off.next
+          ? t('event.next', { tier: t(`tier.${off.next.tier.id}`), value: v(off.next.threshold) })
+          : t('rankeds.topTier')),
+      gap: off?.next ? t('event.toGo', { gap: gapValue(event, off.next.gap) }) : null,
       empty: !off,
-      emptyText: 'No mark yet. Log this event in your Journal with a video and it ranks automatically.',
+      emptyText: t('event.emptyText'),
+      journalLabel: t('event.openJournal'),
       journalHref: '/journal',
-      rail: TIERS.map((t, i) => ({
-        id: t.id,
-        label: t.label,
-        value: i === 0 ? 'Below Bronze' : `${strength ? '≥' : '≤'} ${v(railGroup.thresholds[i - 1])}`,
-        state: i === current ? 'Current' : i < current ? 'Reached' : 'Locked',
-        locked: i > current,
-        current: i === current,
-      })),
+      rail: TIERS.map((tier, i) => {
+        const label = t(`tier.${tier.id}`)
+        const value = i === 0 ? t('event.belowBronze') : `${strength ? '≥' : '≤'} ${v(railGroup.thresholds[i - 1])}`
+        const state = t(i === current ? 'event.current' : i < current ? 'event.reached' : 'event.locked')
+        return {
+          id: tier.id,
+          label,
+          value,
+          state,
+          a11y: `${label}, ${value}, ${state}`,
+          locked: i > current,
+          current: i === current,
+        }
+      }),
     },
 
     standards: {
       divisions: DIVISIONS.map(d => ({
         id: d,
+        label: t(`division.${d}`),
         active: d === div,
         onPress: () => {
           setDivision(d)
@@ -102,16 +118,13 @@ export function useRankedEvent(eventId) {
             onPress: () => setCategory(i),
           }))
         : [],
-      source:
-        competitor && division == null && category == null
-          ? 'Showing your competition division and category.'
-          : 'Browsing filter: not your competition data.',
-      rows: TIERS.slice(1).map((t, i) => ({
-        id: t.id,
-        label: t.label,
-        value: `${strength ? 'Min' : 'Max'} ${v(group.thresholds[i])}`,
+      source: competitor && division == null && category == null ? t('event.yourData') : t('event.browsing'),
+      rows: TIERS.slice(1).map((tier, i) => ({
+        id: tier.id,
+        label: t(`tier.${tier.id}`),
+        value: t(strength ? 'event.min' : 'event.max', { value: v(group.thresholds[i]) }),
       })),
-      notice: `Standards ${STANDARDS_VERSION}: provisional reference data, not federation-certified norms. Initiate = an eligible mark below Bronze.`,
+      notice: t('event.notice', { version: STANDARDS_VERSION }),
     },
 
     history: marks
@@ -121,11 +134,17 @@ export function useRankedEvent(eventId) {
         id: m.id,
         href: `/session/${m.sourceId}`,
         title: v(m.value),
-        sub: [shortDate(m.date), m.division, categoryLabel(groupOf(event.id, m.division, m.bodyweightKg))]
+        sub: [
+          shortDate(m.date),
+          t(`division.${m.division}`),
+          categoryLabel(groupOf(event.id, m.division, m.bodyweightKg)),
+        ]
           .filter(Boolean)
           .join(' · '),
       })),
     noHistory: !marks.some(m => m.eventId === event.id),
+    noHistoryTitle: t('event.noMarks'),
+    noHistoryText: t('event.noMarksText'),
 
     board: { entries: data.board, competitor, eventId: event.id },
     calc: {

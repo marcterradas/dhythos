@@ -8,20 +8,18 @@ export default function ExploreScreen() {
   if (!x.data)
     return (
       <Screen>
-        <AppHeader title="Explore" />
+        <AppHeader title={x.title} />
       </Screen>
     )
 
   return (
     <Screen>
-      <AppHeader title="Explore" />
+      <AppHeader title={x.title} />
       <Tabs value={x.tab} onChange={x.setTab} tabs={x.tabs} />
       {x.tab === 'discover' && <DiscoverTab data={x.data} onTab={x.setTab} />}
       {x.tab === 'rankeds' && (
         <View>
-          <Text variant="muted">
-            Optional competition. Each event ranks your best logged result with a video against fixed standards.
-          </Text>
+          <Text variant="muted">{x.rankedsIntro}</Text>
           <RankedsTab data={x.data} />
         </View>
       )}

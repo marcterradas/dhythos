@@ -22,11 +22,7 @@ export default function RankedsTab({ data }) {
             <Row gap={4} align="flex-end" justify="center">
               {r.top.map(t => (
                 <Link key={t.id} href={t.href} asChild>
-                  <Pressable
-                    style={st.topItem}
-                    accessibilityRole="link"
-                    accessibilityLabel={`${t.label}: ${t.tierLabel}, ${t.value}`}
-                  >
+                  <Pressable style={st.topItem} accessibilityRole="link" accessibilityLabel={t.a11y}>
                     <RankEmblem tier={t.tier} size={t.size} />
                     <Text weight="semibold" align="center">
                       {t.tierLabel}
@@ -47,17 +43,14 @@ export default function RankedsTab({ data }) {
           </>
         ) : (
           <>
-            <Text variant="h3">Compete when you’re ready</Text>
-            <Text variant="muted">
-              Rankeds is optional. Each event has fixed standards; logged workouts with a video rank automatically.
-              Boards stay open to browse.
-            </Text>
+            <Text variant="h3">{r.hasRanksTitle}</Text>
+            <Text variant="muted">{r.readyText}</Text>
           </>
         )}
       </View>
 
       <View style={st.section}>
-        <SectionTitle>Disciplines</SectionTitle>
+        <SectionTitle>{r.disciplinesTitle}</SectionTitle>
         {r.disciplines.map(d => (
           <View key={d.id}>
             <Pressable
@@ -92,7 +85,7 @@ export default function RankedsTab({ data }) {
       </View>
 
       <View style={st.section}>
-        <SectionTitle>My marks</SectionTitle>
+        <SectionTitle>{r.marksTitle}</SectionTitle>
         {r.marks.map(m => (
           <Link key={m.id} href={m.href} asChild>
             <Pressable style={st.row} accessibilityRole="link">
@@ -107,7 +100,7 @@ export default function RankedsTab({ data }) {
       </View>
 
       <View style={st.section}>
-        <SectionTitle>Leaderboards</SectionTitle>
+        <SectionTitle>{r.boardsTitle}</SectionTitle>
         <Leaderboard entries={data.board} competitor={data.rankeds.competitor} initialEventId={r.boardEvent} />
       </View>
     </>

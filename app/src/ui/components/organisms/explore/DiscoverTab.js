@@ -27,14 +27,14 @@ export default function DiscoverTab({ data, onTab }) {
         <TextInput
           value={d.query}
           onChangeText={d.setQuery}
-          placeholder="Search people, workouts, exercises…"
+          placeholder={d.searchPlaceholder}
           placeholderTextColor={colors.textDim}
-          accessibilityLabel="Search"
+          accessibilityLabel={d.searchLabel}
           style={st.input}
           autoCapitalize="none"
           autoCorrect={false}
         />
-        {!!d.query && <IconButton icon="close" label="Clear" size="sm" onPress={d.clear} />}
+        {!!d.query && <IconButton icon="close" label={d.clearLabel} size="sm" onPress={d.clear} />}
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
@@ -48,7 +48,7 @@ export default function DiscoverTab({ data, onTab }) {
       {d.idle && (
         <>
           <View style={st.section}>
-            <SectionTitle action="Rankeds" onAction={d.toRankeds}>
+            <SectionTitle action={d.rankedsAction} onAction={d.toRankeds}>
               {d.topTitle}
             </SectionTitle>
             {d.top.map(u => (
@@ -72,11 +72,11 @@ export default function DiscoverTab({ data, onTab }) {
           </View>
 
           <View style={st.section}>
-            <SectionTitle>Trending</SectionTitle>
+            <SectionTitle>{d.trendingTitle}</SectionTitle>
             <Row wrap>
-              {d.trending.map(t => (
-                <Chip key={t.tag} size="sm" onPress={t.onPress}>
-                  {t.tag}
+              {d.trending.map(tr => (
+                <Chip key={tr.tag} size="sm" onPress={tr.onPress}>
+                  {tr.tag}
                 </Chip>
               ))}
             </Row>
@@ -85,11 +85,11 @@ export default function DiscoverTab({ data, onTab }) {
       )}
 
       {!d.idle && !d.nothing && <Text variant="muted">{d.resultsLabel}</Text>}
-      {d.nothing && <EmptyState icon="search-outline" title="Nothing found" description={d.nothingText} />}
+      {d.nothing && <EmptyState icon="search-outline" title={d.nothingTitle} description={d.nothingText} />}
 
       {d.sections.map(s => (
         <View key={s.id} style={st.section}>
-          <SectionTitle action={s.seeAll ? 'See all' : null} onAction={s.seeAll}>
+          <SectionTitle action={s.seeAll ? d.seeAll : null} onAction={s.seeAll}>
             {s.label}
           </SectionTitle>
           {s.credit && <Text variant="dim">{EXERCISE_MEDIA_CREDIT}</Text>}

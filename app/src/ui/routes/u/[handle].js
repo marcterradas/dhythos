@@ -24,6 +24,8 @@ import { topAchievements } from 'shared/domain/achievements'
 import { WEEKDAYS } from 'shared/domain/catalog'
 import { nextDateOf, plannedIds } from 'shared/domain/plan'
 import { colors, radius, space } from '@/ui/theme'
+import { weekdayName } from '@/ui/format'
+import { useT } from '@/ui/i18n'
 
 async function loadAthlete(handle) {
   const [me, person, workouts, posts, board] = await Promise.all([
@@ -37,6 +39,7 @@ async function loadAthlete(handle) {
 }
 
 export default function UserScreen() {
+  const t = useT()
   const handle = String(useLocalSearchParams().handle || '').replace(/^@/, '')
   // The loader depends on the URL param, so memoize it per handle (useLoad needs a stable function).
   const { data } = useLoad(useCallback(() => loadAthlete(handle), [handle]))
@@ -60,7 +63,7 @@ export default function UserScreen() {
     const plan = await api.getPlan()
     await api.setPlannedRoutines(date, [...plannedIds(plan, date), routine.id], 'series')
     setPicking(null)
-    setToast(`Copied to ${WEEKDAYS.find(d => d.id === dayId).long}`)
+    setToast(t('athlete.copied', { day: weekdayName(dayId) }))
     setTimeout(() => setToast(''), 2400)
   }
 
@@ -71,12 +74,16 @@ export default function UserScreen() {
     <View style={{ flex: 1 }}>
       <Screen style={{ gap: space[5] }}>
         <Row gap={3}>
-          <IconButton icon="back" label="Back" variant="filled" onPress={() => router.back()} />
-          <Text variant="overline">Athlete</Text>
+          <IconButton icon="back" label={t('common.back')} variant="filled" onPress={() => router.back()} />
+          <Text variant="overline">{t('athlete.overline')}</Text>
         </Row>
 
         {!person ? (
-          <EmptyState icon="search-outline" title="No such athlete" description={`Nobody here goes by @${handle}.`} />
+          <EmptyState
+            icon="search-outline"
+            title={t('athlete.notFound')}
+            description={t('athlete.notFoundText', { handle })}
+          />
         ) : (
           <Profile
             person={person}
@@ -91,12 +98,13 @@ export default function UserScreen() {
         )}
       </Screen>
 
-      <Toast message={toast} action="View plan" href="/journal?tab=saved&view=plan" />
+      <Toast message={toast} action={t('athlete.viewPlan')} href="/journal?tab=saved&view=plan" />
     </View>
   )
 }
 
 function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copyTo }) {
+  const t = useT()
   const awards = topAchievements({ ...person, bestTier: shelf.bestTier })
 
   return (
@@ -125,15 +133,15 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
         )}
 
         <View style={st.stats}>
-          <Stat value={person.workouts ?? person.stats?.workouts ?? '—'} label="workouts" />
-          <Stat value={person.streak ?? person.stats?.streakDays ?? '—'} label="day streak" />
+          <Stat value={person.workouts ?? person.stats?.workouts ?? '—'} label={t('profile.workouts')} />
+          <Stat value={person.streak ?? person.stats?.streakDays ?? '—'} label={t('profile.streak')} />
         </View>
       </Card>
 
       {/* Their routine, copyable into my week */}
       <View style={{ gap: space[3] }}>
         <Text variant="overline" tone="muted">
-          Workouts
+          {t('athlete.workouts')}
         </Text>
         {workouts.map((w, i) => (
           <Card key={w.id + i} padding="md">
@@ -142,11 +150,11 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
               <View style={{ flex: 1 }}>
                 <Text weight="semibold">{w.title}</Text>
                 <Text variant="dim">
-                  {w.exercises.length} exercises · {w.durationMin} min
+                  {t('count.exercises', { count: w.exercises.length })} · {t('count.minutes', { count: w.durationMin })}
                 </Text>
               </View>
               <Button size="sm" onPress={() => setPicking(picking === i ? null : i)}>
-                {picking === i ? 'Cancel' : 'Copy workout'}
+                {t(picking === i ? 'common.cancel' : 'athlete.copy')}
               </Button>
             </Row>
 
@@ -165,11 +173,11 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
 
             {picking === i && (
               <View style={st.days}>
-                <Text variant="overline">Copy to</Text>
+                <Text variant="overline">{t('athlete.copyTo')}</Text>
                 {WEEKDAYS.map(d => (
                   <Pressable key={d.id} style={st.dayBtn} onPress={() => copyTo(w, d.id)} accessibilityRole="button">
                     <Text variant="dim" weight="semibold" tone="muted">
-                      {d.label}
+                      {weekdayName(d.id, 'short')}
                     </Text>
                   </Pressable>
                 ))}
@@ -182,7 +190,7 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
       {/* Their posts */}
       <View style={{ gap: space[3] }}>
         <Text variant="overline" tone="muted">
-          Posts
+          {t('athlete.posts')}
         </Text>
         {posts.map(p => (
           <Post key={p.id} post={p} me={me} />
@@ -190,8 +198,8 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
         {!posts.length && (
           <EmptyState
             icon="mail-open-outline"
-            title="Nothing posted yet"
-            description={`${person.name} hasn't shared a session here.`}
+            title={t('athlete.noPosts')}
+            description={t('athlete.noPostsText', { name: person.name })}
           />
         )}
       </View>

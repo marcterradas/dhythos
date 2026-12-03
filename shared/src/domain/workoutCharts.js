@@ -1,6 +1,6 @@
 // Completed-workout charts (brief §6.8): volume by exercise, vs previous equivalent session, % of personal best.
 // Pure functions over journal entries (entries carry completed sets only, see domain/session).
-import { num } from 'shared/domain/session'
+import { e1rm, num } from 'shared/domain/session'
 
 const LOADED = ['loaded', 'weighted_bw']
 const norm = s =>
@@ -13,21 +13,10 @@ const round1 = n => Math.round(n * 10) / 10
 /** External-load volume of one exercise: Σ kg × reps. */
 const exVolume = ex => ex.sets.reduce((a, s) => a + (num(s.externalLoadKg) || 0) * (num(s.reps) || 0), 0)
 
-/**
- * Epley estimate on external load: actual load for 1 rep, estimate for 2–10 reps, nothing above
- * (too inaccurate). Estimates are never competition marks.
- */
-export function estimate1rm(load, reps) {
-  const kg = num(load),
-    r = num(reps)
-  if (!(kg > 0) || !(r >= 1) || r > 10) return null
-  return r === 1 ? kg : kg * (1 + r / 30)
-}
-
 /** Performance of one exercise in one session: best est. 1RM (kg) or longest hold (s); null = not comparable. */
 function performance(ex) {
   if (LOADED.includes(ex.mode)) {
-    const best = Math.max(0, ...ex.sets.map(s => estimate1rm(s.externalLoadKg, s.reps) ?? 0))
+    const best = Math.max(0, ...ex.sets.map(s => e1rm(s.externalLoadKg, s.reps)))
     return best > 0 ? { value: best, unit: 'kg', metric: 'e1rm' } : null
   }
   if (ex.mode === 'timed') {
@@ -151,6 +140,6 @@ export function percentOfBest(entry, history) {
   const p = percentOfBest(now, [old, now])
   if (c.basis !== 'template' || c.rows[0].current !== 655 || c.rows[0].delta !== 155 || c.rows[1].previous !== null)
     throw new Error('workoutCharts: comparison broken')
-  if (p[0].pct !== 80 || p[1].status !== 'first' || estimate1rm(100, 12) !== null)
+  if (p[0].pct !== 80 || p[1].status !== 'first' || e1rm(100, 12) !== 0)
     throw new Error('workoutCharts: % of best broken')
 }

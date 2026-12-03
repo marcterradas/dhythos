@@ -1,12 +1,13 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
-import { SPORT_TYPES } from 'shared/domain/catalog'
+import { SPORT_TYPES, WEEKDAYS } from 'shared/domain/catalog'
 import { ymd } from 'shared/domain/dates'
 import { colors, radius, space, sportColor } from '@/ui/theme'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
+import { weekdayName } from '@/ui/format'
+import { useT } from '@/ui/i18n'
 
 const WEEKS = 12
-const DAY_LABELS = ['M', '', 'W', '', 'F', '', 'S']
 // 0 = rest, 1–4 = intensity buckets: cream at rising opacity (monochrome palette)
 const LEVEL_BG = [
   colors.surface2,
@@ -54,6 +55,8 @@ function buildSplit(entries) {
 
 // `entries` = journal entries (api.getJournal).
 export default function TrainingSummary({ entries }) {
+  const t = useT()
+  const dayLabels = WEEKDAYS.map((d, i) => (i % 2 ? '' : weekdayName(d.id, 'narrow')))
   const grid = buildGrid(entries)
   const split = buildSplit(entries)
   const activeDays = grid.flat().filter(d => d.level).length
@@ -63,13 +66,13 @@ export default function TrainingSummary({ entries }) {
       <View style={st.block}>
         <Row gap={3} align="baseline" justify="space-between">
           <Text variant="overline" tone="muted">
-            Last {WEEKS} weeks
+            {t('summary.lastWeeks', { count: WEEKS })}
           </Text>
-          <Text variant="dim">{activeDays} active days</Text>
+          <Text variant="dim">{t('summary.activeDays', { count: activeDays })}</Text>
         </Row>
         <Row align="flex-start">
           <View style={st.col}>
-            {DAY_LABELS.map((l, i) => (
+            {dayLabels.map((l, i) => (
               <View key={i} style={st.day}>
                 <Text variant="dim">{l}</Text>
               </View>
@@ -86,17 +89,17 @@ export default function TrainingSummary({ entries }) {
           </ScrollView>
         </Row>
         <Row gap={1}>
-          <Text variant="dim">Rest</Text>
+          <Text variant="dim">{t('common.rest')}</Text>
           {LEVEL_BG.map((bg, l) => (
             <View key={l} style={[st.cell, { backgroundColor: bg }]} />
           ))}
-          <Text variant="dim">75+ min</Text>
+          <Text variant="dim">{t('summary.maxLevel')}</Text>
         </Row>
       </View>
 
       <View style={st.block}>
         <Text variant="overline" tone="muted">
-          Training split
+          {t('summary.split')}
         </Text>
         <View style={st.bar}>
           {split.map(sp => (
@@ -108,7 +111,7 @@ export default function TrainingSummary({ entries }) {
             <View key={sp.id} style={st.item}>
               <View style={[st.dot, { backgroundColor: sportColor(sp.id) }]} />
               <Text variant="dim" tone="muted" fill>
-                {sp.label}
+                {t(`sport.${sp.id}`)}
               </Text>
               <Text variant="dim" tone="default">
                 {sp.pct}%

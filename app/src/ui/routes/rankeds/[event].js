@@ -27,12 +27,8 @@ export default function RankedEventScreen() {
   if (e.missing) {
     return (
       <Screen>
-        <EmptyState
-          icon="search-outline"
-          title="Event not found"
-          description="Rankeds has 21 events in five disciplines."
-        >
-          <Button href="/explore?tab=rankeds">Go to Rankeds</Button>
+        <EmptyState icon="search-outline" title={e.missingTitle} description={e.missingText}>
+          <Button href="/explore?tab=rankeds">{e.goRankeds}</Button>
         </EmptyState>
       </Screen>
     )
@@ -43,7 +39,7 @@ export default function RankedEventScreen() {
   return (
     <Screen style={st.body}>
       <Row gap={2}>
-        <IconButton icon="back" label="Back" onPress={e.back} />
+        <IconButton icon="back" label={e.backLabel} onPress={e.back} />
         <Text variant="overline">{e.breadcrumb}</Text>
       </Row>
       <Text variant="h1">{e.title}</Text>
@@ -69,7 +65,7 @@ export default function RankedEventScreen() {
           {o.empty && (
             <View style={st.card}>
               <Text variant="muted">{o.emptyText}</Text>
-              <Button href={o.journalHref}>Open Journal</Button>
+              <Button href={o.journalHref}>{o.journalLabel}</Button>
             </View>
           )}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.rail}>
@@ -77,7 +73,7 @@ export default function RankedEventScreen() {
               <View
                 key={t.id}
                 style={[st.step, t.current && st.stepOn, t.locked && st.faded]}
-                accessibilityLabel={`${t.label}, ${t.value}, ${t.state}`}
+                accessibilityLabel={t.a11y}
               >
                 <RankEmblem tier={t.id} size="md" />
                 <Text weight="semibold">{t.label}</Text>
@@ -89,7 +85,7 @@ export default function RankedEventScreen() {
             ))}
           </ScrollView>
           <Button variant="secondary" onPress={e.calc.open}>
-            Rank calculator
+            {e.calcLabel}
           </Button>
         </>
       )}
@@ -101,7 +97,7 @@ export default function RankedEventScreen() {
           <Row gap={2} wrap>
             {s.divisions.map(d => (
               <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>
-                {d.id}
+                {d.label}
               </Chip>
             ))}
           </Row>
@@ -128,20 +124,14 @@ export default function RankedEventScreen() {
           </View>
           <Text variant="dim">{s.notice}</Text>
           <Button variant="secondary" onPress={e.calc.open}>
-            Rank calculator
+            {e.calcLabel}
           </Button>
         </>
       )}
 
       {e.tab === 'history' && (
         <>
-          {e.noHistory && (
-            <EmptyState
-              icon="trophy-outline"
-              title="No marks yet"
-              description="Log this event in your Journal with a video and it shows up here."
-            />
-          )}
+          {e.noHistory && <EmptyState icon="trophy-outline" title={e.noHistoryTitle} description={e.noHistoryText} />}
           {e.history.map(h => (
             <Link key={h.id} href={h.href} asChild>
               <Pressable style={st.link} accessibilityRole="link">

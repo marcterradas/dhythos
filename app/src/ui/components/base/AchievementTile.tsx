@@ -2,17 +2,17 @@ import { StyleSheet, View } from 'react-native'
 import { colors, radius, space, type Tone } from '@/ui/theme'
 import Text from '@/ui/components/base/Text'
 import Icon from '@/ui/components/base/Icon'
+import { useT } from '@/ui/i18n'
 import type { AchievementTileProps as Props, Achievement, IconName } from '@/ui/components/types'
 
-const copy = { maxed: 'Maxed out' }
-
 function useAchievementTile(a: Achievement) {
+  const t = useT()
   return {
     icon: a.earned ? a.icon : ('lock-closed-outline' as IconName),
     iconTone: (a.earned ? 'accent' : 'dim') as Tone,
     pips: Array.from({ length: a.levels }, (_, i) => i < a.level),
     barWidth: `${a.progress * 100}%` as const,
-    meta: a.done ? copy.maxed : a.valueLabel,
+    meta: a.done ? t('achievement.maxed') : a.valueLabel,
   }
 }
 

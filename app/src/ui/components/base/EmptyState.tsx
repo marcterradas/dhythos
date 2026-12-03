@@ -2,15 +2,15 @@ import { StyleSheet, View } from 'react-native'
 import { space } from '@/ui/theme'
 import Icon from '@/ui/components/base/Icon'
 import Text from '@/ui/components/base/Text'
+import { useT } from '@/ui/i18n'
 import type { EmptyStateProps as Props } from '@/ui/components/types'
 
-const copy = { title: 'Nothing yet' }
-
-export default function EmptyState({ icon, title = copy.title, description, children }: Props) {
+export default function EmptyState({ icon, title, description, children }: Props) {
+  const t = useT()
   return (
     <View style={st.box}>
       {!!icon && <Icon name={icon} size="xxl" tone="dim" />}
-      <Text variant="h3">{title}</Text>
+      <Text variant="h3">{title ?? t('empty.title')}</Text>
       {!!description && (
         <Text variant="muted" align="center">
           {description}

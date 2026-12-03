@@ -40,11 +40,15 @@ export function modeFor(name, sport = 'strength') {
   return hit ? hit[0] : sport === 'yoga' ? 'timed' : 'loaded'
 }
 
-/** Estimated 1RM (Epley), reps capped at 12 where the formula overestimates. Personal stats only, never Rankeds. */
+/**
+ * Estimated 1RM (Epley): the load itself for 1 rep, the estimate for 2–10 reps, 0 above (too inaccurate) or
+ * without load/reps. Accepts form strings ('32,5'). Personal stats only, never Rankeds.
+ */
 export function e1rm(weightKg, reps) {
-  if (!(weightKg > 0) || !(reps > 0)) return 0
-  if (reps === 1) return weightKg
-  return weightKg * (1 + Math.min(reps, 12) / 30)
+  const kg = num(weightKg)
+  const r = num(reps)
+  if (!(kg > 0) || !(r >= 1) || r > 10) return 0
+  return r === 1 ? kg : kg * (1 + r / 30)
 }
 
 /** '' / null / undefined → null (not entered); '32,5' → 32.5; junk → NaN (caught by setErrors). */
@@ -228,7 +232,7 @@ export const volumeKg = exercises =>
 /** Best estimated 1RM (Epley, external load) among completed sets; 0 if none apply. */
 const bestE1rm = ex =>
   ['loaded', 'weighted_bw'].includes(ex.mode)
-    ? Math.max(0, ...ex.sets.filter(s => s.completed).map(s => e1rm(num(s.externalLoadKg), num(s.reps))))
+    ? Math.max(0, ...ex.sets.filter(s => s.completed).map(s => e1rm(s.externalLoadKg, s.reps)))
     : 0
 
 /** Exercises with their completed, valid sets only (what a finished workout stores). */

@@ -5,8 +5,10 @@ import { useLoad } from '@/ui/hooks/useLoad'
 import { useWide } from '@/ui/hooks/useWide'
 import { api } from '@/api'
 import { colors, space } from '@/ui/theme'
+import { useT } from '@/ui/i18n'
 
 export default function NotificationsScreen() {
+  const t = useT()
   const wide = useWide() // a sidebar tab on wide screens (no back), reached from the top-bar bell on phones
   const { data, reload } = useLoad(api.getNotifications)
   const notifications = data ?? []
@@ -24,13 +26,13 @@ export default function NotificationsScreen() {
   return (
     <Screen style={{ gap: space[5] }}>
       <Row gap={3}>
-        {!wide && <IconButton icon="back" label="Back" onPress={() => router.back()} />}
+        {!wide && <IconButton icon="back" label={t('common.back')} onPress={() => router.back()} />}
         <Text variant="h2" fill>
-          Notifications
+          {t('nav.notifications')}
         </Text>
         {unreadCount > 0 && (
           <Pressable onPress={markAllRead} accessibilityRole="button">
-            <Text variant="muted">Mark all read</Text>
+            <Text variant="muted">{t('notif.markAll')}</Text>
           </Pressable>
         )}
       </Row>
@@ -62,12 +64,12 @@ export default function NotificationsScreen() {
                 )}
                 <Text variant="dim">{n.time}</Text>
               </View>
-              {!n.read && <View style={st.dot} accessibilityLabel="Unread" />}
+              {!n.read && <View style={st.dot} accessibilityLabel={t('notif.unread')} />}
             </Pressable>
           ))}
         </View>
       ) : (
-        <EmptyState icon="notifications-off-outline" title="All caught up" description="Nothing here right now." />
+        <EmptyState icon="notifications-off-outline" title={t('notif.emptyTitle')} description={t('notif.emptyText')} />
       )}
     </Screen>
   )

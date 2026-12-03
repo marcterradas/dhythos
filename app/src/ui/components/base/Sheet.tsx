@@ -3,12 +3,13 @@ import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { colors, radius, space } from '@/ui/theme'
+import { useT } from '@/ui/i18n'
 import type { SheetProps as Props } from '@/ui/components/types'
 
-const copy = { close: 'Close' }
 const noop = () => {}
 
 export default function Sheet({ visible, onClose, title, overline, children, footer }: Props) {
+  const t = useT()
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={st.backdrop} onPress={onClose}>
@@ -20,7 +21,7 @@ export default function Sheet({ visible, onClose, title, overline, children, foo
                 {!!overline && <Text variant="overline">{overline}</Text>}
                 <Text variant="h2">{title}</Text>
               </View>
-              <IconButton icon="close" label={copy.close} variant="filled" size="sm" onPress={onClose} />
+              <IconButton icon="close" label={t('common.close')} variant="filled" size="sm" onPress={onClose} />
             </Row>
             {children}
           </ScrollView>

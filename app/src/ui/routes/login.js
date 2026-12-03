@@ -4,22 +4,20 @@ import { router } from 'expo-router'
 import { Button, Input, Row, Screen, Text, Wordmark } from '@/ui/components'
 import { validateAuth } from 'shared/domain/authRules'
 import { colors, radius, space } from '@/ui/theme'
-
-const COPY = {
-  login: { title: 'Welcome back', subtitle: 'Log in to keep your streak alive.', submit: 'Log in' },
-  signup: { title: 'Create account', subtitle: 'Start tracking your training today.', submit: 'Sign up' },
-  forgot: { title: 'Reset password', subtitle: "We'll email you a reset link.", submit: 'Send reset link' },
-}
+import { useT } from '@/ui/i18n'
 
 export default function LoginScreen() {
+  const t = useT()
   // ponytail: mode state instead of /login /signup /forgot routes. Split when they need deep links.
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
-  const copy = COPY[mode]
-
-  const field = key => ({ value: form[key], onChangeText: v => setForm(f => ({ ...f, [key]: v })), error: errors[key] })
+  const field = key => ({
+    value: form[key],
+    onChangeText: v => setForm(f => ({ ...f, [key]: v })),
+    error: errors[key] && t(`error.auth.${key}.${errors[key]}`),
+  })
 
   function switchMode(next) {
     setMode(next)
@@ -40,29 +38,32 @@ export default function LoginScreen() {
     <Screen edges={['top', 'bottom']} style={st.auth}>
       <View style={{ alignItems: 'center', gap: space[2], paddingVertical: space[6] }}>
         <Wordmark size="lg" />
-        <Text variant="dim">Own Your Journey.</Text>
+        <Text variant="dim">{t('login.tagline')}</Text>
       </View>
       <View style={{ gap: space[1] }}>
-        <Text variant="h1">{copy.title}</Text>
-        <Text variant="muted">{copy.subtitle}</Text>
+        <Text variant="h1">{t(`login.${mode}.title`)}</Text>
+        <Text variant="muted">{t(`login.${mode}.subtitle`)}</Text>
       </View>
 
       {sent ? (
         <View style={st.notice}>
           <Text variant="small" accessibilityRole="alert">
-            If an account exists for{' '}
-            <Text variant="small" weight="bold">
-              {form.email}
-            </Text>
-            , a reset link is on its way.
+            {t('login.sent', { email: form.email })}
           </Text>
         </View>
       ) : (
         <View style={{ gap: space[4] }}>
-          {mode === 'signup' && <Input label="Name" placeholder="Alex Ryder" autoComplete="name" {...field('name')} />}
+          {mode === 'signup' && (
+            <Input
+              label={t('login.name')}
+              placeholder={t('login.namePlaceholder')}
+              autoComplete="name"
+              {...field('name')}
+            />
+          )}
           <Input
-            label="Email"
-            placeholder="you@example.com"
+            label={t('login.email')}
+            placeholder={t('login.emailPlaceholder')}
             autoComplete="email"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -70,7 +71,7 @@ export default function LoginScreen() {
           />
           {mode !== 'forgot' && (
             <Input
-              label="Password"
+              label={t('login.password')}
               placeholder="••••••••"
               secureTextEntry
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
@@ -79,7 +80,7 @@ export default function LoginScreen() {
           )}
           {mode === 'signup' && (
             <Input
-              label="Confirm password"
+              label={t('login.confirm')}
               placeholder="••••••••"
               secureTextEntry
               autoComplete="new-password"
@@ -89,12 +90,12 @@ export default function LoginScreen() {
           {mode === 'login' && (
             <View style={st.forgot}>
               <Button variant="ghost" size="sm" onPress={() => switchMode('forgot')}>
-                Forgot password?
+                {t('login.forgotLink')}
               </Button>
             </View>
           )}
           <Button size="lg" onPress={submit}>
-            {copy.submit}
+            {t(`login.${mode}.submit`)}
           </Button>
         </View>
       )}
@@ -103,7 +104,7 @@ export default function LoginScreen() {
         <>
           <Row gap={3}>
             <View style={st.line} />
-            <Text variant="dim">or continue with</Text>
+            <Text variant="dim">{t('login.orContinue')}</Text>
             <View style={st.line} />
           </Row>
           <Row gap={3}>
@@ -118,9 +119,9 @@ export default function LoginScreen() {
       )}
 
       <Row gap={1} justify="center">
-        <Text variant="muted">{mode === 'login' ? 'No account?' : 'Already have an account?'}</Text>
+        <Text variant="muted">{t(mode === 'login' ? 'login.noAccount' : 'login.haveAccount')}</Text>
         <Button variant="secondary" size="sm" onPress={() => switchMode(mode === 'login' ? 'signup' : 'login')}>
-          {mode === 'login' ? 'Sign up' : 'Log in'}
+          {t(mode === 'login' ? 'login.signup.submit' : 'login.login.submit')}
         </Button>
       </Row>
     </Screen>

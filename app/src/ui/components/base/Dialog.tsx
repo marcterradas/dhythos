@@ -2,12 +2,13 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { colors, radius, space } from '@/ui/theme'
 import IconButton from '@/ui/components/base/IconButton'
 import Text from '@/ui/components/base/Text'
+import { useT } from '@/ui/i18n'
 import type { DialogProps as Props } from '@/ui/components/types'
 
-const copy = { close: 'Close' }
 const noop = () => {}
 
 export default function Dialog({ open, onClose, title, sub, children }: Props) {
+  const t = useT()
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={st.backdrop} onPress={onClose}>
@@ -17,7 +18,7 @@ export default function Dialog({ open, onClose, title, sub, children }: Props) {
               <Text variant="h3">{title}</Text>
               {!!sub && <Text variant="dim">{sub}</Text>}
             </View>
-            <IconButton icon="close" label={copy.close} size="sm" onPress={onClose} />
+            <IconButton icon="close" label={t('common.close')} size="sm" onPress={onClose} />
           </View>
           <ScrollView contentContainerStyle={st.body}>{children}</ScrollView>
         </Pressable>

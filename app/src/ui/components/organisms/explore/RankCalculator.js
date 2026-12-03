@@ -13,16 +13,21 @@ import { colors, radius, space } from '@/ui/theme'
 export default function RankCalculator({ visible, onClose, event, defaults }) {
   const c = useRankCalculator(event, defaults)
   return (
-    <Sheet visible={visible} onClose={onClose} overline="Rank calculator" title={event.label}>
+    <Sheet visible={visible} onClose={onClose} overline={c.overline} title={event.label}>
       <Row gap={2}>
         {c.divisions.map(d => (
           <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>
-            {d.id}
+            {d.label}
           </Chip>
         ))}
       </Row>
       {c.strength && (
-        <Input label="Bodyweight (kg)" keyboardType="decimal-pad" value={c.bodyweight} onChangeText={c.setBodyweight} />
+        <Input
+          label={c.bodyweightLabel}
+          keyboardType="decimal-pad"
+          value={c.bodyweight}
+          onChangeText={c.setBodyweight}
+        />
       )}
       <Input
         label={c.valueLabel}
