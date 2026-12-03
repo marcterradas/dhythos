@@ -2,6 +2,8 @@
 
 ## 8. CHALLENGES — the non-ranked motivation layer
 
+> **Deferred (MVP, Dec 2026):** removed from the prototype. See TASKS.md › Later.
+
 ### 8.1 Purpose and distinction
 
 Challenges encourage participation, learning, consistency and social connection. They are not official threshold ranks and may reward completion without maximal performance. Support personal, one-to-one friendly, public community, private group and optional team challenges; separate competitive Duels in Rankeds. Challenge hub reached from Explore open challenges and community page (not from Home). Provide tabs My Challenges, Discover, Invitations, Completed and Create. Avoid duplicating an entire challenges nav if secondary route suffices.

@@ -15,7 +15,7 @@ Progress against the spec is tracked in [`TASKS.md`](../../TASKS.md).
 | [explore.md](explore.md) | §5 video feed, discovery, search, validation queue |
 | [journal.md](journal.md) | §6 log, active workout, charts, saved/planner, progress, goals, cardio |
 | [rankeds.md](rankeds.md) | §7 events, tiers, calculation, submission, validation, leaderboards, duels |
-| [challenges.md](challenges.md) | §8 non-ranked challenges |
+| [challenges.md](challenges.md) | §8 non-ranked challenges (deferred) |
 | [achievements.md](achievements.md) | §9 collection, badges, rule engine |
 | [profile.md](profile.md) | §10 header, ranks, posts, composer, stats, saved |
 | [chat.md](chat.md) | §11 DMs, groups, communities |

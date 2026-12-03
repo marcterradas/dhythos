@@ -1,9 +1,16 @@
 // Achievements are derived, never stored: every one reads a number the app already tracks
 // and compares it to a ladder of goals. Add a rung, not a migration.
-import { e1rm, loadOf, TIERS } from 'shared/domain/ranking'
-import { REVIEWER_BADGES } from 'shared/domain/reviews'
+import { e1rm } from 'shared/domain/session'
+import { TIERS } from 'shared/domain/rankeds'
 
 const norm = s => String(s || '').toLowerCase().replace(/[_-]+/g, ' ')
+
+// Share of bodyweight a bodyweight move lifts, so a pull-up 1RM counts the athlete too (personal stat only).
+const LEVERAGE = { 'pull up': 1, 'chin up': 1, 'muscle up': 1.3, dip: 0.95, 'push up': 0.64 }
+const loadOf = (set, bodyweightKg) => {
+  const key = Object.keys(LEVERAGE).find(k => norm(set.exercise).includes(k))
+  return (key ? bodyweightKg * LEVERAGE[key] : 0) + (set.weightKg || 0)
+}
 
 /** Best estimated 1RM among the sets whose exercise name matches `key`. */
 function bestLift(sets, key, bodyweightKg) {
@@ -37,14 +44,11 @@ const LADDERS = [
     goals: [20, 50, 100, 160], names: [null, null, 'Century ride (100 km)', null],
     value: s => s.longestRideKm, decimals: 1 },
 
-  { id: 'rank', icon: 'diamond-outline', title: 'DOTS rank', group: 'Rank',
-    goals: TIERS.filter(t => ['gold', 'diamond', 'master', 'god'].includes(t.id)).map(t => t.min),
-    names: ['Gold tier', 'Diamond tier', 'Master tier', 'God tier'], value: s => s.dots },
+  // Rankeds tier (index in TIERS) of the best event; -1 = unranked. Marks come from the Journal (§7.11).
+  { id: 'rank', icon: 'diamond-outline', title: 'Rankeds tier', group: 'Rank',
+    goals: ['gold', 'diamond', 'titan'].map(id => TIERS.findIndex(t => t.id === id)),
+    names: ['Gold in a Rankeds event', 'Diamond in a Rankeds event', 'Titan in a Rankeds event'], value: s => s.bestTier, hideValue: true },
 
-  // Same ladder the Explore review queue awards — one source, two places it shows up.
-  { id: 'reviews', icon: 'videocam-outline', title: 'lifts reviewed', group: 'Community',
-    goals: REVIEWER_BADGES.map(b => b.min),
-    names: REVIEWER_BADGES.map(b => b.label), value: s => s.reviewed },
   { id: 'followers', icon: 'people-outline', title: 'followers', group: 'Community',
     goals: [50, 250, 1000], value: s => s.followers },
 ]
@@ -65,7 +69,7 @@ const longest = (entries, sport) =>
   entries.reduce((m, e) => (e.sport === sport ? Math.max(m, e.distanceKm || 0) : m), 0)
 
 /** The stats bundle every achievement reads. Everything else in the app feeds this one shape. */
-export function achievementStats({ user, entries = [], reviewed = 0, dots = 0 }) {
+export function achievementStats({ user, entries = [], bestTier = -1 }) {
   return {
     workouts: user.stats.workouts,
     streakDays: user.stats.streakDays,
@@ -75,8 +79,7 @@ export function achievementStats({ user, entries = [], reviewed = 0, dots = 0 })
     longestRideKm: longest(entries, 'cycling'),
     sets: user.bestSets,
     bodyweightKg: user.weightKg,
-    reviewed,
-    dots,
+    bestTier,
   }
 }
 
@@ -96,7 +99,7 @@ export function achievementsFrom(stats) {
       // "100 kg bench press", or a named rung like "Marathon"
       label: rung(p.done ? def.goals.length - 1 : idx),
       earnedLabel: p.level ? rung(p.level - 1) : null,
-      valueLabel: `${fmt(value, def.decimals)}${def.unit ?? ''} / ${fmt(shown, def.decimals)}${def.unit ?? ''}`,
+      valueLabel: def.hideValue ? `${p.level} / ${def.goals.length}` : `${fmt(value, def.decimals)}${def.unit ?? ''} / ${fmt(shown, def.decimals)}${def.unit ?? ''}`,
       earned: p.level > 0,
       levels: def.goals.length,
     }
@@ -107,7 +110,7 @@ export function achievementsFrom(stats) {
 // as zero, so their locked ladders drop out and only what they actually earned shows.
 const EMPTY = {
   workouts: 0, streakDays: 0, followers: 0, sports: 0, longestRunKm: 0, longestRideKm: 0,
-  sets: [], bodyweightKg: 0, reviewed: 0, dots: 0,
+  sets: [], bodyweightKg: 0, bestTier: -1,
 }
 
 /** Best few achievements a person has actually earned, hardest first. */
@@ -120,7 +123,7 @@ export function topAchievements(person, n = 3) {
     followers: person.stats?.followers ?? 0,
     sets: person.bestSets ?? [],
     bodyweightKg: person.bodyweightKg ?? person.weightKg ?? 0,
-    dots: person.dots ?? 0,
+    bestTier: person.bestTier ?? -1,
   })
     .filter(a => a.earned)
     .sort((a, b) => b.level - a.level || b.progress - a.progress)

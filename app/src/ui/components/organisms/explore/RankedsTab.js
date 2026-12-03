@@ -1,7 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
-import Badge from '@/ui/components/atoms/Badge'
-import Button from '@/ui/components/atoms/Button'
 import Icon from '@/ui/components/atoms/Icon'
 import RankEmblem from '@/ui/components/atoms/RankEmblem'
 import Row from '@/ui/components/atoms/Row'
@@ -38,10 +36,9 @@ export default function RankedsTab({ data }) {
         ) : (
           <>
             <Text variant="h3">Compete when you're ready</Text>
-            <Text variant="muted">Rankeds is optional. Each event has fixed standards; submit a logged result to get a rank. Boards stay open to browse.</Text>
+            <Text variant="muted">Rankeds is optional. Each event has fixed standards; logged workouts with a video rank automatically. Boards stay open to browse.</Text>
           </>
         )}
-        {!!r.pendingLabel && <Badge tone="warning" icon="time-outline">{r.pendingLabel}</Badge>}
       </View>
 
       <View style={st.section}>
@@ -65,7 +62,6 @@ export default function RankedsTab({ data }) {
                     <Text weight="medium">{e.label}</Text>
                     <Text variant="dim">{e.sub}</Text>
                   </View>
-                  {e.pending && <Badge tone="warning">Pending</Badge>}
                   <Icon name="chevron-forward" size={16} color={colors.textDim} />
                 </Pressable>
               </Link>
@@ -83,11 +79,10 @@ export default function RankedsTab({ data }) {
                 <Text weight="medium">{m.title}</Text>
                 <Text variant="dim">{m.date}</Text>
               </View>
-              <Badge tone={m.tone}>{m.status}</Badge>
+              <Icon name="chevron-forward" size={16} color={colors.textDim} />
             </Pressable>
           </Link>
         ))}
-        <Button variant="secondary" href="/rankeds/submit">Submit a Journal result</Button>
       </View>
 
       <View style={st.section}>

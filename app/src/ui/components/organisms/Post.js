@@ -91,6 +91,10 @@ export default function Post({ post, me, detail = false }) {
         </View>
       )}
 
+      {p.canReport && (
+        <Button variant="ghost" size="sm" onPress={p.report} disabled={p.reported} style={st.report}>{p.reportLabel}</Button>
+      )}
+
       <Row justify="space-between" style={st.actions}>
         {p.actions.map(a => (
           <Pressable key={a.key} style={({ pressed }) => [st.btn, pressed && { opacity: 0.6 }]} onPress={a.onPress}
@@ -131,6 +135,7 @@ export default function Post({ post, me, detail = false }) {
 const overlay = { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.55)' }
 // Timeline item, not a boxed card: hairline separator between posts.
 const st = StyleSheet.create({
+  report: { alignSelf: 'flex-start' },
   post: { paddingVertical: space[4], gap: space[3], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
 
   who: { flex: 1, minWidth: 0, gap: 2 },

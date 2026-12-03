@@ -59,67 +59,19 @@ export interface User extends UserRef {
   goals: Goal[]
 }
 
-export interface LeaderboardRow extends UserRef {
-  id: string
-  /** Strength rank score, see domain/ranking. */
-  dots: number
-  workouts: number
-  points: number
-  streak: number
-  /** Position change since last period. */
-  delta: number
-  me?: boolean
-  rank?: number
-}
-
-export interface GlobalBoard {
-  totalAthletes: number
-  top: LeaderboardRow[]
-  me: LeaderboardRow
-}
-
-/** Suggested athlete (api.users.suggestions). */
 export interface Friend extends UserRef {
   id: string
   /** Display label, e.g. 'Running'. */
   sport: string
-  dots: number
 }
 
 /** Everything known about a person, merged from every slice (api.users.get). */
-export type Person = UserRef & Partial<Omit<User, keyof UserRef>> & Partial<Omit<LeaderboardRow, keyof UserRef>> & {
+export type Person = UserRef & Partial<Omit<User, keyof UserRef>> & {
+  workouts?: number
+  streak?: number
   bodyweightKg?: number
   followed?: boolean
   sport?: string
-}
-
-// --- Reviews ---
-
-export type Verdict = 'valid' | 'invalid'
-
-/** A Diamond+ lift waiting on community review (api.reviews.queue). */
-export interface ReviewSubmission {
-  id: string
-  athlete: UserRef & { id: string; dots: number; bodyweightKg: number; followed: boolean }
-  exercise: string
-  weightKg: number
-  reps: number
-  pattern: 'push' | 'pull' | 'legs'
-  submittedAgo: string
-  videoSeconds: number
-  votes: { valid: number; invalid: number; needed: number }
-  /** Added by the API: the current user's vote. */
-  myVote?: Verdict | null
-}
-
-export interface ReviewerStats {
-  reviewed: number
-  approved: number
-  denied: number
-  /** 0..1 */
-  agreementRate: number
-  rank: number
-  totalReviewers: number
 }
 
 // --- Training ---
@@ -142,6 +94,8 @@ export interface JournalEntry {
   /** Cardio recorded with a route: exact elapsed seconds (Rankeds eligibility, §7.8). 'synthetic' = labelled demo data. */
   gps?: 'device' | 'synthetic'
   elapsedSec?: number
+  /** Video of the effort attached; only these count for Rankeds. Prototype: a flag, nothing is uploaded. */
+  video?: boolean
   templateId?: string | null
   /** epoch ms */
   startedAt?: number
@@ -344,17 +298,10 @@ export interface Post {
   kudos: number
   kudoed: boolean
   comments: Comment[]
+  /** Added by the API: I reported this post's video as fake. */
+  reported?: boolean
   // ponytail: workout extras (stats, splits, hr, badge) left loose until the schema settles
   [extra: string]: unknown
-}
-
-export interface Challenge {
-  id: string
-  title: string
-  members: number
-  daysLeft: number
-  /** 0..1 */
-  progress: number
 }
 
 export interface Notification {
@@ -391,52 +338,22 @@ export interface Conversation {
 export type Division = 'Male' | 'Female'
 
 /** Validation states (§7.8). Official: approved (video verified), accepted-self, accepted-gps. */
-export type MarkStatus =
-  | 'draft' | 'pending-video' | 'submitted' | 'under-review' | 'approved' | 'accepted-self'
-  | 'rejected' | 'disputed' | 'appeal-pending' | 'gps-check' | 'accepted-gps' | 'flagged' | 'withdrawn'
-
-/** A submitted competition result, always from a logged Journal activity. */
+/** A Journal result that counts for Rankeds (derived, domain/rankeds marksFrom). No submission or review in the MVP. */
 export interface Mark {
+  /** entryId:eventId */
   id: string
   /** domain/rankeds EVENTS id. */
   eventId: string
   division: Division
-  /** Bodyweight at the date of the mark (strength only), never the latest profile weight. */
+  /** Strength only. ponytail: current competitor bodyweight, not the one at the date of the mark. */
   bodyweightKg: number | null
   /** kg (strength) or elapsed seconds (cardio). */
   value: number
   date: Ymd
-  status: MarkStatus
   /** Journal entry it came from. */
-  sourceId: string | null
-  submittedAt: string
-  /** Evidence video attached (prototype: simulated, nothing is uploaded). */
-  video: boolean
-  /** Every transition: who, when, why, under which standards version (§7.8). */
-  history: MarkEvent[]
+  sourceId: string
 }
 
-export interface MarkEvent {
-  status: MarkStatus
-  at: string
-  actor: string
-  reason: string | null
-  version: string
-}
-
-/** api.submitMark(): the server recomputes the value from the Journal entry; the client never sends it. */
-export interface MarkSubmission {
-  entryId: string
-  eventId: string
-  division: Division
-  bodyweightKg: number | null
-  video: boolean
-  consent: boolean
-}
-
-export type MarkAction = 'attach' | 'appeal' | 'withdraw' | 'approve' | 'reject' | 'dispute' | 'pass' | 'flag'
-
-/** Opted-in competition data; null = not competing (boards stay browsable). */
 export interface Competitor {
   division: Division
   bodyweightKg: number
@@ -463,5 +380,4 @@ export interface BoardEntry {
   category: number | null
   value: number
   date: Ymd
-  status: MarkStatus
 }

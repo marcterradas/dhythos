@@ -3,7 +3,7 @@
 // Now: in-memory fixtures in ./data. Next: replace each body with a Supabase query, same signature.
 // ponytail: state lives in module memory — survives navigation, resets on reload.
 import type {
-  CustomExerciseInput, Exercise, JournalEntry, Message, PlanScope, BoardEntry, MarkAction, MarkSubmission, Mark, Post, PublicRoutine, ReviewerStats, Routine, RoutineInput, Session, StartFrom, Verdict, Workout, Ymd,
+  CustomExerciseInput, Exercise, JournalEntry, Message, PlanScope, BoardEntry, Post, PublicRoutine, Routine, RoutineInput, Session, StartFrom, Workout, Ymd,
 } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
 import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
@@ -13,13 +13,12 @@ import { currentUser, friends } from './data/user'
 import { exerciseProgress, journalEntries } from './data/workouts'
 import { plan, routines } from './data/routines'
 import { applyRating, copyName, dropRoutine, editPlan, validateRoutine } from 'shared/domain/plan'
-import { challenges, feedPosts, motivationalQuotes, userPosts } from './data/social'
-import { reviewerStats, reviewQueue } from './data/leaderboard'
+import { feedPosts, motivationalQuotes, userPosts } from './data/social'
 import { exercises } from './data/exercises'
 import { publicRoutines } from './data/publicRoutines'
-import { competitor, marks } from './data/marks'
+import { competitor } from './data/marks'
 import { boardMarks } from './data/boardMarks'
-import { OFFICIAL, groupOf, STANDARDS_VERSION, OWNER_ACTIONS, alreadySubmitted, candidates, eventOf, initialStatus, potentialTier, transition } from 'shared/domain/rankeds'
+import { groupOf, eventOf, marksFrom } from 'shared/domain/rankeds'
 import { notifications } from './data/notifications'
 import { conversations } from './data/conversations'
 import { personOf } from './data/directory'
@@ -54,6 +53,12 @@ export function updateJournalEntry(id: string, patch: Pick<JournalEntry, 'title'
   const rate = patch.satisfaction
   if (!e || !patch.title?.trim() || (rate != null && !(Number.isInteger(rate) && rate >= 1 && rate <= 5))) return Promise.reject(new Error('Invalid edit'))
   Object.assign(e, { title: patch.title.trim(), notes: patch.notes?.trim() ?? '', satisfaction: rate ?? null })
+  return respond(e)
+}
+export function setEntryVideo(id: string, video: boolean) {
+  const e = journalEntries.find(x => x.id === id)
+  if (!e) return Promise.reject(new Error('Entry not found'))
+  e.video = !!video
   return respond(e)
 }
 // Stats, calendar and charts derive from the entries on every load, so deleting recalculates them.
@@ -195,70 +200,35 @@ export function setPlannedRoutines(date: Ymd, routineIds: string[], scope: PlanS
 }
 
 // --- Feed ---
-export const getFeed = () => respond(feedPosts)
-export const getPost = (id: string) => respond([...feedPosts, ...userPosts].find(p => p.id === id) ?? null)
-export const getChallenges = () => respond(challenges)
+// ponytail: reports are only stored (one user, module-level set). Upgrade: reports table + moderation that drops the mark.
+const reports = new Set<string>()
+const withReport = (p: Post) => ({ ...p, reported: reports.has(p.id) })
+export const getFeed = () => respond(feedPosts.map(withReport))
+export function getPost(id: string) {
+  const post = [...feedPosts, ...userPosts].find(p => p.id === id)
+  return respond(post ? withReport(post) : null)
+}
+export function reportVideo(postId: string) {
+  const post = feedPosts.find(p => p.id === postId)
+  if (!post?.media?.some(m => m.type === 'video')) return Promise.reject(new Error('Nothing to report'))
+  reports.add(postId)
+  return respond({ id: postId, reported: true as const })
+}
 export const getQuote = () => respond(motivationalQuotes[new Date().getDate() % motivationalQuotes.length])
 
 // --- Rankeds ---
-export const getRankeds = () => respond({ competitor: rankedsState.competitor, marks })
-const rankedsState = { competitor }
-/** Public view: my official marks join the others; bodyweight becomes its category (lower bound) and is dropped. */
+// Marks are derived from the Journal on every read: entries with video only, no review (MVP).
+const myMarks = () => marksFrom(journalEntries, competitor)
+export const getRankeds = () => respond({ competitor, marks: myMarks() })
+/** Public view: my marks join the others; bodyweight becomes its category (lower bound) and is dropped. */
 export function getBoardEntries(): Promise<BoardEntry[]> {
-  const mine: BoardEntry[] = marks.filter(m => OFFICIAL.includes(m.status)).map(m => ({
+  const mine: BoardEntry[] = myMarks().map(m => ({
     id: m.id, athlete: { id: currentUser.id, name: currentUser.name, username: currentUser.username, avatar: currentUser.avatar },
-    followed: false, me: true, region: rankedsState.competitor?.region ?? null, eventId: m.eventId, division: m.division,
+    followed: false, me: true, region: competitor?.region ?? null, eventId: m.eventId, division: m.division,
     category: eventOf(m.eventId)!.kind === 'strength' ? groupOf(m.eventId, m.division, m.bodyweightKg)?.lower ?? null : null,
-    value: m.value, date: m.date, status: m.status,
+    value: m.value, date: m.date,
   }))
   return respond([...boardMarks, ...mine])
-}
-const invalid = (errors: Record<string, string>) => Promise.reject(Object.assign(new Error('Invalid submission'), { errors }))
-/** Server re-runs everything: the value comes from the logged entry, never from the client. */
-export function submitMark(input: MarkSubmission) {
-  if (!input.consent) return invalid({ consent: 'Confirm you want to compete with this result.' })
-  const entry = journalEntries.find(e => e.id === input.entryId)
-  const found = entry && candidates([entry]).find(c => c.eventId === input.eventId)
-  const event = eventOf(input.eventId)
-  if (!found || !event) return invalid({ result: 'That result is not eligible.' })
-  if (alreadySubmitted(marks, input.entryId, input.eventId)) return invalid({ result: 'Already submitted from this result.' })
-  const bodyweightKg = event.kind === 'strength' ? input.bodyweightKg : null
-  const tier = potentialTier({ eventId: event.id, division: input.division, bodyweightKg, value: found.value })
-  if (tier.error) return invalid({ bodyweightKg: tier.error })
-  const at = new Date().toISOString()
-  const status = initialStatus(event, tier.tier!.id, input.video)
-  const mark: Mark = {
-    id: newId('mk'), eventId: event.id, division: input.division, bodyweightKg, value: found.value, date: found.date, status,
-    sourceId: entry!.id, submittedAt: at, video: input.video, history: [{ status, at, actor: 'You', reason: null, version: STANDARDS_VERSION }],
-  }
-  marks.unshift(mark)
-  // Submitting opts in; the division/bodyweight of this mark become the competition defaults.
-  if (!rankedsState.competitor && bodyweightKg) rankedsState.competitor = { division: input.division, bodyweightKg, region: null }
-  return respond(mark)
-}
-export function actOnMark(id: string, action: MarkAction, reason: string | null = null) {
-  const i = marks.findIndex(m => m.id === id)
-  if (i < 0) return Promise.reject(new Error('Mark not found'))
-  const actor = OWNER_ACTIONS.includes(action) ? 'You' : 'Demo admin'
-  try { marks[i] = transition(marks[i], eventOf(marks[i].eventId)!, action, { actor, at: new Date().toISOString(), reason }) } catch (e) { return Promise.reject(e) }
-  return respond(marks[i])
-}
-
-// --- Leaderboard ---
-
-// --- Reviews ---
-// Votes are per user, so the queue comes back with `myVote`; the client tallies (domain/reviews).
-const votes = new Map<string, Verdict>()
-const stats = { ...reviewerStats }
-
-export const getReviewQueue = () => respond(reviewQueue.map(s => ({ ...s, myVote: votes.get(s.id) ?? null })))
-export const getReviewerStats = (): Promise<ReviewerStats> => respond(stats)
-export function voteReview(id: string, verdict: Verdict) {
-  if (!votes.has(id)) {
-    votes.set(id, verdict)
-    stats.reviewed += 1
-  }
-  return respond({ id, myVote: votes.get(id) ?? null })
 }
 
 // --- Exercise catalog ---

@@ -37,7 +37,12 @@ export default function SessionScreen() {
           <Text variant="dim">{v.sub}</Text>
           <StatRow stats={v.stats} />
           {!!v.prs && <Text variant="small">{v.prs}</Text>}
-          {!!v.rankedsHref && <Button variant="secondary" size="sm" href={v.rankedsHref}>Submit to Rankeds</Button>}
+          {!!v.rankeds && (
+            <Row gap={2}>
+              <Text variant="muted" style={st.grow}>{v.rankeds.text}</Text>
+              <Button variant="secondary" size="sm" onPress={d.toggleVideo}>{v.rankeds.action}</Button>
+            </Row>
+          )}
         </View>
 
         {d.confirmDelete && (

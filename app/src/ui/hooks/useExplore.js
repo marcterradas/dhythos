@@ -3,22 +3,21 @@ import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
 
 async function loadExplore() {
-  const [suggestions, routines, exercises, challenges, feed, board, queue, reviewerStats, rankeds] = await Promise.all([
-    api.getSuggestions(), api.getPublicRoutines(), api.getExercises(), api.getChallenges(), api.getFeed(),
-    api.getBoardEntries(), api.getReviewQueue(), api.getReviewerStats(), api.getRankeds(),
+  const [suggestions, routines, exercises, feed, board, rankeds] = await Promise.all([
+    api.getSuggestions(), api.getPublicRoutines(), api.getExercises(), api.getFeed(),
+    api.getBoardEntries(), api.getRankeds(),
   ])
-  return { suggestions, routines, exercises, challenges, feed, board, queue, reviewerStats, rankeds }
+  return { suggestions, routines, exercises, feed, board, rankeds }
 }
 
-const TABS = ['discover', 'rankeds', 'review']
+const TABS = ['discover', 'rankeds']
 
-// Explore = discovery + Rankeds + the community review queue in one tab (brief §5, §7).
+// Explore = discovery + Rankeds in one tab (brief §5, §7).
 // The segment lives in the URL (?tab=) so a reload or deep link lands on the same one.
 export function useExplore() {
   const { tab: param } = useLocalSearchParams()
-  const { data, reload } = useLoad(loadExplore)
+  const { data } = useLoad(loadExplore)
   const tab = TABS.includes(param) ? param : 'discover'
-  const pending = data ? data.queue.filter(s => !s.myVote).length : 0
   const setTab = id => router.setParams({ tab: id === 'discover' ? undefined : id })
   return {
     data,
@@ -27,11 +26,6 @@ export function useExplore() {
     tabs: [
       { id: 'discover', label: 'Discover' },
       { id: 'rankeds', label: 'Rankeds' },
-      { id: 'review', label: pending ? `Review ${pending}` : 'Review' },
     ],
-    vote: async (id, verdict) => {
-      await api.voteReview(id, verdict)
-      reload()
-    },
   }
 }

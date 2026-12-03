@@ -21,7 +21,6 @@ export default function Leaderboard(props) {
       {!b.fixed && <ChipRow items={b.events} />}
       <Row gap={2} wrap>
         {b.divisions.map(d => <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>{d.id}</Chip>)}
-        <Chip size="sm" active={b.verified.active} onPress={b.verified.onPress}>Verified only</Chip>
         {b.periods.map(p => <Chip key={p.id} size="sm" active={p.active} onPress={p.onPress}>{p.label}</Chip>)}
       </Row>
       {!!b.categories.length && <ChipRow items={b.categories} />}

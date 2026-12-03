@@ -1,10 +1,10 @@
 import type { BoardEntry, Division, Region } from 'shared/types'
 import { addDays, ymd } from 'shared/domain/dates'
 import { EVENTS, groupOf } from 'shared/domain/rankeds'
-// Other athletes' official Rankeds results (brief §7.9). Values are generated from each athlete's level inside the
+// Other athletes' Rankeds results (brief §7.9). Values are generated from each athlete's level inside the
 // real Appendix A thresholds of their own category, so tiers on the board are consistent. Liam and Lucas tie on the
 // bench on purpose (shared position). Friends = the accounts I follow (u1–u8), a labelled demo definition.
-// ponytail: generated, module-level. Real backend: a view over approved marks.
+// ponytail: generated, module-level. Real backend: a view over marks derived from journals.
 
 type Athlete = {
   id: string; name: string; username: string; avatar: string; division: Division; bodyweightKg: number
@@ -16,7 +16,7 @@ const av = (u: string) => `https://i.pravatar.cc/150?u=${u}`
 const LIFTS = (pull: number, dip: number, bench: number, squat: number, dead: number) =>
   ({ 'weighted-pull-up': pull, 'weighted-dip': dip, 'bench-press': bench, squat, deadlift: dead })
 
-const athletes: Athlete[] = [
+export const athletes: Athlete[] = [
   { id: 'u1', name: 'Ava Smith', username: 'ava_fit', avatar: av('ava'), division: 'Female', bodyweightKg: 58, region: { country: 'Spain', city: 'Barcelona' }, followed: true, levels: { 'run-5k': 2.4, 'run-10k': 2.1, 'run-half-marathon': 1.8 } },
   { id: 'u2', name: 'Liam Turner', username: 'liam_lifts', avatar: av('liam'), division: 'Male', bodyweightKg: 78, region: { country: 'Spain', city: 'Barcelona' }, followed: true, levels: LIFTS(2.6, 2.4, 2, 2.2, 2.5) },
   { id: 'u3', name: 'Maya Lee', username: 'maya_moves', avatar: av('maya'), division: 'Female', bodyweightKg: 55, region: { country: 'Spain', city: 'Barcelona' }, followed: true, levels: { 'weighted-pull-up': 1.6, 'run-5k': 1.2 } },
@@ -58,6 +58,5 @@ export const boardMarks: BoardEntry[] = athletes.flatMap((a, ai) =>
       category: event.kind === 'strength' ? group.lower : null,
       value: valueAt(group.thresholds, level, event.kind),
       date: ymd(addDays(today, -((ai * 7 + ei * 5) % 80))),
-      status: event.kind === 'cardio' ? 'accepted-gps' : level >= 3 || (ai + ei) % 2 ? 'approved' : 'accepted-self',
     }
   }))

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
+import { api } from '@/api'
 import { colors } from '@/ui/theme'
 
-// One timeline post: kudos, repost, save, comments and the media carousel.
+// One timeline post: kudos, repost, save, comments, the media carousel and reporting a fake video.
 // ponytail: all local state until the API has like/comment/save endpoints.
 export function usePost(post, me, detail) {
   const [kudos, setKudos] = useState(post.kudos ?? 0)
@@ -14,10 +15,17 @@ export function usePost(post, me, detail) {
   const [saved, setSaved] = useState(false)
   const [activeMedia, setActiveMedia] = useState(0)
   const [mediaW, setMediaW] = useState(0)
+  const [reported, setReported] = useState(!!post.reported)
   const trackRef = useRef(null)
 
   const media = (post.media ?? (post.image ? [{ type: 'image', url: post.image }] : []))
     .map(m => ({ uri: m.type === 'video' ? m.thumb : m.url, video: m.type === 'video' }))
+  // Fake-video reports replace review: only on someone else's post that has a video.
+  const canReport = media.some(m => m.video) && post.user.username !== me?.username
+  const report = async () => {
+    await api.reportVideo(post.id)
+    setReported(true)
+  }
   const hidden = allComments ? 0 : Math.max(0, comments.length - 2)
 
   const toggleKudos = () => {
@@ -76,5 +84,9 @@ export function usePost(post, me, detail) {
     prev: activeMedia > 0 ? () => goToMedia(activeMedia - 1) : null,
     next: activeMedia < media.length - 1 ? () => goToMedia(activeMedia + 1) : null,
     goToMedia,
+    canReport,
+    reported,
+    report,
+    reportLabel: reported ? 'Reported as fake' : 'Report fake video',
   }
 }

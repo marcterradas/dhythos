@@ -1,7 +1,6 @@
 // Active workout rules (brief §6.3–6.7): the draft session, set validation, timers, finish summary.
 // Pure: time comes in as `now` (epoch ms), ids are derived from it. Shared by app (instant feedback)
 // and api (re-validates on finish, never trusts the client).
-import { e1rm } from 'shared/domain/ranking'
 import { ymd } from 'shared/domain/dates'
 
 /** Set columns per measurement mode, in table order. Canonical units: kg, seconds, metres. */
@@ -32,6 +31,13 @@ export function modeFor(name, sport = 'strength') {
   const n = String(name).toLowerCase()
   const hit = MODE_KEYS.find(([, keys]) => keys.some(k => n.includes(k)))
   return hit ? hit[0] : sport === 'yoga' ? 'timed' : 'loaded'
+}
+
+/** Estimated 1RM (Epley), reps capped at 12 where the formula overestimates. Personal stats only, never Rankeds. */
+export function e1rm(weightKg, reps) {
+  if (!(weightKg > 0) || !(reps > 0)) return 0
+  if (reps === 1) return weightKg
+  return weightKg * (1 + Math.min(reps, 12) / 30)
 }
 
 /** '' / null / undefined → null (not entered); '32,5' → 32.5; junk → NaN (caught by setErrors). */

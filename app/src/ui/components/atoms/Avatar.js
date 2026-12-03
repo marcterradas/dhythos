@@ -7,7 +7,7 @@ export default function Avatar({ src, size = 'md', ring = 'none' }) {
   const d = AVATAR[size] || size
   const ringColor = ring === 'accent' ? colors.accent : ring === 'story' ? colors.mood : null
   return (
-    <View style={ringColor && { borderWidth: 2, borderColor: ringColor, borderRadius: d, padding: 2 }}>
+    <View style={ringColor && { borderWidth: 2, borderColor: ringColor, borderRadius: d, padding: 2, alignSelf: 'flex-start' }}>
       <Image source={{ uri: src }} style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: colors.surface2 }} />
     </View>
   )

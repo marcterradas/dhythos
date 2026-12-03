@@ -4,7 +4,7 @@ import { eventRanks, groupOf, leaderboard, topRanks } from 'shared/domain/ranked
 import { markValue } from '@/ui/format'
 
 // One row shape for every kind, so the list markup is written once.
-const sourcesFrom = ({ suggestions, routines, exercises, challenges, feed }) => [
+const sourcesFrom = ({ suggestions, routines, exercises, feed }) => [
   {
     id: 'people', label: 'People', action: 'Follow', done: 'Following',
     items: suggestions.map(u => ({
@@ -28,13 +28,6 @@ const sourcesFrom = ({ suggestions, routines, exercises, challenges, feed }) => 
     })),
   },
   {
-    id: 'challenges', label: 'Challenges', action: 'Join', done: 'Joined',
-    items: challenges.map(c => ({
-      id: c.id, title: c.title, sub: `${c.members.toLocaleString()} members · ${c.daysLeft} days left`, icon: 'flag-outline',
-      terms: [c.title],
-    })),
-  },
-  {
     id: 'posts', label: 'Posts',
     items: feed.map(p => ({
       id: p.id, title: p.title, sub: `${p.user.name} · ${p.when}`, avatar: p.user.avatar, text: p.text, href: `/post/${p.id}`,
@@ -48,14 +41,13 @@ const DISCOVER = [
   { id: 'people', label: 'Athletes to follow', take: 4 },
   { id: 'workouts', label: 'Popular workouts', take: 4 },
   { id: 'exercises', label: 'Exercises to learn', take: 4 },
-  { id: 'challenges', label: 'Open challenges', take: 2 },
 ]
 const PREVIEW = 4
 
 /**
  * Discover segment: unified search over every kind, kind chips, curated lists when idle,
- * plus the two teasers (top of the board → Rankeds, pending reviews → Review).
- * ponytail: Follow/Add/Join are local "kind:id" toggles until the API has those endpoints.
+ * plus the Rankeds teaser (top of the friends board).
+ * ponytail: Follow/Add are local "kind:id" toggles until the API has those endpoints.
  */
 export function useDiscover(data, setTab) {
   const [query, setQuery] = useState('')
@@ -97,7 +89,6 @@ export function useDiscover(data, setTab) {
         more: !kind && g.hits.length > PREVIEW,
       }))
 
-  const pending = data.queue.filter(s => !s.myVote)
   // Rankeds teaser: friends board of my best event (or the 5 km when not competing).
   const { competitor, marks } = data.rankeds
   const best = topRanks(eventRanks(marks), 1)[0]?.event ?? { id: 'run-5k', label: '5 km', kind: 'cardio' }
@@ -121,14 +112,8 @@ export function useDiscover(data, setTab) {
     top: friends.slice(0, 3).map(r => ({
       id: r.athlete.id, pos: r.position, me: r.me, avatar: r.athlete.avatar, name: r.me ? 'You' : r.athlete.name, tier: r.tier.id, pts: markValue(best, r.value),
     })),
-    myRank: mine ? `You're #${mine.position} of ${friends.length} among friends` : 'Compete when you are ready: submit a logged result.',
+    myRank: mine ? `You're #${mine.position} of ${friends.length} among friends` : 'Log a ranked lift or run with a video to get on the board.',
     toRankeds: () => setTab('rankeds'),
-    review: {
-      text: `${pending.length} high-tier lift${pending.length === 1 ? '' : 's'} need verifying. Every review counts toward your reviewer badge.`,
-      faces: pending.slice(0, 4).map(s => ({ id: s.id, avatar: s.athlete.avatar })),
-      extra: pending.length > 4 ? `+${pending.length - 4}` : null,
-      open: () => setTab('review'),
-    },
     openExercise,
     closeExercise: () => setOpenExercise(null),
   }

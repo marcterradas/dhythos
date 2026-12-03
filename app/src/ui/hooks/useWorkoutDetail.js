@@ -34,7 +34,11 @@ export function buildDetail(entry, history) {
     ],
     prs: best.some(b => b.status === 'pr') ? `New best: ${best.filter(b => b.status === 'pr').map(b => b.name).join(', ')}` : null,
     exercises: exercises.map(x => ({ name: x.name, sets: x.sets.map(s => [setLabel(s, x.mode), s.rpe != null && `@${s.rpe}`].filter(Boolean).join(' ')).join('   ') })),
-    rankedsHref: candidates([entry]).length ? `/rankeds/submit?entry=${entry.id}` : null,
+    rankeds: candidates([entry], false).length ? {
+      video: !!entry.video,
+      text: entry.video ? 'Video attached: this workout counts for Rankeds.' : 'Attach a video of the effort so this workout counts for Rankeds.',
+      action: entry.video ? 'Remove video' : 'Attach video',
+    } : null,
     felt: entry.satisfaction ? `Felt: ${SATISFACTION[entry.satisfaction - 1]}` : null,
     hasPrivate: !!(entry.satisfaction || entry.notes),
     note: entry.notes || null,
@@ -102,6 +106,10 @@ export function useWorkoutDetail(id) {
     remove: async () => {
       await api.deleteJournalEntry(id)
       router.canGoBack() ? router.back() : router.replace('/journal')
+    },
+    toggleVideo: async () => {
+      await api.setEntryVideo(id, !entry.video)
+      reload()
     },
     share: () => Share.share({ title: entry.title, message: shareText(entry) }).catch(() => {}),
   }

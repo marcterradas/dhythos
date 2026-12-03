@@ -16,7 +16,7 @@ import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
 import { colors, fs, radius, space } from '@/ui/theme'
 
 // Discover segment of Explore (brief §5.3–5.4): search across every kind, kind chips, and when idle
-// the Rankeds + Review teasers, trending tags and curated lists. Hairline sections, no boxed cards.
+// the Rankeds teaser, trending tags and curated lists. Hairline sections, no boxed cards.
 // Props: data (useExplore), onTab(id)
 export default function DiscoverTab({ data, onTab }) {
   const d = useDiscover(data, onTab)
@@ -47,15 +47,6 @@ export default function DiscoverTab({ data, onTab }) {
               </Row>
             ))}
             <Text variant="dim" align="center">{d.myRank}</Text>
-          </View>
-
-          <View style={st.section}>
-            <SectionTitle action="Review queue" onAction={d.review.open}>Waiting on the community</SectionTitle>
-            <Text variant="muted">{d.review.text}</Text>
-            <Row gap={0}>
-              {d.review.faces.map((f, i) => <View key={f.id} style={i > 0 && st.overlap}><Avatar src={f.avatar} size="sm" /></View>)}
-              {!!d.review.extra && <Text variant="dim" style={st.extra}>{d.review.extra}</Text>}
-            </Row>
           </View>
 
           <View style={st.section}>
@@ -104,8 +95,6 @@ const st = StyleSheet.create({
   me: { backgroundColor: colors.accentSoft },
   pos: { width: 20, textAlign: 'center' },
   grow: { flex: 1, minWidth: 0, gap: 2 },
-  overlap: { marginLeft: -8 },
-  extra: { marginLeft: space[2] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], minHeight: 56 },
   pressed: { opacity: 0.7 },
   thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surface2 },

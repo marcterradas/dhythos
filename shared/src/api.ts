@@ -2,9 +2,9 @@
 // must implement ApiContract, so `tsc` fails if a function goes missing or returns the wrong shape.
 // Import with: import type { ApiContract } from 'shared/api'
 import type {
-  Challenge, Conversation, CustomExerciseInput, Exercise, ExerciseProgress, Friend, JournalEntry,
-  Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, Routine, RoutineInput, Plan, PlanScope, Ymd,
-  Session, StartFrom, User, Verdict, Workout, PublicRoutine, BoardEntry, Competitor, Mark, MarkAction, MarkSubmission,
+  Conversation, CustomExerciseInput, Exercise, ExerciseProgress, Friend, JournalEntry,
+  Message, Notification, Person, Post, Routine, RoutineInput, Plan, PlanScope, Ymd,
+  Session, StartFrom, User, Workout, PublicRoutine, BoardEntry, Competitor, Mark,
 } from 'shared/types'
 
 export interface ApiContract {
@@ -23,6 +23,8 @@ export interface ApiContract {
   /** Only the owner's notes on a finished session; logged sets stay immutable here. */
   updateJournalEntry(id: string, patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'>): Promise<JournalEntry>
   deleteJournalEntry(id: string): Promise<void>
+  /** Attach / remove the video of an entry (only entries with video count for Rankeds). Prototype: no upload. */
+  setEntryVideo(id: string, video: boolean): Promise<JournalEntry>
   getProgress(): Promise<ExerciseProgress[]>
   // Active workout (one at a time). start never overwrites: it returns the running one if any.
   getActiveWorkout(): Promise<Session | null>
@@ -47,25 +49,18 @@ export interface ApiContract {
   // Feed
   getFeed(): Promise<Post[]>
   getPost(id: string): Promise<Post | null>
-  getChallenges(): Promise<Challenge[]>
+  /** Report a post's video as fake. Idempotent. */
+  reportVideo(postId: string): Promise<{ id: string; reported: true }>
   getQuote(): Promise<string>
   // Leaderboard
-  // Reviews
-  getReviewQueue(): Promise<ReviewSubmission[]>
-  getReviewerStats(): Promise<ReviewerStats>
-  voteReview(id: string, verdict: Verdict): Promise<{ id: string; myVote: Verdict | null }>
   // Exercise catalog
   getExercises(): Promise<Exercise[]>
   createExercise(input: CustomExerciseInput): Promise<Exercise>
   toggleFavoriteExercise(id: string): Promise<{ id: string; favorite: boolean }>
-  /** Rankeds: my opt-in competition data (null = not competing) and every mark I submitted. */
+  /** Rankeds: my competition data (null = not competing) and the marks derived from my Journal (entries with video only). */
   getRankeds(): Promise<{ competitor: Competitor | null; marks: Mark[] }>
-  /** Every public official result (all events). ponytail: small demo universe, filtered client-side by domain/rankeds leaderboard(). */
+  /** Every public result (all events). ponytail: small demo universe, filtered client-side by domain/rankeds leaderboard(). */
   getBoardEntries(): Promise<BoardEntry[]>
-  /** Opt-in submission of a Journal result (§7.7). Rejects with { errors } on invalid input or a duplicate. */
-  submitMark(input: MarkSubmission): Promise<Mark>
-  /** Owner: attach / appeal / withdraw. Demo admin (labelled, prototype only): approve / reject (reason) / dispute / pass / flag. */
-  actOnMark(id: string, action: MarkAction, reason?: string | null): Promise<Mark>
   getPublicRoutines(): Promise<PublicRoutine[]>
   getPublicRoutine(id: string): Promise<PublicRoutine | null>
   /** Clone into my routines (fresh ids, attribution, sourceId). Saving again makes another copy on purpose. */

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DIVISIONS, categoryLabel, needsVideo, parseTime, potentialTier, STANDARDS_VERSION } from 'shared/domain/rankeds'
+import { DIVISIONS, categoryLabel, parseTime, potentialTier, STANDARDS_VERSION } from 'shared/domain/rankeds'
 import { gapValue, markValue } from '@/ui/format'
 
 /**
@@ -32,9 +32,8 @@ export function useRankCalculator(event, defaults) {
         strength && ['Category', categoryLabel(res.group)],
         ['Next threshold', res.next ? `${res.next.tier.label} at ${markValue(event, res.next.threshold)}` : 'Highest tier reached'],
         res.next && ['Improvement needed', gapValue(event, res.next.gap)],
-        ['Verification', needsVideo(event, res.tier.id) ? 'Video + community review' : strength ? 'Self-reported (video optional)' : 'GPS-checked activity'],
       ].filter(Boolean).map(([k, v]) => ({ k, v })),
     },
-    disclaimer: `Hypothetical, not an official mark. Standards ${STANDARDS_VERSION} (provisional).`,
+    disclaimer: `Hypothetical, not a logged mark. Standards ${STANDARDS_VERSION} (provisional).`,
   }
 }

@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Link, useLocalSearchParams } from 'expo-router'
-import { Badge, Button, Chip, EmptyState, IconButton, Leaderboard, RankCalculator, RankEmblem, Row, Screen, Tabs, Text } from '@/ui/components'
+import { Badge, Button, Chip, EmptyState, Icon, IconButton, Leaderboard, RankCalculator, RankEmblem, Row, Screen, Tabs, Text } from '@/ui/components'
 import { useRankedEvent } from '@/ui/hooks/useRankedEvent'
 import { colors, radius, space } from '@/ui/theme'
 
@@ -44,20 +44,19 @@ export default function RankedEventScreen() {
               {!!o.gap && <Text variant="muted">{o.gap}</Text>}
             </View>
           </Row>
-          {!!o.pending && <Badge tone="warning" icon="time-outline">{o.pending}</Badge>}
           {o.empty && (
             <View style={st.card}>
               <Text variant="muted">{o.emptyText}</Text>
-              <Button href={o.submitHref}>Submit a Journal result</Button>
+              <Button href={o.journalHref}>Open Journal</Button>
             </View>
           )}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.rail}>
             {o.rail.map(t => (
               <View key={t.id} style={[st.step, t.current && st.stepOn, t.locked && st.faded]} accessibilityLabel={`${t.label}, ${t.value}, ${t.state}`}>
-                <RankEmblem tier={t.id} size={40} pending={t.pending} />
+                <RankEmblem tier={t.id} size={40} />
                 <Text weight="semibold">{t.label}</Text>
                 <Text variant="dim">{t.value}</Text>
-                <Text variant="dim" color={t.pending ? colors.warning : t.current ? colors.text : colors.textDim}>{t.state}</Text>
+                <Text variant="dim" color={t.current ? colors.text : colors.textDim}>{t.state}</Text>
               </View>
             ))}
           </ScrollView>
@@ -83,10 +82,7 @@ export default function RankedEventScreen() {
               <Row key={r.id} gap={3} style={st.line}>
                 <RankEmblem tier={r.id} size={24} />
                 <Text weight="semibold" style={st.grow}>{r.label}</Text>
-                <View style={st.right}>
-                  <Text weight="semibold">{r.value}</Text>
-                  <Text variant="dim">{r.check}</Text>
-                </View>
+                <Text weight="semibold">{r.value}</Text>
               </Row>
             ))}
           </View>
@@ -97,7 +93,7 @@ export default function RankedEventScreen() {
 
       {e.tab === 'history' && (
         <>
-          {e.noHistory && <EmptyState icon="trophy-outline" title="No submitted marks" description="Personal records stay private until you submit one." />}
+          {e.noHistory && <EmptyState icon="trophy-outline" title="No marks yet" description="Log this event in your Journal with a video and it shows up here." />}
           {e.history.map(h => (
             <Link key={h.id} href={h.href} asChild>
               <Pressable style={st.link} accessibilityRole="link">
@@ -105,7 +101,7 @@ export default function RankedEventScreen() {
                   <Text weight="semibold">{h.title}</Text>
                   <Text variant="dim">{h.sub}</Text>
                 </View>
-                <Badge tone={h.tone}>{h.status}</Badge>
+                <Icon name="chevron-forward" size={16} color={colors.textDim} />
               </Pressable>
             </Link>
           ))}
@@ -126,6 +122,5 @@ const st = StyleSheet.create({
   stepOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   faded: { opacity: 0.55 },
   line: { minHeight: 56, paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-  right: { alignItems: 'flex-end', gap: 2 },
   link: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
 })

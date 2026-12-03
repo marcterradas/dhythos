@@ -1,4 +1,4 @@
-import type { Challenge, Post } from 'shared/types'
+import type { Post } from 'shared/types'
 export const feedPosts: Post[] = [
   {
     id: 'p1',
@@ -51,7 +51,7 @@ export const feedPosts: Post[] = [
     media: [
       { type: 'image', url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800' },
     ],
-    badge: { label: 'Challenge complete', icon: 'flag-outline' },
+    badge: { label: '30-day streak', icon: 'flame-outline' },
     kudos: 41,
     comments: [],
     kudoed: false,
@@ -93,12 +93,6 @@ export const feedPosts: Post[] = [
     ],
     kudoed: false,
   },
-];
-
-export const challenges: Challenge[] = [
-  { id: 'c1', title: 'April Mobility', members: 1280, daysLeft: 4, progress: 0.7 },
-  { id: 'c2', title: '100 Pull-ups / week', members: 542, daysLeft: 11, progress: 0.4 },
-  { id: 'c3', title: 'Run streak — 30 days', members: 2104, daysLeft: 22, progress: 0.25 },
 ];
 
 export const userPosts: Post[] = [

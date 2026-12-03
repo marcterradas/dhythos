@@ -1,0 +1,38 @@
+import { Pressable, StyleSheet, View } from 'react-native'
+import { Link } from 'expo-router'
+import Button from '@/ui/components/atoms/Button'
+import RankEmblem from '@/ui/components/atoms/RankEmblem'
+import Row from '@/ui/components/atoms/Row'
+import Text from '@/ui/components/atoms/Text'
+import { colors, radius, space } from '@/ui/theme'
+
+// Profile rank shelf (brief §7.11): up to three event ranks, best first; no overall rank, no points.
+// Props: shelf (rankShelf()), href (Rankeds link).
+export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
+  return (
+    <View style={st.wrap}>
+      <Row justify="space-between">
+        <Text variant="overline">Rankeds</Text>
+        <Button size="sm" variant="secondary" href={href}>Leaderboards</Button>
+      </Row>
+      {!shelf.ranks.length && <Text variant="muted">{shelf.emptyText}</Text>}
+      <Row gap={2} wrap>
+        {shelf.ranks.map(r => (
+          <Link key={r.id} href={r.href} asChild>
+            <Pressable style={st.item} accessibilityRole="link" accessibilityLabel={`${r.event}: ${r.tierLabel}, ${r.value}`}>
+              <RankEmblem tier={r.tier} size={40} />
+              <Text weight="semibold">{r.tierLabel}</Text>
+              <Text variant="dim" numberOfLines={1}>{r.event}</Text>
+              <Text variant="small">{r.value}</Text>
+            </Pressable>
+          </Link>
+        ))}
+      </Row>
+    </View>
+  )
+}
+
+const st = StyleSheet.create({
+  wrap: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+  item: { flexGrow: 1, flexBasis: 96, alignItems: 'center', gap: 2, padding: space[2], borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+})

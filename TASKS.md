@@ -3,7 +3,7 @@
 Spec: [`docs/design/`](docs/design/README.md) (§ = section in the spec).
 **Current focus: design / frontend on mock data.** Backend, database and tests wait until the design phases are done.
 When a part is complete, remove its tasks here **and** its section from `docs/design/` (the code is the record from then on).
-Order: Home done → Journal → Explore (Discover · Rankeds · Review in one tab, done as structure) → identity/social → privacy/a11y → extras.
+Order: Home done → Journal → Explore (Discover · Rankeds in one tab, done as structure) → identity/social → privacy/a11y → extras.
 Code rules for every component: see CLAUDE.md › Components (no comments in templates, logic in hooks, all text through i18n).
 
 ## 0. Code review (apply the component rules everywhere)
@@ -11,21 +11,20 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Move every user-facing string out of components into the dictionaries
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
 - [ ] Remove comments inside JSX templates (keep the one-line header comment above each component)
-- [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms. Done: Home, Journal (+ workout, session detail), Explore. Left: profile, u/[handle], notifications, settings, login, templates, post, StoryViewer/TrainingSummary/RankInfo/ReviewCard/ExerciseModal
+- [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms. Done: Home, Journal (+ workout, session detail), Explore. Left: profile, u/[handle], notifications, settings, login, templates, post, StoryViewer/TrainingSummary/RankInfo/ExerciseModal
 
 
-## 1. Explore (§5) — one tab: Discover · Rankeds · Review (`/explore?tab=`)
+## 1. Explore (§5) — one tab: Discover · Rankeds (`/explore?tab=`)
 - [ ] Vertical 9:16 video feed with like / vote / save / share rail (§5.2)
 - [ ] Recommended / Top Voted / Recent + filters (§5.2)
-- [ ] Browse: Trending, Community Favorites, Workouts, Athletes, Open Challenges, Community Posts (§5.3)
+- [ ] Browse: Trending, Community Favorites, Workouts, Athletes, Community Posts (§5.3)
 - [ ] Unified search across athletes, exercises, routines, posts, tags (§5.4)
-- [ ] Review segment: Approve / Reject / Unable to assess / Report (reason required), no self/duplicate votes (§5.5)
 
 ## 2. Journal (§6)
 - [ ] Log leftovers: desktop two-column (calendar | day), date/type history filters, "Set rest day" from the calendar (§6.1, §6.2)
 - [ ] Active workout leftovers: ±2.5 kg quick buttons, warm-up/drop set types, supersets, search in Start sheet (§6.2, §6.4)
 - [ ] Library leftovers: edit custom exercise, sport filter, prior records/history + related tutorials in exercise details, replace exercise in a workout (§6.4, §6.6)
-- [ ] Finish leftovers: achievement candidates, "Save as routine", "Submit to Rankeds" after save (§6.7)
+- [ ] Finish leftovers: achievement candidates, "Save as routine" (§6.7)
 - [ ] Detail leftovers: edit logged sets (now only title/feeling/note), tap-to-inspect bars, metric selector (best load / est. 1RM) on the comparison chart, pace-based % of best for cardio (§6.8)
 - [ ] Saved leftovers: folders, Move/Share in the card menu, delete option "keep snapshots on planned days", reschedule / mark skipped for a missed planned day, weekly goal independent of streak, drag to reorder (§6.9)
 - [ ] Progress filters (period/sport/exercise) on real data (§6.10)
@@ -33,17 +32,12 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Cardio: manual entry + labelled synthetic-GPS demo (§6.12)
 
 ## 3. Rankeds (§7) — lives in Explore › Rankeds
-- [ ] My Marks filters (status/sport/date); board row → mark detail when permitted; cross-category comparison placeholder (§7.3, §7.9)
+- [ ] My Marks filters (sport/date); board row → mark detail when permitted; cross-category comparison placeholder (§7.3, §7.9)
 - [ ] Emblem artwork: swap the View/Ionicons emblems (`RankEmblem`) for six original vectors once react-native-svg lands (§7.2)
-- [ ] Submission leftovers: real video pick/preview/upload with progress + retry (needs expo-image-picker), appeal message, notify on invalidation, Review queue reads real pending marks (§7.7, §7.8, §5.5)
-- [ ] Drop legacy DOTS `shared/domain/ranking`: Profile + u/[handle] show top-3 official ranks (§7.11), ReviewCard/ReviewQueue use event tiers, achievements' tier goals use official ranks; then delete `api/src/data/leaderboard.ts` boards (directory still reads names from them)
-- [ ] Promotion celebration + share card (§7.11)
+- [ ] Promotion celebration + share card; user can feature one of tied ranks on Profile (§7.11)
 
 Deferred: Duels (§7.10), not planned for now.
-
-## 4. Challenges (§8)
-- [ ] Hub: My / Discover / Invitations / Completed; detail page (§8.1, §8.2)
-- [ ] Join / leave / create; progress derived from saved activities (§8.3)
+MVP rule: marks are derived from the Journal (`marksFrom` in `shared/domain/rankeds`); only workouts with a video attached count. No submission flow, no review queue, no statuses: users report fake videos from the feed (§5.5, §7.7, §7.8 deferred, see Later).
 
 ## 5. Achievements (§9)
 - [ ] Replace ladder achievements with Appendix B catalogue (180, 24 secret) as data (§9.1)
@@ -82,7 +76,7 @@ Deferred: Duels (§7.10), not planned for now.
 - [ ] Storage for post/story/evidence media
 - [ ] Row-level security implementing the access matrix (platform.md §14.2)
 - [ ] Swap each `api/src/index.ts` body for a Supabase query; keep fixture backend selectable for offline dev
-- [ ] Server-side logic (ranking, achievements, validation) as Postgres/Edge Functions reusing `shared/domain` (Deno import map)
+- [ ] Server-side logic (ranking, achievements) as Postgres/Edge Functions reusing `shared/domain` (Deno import map)
 - [ ] Realtime for messages + notifications
 - [ ] Follow / unfollow persisted; feed = followed accounts only (Home rail follow is local state now)
 - [ ] Likes, comments, saves, reposts persisted (local state in `Post` now)
@@ -96,6 +90,11 @@ Deferred: Duels (§7.10), not planned for now.
 - [ ] Android smoke test (`npm run android`)
 
 ## Later
+- [ ] Challenges (§8), removed from the MVP in Dec 2026: hub My / Discover / Invitations / Completed + detail page; join / leave / create; progress derived from saved activities. Old Discover list + fixture in git history
+- [ ] Real video for Rankeds: pick/record + upload (expo-image-picker + Storage); now `video` is a flag toggled on the session page
+- [ ] Fake-video reports → moderation: link a post's video to its Journal entry, drop the mark when a report is upheld, notify the owner (now reports are only stored)
+- [ ] Full Rankeds validation if reports aren't enough (§5.5, §7.7, §7.8): review queue, statuses, appeals (old code in git history, Dec 2026)
+- [ ] Bodyweight log so strength marks use the bodyweight at the date of the lift (now: current competitor bodyweight)
 - [ ] Real video playback in posts (`expo-video`): muted, one player at a time
 - [ ] Unread count on the Notifications sidebar item / bell (dot is hard-coded now)
 - [ ] Subscription screen (labelled demo, no charge) (§15)

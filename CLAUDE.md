@@ -13,7 +13,7 @@ Product/design spec (DYTHOS brief): `docs/design/` (index in its README; code co
 
 ## After the design phase: real API
 1. **Choose the backend service.** Leading candidate: **Supabase** (Postgres + Auth + Storage + Realtime, `@supabase/supabase-js` works in Expo/web). Compare briefly against alternatives (e.g. Firebase, PocketBase, own Node API) on: relational fit for social data (follows, likes, comments, leaderboards), auth (email + Google/Apple), media storage (workout videos/images), realtime (messages, notifications), row-level security, free tier, lock-in, offline.
-2. Model the schema from `ApiContract` (`shared/src/api.ts`) + fixtures in `api/src/data/` (users, follows, journal entries, saved workouts, weekly plans, posts/stories, reviews/votes, notifications, conversations/messages).
+2. Model the schema from `ApiContract` (`shared/src/api.ts`) + fixtures in `api/src/data/` (users, follows, journal entries, saved workouts, weekly plans, posts/stories, notifications, conversations/messages).
 3. Replace each function body in `api/src/index.ts` with a Supabase query (same signatures; `tsc` checks via `ApiContract`). Keep the fixture version reachable for offline dev.
 4. Server-only logic → Postgres functions / Edge Functions. Ranking/achievements stay in `domain/` (shared with any server code).
 
@@ -46,11 +46,11 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 - Business rules only. Platform/UI logic stays local (e.g. pure UI navigation stays in `app/src/ui`).
 - Same rule on both sides: client validates for instant feedback, server re-runs the same domain validation (never trust the client). Ranking/achievements are computed server-side with the same functions the app uses to preview them.
 - Imports itself by package name (`shared/domain/x`), never `@/` → runs in plain Node, unit-test without setup.
-- The port is typed in `shared/api.ts` (`ApiContract`, flat functions: `getExercises()`, `voteReview(id, v)`…). `app/src/api/index.ts` declares `api: ApiContract` → `tsc` fails if the backend drifts.
+- The port is typed in `shared/api.ts` (`ApiContract`, flat functions: `getExercises()`, `getRankeds()`…). `app/src/api/index.ts` declares `api: ApiContract` → `tsc` fails if the backend drifts.
 - Caveat: Supabase Edge Functions run on Deno → importing `shared` there needs an import map or bundling step.
 
 **Folders**
-- `shared/src/domain/` (was `app/src/domain`) — journal, session, plan (routines + weekly rules/exceptions) (active workout: set model, validation, timers, finish), rankeds (+ standards = Appendix A data; replaces the legacy DOTS `ranking`), ranking, achievements, reviews, body, dates, catalog, authRules.
+- `shared/src/domain/` (was `app/src/domain`) — journal, session, plan (routines + weekly rules/exceptions) (active workout: set model, validation, timers, finish), rankeds (+ standards = Appendix A data: tiers, boards; marks derived from Journal entries with video via `marksFrom`, no submission/review in the MVP; fake videos are reported from the feed), achievements, body, dates, catalog, authRules.
 - `app/src/api/index.ts` — the app's only data import: `import * as backend from 'api'; export const api: ApiContract = backend`. Switch backend here.
 - Root `api/` workspace (package `api`, TypeScript) — the backend. `src/index.ts` = every contract function (async, plain JSON); `src/data/*.ts` = typed fixtures (the fake db); `src/respond.ts` = latency + copies (screens can't mutate the "db"); `assets/exercises/` = exercise images (bundled via `require`; real backend serves URLs). Inside `api/` imports are relative (package exports only `.`, so the app can't reach fixtures).
 - `ui/` — the whole frontend, React only.
@@ -60,7 +60,7 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
     - `molecules/` Stat, SectionTitle, EmptyState, Tabs, Toast, UserLink, Dialog, Sheet, ProgressRing, AchievementTile, JournalEntry.
     - `organisms/` feature blocks (Post, Leaderboard, StoryViewer, AppHeader, ...); feature sections in `organisms/<feature>/` (journal).
     - `templates/` Screen.
-    - Rules: organisms get data via props from the route too (Post `me`, Leaderboard boards, ReviewQueue `queue/stats/onVote`, TrainingSummary `entries`). Atoms/molecules take data via props only (no api/fixtures; navigation only as an `href`) → Storybook-ready. Screens compose atoms; no hand-rolled text styles (use `Text` variants). Styling stays `StyleSheet` (Tailwind/NativeWind deferred — swap inside atoms if ever).
+    - Rules: organisms get data via props from the route too (Post `me`, Leaderboard boards, TrainingSummary `entries`). Atoms/molecules take data via props only (no api/fixtures; navigation only as an `href`) → Storybook-ready. Screens compose atoms; no hand-rolled text styles (use `Text` variants). Styling stays `StyleSheet` (Tailwind/NativeWind deferred — swap inside atoms if ever).
   - `hooks/` — `useLoad` (runs loader on focus, `reload()`), `useToast`, `useActiveWorkout` (running workout for layouts), plus one `useX` per screen/organism holding its state, derivations and actions (`useJournal`, `useWorkout`, `usePost`, `useExplore`, …): the component only renders what the hook returns. `theme.js` tokens (+ `sportColor`; colors are UI, never in domain/data).
 
 **Reference screen:** Journal (`ui/routes/(tabs)/journal.js`, `ui/components/organisms/journal/`, `domain/journal.js`). All screens follow it.

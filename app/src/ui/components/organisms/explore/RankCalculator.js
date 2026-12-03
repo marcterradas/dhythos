@@ -8,7 +8,7 @@ import Sheet from '@/ui/components/molecules/Sheet'
 import { useRankCalculator } from '@/ui/hooks/useRankCalculator'
 import { colors, radius, space } from '@/ui/theme'
 
-// Rank Calculator drawer (brief §7.5): hypothetical mark → category, potential tier, next threshold, verification.
+// Rank Calculator drawer (brief §7.5): hypothetical mark → category, potential tier, next threshold.
 // Props: visible, onClose, event, defaults ({ division, bodyweightKg })
 export default function RankCalculator({ visible, onClose, event, defaults }) {
   const c = useRankCalculator(event, defaults)

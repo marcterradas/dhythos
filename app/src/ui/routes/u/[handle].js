@@ -1,20 +1,20 @@
 import { useCallback, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link, Redirect, router, useLocalSearchParams } from 'expo-router'
-import { Avatar, Badge, Button, Card, EmptyState, Icon, IconButton, Post, Row, Screen, SportIcon, Stat, Text, Toast } from '@/ui/components'
+import { Avatar, Badge, Button, Card, EmptyState, Icon, IconButton, Post, RankShelf, Row, Screen, SportIcon, Stat, Text, Toast } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
-import { tierFromDots, UNRANKED } from 'shared/domain/ranking'
+import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { topAchievements } from 'shared/domain/achievements'
 import { WEEKDAYS } from 'shared/domain/catalog'
 import { nextDateOf, plannedIds } from 'shared/domain/plan'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
 async function loadAthlete(handle) {
-  const [me, person, workouts, posts] = await Promise.all([
-    api.getMe(), api.getUser(handle), api.getUserWorkouts(handle), api.getUserPosts(handle),
+  const [me, person, workouts, posts, board] = await Promise.all([
+    api.getMe(), api.getUser(handle), api.getUserWorkouts(handle), api.getUserPosts(handle), api.getBoardEntries(),
   ])
-  return { me, person, workouts, posts }
+  return { me, person, workouts, posts, shelf: person ? rankShelf(board, person.id, false) : null }
 }
 
 export default function UserScreen() {
@@ -26,8 +26,7 @@ export default function UserScreen() {
   const [toast, setToast] = useState('')
 
   if (!data) return <Screen />
-  const { me, person, workouts, posts } = data
-  const tier = person?.dots ? tierFromDots(person.dots) : UNRANKED
+  const { me, person, workouts, posts, shelf } = data
 
   // Copy = an imported routine (attribution kept) planned every <weekday> from the next one on.
   async function copyTo(workout, dayId) {
@@ -55,7 +54,7 @@ export default function UserScreen() {
         {!person ? (
           <EmptyState icon="search-outline" title="No such athlete" description={`Nobody here goes by @${handle}.`} />
         ) : (
-          <Profile person={person} me={me} workouts={workouts} posts={posts} tier={tier} picking={picking} setPicking={setPicking} copyTo={copyTo} />
+          <Profile person={person} me={me} workouts={workouts} posts={posts} shelf={shelf} picking={picking} setPicking={setPicking} copyTo={copyTo} />
         )}
       </Screen>
 
@@ -68,8 +67,8 @@ export default function UserScreen() {
   )
 }
 
-function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyTo }) {
-  const awards = topAchievements(person)
+function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copyTo }) {
+  const awards = topAchievements({ ...person, bestTier: shelf.bestTier })
 
   return (
     <>
@@ -81,14 +80,7 @@ function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyT
           {!!person.bio && <Text color={colors.textMuted}>{person.bio}</Text>}
         </View>
 
-        <Row gap={3} style={[st.rank, { backgroundColor: tier.color + '1f', borderColor: tier.color + '59' }]}>
-          <Icon name={tier.icon} size={32} color={colors.text} />
-          <View style={{ flex: 1, gap: space[1] }}>
-            <Text weight="bold" color={tier.color}>{tier.label} {tier.division}</Text>
-            <Text variant="dim">{person.dots ? `${tier.dots} DOTS` : 'No ranked lifts yet'}</Text>
-          </View>
-          <Link href="/explore?tab=rankeds" style={[st.rankLink, { color: tier.color }]}>Leaderboard ›</Link>
-        </Row>
+        <RankShelf shelf={shelf} />
 
         {awards.length > 0 && (
           <Row gap={1} wrap>
@@ -99,7 +91,6 @@ function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyT
         <Row justify="space-around" style={st.stats}>
           <Stat value={person.workouts ?? person.stats?.workouts ?? '—'} label="workouts" />
           <Stat value={person.streak ?? person.stats?.streakDays ?? '—'} label="day streak" />
-          <Stat value={person.points?.toLocaleString() ?? '—'} label="points" />
         </Row>
       </Card>
 
@@ -155,8 +146,6 @@ function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyT
 }
 
 const st = StyleSheet.create({
-  rank: { paddingVertical: space[3], paddingHorizontal: space[4], borderWidth: 1, borderRadius: radius.md },
-  rankLink: { fontSize: fs.xs, fontWeight: fw.semibold },
   stats: { paddingTop: space[4], borderTopWidth: 1, borderTopColor: colors.border },
   ex: { paddingVertical: space[1], borderBottomWidth: 1, borderBottomColor: colors.border },
   num: { fontVariant: ['tabular-nums'] },

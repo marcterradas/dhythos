@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { DISCIPLINES, DIVISIONS, EVENTS, categoryLabel, eventOf, groupOf, groupsOf, leaderboard } from 'shared/domain/rankeds'
 import { ymd } from 'shared/domain/dates'
-import { MARK_STATUS, markValue, shortDate } from '@/ui/format'
+import { markValue, shortDate } from '@/ui/format'
 
 const PAGE = 10
 const SCOPES = [['friends', 'Friends'], ['global', 'Global'], ['territorial', 'Territorial']]
@@ -16,7 +16,7 @@ const defaultCategory = (eventId, division, competitor) => {
 
 /**
  * Rankeds leaderboard (brief §7.9): scope Friends / Global / Territorial, discipline → event, division, category
- * (strength), verified-only, period. Rows come from domain leaderboard(): best official mark per athlete,
+ * (strength), period. Rows come from domain leaderboard(): best mark per athlete,
  * shared positions on ties. Changing discipline/event/division resets the category; other filters are kept.
  * Props via args: entries (BoardEntry[]), competitor, eventId (fixed event: event page) or initialEventId.
  */
@@ -27,7 +27,6 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
   const [category, setCategory] = useState(() => defaultCategory(start, competitor?.division ?? 'Male', competitor))
   const [scope, setScope] = useState('global')
   const [territory, setTerritory] = useState('city')
-  const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [period, setPeriod] = useState('lifetime')
   const [limit, setLimit] = useState(PAGE)
 
@@ -37,7 +36,7 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
   const pickEvent = id => { setEventId(id); setCategory(defaultCategory(id, division, competitor)); setLimit(PAGE) }
   const today = new Date()
   const rows = leaderboard(entries, {
-    eventId: current, division, category, scope, verifiedOnly, period,
+    eventId: current, division, category, scope, period,
     monthStart: ymd(new Date(today.getFullYear(), today.getMonth(), 1)),
     territory: region && { country: region.country, city: territory === 'city' ? region.city : null },
   })
@@ -50,7 +49,7 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
     me: r.me,
     tier: r.tier.id,
     value: markValue(event, r.value),
-    sub: `${r.tier.label} · ${MARK_STATUS[r.status][0]} · ${shortDate(r.date)}`,
+    sub: `${r.tier.label} · ${shortDate(r.date)}`,
   })
   const shown = rows.slice(0, limit)
   const mine = rows.find(r => r.me)
@@ -73,8 +72,7 @@ export function useLeaderboard({ entries, competitor, eventId: fixed, initialEve
       ? groupsOf(current, division).map(g => ({ id: String(g.lower), label: categoryLabel(g), active: g.lower === category, onPress: () => { setCategory(g.lower); setLimit(PAGE) } }))
       : [],
     periods: PERIODS.map(([id, label]) => ({ id, label, active: period === id, onPress: () => setPeriod(id) })),
-    verified: { active: verifiedOnly, onPress: () => setVerifiedOnly(v => !v) },
-    context: [event.label, division, groupLabel, SCOPES.find(s => s[0] === scope)[1], PERIODS.find(p => p[0] === period)[1], verifiedOnly && 'Verified only',
+    context: [event.label, division, groupLabel, SCOPES.find(s => s[0] === scope)[1], PERIODS.find(p => p[0] === period)[1],
       `${rows.length} athlete${rows.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '),
     scopeNote: scope === 'friends' ? 'Friends = you and the athletes you follow (demo definition).'
       : scope === 'territorial' ? 'Territorial uses the region athletes chose to share, never GPS.' : null,

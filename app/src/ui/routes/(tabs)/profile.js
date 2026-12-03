@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Link, router } from 'expo-router'
 import {
-  AchievementTile, AppHeader, Avatar, Button, Card, Chip, Icon, IconButton, Input, Post, Row, Screen, Stat, Tabs, Text, Toast, TrainingSummary,
+  AchievementTile, AppHeader, Avatar, Button, Card, Chip, Icon, IconButton, Input, Post, RankShelf, Row, Screen, Stat, Tabs, Text, Toast, TrainingSummary,
 } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { SEXES, bmi, bmiLabel, ageFrom } from 'shared/domain/body'
-import { TIERS, rankFromSets } from 'shared/domain/ranking'
+import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { SPORT_TYPES } from 'shared/domain/catalog'
 import { achievementStats, achievementsFrom } from 'shared/domain/achievements'
 import { colors, fs, radius, space } from '@/ui/theme'
@@ -15,9 +15,9 @@ import { colors, fs, radius, space } from '@/ui/theme'
 const EDITABLE = ['name', 'username', 'avatar', 'bio', 'location', 'birthDate', 'sex', 'heightCm', 'weightKg', 'primarySport']
 
 async function loadProfile() {
-  const [me, entries, reviewer] = await Promise.all([api.getMe(), api.getJournal(), api.getReviewerStats()])
+  const [me, entries, board] = await Promise.all([api.getMe(), api.getJournal(), api.getBoardEntries()])
   const posts = await api.getUserPosts(me.username)
-  return { user: me, entries, posts, reviewed: reviewer.reviewed }
+  return { user: me, entries, posts, shelf: rankShelf(board, me.id, true) }
 }
 
 export default function ProfileScreen() {
@@ -28,13 +28,9 @@ export default function ProfileScreen() {
   const [toast, setToast] = useState('')
 
   if (!data) return <Screen><AppHeader /></Screen>
-  const { user, entries, posts: userPosts, reviewed } = data
+  const { user, entries, posts: userPosts, shelf } = data
 
-  // A lighter athlete scores higher for the same lifts, so this reads the live weight.
-  const rank = rankFromSets(user.bestSets, { bodyweightKg: user.weightKg, sex: user.sex })
-  const achievements = achievementsFrom(achievementStats({
-    user, entries, reviewed, dots: rank.dots,
-  }))
+  const achievements = achievementsFrom(achievementStats({ user, entries, bestTier: shelf.bestTier }))
   // A ladder can be cleared many times over, so progress counts rungs, not achievements.
   const rungs = achievements.reduce((a, x) => ({ done: a.done + x.level, total: a.total + x.levels }), { done: 0, total: 0 })
   const nextUp = achievements.filter(a => !a.done).sort((x, y) => y.progress - x.progress)[0]
@@ -104,28 +100,7 @@ export default function ProfileScreen() {
             <Text color={colors.textMuted}>{user.bio}</Text>
           </View>
 
-          {/* Rank */}
-          <Row gap={3} style={[st.rank, { backgroundColor: rank.color + '1f', borderColor: rank.color + '59' }]}>
-            <Icon name={rank.icon} size={32} color={colors.text} />
-            <View style={{ flex: 1, gap: space[1] }}>
-              <Text weight="bold" color={rank.color}>{rank.label} {rank.division}</Text>
-              <Text variant="dim">
-                {rank.placement
-                  ? `${rank.placement.done}/${rank.placement.required} sessions to get placed`
-                  : `${rank.dots} DOTS · ${rank.total}kg total${rank.next ? ` · ${rank.toNext} to ${rank.next.label}` : ''}`}
-              </Text>
-              {!rank.placement && (
-                <View style={st.lp}><View style={{ height: '100%', width: `${rank.lp}%`, backgroundColor: rank.color }} /></View>
-              )}
-            </View>
-            <View style={st.pips}>
-              {TIERS.map(r => {
-                const on = r.id === rank.id
-                return <View key={r.id} style={[st.pip, { backgroundColor: on ? rank.color : colors.surface2, borderColor: on ? rank.color : colors.border }]} />
-              })}
-            </View>
-            <Link href="/explore?tab=rankeds" style={[st.rankLink, { color: rank.color }]}>Leaderboard ›</Link>
-          </Row>
+          <RankShelf shelf={shelf} />
 
           {/* Achievement highlights, so awards read without switching tabs */}
           <Pressable style={st.highlights} onPress={() => setTab('awards')} accessibilityRole="button">
@@ -306,12 +281,8 @@ const st = StyleSheet.create({
   nums: { fontVariant: ['tabular-nums'] },
   stats: { paddingTop: space[4], borderTopWidth: 1, borderTopColor: colors.border },
 
-  rank: { paddingVertical: space[3], paddingHorizontal: space[4], borderWidth: 1, borderRadius: radius.md },
   lp: { height: 4, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
   // ponytail: tier pips hidden below ~400px would need useWindowDimensions; they just wrap instead
-  pips: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, maxWidth: 56 },
-  pip: { width: 10, height: 10, borderRadius: 5, borderWidth: 1 },
-  rankLink: { fontSize: fs.xs, fontWeight: '600' },
 
   highlights: { gap: space[2], padding: space[3], backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
   hlChip: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.accentSoft, fontSize: fs.xs },

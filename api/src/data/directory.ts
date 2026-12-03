@@ -1,16 +1,13 @@
 import type { Person, UserRef } from 'shared/types'
 // Every place a person shows up holds a slice of them: the feed knows their avatar, the board
-// knows their workouts, the queue knows their bodyweight. Merge once, look up by id or handle.
+// knows their workouts. Merge once, look up by id or handle.
 import { currentUser, friends } from './user'
-import { friendsBoard, globalBoard, reviewQueue } from './leaderboard'
+import { athletes } from './boardMarks'
 import { feedPosts } from './social'
 
 const SLICES: (Partial<UserRef> | undefined)[][] = [
   [currentUser, ...friends],
-  friendsBoard,
-  globalBoard.top,
-  [globalBoard.me],
-  reviewQueue.map(s => s.athlete),
+  athletes.map(({ id, name, username, avatar, followed }) => ({ id, name, username, avatar, followed })),
   feedPosts.map(p => p.user),
 ]
 
