@@ -66,10 +66,11 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api adapters → shar
 **Reference screen:** Journal (`ui/routes/(tabs)/journal.js`, `ui/components/organisms/journal/`, `domain/journal.js`). All screens follow it.
 
 ## Run
-- From root: `npm run webapp` (Expo app in browser) | `npm run ios` | `npm run android` | `npm run web` (Next landing page) | `npm run storybook` (component docs on :6006) | `npm run typecheck` (ios needs Xcode + simulator, android needs Android Studio + emulator, or scan the QR with Expo Go).
+- From root: `npm run webapp` (Expo app in browser) | `npm run ios` | `npm run android` | `npm run web` (Next landing page) | `npm run storybook` (component docs on :6006) | `npm run typecheck` | `npm run lint` | `npm run format` (ios needs Xcode + simulator, android needs Android Studio + emulator, or scan the QR with Expo Go).
 - Sanity check: `cd app && npx expo-doctor`.
 
 ## Conventions
+- Lint + format: ESLint 9 flat config at root (`eslint-config-expo` + `eslint-config-prettier`, covers app/api/shared/storybook; `web` keeps its own Next config). Prettier formats (no semicolons, single quotes, width 120); never hand-format. Husky pre-commit runs lint-staged (`eslint --fix` + `prettier --write` on staged files): a commit touching a file with lint errors fails until they're fixed.
 - No relative imports: `@/` = `app/src`, `@assets/` = `app/assets`, `shared/` = `shared/` (root). Package name `shared` is a placeholder; renaming = find/replace `'shared/`.
 - Versions: keep the range `npx expo install` writes (`~` = patch only; Expo packages are tied to the SDK, TS minors can add errors). Workspace deps use `"*"`.
 - Laziest working solution; mark simplifications with `ponytail:` comments.
