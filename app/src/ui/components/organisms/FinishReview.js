@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native'
+import Badge from '@/ui/components/atoms/Badge'
 import Button from '@/ui/components/atoms/Button'
 import Chip from '@/ui/components/atoms/Chip'
 import Input from '@/ui/components/atoms/Input'
@@ -7,7 +8,7 @@ import Text from '@/ui/components/atoms/Text'
 import EmptyState from '@/ui/components/molecules/EmptyState'
 import StatRow from '@/ui/components/molecules/StatRow'
 import { useFinishReview } from '@/ui/hooks/useFinishReview'
-import { colors, fs, fw, radius, space } from '@/ui/theme'
+import { colors, space } from '@/ui/theme'
 
 // Finish review (brief §6.7): what was done, PRs, vs last time, then optional satisfaction + private note.
 // Nothing is published from here. Props: summary (domain finishSummary), saving, onSave({ satisfaction, reflection }),
@@ -17,10 +18,16 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
 
   if (f.nothingDone) {
     return (
-      <EmptyState icon="hourglass-outline" title="No completed sets" description="Complete at least one set to save this workout, or discard it.">
+      <EmptyState
+        icon="hourglass-outline"
+        title="No completed sets"
+        description="Complete at least one set to save this workout, or discard it."
+      >
         <Row>
           <Button onPress={onBack}>Back to workout</Button>
-          <Button variant="danger" onPress={onDiscard}>Discard</Button>
+          <Button variant="danger" onPress={onDiscard}>
+            Discard
+          </Button>
         </Row>
       </EmptyState>
     )
@@ -32,11 +39,17 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
 
       <View style={st.list}>
         {f.rows.map(r => (
-          <Row key={r.name} gap={2} style={st.row}>
-            <Text variant="small" style={st.grow} numberOfLines={1}>{r.name}</Text>
-            {r.pr && <Text variant="dim" color={colors.accentInk} style={st.pr}>PR</Text>}
+          <View key={r.name} style={st.row}>
+            <Text variant="small" fill numberOfLines={1}>
+              {r.name}
+            </Text>
+            {r.pr && (
+              <Badge tone="accent" variant="solid">
+                PR
+              </Badge>
+            )}
             <Text variant="muted">{r.setsLabel}</Text>
-          </Row>
+          </View>
         ))}
       </View>
 
@@ -44,34 +57,53 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
         <View style={{ gap: space[1] }}>
           {!!f.prs && <Text variant="small">{f.prs}</Text>}
           {!!f.vsLast && <Text variant="dim">{f.vsLast}</Text>}
-          <Text variant="dim">Volume = external load × reps of completed sets; bodyweight and timed sets not included.</Text>
+          <Text variant="dim">
+            Volume = external load × reps of completed sets; bodyweight and timed sets not included.
+          </Text>
         </View>
       )}
 
       {!!f.missed && <Text variant="muted">{f.missed}</Text>}
 
       <View style={{ gap: space[2] }}>
-        <Text variant="label">How did today's training feel? (optional)</Text>
+        <Text variant="label">How did today’s training feel? (optional)</Text>
         <Row wrap gap={2}>
-          {f.feelings.map(x => <Chip key={x.label} size="sm" active={x.active} onPress={x.onPress}>{x.label}</Chip>)}
+          {f.feelings.map(x => (
+            <Chip key={x.label} size="sm" active={x.active} onPress={x.onPress}>
+              {x.label}
+            </Chip>
+          ))}
         </Row>
       </View>
 
-      <Input label="Private note (only you see it)" value={f.reflection} onChangeText={f.setReflection} multiline
-        placeholder="Anything worth remembering?" style={st.notes} />
+      <Input
+        label="Private note (only you see it)"
+        value={f.reflection}
+        onChangeText={f.setReflection}
+        multiline
+        placeholder="Anything worth remembering?"
+      />
 
       <View style={{ gap: space[2] }}>
-        <Button size="lg" disabled={saving} onPress={f.save}>{f.saveLabel}</Button>
-        <Button variant="ghost" onPress={onBack}>Back to workout</Button>
+        <Button size="lg" disabled={saving} onPress={f.save}>
+          {f.saveLabel}
+        </Button>
+        <Button variant="ghost" onPress={onBack}>
+          Back to workout
+        </Button>
       </View>
     </View>
   )
 }
 
 const st = StyleSheet.create({
-  grow: { flex: 1 },
-  notes: { minHeight: 72, textAlignVertical: 'top' },
   list: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  row: { paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  pr: { fontSize: fs.xs, fontWeight: fw.bold, letterSpacing: 0.5, backgroundColor: colors.accent, paddingVertical: 1, paddingHorizontal: 5, borderRadius: radius.sm, overflow: 'hidden' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
+    paddingVertical: space[2],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
 })

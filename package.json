@@ -15,7 +15,7 @@
     "android": "npm run android --workspace=app",
     "web": "npm run dev --workspace=web",
     "storybook": "npm run dev --workspace=storybook",
-    "typecheck": "tsc -p app && tsc -p api && tsc -p shared",
+    "typecheck": "tsc -p app && tsc -p api && tsc -p shared && tsc -p storybook",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

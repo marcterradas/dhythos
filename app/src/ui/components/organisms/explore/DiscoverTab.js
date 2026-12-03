@@ -22,37 +22,63 @@ export default function DiscoverTab({ data, onTab }) {
   const d = useDiscover(data, onTab)
   return (
     <>
-      <Row style={st.search}>
-        <Icon name="search-outline" size={18} color={colors.textDim} />
-        <TextInput value={d.query} onChangeText={d.setQuery} placeholder="Search people, workouts, exercises…" placeholderTextColor={colors.textDim}
-          accessibilityLabel="Search" style={st.input} autoCapitalize="none" autoCorrect={false} />
-        {!!d.query && <IconButton icon="close" label="Clear" size={28} onPress={d.clear} />}
-      </Row>
+      <View style={st.search}>
+        <Icon name="search-outline" size="md" tone="dim" />
+        <TextInput
+          value={d.query}
+          onChangeText={d.setQuery}
+          placeholder="Search people, workouts, exercises…"
+          placeholderTextColor={colors.textDim}
+          accessibilityLabel="Search"
+          style={st.input}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+        {!!d.query && <IconButton icon="close" label="Clear" size="sm" onPress={d.clear} />}
+      </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-        {d.chips.map(c => <Chip key={c.id} size="sm" active={c.active} onPress={c.onPress}>{c.label}</Chip>)}
+        {d.chips.map(c => (
+          <Chip key={c.id} size="sm" active={c.active} onPress={c.onPress}>
+            {c.label}
+          </Chip>
+        ))}
       </ScrollView>
 
       {d.idle && (
         <>
           <View style={st.section}>
-            <SectionTitle action="Rankeds" onAction={d.toRankeds}>{d.topTitle}</SectionTitle>
+            <SectionTitle action="Rankeds" onAction={d.toRankeds}>
+              {d.topTitle}
+            </SectionTitle>
             {d.top.map(u => (
-              <Row key={u.id} gap={3} style={[st.lead, u.me && st.me]}>
-                <Text weight="bold" color={colors.textDim} style={st.pos}>{u.pos}</Text>
+              <View key={u.id} style={[st.lead, u.me && st.me]}>
+                <View style={st.pos}>
+                  <Text weight="bold" tone="dim" align="center">
+                    {u.pos}
+                  </Text>
+                </View>
                 <Avatar src={u.avatar} size="sm" />
-                <Text weight="medium" style={st.grow} numberOfLines={1}>{u.name}</Text>
-                <RankEmblem tier={u.tier} size={20} />
+                <Text weight="medium" fill numberOfLines={1}>
+                  {u.name}
+                </Text>
+                <RankEmblem tier={u.tier} size="xs" />
                 <Text variant="dim">{u.pts}</Text>
-              </Row>
+              </View>
             ))}
-            <Text variant="dim" align="center">{d.myRank}</Text>
+            <Text variant="dim" align="center">
+              {d.myRank}
+            </Text>
           </View>
 
           <View style={st.section}>
             <SectionTitle>Trending</SectionTitle>
             <Row wrap>
-              {d.trending.map(t => <Chip key={t.tag} size="sm" onPress={t.onPress}>{t.tag}</Chip>)}
+              {d.trending.map(t => (
+                <Chip key={t.tag} size="sm" onPress={t.onPress}>
+                  {t.tag}
+                </Chip>
+              ))}
             </Row>
           </View>
         </>
@@ -63,20 +89,43 @@ export default function DiscoverTab({ data, onTab }) {
 
       {d.sections.map(s => (
         <View key={s.id} style={st.section}>
-          <SectionTitle action={s.seeAll ? 'See all' : null} onAction={s.seeAll}>{s.label}</SectionTitle>
+          <SectionTitle action={s.seeAll ? 'See all' : null} onAction={s.seeAll}>
+            {s.label}
+          </SectionTitle>
           {s.credit && <Text variant="dim">{EXERCISE_MEDIA_CREDIT}</Text>}
           {s.rows.map(r => (
-            <Pressable key={r.key} onPress={r.onPress} disabled={!r.onPress} style={({ pressed }) => [st.row, pressed && st.pressed]}>
+            <Pressable
+              key={r.key}
+              onPress={r.onPress}
+              disabled={!r.onPress}
+              style={({ pressed }) => [st.row, pressed && st.pressed]}
+            >
               {!!r.image && <Image source={r.image} style={st.thumb} />}
               {!r.image && !!r.avatar && <Avatar src={r.avatar} size="md" />}
               {!r.image && !r.avatar && !!r.sport && <SportIcon sport={r.sport} size="md" />}
-              {!r.image && !r.avatar && !r.sport && <View style={st.glyph}><Icon name={r.icon ?? 'barbell-outline'} size={20} color={colors.textMuted} /></View>}
+              {!r.image && !r.avatar && !r.sport && (
+                <View style={st.glyph}>
+                  <Icon name={r.icon ?? 'barbell-outline'} tone="muted" />
+                </View>
+              )}
               <View style={st.grow}>
-                <Text weight="semibold" numberOfLines={1}>{r.title}</Text>
-                <Text variant="dim" numberOfLines={1}>{r.sub}</Text>
-                {!!r.text && <Text variant="muted" numberOfLines={2}>{r.text}</Text>}
+                <Text weight="semibold" numberOfLines={1}>
+                  {r.title}
+                </Text>
+                <Text variant="dim" numberOfLines={1}>
+                  {r.sub}
+                </Text>
+                {!!r.text && (
+                  <Text variant="muted" numberOfLines={2}>
+                    {r.text}
+                  </Text>
+                )}
               </View>
-              {!!r.action && <Button size="sm" variant={r.action.done ? 'secondary' : 'primary'} onPress={r.action.onPress}>{r.action.label}</Button>}
+              {!!r.action && (
+                <Button size="sm" variant={r.action.done ? 'secondary' : 'primary'} onPress={r.action.onPress}>
+                  {r.action.label}
+                </Button>
+              )}
             </Pressable>
           ))}
         </View>
@@ -88,15 +137,42 @@ export default function DiscoverTab({ data, onTab }) {
 }
 
 const st = StyleSheet.create({
-  search: { backgroundColor: colors.surface2, borderRadius: radius.md, paddingHorizontal: space[3], minHeight: 44 },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
+    backgroundColor: colors.surface2,
+    borderRadius: radius.md,
+    paddingHorizontal: space[3],
+    minHeight: 44,
+  },
   input: { flex: 1, paddingVertical: space[3], color: colors.text, fontSize: fs.md },
-  section: { gap: space[3], paddingVertical: space[4], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-  lead: { paddingVertical: space[2], paddingHorizontal: space[2], borderRadius: radius.md },
+  section: {
+    gap: space[3],
+    paddingVertical: space[4],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderStrong,
+  },
+  lead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    paddingVertical: space[2],
+    paddingHorizontal: space[2],
+    borderRadius: radius.md,
+  },
   me: { backgroundColor: colors.accentSoft },
-  pos: { width: 20, textAlign: 'center' },
+  pos: { width: 20 },
   grow: { flex: 1, minWidth: 0, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], minHeight: 56 },
   pressed: { opacity: 0.7 },
   thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surface2 },
-  glyph: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  glyph: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 })

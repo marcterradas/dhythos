@@ -16,13 +16,23 @@ export default function WorkoutSummary({ post }) {
       {w.splits.length > 0 && (
         <View style={st.table}>
           <Row gap={2}>
-            <Text variant="overline" style={st.km}>Km</Text>
-            <Text variant="overline" style={{ flex: 1 }}>Pace</Text>
+            <View style={st.km}>
+              <Text variant="overline">Km</Text>
+            </View>
+            <Text variant="overline" fill>
+              Pace
+            </Text>
           </Row>
           {w.splits.map(x => (
             <Row key={x.key} gap={2}>
-              <Text variant="small" style={st.km}>{x.km}</Text>
-              <Text variant="small" style={st.pace} color={x.color}>{x.pace}</Text>
+              <View style={st.km}>
+                <Text variant="small">{x.km}</Text>
+              </View>
+              <View style={st.pace}>
+                <Text variant="small" tone={x.tone}>
+                  {x.pace}
+                </Text>
+              </View>
               <View style={st.track}>
                 <View style={[st.bar, { backgroundColor: x.barColor, width: x.width }]} />
               </View>
@@ -35,7 +45,12 @@ export default function WorkoutSummary({ post }) {
 }
 
 const st = StyleSheet.create({
-  table: { gap: space[2], paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  table: {
+    gap: space[2],
+    paddingTop: space[3],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
   track: { flex: 1, height: 6, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: radius.pill },
   km: { width: 40 },

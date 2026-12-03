@@ -1,10 +1,9 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { api } from '@/api'
-import { colors } from '@/ui/theme'
 
 // One timeline post: kudos, repost, save, comments, the media carousel and reporting a fake video.
 // ponytail: all local state until the API has like/comment/save endpoints.
-export function usePost(post, me, detail) {
+export function usePost(post, me, detail, trackRef) {
   const [kudos, setKudos] = useState(post.kudos ?? 0)
   const [liked, setLiked] = useState(!!post.kudoed)
   const [commenting, setCommenting] = useState(false)
@@ -16,10 +15,11 @@ export function usePost(post, me, detail) {
   const [activeMedia, setActiveMedia] = useState(0)
   const [mediaW, setMediaW] = useState(0)
   const [reported, setReported] = useState(!!post.reported)
-  const trackRef = useRef(null)
 
-  const media = (post.media ?? (post.image ? [{ type: 'image', url: post.image }] : []))
-    .map(m => ({ uri: m.type === 'video' ? m.thumb : m.url, video: m.type === 'video' }))
+  const media = (post.media ?? (post.image ? [{ type: 'image', url: post.image }] : [])).map(m => ({
+    uri: m.type === 'video' ? m.thumb : m.url,
+    video: m.type === 'video',
+  }))
   // Fake-video reports replace review: only on someone else's post that has a video.
   const canReport = media.some(m => m.video) && post.user.username !== me?.username
   const report = async () => {
@@ -47,16 +47,34 @@ export function usePost(post, me, detail) {
 
   // Outline icon = off, filled = on. ponytail: share is a dead button until there's a share sheet.
   const actions = [
-    { icon: 'chatbubble', label: 'Comment', on: commenting, count: comments.length, onPress: () => setCommenting(!commenting) },
-    { icon: 'repeat', label: reposted ? 'Undo repost' : 'Repost', on: reposted, toggle: true, onPress: () => setReposted(!reposted) },
+    {
+      icon: 'chatbubble',
+      label: 'Comment',
+      on: commenting,
+      count: comments.length,
+      onPress: () => setCommenting(!commenting),
+    },
+    {
+      icon: 'repeat',
+      label: reposted ? 'Undo repost' : 'Repost',
+      on: reposted,
+      toggle: true,
+      onPress: () => setReposted(!reposted),
+    },
     { icon: 'heart', label: liked ? 'Unlike' : 'Like', on: liked, toggle: true, count: kudos, onPress: toggleKudos },
-    { icon: 'bookmark', label: saved ? 'Remove from saved' : 'Save', on: saved, toggle: true, onPress: () => setSaved(!saved) },
+    {
+      icon: 'bookmark',
+      label: saved ? 'Remove from saved' : 'Save',
+      on: saved,
+      toggle: true,
+      onPress: () => setSaved(!saved),
+    },
     { icon: 'share-social', label: 'Share' },
   ].map(a => ({
     ...a,
     key: a.icon,
     name: a.on ? a.icon : `${a.icon}-outline`,
-    color: a.on ? colors.text : colors.textDim,
+    tone: a.on ? 'default' : 'dim',
     showCount: a.count > 0,
     state: a.toggle ? { selected: !!a.on } : undefined,
   }))
@@ -71,13 +89,16 @@ export function usePost(post, me, detail) {
     showComments: comments.length > 0 || commenting,
     moreLabel: hidden > 0 ? `View ${hidden} more ${hidden === 1 ? 'comment' : 'comments'}` : null,
     showAllComments: () => setAllComments(true),
-    commenting, commentText, setCommentText, addComment, canPost: !!commentText.trim(),
+    commenting,
+    commentText,
+    setCommentText,
+    addComment,
+    canPost: !!commentText.trim(),
     media,
     mediaW,
     mediaH: Math.min(mediaW * 0.5625, 300),
     onMediaLayout: e => setMediaW(e.nativeEvent.layout.width),
     onMediaScroll: e => setActiveMedia(Math.round(e.nativeEvent.contentOffset.x / mediaW)),
-    trackRef,
     multi: media.length > 1,
     activeMedia,
     counter: `${activeMedia + 1}/${media.length}`,

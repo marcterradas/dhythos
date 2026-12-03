@@ -17,9 +17,17 @@ export default function WorkoutCalendar(props) {
     <View style={{ gap: space[3] }}>
       <Row justify="space-between">
         <Row gap={1}>
-          {cal.views.map(v => <Chip key={v.id} size="sm" active={v.active} onPress={v.onPress}>{v.label}</Chip>)}
+          {cal.views.map(v => (
+            <Chip key={v.id} size="sm" active={v.active} onPress={v.onPress}>
+              {v.label}
+            </Chip>
+          ))}
         </Row>
-        {cal.showToday && <Button variant="secondary" size="sm" onPress={cal.goToday}>Today</Button>}
+        {cal.showToday && (
+          <Button variant="secondary" size="sm" onPress={cal.goToday}>
+            Today
+          </Button>
+        )}
       </Row>
 
       <Row justify="space-between">
@@ -32,25 +40,51 @@ export default function WorkoutCalendar(props) {
       </Row>
 
       <View style={st.row}>
-        {cal.weekdays.map(d => <Text key={d.key} variant="dim" align="center" style={st.grow}>{d.label}</Text>)}
+        {cal.weekdays.map(d => (
+          <Text key={d.key} variant="dim" align="center" fill>
+            {d.label}
+          </Text>
+        ))}
       </View>
 
       <View style={{ gap: space[1] }}>
         {cal.weeks.map(w => (
           <View key={w.key} style={st.row}>
-            {w.cells.map(c => c.blank ? <View key={c.key} style={st.cellWrap} /> : (
-              <Pressable key={c.key} style={st.cellWrap} onPress={c.onPress}
-                accessibilityRole="button" accessibilityState={{ selected: c.active }} accessibilityLabel={c.a11y}>
-                <View style={[st.cell, c.has && st.has, c.planned && st.planned, c.isToday && st.today, c.active && st.active]}>
-                  <Text variant="small" weight="semibold" color={c.color}>{c.day}</Text>
-                  <View style={st.marks}>
-                    {c.dots.map(d => <View key={d.key} style={[st.dot, { backgroundColor: d.color }]} />)}
-                    {c.planned && <View style={[st.dot, st.hollow, c.ink && { borderColor: c.ink }]} />}
-                    {c.rest && <View style={[st.dash, c.ink && { backgroundColor: c.ink }]} />}
+            {w.cells.map(c =>
+              c.blank ? (
+                <View key={c.key} style={st.cellWrap} />
+              ) : (
+                <Pressable
+                  key={c.key}
+                  style={st.cellWrap}
+                  onPress={c.onPress}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: c.active }}
+                  accessibilityLabel={c.a11y}
+                >
+                  <View
+                    style={[
+                      st.cell,
+                      c.has && st.has,
+                      c.planned && st.planned,
+                      c.isToday && st.today,
+                      c.active && st.active,
+                    ]}
+                  >
+                    <Text variant="small" weight="semibold" tone={c.tone}>
+                      {c.day}
+                    </Text>
+                    <View style={st.marks}>
+                      {c.dots.map(d => (
+                        <View key={d.key} style={[st.dot, { backgroundColor: d.color }]} />
+                      ))}
+                      {c.planned && <View style={[st.dot, st.hollow, c.ink && { borderColor: c.ink }]} />}
+                      {c.rest && <View style={[st.dash, c.ink && { backgroundColor: c.ink }]} />}
+                    </View>
                   </View>
-                </View>
-              </Pressable>
-            ))}
+                </Pressable>
+              ),
+            )}
           </View>
         ))}
       </View>
@@ -76,11 +110,18 @@ function Legend({ mark, children }) {
 
 const st = StyleSheet.create({
   head: { alignItems: 'center', gap: 2 },
-  grow: { flex: 1 },
   filled: { backgroundColor: colors.accent },
   row: { flexDirection: 'row', gap: space[1] },
   cellWrap: { flex: 1, aspectRatio: 1, maxHeight: 56 },
-  cell: { flex: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: 3, borderWidth: 1.5, borderColor: 'transparent' },
+  cell: {
+    flex: 1,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
   has: { backgroundColor: colors.surface2 },
   planned: { borderColor: colors.borderStrong, borderStyle: 'dashed' },
   today: { borderColor: colors.accent, borderStyle: 'solid' },

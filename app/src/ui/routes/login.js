@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { Button, Icon, Input, Row, Screen, Text, Wordmark } from '@/ui/components'
+import { Button, Input, Row, Screen, Text, Wordmark } from '@/ui/components'
 import { validateAuth } from 'shared/domain/authRules'
 import { colors, radius, space } from '@/ui/theme'
 
@@ -39,8 +39,8 @@ export default function LoginScreen() {
   return (
     <Screen edges={['top', 'bottom']} style={st.auth}>
       <View style={{ alignItems: 'center', gap: space[2], paddingVertical: space[6] }}>
-        <Wordmark size={28} />
-        <Text variant="dim" style={{ letterSpacing: 1 }}>Own Your Journey.</Text>
+        <Wordmark size="lg" />
+        <Text variant="dim">Own Your Journey.</Text>
       </View>
       <View style={{ gap: space[1] }}>
         <Text variant="h1">{copy.title}</Text>
@@ -48,9 +48,15 @@ export default function LoginScreen() {
       </View>
 
       {sent ? (
-        <Text variant="small" style={st.notice} accessibilityRole="alert">
-          If an account exists for <Text variant="small" weight="bold">{form.email}</Text>, a reset link is on its way.
-        </Text>
+        <View style={st.notice}>
+          <Text variant="small" accessibilityRole="alert">
+            If an account exists for{' '}
+            <Text variant="small" weight="bold">
+              {form.email}
+            </Text>
+            , a reset link is on its way.
+          </Text>
+        </View>
       ) : (
         <View style={{ gap: space[4] }}>
           {mode === 'signup' && <Input label="Name" placeholder="Alex Ryder" autoComplete="name" {...field('name')} />}
@@ -72,12 +78,24 @@ export default function LoginScreen() {
             />
           )}
           {mode === 'signup' && (
-            <Input label="Confirm password" placeholder="••••••••" secureTextEntry autoComplete="new-password" {...field('confirm')} />
+            <Input
+              label="Confirm password"
+              placeholder="••••••••"
+              secureTextEntry
+              autoComplete="new-password"
+              {...field('confirm')}
+            />
           )}
           {mode === 'login' && (
-            <Button variant="ghost" size="sm" style={{ alignSelf: 'flex-end', marginTop: -space[2] }} onPress={() => switchMode('forgot')}>Forgot password?</Button>
+            <View style={st.forgot}>
+              <Button variant="ghost" size="sm" onPress={() => switchMode('forgot')}>
+                Forgot password?
+              </Button>
+            </View>
           )}
-          <Button size="lg" onPress={submit}>{copy.submit}</Button>
+          <Button size="lg" onPress={submit}>
+            {copy.submit}
+          </Button>
         </View>
       )}
 
@@ -89,13 +107,11 @@ export default function LoginScreen() {
             <View style={st.line} />
           </Row>
           <Row gap={3}>
-            <Button variant="secondary" size="lg" style={{ flex: 1 }} onPress={() => router.replace('/')}>
-              <Icon name="google" />
-              <Text variant="h3" weight="semibold">Google</Text>
+            <Button variant="secondary" size="lg" icon="google" fill onPress={() => router.replace('/')}>
+              Google
             </Button>
-            <Button variant="secondary" size="lg" style={{ flex: 1 }} onPress={() => router.replace('/')}>
-              <Icon name="apple" />
-              <Text variant="h3" weight="semibold">Apple</Text>
+            <Button variant="secondary" size="lg" icon="apple" fill onPress={() => router.replace('/')}>
+              Apple
             </Button>
           </Row>
         </>
@@ -103,7 +119,9 @@ export default function LoginScreen() {
 
       <Row gap={1} justify="center">
         <Text variant="muted">{mode === 'login' ? 'No account?' : 'Already have an account?'}</Text>
-        <Button variant="secondary" size="sm" onPress={() => switchMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'Sign up' : 'Log in'}</Button>
+        <Button variant="secondary" size="sm" onPress={() => switchMode(mode === 'login' ? 'signup' : 'login')}>
+          {mode === 'login' ? 'Sign up' : 'Log in'}
+        </Button>
       </Row>
     </Screen>
   )
@@ -111,6 +129,14 @@ export default function LoginScreen() {
 
 const st = StyleSheet.create({
   auth: { maxWidth: 384, gap: space[5], paddingVertical: space[8], flexGrow: 1, justifyContent: 'center' },
-  notice: { backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accent, borderRadius: radius.md, padding: space[4], overflow: 'hidden' },
+  notice: {
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    borderRadius: radius.md,
+    padding: space[4],
+    overflow: 'hidden',
+  },
+  forgot: { alignSelf: 'flex-end', marginTop: -space[2] },
   line: { flex: 1, height: 1, backgroundColor: colors.border },
 })

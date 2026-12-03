@@ -1,22 +1,28 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { colors } from '@/ui/theme'
+import { tone as tones } from '@/ui/theme'
+import type { IconAlias, IconProps as Props, IconName, IconSize } from '@/ui/components/types'
 
 const ALIASES = {
-  house: 'home', book: 'book', search: 'search', message: 'chatbubble-ellipses', user: 'person',
-  bell: 'notifications', gear: 'settings', send: 'send', camera: 'camera', heart: 'heart',
-  google: 'logo-google', apple: 'logo-apple', back: 'arrow-back', close: 'close',
-} as const
+  house: 'home',
+  book: 'book',
+  search: 'search',
+  message: 'chatbubble-ellipses',
+  user: 'person',
+  bell: 'notifications',
+  gear: 'settings',
+  send: 'send',
+  camera: 'camera',
+  heart: 'heart',
+  google: 'logo-google',
+  apple: 'logo-apple',
+  back: 'arrow-back',
+  close: 'close',
+} as const satisfies Record<IconAlias, keyof typeof Ionicons.glyphMap>
+const SIZES: Record<IconSize, number> = { xs: 14, sm: 16, md: 18, lg: 20, xl: 24, xxl: 32 }
 
-/** Any Ionicons name, or one of the old SVG icon aliases. */
-export type IconName = keyof typeof ALIASES | keyof typeof Ionicons.glyphMap
+const glyphOf = (name: IconName) =>
+  name in ALIASES ? ALIASES[name as keyof typeof ALIASES] : (name as keyof typeof Ionicons.glyphMap)
 
-type Props = {
-  name: IconName
-  size?: number
-  color?: string
-}
-
-export default function Icon({ name, size = 20, color = colors.text }: Props) {
-  const glyph = name in ALIASES ? ALIASES[name as keyof typeof ALIASES] : (name as keyof typeof Ionicons.glyphMap)
-  return <Ionicons name={glyph} size={size} color={color} />
+export default function Icon({ name, size = 'lg', tone = 'default' }: Props) {
+  return <Ionicons name={glyphOf(name)} size={SIZES[size]} color={tones[tone]} />
 }

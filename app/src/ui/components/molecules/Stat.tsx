@@ -1,21 +1,18 @@
-import type { ReactNode } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Text from '@/ui/components/atoms/Text'
+import type { StatProps as Props } from '@/ui/components/types'
 
 const ALIGN = { center: 'center', start: 'flex-start' } as const
 
-type Props = {
-  value: ReactNode
-  label: string
-  align?: keyof typeof ALIGN
-}
-
-/** Big number + caption. */
 export default function Stat({ value, label, align = 'center' }: Props) {
   return (
-    <View style={{ alignItems: ALIGN[align], gap: 2 }}>
+    <View style={[st.stat, { alignItems: ALIGN[align] }]}>
       <Text variant="h3">{value}</Text>
       <Text variant="dim">{label}</Text>
     </View>
   )
 }
+
+const st = StyleSheet.create({
+  stat: { gap: 2 },
+})

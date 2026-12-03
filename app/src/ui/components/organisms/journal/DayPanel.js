@@ -22,22 +22,42 @@ export default function DayPanel({ day, onLog, onPlan, onStart }) {
           <Row gap={3}>
             <SportIcon sport={r.sport} size="sm" />
             <View style={st.grow}>
-              <Text weight="semibold" numberOfLines={1}>{r.title}</Text>
+              <Text weight="semibold" numberOfLines={1}>
+                {r.title}
+              </Text>
               <Text variant="dim">{r.meta}</Text>
             </View>
-            {day.isToday && <Button size="sm" onPress={() => onStart(r.id)}>Start</Button>}
+            {day.isToday && (
+              <Button size="sm" onPress={() => onStart(r.id)}>
+                Start
+              </Button>
+            )}
           </Row>
           {r.showTable && <ExerciseTable exercises={r.exercises} />}
         </View>
       ))}
 
-      {d.entries.map(x => <JournalEntry key={x.entry.id} entry={x.entry} last={x.last} />)}
+      {d.entries.map(x => (
+        <JournalEntry key={x.entry.id} entry={x.entry} last={x.last} />
+      ))}
 
-      {!!d.emptyText && <Text variant="muted" style={st.empty}>{d.emptyText}</Text>}
+      {!!d.emptyText && (
+        <View style={st.empty}>
+          <Text variant="muted">{d.emptyText}</Text>
+        </View>
+      )}
 
       <Row gap={3} wrap>
-        {!!d.logLabel && <Button variant="secondary" size="sm" onPress={() => onLog(day.key)}>{d.logLabel}</Button>}
-        {d.canPlan && <Button variant="secondary" size="sm" onPress={() => onPlan(day.key)}>{d.planLabel}</Button>}
+        {!!d.logLabel && (
+          <Button variant="secondary" size="sm" onPress={() => onLog(day.key)}>
+            {d.logLabel}
+          </Button>
+        )}
+        {d.canPlan && (
+          <Button variant="secondary" size="sm" onPress={() => onPlan(day.key)}>
+            {d.planLabel}
+          </Button>
+        )}
       </Row>
     </View>
   )
@@ -46,5 +66,10 @@ export default function DayPanel({ day, onLog, onPlan, onStart }) {
 const st = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   empty: { paddingVertical: space[2] },
-  planned: { gap: space[2], paddingVertical: space[3], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+  planned: {
+    gap: space[2],
+    paddingVertical: space[3],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderStrong,
+  },
 })

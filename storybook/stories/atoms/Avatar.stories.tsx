@@ -3,6 +3,7 @@ import Avatar from '@/ui/components/atoms/Avatar'
 
 const meta = {
   component: Avatar,
+  parameters: { docs: { description: { component: 'Round profile picture, optional ring.' } } },
   args: { src: 'https://i.pravatar.cc/200?img=12' },
 } satisfies Meta<typeof Avatar>
 export default meta

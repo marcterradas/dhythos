@@ -1,6 +1,20 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Link, useLocalSearchParams } from 'expo-router'
-import { Badge, Button, Chip, EmptyState, Icon, IconButton, Leaderboard, RankCalculator, RankEmblem, Row, Screen, Tabs, Text } from '@/ui/components'
+import {
+  Badge,
+  Button,
+  Chip,
+  EmptyState,
+  Icon,
+  IconButton,
+  Leaderboard,
+  RankCalculator,
+  RankEmblem,
+  Row,
+  Screen,
+  Tabs,
+  Text,
+} from '@/ui/components'
 import { useRankedEvent } from '@/ui/hooks/useRankedEvent'
 import { colors, radius, space } from '@/ui/theme'
 
@@ -13,7 +27,11 @@ export default function RankedEventScreen() {
   if (e.missing) {
     return (
       <Screen>
-        <EmptyState icon="search-outline" title="Event not found" description="Rankeds has 21 events in five disciplines.">
+        <EmptyState
+          icon="search-outline"
+          title="Event not found"
+          description="Rankeds has 21 events in five disciplines."
+        >
           <Button href="/explore?tab=rankeds">Go to Rankeds</Button>
         </EmptyState>
       </Screen>
@@ -29,13 +47,17 @@ export default function RankedEventScreen() {
         <Text variant="overline">{e.breadcrumb}</Text>
       </Row>
       <Text variant="h1">{e.title}</Text>
-      {!!e.note && <Badge tone="warning" icon="alert-circle-outline">{e.note}</Badge>}
+      {!!e.note && (
+        <Badge tone="warning" icon="alert-circle-outline">
+          {e.note}
+        </Badge>
+      )}
       <Tabs tabs={e.tabs} value={e.tab} onChange={e.setTab} />
 
       {e.tab === 'overview' && (
         <>
           <Row gap={4}>
-            <RankEmblem tier={o.tier} size={96} />
+            <RankEmblem tier={o.tier} size="xl" />
             <View style={st.grow}>
               <Text variant="h2">{o.tierLabel}</Text>
               {!!o.context && <Text variant="dim">{o.context}</Text>}
@@ -52,15 +74,23 @@ export default function RankedEventScreen() {
           )}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.rail}>
             {o.rail.map(t => (
-              <View key={t.id} style={[st.step, t.current && st.stepOn, t.locked && st.faded]} accessibilityLabel={`${t.label}, ${t.value}, ${t.state}`}>
-                <RankEmblem tier={t.id} size={40} />
+              <View
+                key={t.id}
+                style={[st.step, t.current && st.stepOn, t.locked && st.faded]}
+                accessibilityLabel={`${t.label}, ${t.value}, ${t.state}`}
+              >
+                <RankEmblem tier={t.id} size="md" />
                 <Text weight="semibold">{t.label}</Text>
                 <Text variant="dim">{t.value}</Text>
-                <Text variant="dim" color={t.current ? colors.text : colors.textDim}>{t.state}</Text>
+                <Text variant="dim" tone={t.current ? 'default' : 'dim'}>
+                  {t.state}
+                </Text>
               </View>
             ))}
           </ScrollView>
-          <Button variant="secondary" onPress={e.calc.open}>Rank calculator</Button>
+          <Button variant="secondary" onPress={e.calc.open}>
+            Rank calculator
+          </Button>
         </>
       )}
 
@@ -69,31 +99,49 @@ export default function RankedEventScreen() {
       {e.tab === 'standards' && (
         <>
           <Row gap={2} wrap>
-            {s.divisions.map(d => <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>{d.id}</Chip>)}
+            {s.divisions.map(d => (
+              <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>
+                {d.id}
+              </Chip>
+            ))}
           </Row>
           {!!s.categories.length && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-              {s.categories.map(c => <Chip key={c.id} size="sm" active={c.active} onPress={c.onPress}>{c.label}</Chip>)}
+              {s.categories.map(c => (
+                <Chip key={c.id} size="sm" active={c.active} onPress={c.onPress}>
+                  {c.label}
+                </Chip>
+              ))}
             </ScrollView>
           )}
           <Text variant="dim">{s.source}</Text>
           <View>
             {s.rows.map(r => (
-              <Row key={r.id} gap={3} style={st.line}>
-                <RankEmblem tier={r.id} size={24} />
-                <Text weight="semibold" style={st.grow}>{r.label}</Text>
+              <View key={r.id} style={st.line}>
+                <RankEmblem tier={r.id} size="xs" />
+                <Text weight="semibold" fill>
+                  {r.label}
+                </Text>
                 <Text weight="semibold">{r.value}</Text>
-              </Row>
+              </View>
             ))}
           </View>
           <Text variant="dim">{s.notice}</Text>
-          <Button variant="secondary" onPress={e.calc.open}>Rank calculator</Button>
+          <Button variant="secondary" onPress={e.calc.open}>
+            Rank calculator
+          </Button>
         </>
       )}
 
       {e.tab === 'history' && (
         <>
-          {e.noHistory && <EmptyState icon="trophy-outline" title="No marks yet" description="Log this event in your Journal with a video and it shows up here." />}
+          {e.noHistory && (
+            <EmptyState
+              icon="trophy-outline"
+              title="No marks yet"
+              description="Log this event in your Journal with a video and it shows up here."
+            />
+          )}
           {e.history.map(h => (
             <Link key={h.id} href={h.href} asChild>
               <Pressable style={st.link} accessibilityRole="link">
@@ -101,7 +149,7 @@ export default function RankedEventScreen() {
                   <Text weight="semibold">{h.title}</Text>
                   <Text variant="dim">{h.sub}</Text>
                 </View>
-                <Icon name="chevron-forward" size={16} color={colors.textDim} />
+                <Icon name="chevron-forward" size="sm" tone="dim" />
               </Pressable>
             </Link>
           ))}
@@ -118,9 +166,33 @@ const st = StyleSheet.create({
   grow: { flex: 1, minWidth: 0, gap: space[1] },
   card: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
   rail: { gap: space[2] },
-  step: { width: 112, alignItems: 'center', gap: space[1], padding: space[3], borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  step: {
+    width: 112,
+    alignItems: 'center',
+    gap: space[1],
+    padding: space[3],
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   stepOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   faded: { opacity: 0.55 },
-  line: { minHeight: 56, paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-  link: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+  line: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    minHeight: 56,
+    paddingVertical: space[2],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderStrong,
+  },
+  link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    minHeight: 56,
+    paddingVertical: space[2],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderStrong,
+  },
 })

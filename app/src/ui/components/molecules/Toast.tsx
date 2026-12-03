@@ -1,24 +1,38 @@
-import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { colors, radius, space } from '@/ui/theme'
+import { Link } from 'expo-router'
+import { colors, fw, radius, space } from '@/ui/theme'
 import Text from '@/ui/components/atoms/Text'
+import type { ToastProps as Props } from '@/ui/components/types'
 
-type Props = {
-  message?: string | null
-  /** Replaces `message`, e.g. a Link to make the toast tappable. */
-  children?: ReactNode
-}
-
-/** Floating message at the bottom; pair with useToast(). Renders nothing without content. */
-export default function Toast({ message, children }: Props) {
-  if (!message && !children) return null
+export default function Toast({ message, action, href }: Props) {
+  if (!message) return null
   return (
-    <View accessibilityLiveRegion="polite" style={[st.toast, { pointerEvents: children ? 'auto' : 'none' }]}>
-      <Text variant="small" weight="semibold" color={colors.bg}>{children ?? message}</Text>
+    <View accessibilityLiveRegion="polite" style={[st.toast, { pointerEvents: href ? 'auto' : 'none' }]}>
+      <Text variant="small" weight="semibold" tone="inverse">
+        {message}
+        {!!action && !!href && (
+          <>
+            {' '}
+            ·{' '}
+            <Link href={href} style={st.action}>
+              {action} ›
+            </Link>
+          </>
+        )}
+      </Text>
     </View>
   )
 }
 
 const st = StyleSheet.create({
-  toast: { position: 'absolute', bottom: space[4], alignSelf: 'center', backgroundColor: colors.text, paddingVertical: space[3], paddingHorizontal: space[5], borderRadius: radius.pill },
+  toast: {
+    position: 'absolute',
+    bottom: space[4],
+    alignSelf: 'center',
+    backgroundColor: colors.text,
+    paddingVertical: space[3],
+    paddingHorizontal: space[5],
+    borderRadius: radius.pill,
+  },
+  action: { color: colors.accentInk, fontWeight: fw.bold },
 })

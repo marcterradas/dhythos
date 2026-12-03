@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { router } from 'expo-router'
 import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
@@ -8,11 +8,19 @@ import { SPORT_TYPES } from 'shared/domain/catalog'
 import { clock } from 'shared/domain/session'
 
 async function loadEditor(id) {
-  const [routine, exercises, history] = await Promise.all([id === 'new' ? null : api.getRoutine(id), api.getExercises(), api.getJournal()])
+  const [routine, exercises, history] = await Promise.all([
+    id === 'new' ? null : api.getRoutine(id),
+    api.getExercises(),
+    api.getJournal(),
+  ])
   return { routine, exercises, recent: recentExercises(history) }
 }
 
-const toForm = r => ({ ...r, durationMin: String(r.durationMin), exercises: r.exercises.map(x => ({ ...x, restSec: x.restSec ?? 90 })) })
+const toForm = r => ({
+  ...r,
+  durationMin: String(r.durationMin),
+  exercises: r.exercises.map(x => ({ ...x, restSec: x.restSec ?? 90 })),
+})
 const fromForm = f => ({ ...f, durationMin: Number(f.durationMin) || 0 })
 const done = () => (router.canGoBack() ? router.back() : router.replace('/journal?tab=saved'))
 
@@ -27,9 +35,7 @@ export function useRoutineEditor(id) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    if (data && !form && (isNew || data.routine)) setForm(toForm(data.routine ?? blankRoutine()))
-  }, [data, form, isNew])
+  if (data && !form && (isNew || data.routine)) setForm(toForm(data.routine ?? blankRoutine()))
 
   const missing = !!data && !isNew && !data.routine
   if (!data || missing || !form) return { loading: !missing, missing }
@@ -50,7 +56,12 @@ export function useRoutineEditor(id) {
     field: key => ({ value: form[key], onChangeText: v => set({ [key]: v }) }),
     errors,
     fromLabel: form.from ? `Imported from ${form.from.name}. Your copy: edits never touch theirs.` : null,
-    sports: SPORT_TYPES.map(s => ({ id: s.id, label: s.label, active: form.sport === s.id, onPress: () => set({ sport: s.id }) })),
+    sports: SPORT_TYPES.map(s => ({
+      id: s.id,
+      label: s.label,
+      active: form.sport === s.id,
+      onPress: () => set({ sport: s.id }),
+    })),
     lines: form.exercises.map((x, i) => ({
       key: x.id ?? `${x.name}-${i}`,
       name: x.name,
@@ -73,7 +84,12 @@ export function useRoutineEditor(id) {
       exercises: data.exercises,
       recent: data.recent,
       onAdd: list => {
-        set({ exercises: [...form.exercises, ...list.map(e => ({ name: e.name, mode: e.mode, sets: 3, reps: '', restSec: 90 }))] })
+        set({
+          exercises: [
+            ...form.exercises,
+            ...list.map(e => ({ name: e.name, mode: e.mode, sets: 3, reps: '', restSec: 90 })),
+          ],
+        })
         setPicking(false)
       },
       onCreate: async f => {

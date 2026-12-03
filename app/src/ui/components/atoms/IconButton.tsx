@@ -1,35 +1,45 @@
-import type { ReactNode } from 'react'
-import { Pressable, type StyleProp, type ViewStyle } from 'react-native'
-import { colors } from '@/ui/theme'
-import Icon, { type IconName } from '@/ui/components/atoms/Icon'
+import { Pressable, StyleSheet } from 'react-native'
+import { colors, touch } from '@/ui/theme'
+import Icon from '@/ui/components/atoms/Icon'
+import type { IconButtonProps as Props, IconSize } from '@/ui/components/types'
 
-type Props = {
-  icon?: IconName
-  /** Read by screen readers: the button has no visible text. */
-  label: string
-  onPress?: () => void
-  size?: number
-  variant?: 'plain' | 'filled'
-  /** Replaces the icon (e.g. a badge-decorated icon). */
-  children?: ReactNode
-  style?: StyleProp<ViewStyle>
+const SIZES = {
+  sm: { box: 32, icon: 'md' },
+  md: { box: 36, icon: 'lg' },
+  lg: { box: 44, icon: 'xl' },
+} satisfies Record<string, { box: number; icon: IconSize }>
+
+function useIconButton({ size = 'md', variant = 'plain', disabled }: Props) {
+  const s = SIZES[size]
+  return {
+    icon: s.icon,
+    slop: (touch - s.box) / 2,
+    style: ({ pressed }: { pressed: boolean }) => [
+      st.base,
+      { width: s.box, height: s.box, borderRadius: s.box / 2, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+      variant === 'filled' && st.filled,
+    ],
+  }
 }
 
-/** Round tap target around an icon: back, close, header actions. */
-export default function IconButton({ icon = 'help', label, onPress, size = 36, variant = 'plain', children, style }: Props) {
+export default function IconButton(props: Props) {
+  const b = useIconButton(props)
   return (
     <Pressable
-      onPress={onPress}
+      onPress={props.onPress}
+      disabled={props.disabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={4}
-      style={({ pressed }) => [
-        { width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 },
-        variant === 'filled' && { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
-        style,
-      ]}
+      accessibilityLabel={props.label}
+      accessibilityState={{ disabled: !!props.disabled }}
+      hitSlop={b.slop}
+      style={b.style}
     >
-      {children ?? <Icon name={icon} />}
+      <Icon name={props.icon} size={b.icon} tone={props.tone} />
     </Pressable>
   )
 }
+
+const st = StyleSheet.create({
+  base: { alignItems: 'center', justifyContent: 'center' },
+  filled: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
+})

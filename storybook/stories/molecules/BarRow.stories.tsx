@@ -3,6 +3,9 @@ import BarRow from '@/ui/components/molecules/BarRow'
 
 const meta = {
   component: BarRow,
+  parameters: {
+    docs: { description: { component: 'Labelled horizontal bar: label + value on one line, bar under it.' } },
+  },
   args: { label: 'Bench press', value: '100 kg', pct: 0.8 },
 } satisfies Meta<typeof BarRow>
 export default meta

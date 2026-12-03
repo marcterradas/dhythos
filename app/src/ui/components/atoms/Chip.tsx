@@ -1,32 +1,42 @@
-import type { ReactNode } from 'react'
-import { Pressable, Text } from 'react-native'
-import { colors, fs, fw, radius } from '@/ui/theme'
+import { Pressable, StyleSheet, Text } from 'react-native'
+import { colors, fs, fw, radius, touch } from '@/ui/theme'
+import type { ChipProps as Props } from '@/ui/components/types'
 
-const SIZES = { sm: { py: 4, px: 10, f: fs.xs }, md: { py: 6, px: 14, f: fs.sm } }
+const SIZES = { sm: { h: 28, px: 10, f: fs.xs }, md: { h: 36, px: 14, f: fs.sm } }
 
-type Props = {
-  children: ReactNode
-  active?: boolean
-  onPress?: () => void
-  size?: keyof typeof SIZES
+function useChip({ active, size = 'md' }: Props) {
+  const s = SIZES[size]
+  return {
+    slop: (touch - s.h) / 2,
+    box: [st.chip, { minHeight: s.h, paddingHorizontal: s.px }, active && st.on],
+    label: [st.label, { fontSize: s.f }, active && st.labelOn],
+  }
 }
 
-/** Selectable filter/option. Subtle radius, not a pill (brief §2.3). */
-export default function Chip({ children, active, onPress, size = 'md' }: Props) {
-  const s = SIZES[size]
+export default function Chip(props: Props) {
+  const c = useChip(props)
   return (
     <Pressable
-      onPress={onPress}
+      onPress={props.onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!active }}
-      style={[
-        { paddingVertical: s.py, paddingHorizontal: s.px, borderRadius: radius.sm, backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
-        active && { backgroundColor: colors.accent, borderColor: colors.accent },
-      ]}
+      accessibilityState={{ selected: !!props.active }}
+      hitSlop={c.slop}
+      style={c.box}
     >
-      <Text style={{ color: active ? colors.accentInk : colors.textMuted, fontSize: s.f, fontWeight: fw.semibold }}>
-        {children}
-      </Text>
+      <Text style={c.label}>{props.children}</Text>
     </Pressable>
   )
 }
+
+const st = StyleSheet.create({
+  chip: {
+    justifyContent: 'center',
+    borderRadius: radius.sm,
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  on: { backgroundColor: colors.accent, borderColor: colors.accent },
+  label: { color: colors.textMuted, fontWeight: fw.semibold },
+  labelOn: { color: colors.accentInk },
+})

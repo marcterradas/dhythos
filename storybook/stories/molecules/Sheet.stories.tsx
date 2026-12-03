@@ -6,8 +6,22 @@ import Sheet from '@/ui/components/molecules/Sheet'
 
 const meta = {
   component: Sheet,
-  parameters: { docs: { story: { inline: false, iframeHeight: 420 } } },
-  args: { visible: true, onClose: fn(), overline: 'Journal', title: 'New entry', children: <Text variant="muted">Pick a sport and log the session.</Text> },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Bottom sheet: header (overline + title + close), scrollable body, optional fixed footer. Tapping the backdrop closes it.',
+      },
+      story: { inline: false, iframeHeight: 420 },
+    },
+  },
+  args: {
+    visible: true,
+    onClose: fn(),
+    overline: 'Journal',
+    title: 'New entry',
+    children: <Text variant="muted">Pick a sport and log the session.</Text>,
+  },
 } satisfies Meta<typeof Sheet>
 export default meta
 type Story = StoryObj<typeof meta>

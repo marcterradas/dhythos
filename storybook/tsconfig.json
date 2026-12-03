@@ -1,5 +1,5 @@
 {
   "extends": "../app/tsconfig.json",
   "compilerOptions": { "paths": { "@/*": ["../app/src/*"], "@assets/*": ["../app/assets/*"] } },
-  "include": [".storybook/**/*"]
+  "include": [".storybook/**/*", "stories/**/*", "../app/src/assets.d.ts"]
 }

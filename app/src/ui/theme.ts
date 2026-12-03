@@ -8,9 +8,22 @@
 
 // 1. Primitives
 const palette = {
-  black: '#000000', ink: '#0a0a0a', gray900: '#121212', gray850: '#1a1a1a', gray800: '#242424',
-  gray750: '#222222', gray700: '#333333', gray400: '#7d7d7d', gray300: '#a3a3a3', cream: '#f5f3ee',
-  blue: '#83b7dd', green: '#6fcf97', amber: '#e4b66b', red: '#e87979', violet: '#c084fc', rose: '#fb7185',
+  black: '#000000',
+  ink: '#0a0a0a',
+  gray900: '#121212',
+  gray850: '#1a1a1a',
+  gray800: '#242424',
+  gray750: '#222222',
+  gray700: '#333333',
+  gray400: '#7d7d7d',
+  gray300: '#a3a3a3',
+  cream: '#f5f3ee',
+  blue: '#83b7dd',
+  green: '#6fcf97',
+  amber: '#e4b66b',
+  red: '#e87979',
+  violet: '#c084fc',
+  rose: '#fb7185',
 }
 const baseSize = 16
 const ratio = 1.125
@@ -45,7 +58,21 @@ export const colors = {
   dangerSoft: 'rgba(232, 121, 121, 0.14)',
   rest: palette.violet,
   mood: palette.rose,
+  scrim: 'rgba(0, 0, 0, 0.6)',
 }
+
+// Foreground colours a Text/Icon may take: components pick a tone, never a raw colour.
+export const tone = {
+  default: colors.text,
+  muted: colors.textMuted,
+  dim: colors.textDim,
+  accent: colors.accent,
+  inverse: colors.accentInk,
+  success: colors.success,
+  warning: colors.warning,
+  danger: colors.danger,
+}
+export type Tone = keyof typeof tone
 
 export const sport = {
   strength: '#fb923c',
@@ -58,7 +85,13 @@ export const sport = {
 
 // Rankeds tiers (brief §7.2). Never the only cue: emblems also differ in shape + glyph and carry a text label.
 export const rank = {
-  initiate: '#8a8f98', bronze: '#c4834f', silver: '#c9ced6', gold: '#e4b66b', diamond: '#8fd3f4', titan: '#b38cff', unranked: '#5b5f66',
+  initiate: '#8a8f98',
+  bronze: '#c4834f',
+  silver: '#c9ced6',
+  gold: '#e4b66b',
+  diamond: '#8fd3f4',
+  titan: '#b38cff',
+  unranked: '#5b5f66',
 } as const
 
 // 13 · 14 · 16 · 18 · 23 · 29 · 36. xs is the floor: never hard-code a smaller fontSize.

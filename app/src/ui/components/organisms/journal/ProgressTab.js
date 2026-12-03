@@ -26,10 +26,18 @@ export default function ProgressTab({ data }) {
         {p.goals.map(g => (
           <View key={g.id} style={{ gap: space[2] }}>
             <Row justify="space-between" gap={3}>
-              <Text variant="small" style={{ flex: 1 }}>{g.label}</Text>
-              <Text variant="small" weight="semibold">{g.pctLabel}</Text>
+              <Text variant="small" fill>
+                {g.label}
+              </Text>
+              <Text variant="small" weight="semibold">
+                {g.pctLabel}
+              </Text>
             </Row>
-            <View style={st.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: g.pct }}>
+            <View
+              style={st.track}
+              accessibilityRole="progressbar"
+              accessibilityValue={{ min: 0, max: 100, now: g.pct }}
+            >
               <View style={[st.fill, { width: g.pctLabel }]} />
             </View>
           </View>
@@ -42,7 +50,11 @@ export default function ProgressTab({ data }) {
 // Progress tab, display-ready: 30-day totals (distance only if any) and goals as percentages.
 function progressView({ last30, goals }) {
   return {
-    last30: [['Sessions', last30.sessions], ['Time', `${last30.hours} h`], last30.km > 0 && ['Distance', `${last30.km} km`]],
+    last30: [
+      ['Sessions', last30.sessions],
+      ['Time', `${last30.hours} h`],
+      last30.km > 0 && ['Distance', `${last30.km} km`],
+    ],
     goalsMeta: `${goals.length} active`,
     goals: goals.map(g => ({ ...g, pct: Math.round(g.progress * 100), pctLabel: `${Math.round(g.progress * 100)}%` })),
   }
@@ -50,7 +62,12 @@ function progressView({ last30, goals }) {
 
 const st = StyleSheet.create({
   last: { borderBottomWidth: 0 },
-  section: { gap: space[4], paddingVertical: space[5], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+  section: {
+    gap: space[4],
+    paddingVertical: space[5],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderStrong,
+  },
   track: { height: 4, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.accent, borderRadius: radius.pill },
 })

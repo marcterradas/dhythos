@@ -1,26 +1,28 @@
-import { Image } from 'react-native'
+import { Image, Text } from 'react-native'
 import Row from '@/ui/components/atoms/Row'
-import Text from '@/ui/components/atoms/Text'
-import { colors, fw } from '@/ui/theme'
+import { colors, fs, fw } from '@/ui/theme'
 import logoMark from '@assets/logo-mark.png'
+import type { WordmarkProps as Props } from '@/ui/components/types'
 
 const NAME = 'DYTHOS'
+const SIZES = { md: fs.lg, lg: fs.xxl }
 
-type Props = {
-  /** Font size of the name; the mark scales with it. */
-  size?: number
-  /** Symbol alone, for tight spots. */
-  markOnly?: boolean
+function useWordmark({ size = 'md' }: Props) {
+  const f = SIZES[size]
+  return {
+    mark: { width: f * 1.6, height: f * 1.6 },
+    name: { color: colors.text, fontSize: f, fontWeight: fw.black, letterSpacing: f * 0.28 },
+  }
 }
 
-/** Temple/path mark (from app/assets/logo.svg) + uppercase, wide-tracked name. */
-export default function Wordmark({ size = 18, markOnly = false }: Props) {
-  const mark = <Image source={logoMark} style={{ width: size * 1.6, height: size * 1.6 }} accessibilityIgnoresInvertColors />
-  if (markOnly) return mark
+export default function Wordmark(props: Props) {
+  const w = useWordmark(props)
+  const mark = <Image source={logoMark} style={w.mark} accessibilityIgnoresInvertColors />
+  if (props.markOnly) return mark
   return (
     <Row gap={2} accessibilityRole="header" accessibilityLabel={NAME}>
       {mark}
-      <Text style={{ color: colors.text, fontSize: size, fontWeight: fw.black, letterSpacing: size * 0.28 }}>{NAME}</Text>
+      <Text style={w.name}>{NAME}</Text>
     </Row>
   )
 }

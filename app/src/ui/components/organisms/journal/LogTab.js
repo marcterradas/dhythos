@@ -18,36 +18,73 @@ export default function LogTab({ data, onNewEntry, onStartWorkout, onPlan, onSta
   return (
     <>
       <View style={[st.section, st.first]}>
-        <Button size="lg" onPress={onStartWorkout}>{log.startLabel}</Button>
-        {!!log.next && <Text variant="dim" align="center">{log.next}</Text>}
+        <Button size="lg" onPress={onStartWorkout}>
+          {log.startLabel}
+        </Button>
+        {!!log.next && (
+          <Text variant="dim" align="center">
+            {log.next}
+          </Text>
+        )}
       </View>
 
       <View style={st.section}>
-        <WorkoutCalendar entries={data.entries} schedule={data.schedule} today={log.today} selected={log.selected} onSelect={log.setSelected} />
-        <View style={st.day}><DayPanel day={log.day} onLog={onNewEntry} onPlan={onPlan} onStart={onStartRoutine} /></View>
+        <WorkoutCalendar
+          entries={data.entries}
+          schedule={data.schedule}
+          today={log.today}
+          selected={log.selected}
+          onSelect={log.setSelected}
+        />
+        <View style={st.day}>
+          <DayPanel day={log.day} onLog={onNewEntry} onPlan={onPlan} onStart={onStartRoutine} />
+        </View>
       </View>
 
       <View style={[st.section, st.last]}>
-        <SectionTitle meta={log.count} action="+ Log session" onAction={() => onNewEntry()}>Sessions</SectionTitle>
+        <SectionTitle meta={log.count} action="+ Log session" onAction={() => onNewEntry()}>
+          Sessions
+        </SectionTitle>
         {log.filters.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-            {log.filters.map(f => <Chip key={f.id} size="sm" active={f.active} onPress={f.onPress}>{f.label}</Chip>)}
+            {log.filters.map(f => (
+              <Chip key={f.id} size="sm" active={f.active} onPress={f.onPress}>
+                {f.label}
+              </Chip>
+            ))}
           </ScrollView>
         )}
         {log.empty && (
-          <EmptyState icon="book-outline" title="No sessions yet" description="Log your first training session to start the journal.">
+          <EmptyState
+            icon="book-outline"
+            title="No sessions yet"
+            description="Log your first training session to start the journal."
+          >
             <Button onPress={() => onNewEntry()}>Log session</Button>
           </EmptyState>
         )}
-        {log.sessions.map(x => <JournalEntry key={x.entry.id} entry={x.entry} last={x.last} />)}
-        {!!log.moreLabel && <Button variant="secondary" size="sm" onPress={log.toggleAll} style={st.more}>{log.moreLabel}</Button>}
+        {log.sessions.map(x => (
+          <JournalEntry key={x.entry.id} entry={x.entry} last={x.last} />
+        ))}
+        {!!log.moreLabel && (
+          <View style={st.more}>
+            <Button variant="secondary" size="sm" onPress={log.toggleAll}>
+              {log.moreLabel}
+            </Button>
+          </View>
+        )}
       </View>
     </>
   )
 }
 
 const st = StyleSheet.create({
-  section: { gap: space[3], paddingVertical: space[5], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+  section: {
+    gap: space[3],
+    paddingVertical: space[5],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderStrong,
+  },
   day: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   first: { paddingTop: space[4] },
   last: { borderBottomWidth: 0, paddingBottom: 0, gap: space[2] },

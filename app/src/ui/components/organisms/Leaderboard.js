@@ -20,19 +20,39 @@ export default function Leaderboard(props) {
       {!b.fixed && <ChipRow items={b.disciplines} />}
       {!b.fixed && <ChipRow items={b.events} />}
       <Row gap={2} wrap>
-        {b.divisions.map(d => <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>{d.id}</Chip>)}
-        {b.periods.map(p => <Chip key={p.id} size="sm" active={p.active} onPress={p.onPress}>{p.label}</Chip>)}
+        {b.divisions.map(d => (
+          <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>
+            {d.id}
+          </Chip>
+        ))}
+        {b.periods.map(p => (
+          <Chip key={p.id} size="sm" active={p.active} onPress={p.onPress}>
+            {p.label}
+          </Chip>
+        ))}
       </Row>
       {!!b.categories.length && <ChipRow items={b.categories} />}
 
-      <Text variant="small" weight="semibold">{b.context}</Text>
+      <Text variant="small" weight="semibold">
+        {b.context}
+      </Text>
       {!!b.scopeNote && <Text variant="dim">{b.scopeNote}</Text>}
 
-      {b.empty && <Text variant="muted" style={st.empty}>{b.emptyText}</Text>}
+      {b.empty && (
+        <View style={st.empty}>
+          <Text variant="muted">{b.emptyText}</Text>
+        </View>
+      )}
       <View>
-        {b.rows.map(r => <BoardRow key={r.id} r={r} />)}
+        {b.rows.map(r => (
+          <BoardRow key={r.id} r={r} />
+        ))}
       </View>
-      {!!b.more && <Button variant="secondary" onPress={b.more}>Show more</Button>}
+      {!!b.more && (
+        <Button variant="secondary" onPress={b.more}>
+          Show more
+        </Button>
+      )}
       {!!b.me && (
         <View style={st.mine}>
           <Text variant="overline">Your position</Text>
@@ -48,7 +68,11 @@ export default function Leaderboard(props) {
 function ChipRow({ items }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
-      {items.map(i => <Chip key={i.id} size="sm" active={i.active} onPress={i.onPress}>{i.label}</Chip>)}
+      {items.map(i => (
+        <Chip key={i.id} size="sm" active={i.active} onPress={i.onPress}>
+          {i.label}
+        </Chip>
+      ))}
     </ScrollView>
   )
 }
@@ -57,29 +81,58 @@ function ChipRow({ items }) {
 function BoardRow({ r }) {
   return (
     <Link href={r.href} asChild>
-      <Pressable style={r.me ? st.rowMe : st.row} accessibilityRole="link" accessibilityLabel={`${r.position}. ${r.name}, ${r.value}, ${r.sub}`}>
-        <Text weight="bold" color={colors.textDim} style={st.pos}>{r.position}</Text>
+      <Pressable
+        style={r.me ? st.rowMe : st.row}
+        accessibilityRole="link"
+        accessibilityLabel={`${r.position}. ${r.name}, ${r.value}, ${r.sub}`}
+      >
+        <View style={st.pos}>
+          <Text weight="bold" tone="dim" align="center">
+            {r.position}
+          </Text>
+        </View>
         <Avatar src={r.avatar} size="sm" />
         <View style={st.grow}>
-          <Text weight="semibold" numberOfLines={1}>{r.name}</Text>
-          <Text variant="dim" numberOfLines={1}>{r.sub}</Text>
+          <Text weight="semibold" numberOfLines={1}>
+            {r.name}
+          </Text>
+          <Text variant="dim" numberOfLines={1}>
+            {r.sub}
+          </Text>
         </View>
-        <RankEmblem tier={r.tier} size={24} />
-        <Text weight="semibold" style={st.value}>{r.value}</Text>
+        <RankEmblem tier={r.tier} size="xs" />
+        <View style={st.value}>
+          <Text weight="semibold" align="right">
+            {r.value}
+          </Text>
+        </View>
       </Pressable>
     </Link>
   )
 }
 
-const row = { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2], paddingHorizontal: space[2], borderRadius: radius.md }
+const row = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space[3],
+  minHeight: 56,
+  paddingVertical: space[2],
+  paddingHorizontal: space[2],
+  borderRadius: radius.md,
+}
 const st = StyleSheet.create({
   wrap: { gap: space[3] },
   chips: { gap: space[2] },
   row,
   rowMe: { ...row, backgroundColor: colors.accentSoft },
-  pos: { width: 24, textAlign: 'center' },
+  pos: { width: 24 },
   grow: { flex: 1, minWidth: 0, gap: 2 },
-  value: { minWidth: 64, textAlign: 'right' },
+  value: { minWidth: 64 },
   empty: { paddingVertical: space[4] },
-  mine: { gap: space[1], paddingTop: space[2], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderStrong },
+  mine: {
+    gap: space[1],
+    paddingTop: space[2],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderStrong,
+  },
 })

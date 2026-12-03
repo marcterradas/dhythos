@@ -12,14 +12,22 @@ export default function NotificationsScreen() {
   const notifications = data ?? []
   const unreadCount = notifications.filter(n => !n.read).length
 
-  const markRead = async id => { await api.markNotificationRead(id); reload() }
-  const markAllRead = async () => { await api.markAllNotificationsRead(); reload() }
+  const markRead = async id => {
+    await api.markNotificationRead(id)
+    reload()
+  }
+  const markAllRead = async () => {
+    await api.markAllNotificationsRead()
+    reload()
+  }
 
   return (
     <Screen style={{ gap: space[5] }}>
       <Row gap={3}>
         {!wide && <IconButton icon="back" label="Back" onPress={() => router.back()} />}
-        <Text variant="h2" style={{ flex: 1, minWidth: 0 }}>Notifications</Text>
+        <Text variant="h2" fill>
+          Notifications
+        </Text>
         {unreadCount > 0 && (
           <Pressable onPress={markAllRead} accessibilityRole="button">
             <Text variant="muted">Mark all read</Text>
@@ -31,13 +39,27 @@ export default function NotificationsScreen() {
         <View>
           {notifications.map((n, i) => (
             <Pressable key={n.id} style={[st.item, i > 0 && st.sep]} onPress={() => markRead(n.id)}>
-              {n.avatar ? <Avatar src={n.avatar} size="md" /> : <View style={st.glyph}><Icon name="trophy-outline" size={18} color={colors.textMuted} /></View>}
+              {n.avatar ? (
+                <Avatar src={n.avatar} size="md" />
+              ) : (
+                <View style={st.glyph}>
+                  <Icon name="trophy-outline" size="md" tone="muted" />
+                </View>
+              )}
               <View style={st.main}>
-                <Text variant="muted" color={n.read ? undefined : colors.text} style={{ lineHeight: 20 }}>
-                  {!!n.user && <Text variant="muted" weight="semibold" color={colors.text}>{n.user} </Text>}
+                <Text variant="muted" tone={n.read ? undefined : 'default'}>
+                  {!!n.user && (
+                    <Text variant="muted" weight="semibold" tone="default">
+                      {n.user}{' '}
+                    </Text>
+                  )}
                   {n.action}
                 </Text>
-                {!!n.content && <Text variant="muted" color={colors.textDim} numberOfLines={1}>{n.content}</Text>}
+                {!!n.content && (
+                  <Text variant="muted" tone="dim" numberOfLines={1}>
+                    {n.content}
+                  </Text>
+                )}
                 <Text variant="dim">{n.time}</Text>
               </View>
               {!n.read && <View style={st.dot} accessibilityLabel="Unread" />}
@@ -54,7 +76,14 @@ export default function NotificationsScreen() {
 const st = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingVertical: space[4] },
   sep: { borderTopWidth: 1, borderTopColor: colors.border },
-  glyph: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  glyph: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   main: { flex: 1, minWidth: 0, gap: 2 },
   dot: { alignSelf: 'center', width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
 })

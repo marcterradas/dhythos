@@ -25,20 +25,38 @@ export function buildDetail(entry, history) {
   const sets = exercises.reduce((a, x) => a + x.sets.length, 0)
   return {
     title: entry.title,
-    sub: [longDate(parseYmd(entry.date)), sportOf(entry.sport)?.label ?? entry.sport, entry.source === 'manual' && 'Manual'].filter(Boolean).join(' · '),
+    sub: [
+      longDate(parseYmd(entry.date)),
+      sportOf(entry.sport)?.label ?? entry.sport,
+      entry.source === 'manual' && 'Manual',
+    ]
+      .filter(Boolean)
+      .join(' · '),
     stats: [
       entry.durationMin && ['Time', formatMinutes(entry.durationMin)],
       sets > 0 && ['Sets', sets],
       entry.volumeKg && ['Volume', kg(entry.volumeKg)],
       entry.distanceKm && ['Distance', `${entry.distanceKm} km`],
     ],
-    prs: best.some(b => b.status === 'pr') ? `New best: ${best.filter(b => b.status === 'pr').map(b => b.name).join(', ')}` : null,
-    exercises: exercises.map(x => ({ name: x.name, sets: x.sets.map(s => [setLabel(s, x.mode), s.rpe != null && `@${s.rpe}`].filter(Boolean).join(' ')).join('   ') })),
-    rankeds: candidates([entry], false).length ? {
-      video: !!entry.video,
-      text: entry.video ? 'Video attached: this workout counts for Rankeds.' : 'Attach a video of the effort so this workout counts for Rankeds.',
-      action: entry.video ? 'Remove video' : 'Attach video',
-    } : null,
+    prs: best.some(b => b.status === 'pr')
+      ? `New best: ${best
+          .filter(b => b.status === 'pr')
+          .map(b => b.name)
+          .join(', ')}`
+      : null,
+    exercises: exercises.map(x => ({
+      name: x.name,
+      sets: x.sets.map(s => [setLabel(s, x.mode), s.rpe != null && `@${s.rpe}`].filter(Boolean).join(' ')).join('   '),
+    })),
+    rankeds: candidates([entry], false).length
+      ? {
+          video: !!entry.video,
+          text: entry.video
+            ? 'Video attached: this workout counts for Rankeds.'
+            : 'Attach a video of the effort so this workout counts for Rankeds.',
+          action: entry.video ? 'Remove video' : 'Attach video',
+        }
+      : null,
     felt: entry.satisfaction ? `Felt: ${SATISFACTION[entry.satisfaction - 1]}` : null,
     hasPrivate: !!(entry.satisfaction || entry.notes),
     note: entry.notes || null,
@@ -49,12 +67,16 @@ export function buildDetail(entry, history) {
         other: volume.other.join(', '),
       },
       compare: {
-        caption: compare.basis === 'template'
-          ? `Same routine on ${longDate(parseYmd(compare.previousDate))}. Bottom bar = then.`
-          : 'Each exercise vs its last session. Bottom bar = then.',
+        caption:
+          compare.basis === 'template'
+            ? `Same routine on ${longDate(parseYmd(compare.previousDate))}. Bottom bar = then.`
+            : 'Each exercise vs its last session. Bottom bar = then.',
         rows: compare.rows.map(r => ({
           label: r.name,
-          value: r.previous == null ? 'New exercise' : `${signed(r.delta, ' kg')}${r.pct != null ? ` (${signed(r.pct, '%')})` : ''}`,
+          value:
+            r.previous == null
+              ? 'New exercise'
+              : `${signed(r.delta, ' kg')}${r.pct != null ? ` (${signed(r.pct, '%')})` : ''}`,
           pct: r.currentPct,
           secondaryPct: r.previous == null ? undefined : r.previousPct,
         })),
@@ -64,13 +86,15 @@ export function buildDetail(entry, history) {
         value: b.status === 'first' ? 'First record' : `${b.pct}%`,
         pct: b.status === 'first' ? 0 : b.pct / 100,
         tag: b.status === 'pr' ? 'PR' : null,
-        detail: b.status === 'first' ? `${b.metric} ${b.value} ${b.unit}` : `${b.metric} ${b.value} of ${b.best} ${b.unit}`,
+        detail:
+          b.status === 'first' ? `${b.metric} ${b.value} ${b.unit}` : `${b.metric} ${b.value} of ${b.best} ${b.unit}`,
       })),
     },
   }
 }
 
-const shareText = entry => [entry.title, ...(entry.exercises ?? []).map(x => `${x.name}: ${x.sets.length} sets`)].join('\n')
+const shareText = entry =>
+  [entry.title, ...(entry.exercises ?? []).map(x => `${x.name}: ${x.sets.length} sets`)].join('\n')
 
 // Completed workout screen: load, derive, and the owner's actions (edit notes, delete with confirm, share).
 // Share never includes the private note.
@@ -89,10 +113,20 @@ export function useWorkoutDetail(id) {
     form,
     error,
     confirmDelete,
-    startEdit: () => setForm({ title: entry.title, notes: entry.notes ?? '', satisfaction: entry.satisfaction ?? null }),
-    cancelEdit: () => { setForm(null); setError(null) },
+    startEdit: () =>
+      setForm({ title: entry.title, notes: entry.notes ?? '', satisfaction: entry.satisfaction ?? null }),
+    cancelEdit: () => {
+      setForm(null)
+      setError(null)
+    },
     setField: (k, v) => setForm(f => ({ ...f, [k]: v })),
-    feelings: form ? SATISFACTION.map((label, i) => ({ label, active: form.satisfaction === i + 1, onPress: () => setForm(f => ({ ...f, satisfaction: f.satisfaction === i + 1 ? null : i + 1 })) })) : [],
+    feelings: form
+      ? SATISFACTION.map((label, i) => ({
+          label,
+          active: form.satisfaction === i + 1,
+          onPress: () => setForm(f => ({ ...f, satisfaction: f.satisfaction === i + 1 ? null : i + 1 })),
+        }))
+      : [],
     back: () => (router.canGoBack() ? router.back() : router.replace('/journal')),
     saveEdit: async () => {
       if (!form.title.trim()) return setError('Give the session a title.')
@@ -105,7 +139,8 @@ export function useWorkoutDetail(id) {
     cancelDelete: () => setConfirmDelete(false),
     remove: async () => {
       await api.deleteJournalEntry(id)
-      router.canGoBack() ? router.back() : router.replace('/journal')
+      if (router.canGoBack()) router.back()
+      else router.replace('/journal')
     },
     toggleVideo: async () => {
       await api.setEntryVideo(id, !entry.video)

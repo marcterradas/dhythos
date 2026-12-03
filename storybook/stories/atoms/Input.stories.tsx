@@ -3,6 +3,13 @@ import Input from '@/ui/components/atoms/Input'
 
 const meta = {
   component: Input,
+  parameters: {
+    docs: {
+      description: {
+        component: 'Text field with optional label and error. Other TextInput props pass through (no style).',
+      },
+    },
+  },
   args: { label: 'Handle', placeholder: '@you' },
 } satisfies Meta<typeof Input>
 export default meta

@@ -13,16 +13,24 @@ export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
     <View style={st.wrap}>
       <Row justify="space-between">
         <Text variant="overline">Rankeds</Text>
-        <Button size="sm" variant="secondary" href={href}>Leaderboards</Button>
+        <Button size="sm" variant="secondary" href={href}>
+          Leaderboards
+        </Button>
       </Row>
       {!shelf.ranks.length && <Text variant="muted">{shelf.emptyText}</Text>}
       <Row gap={2} wrap>
         {shelf.ranks.map(r => (
           <Link key={r.id} href={r.href} asChild>
-            <Pressable style={st.item} accessibilityRole="link" accessibilityLabel={`${r.event}: ${r.tierLabel}, ${r.value}`}>
-              <RankEmblem tier={r.tier} size={40} />
+            <Pressable
+              style={st.item}
+              accessibilityRole="link"
+              accessibilityLabel={`${r.event}: ${r.tierLabel}, ${r.value}`}
+            >
+              <RankEmblem tier={r.tier} size="md" />
               <Text weight="semibold">{r.tierLabel}</Text>
-              <Text variant="dim" numberOfLines={1}>{r.event}</Text>
+              <Text variant="dim" numberOfLines={1}>
+                {r.event}
+              </Text>
               <Text variant="small">{r.value}</Text>
             </Pressable>
           </Link>
@@ -34,5 +42,14 @@ export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
 
 const st = StyleSheet.create({
   wrap: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-  item: { flexGrow: 1, flexBasis: 96, alignItems: 'center', gap: 2, padding: space[2], borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  item: {
+    flexGrow: 1,
+    flexBasis: 96,
+    alignItems: 'center',
+    gap: 2,
+    padding: space[2],
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
 })

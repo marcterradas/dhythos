@@ -1,19 +1,17 @@
-import { View, type ViewProps, type ViewStyle } from 'react-native'
-import { space, type SpaceKey } from '@/ui/theme'
+import { View } from 'react-native'
+import { space } from '@/ui/theme'
+import type { RowProps as Props } from '@/ui/components/types'
 
-type Props = ViewProps & {
-  /** Theme space key. */
-  gap?: SpaceKey
-  align?: ViewStyle['alignItems']
-  justify?: ViewStyle['justifyContent']
-  wrap?: boolean
-}
-
-/** Horizontal stack. */
-export default function Row({ gap = 2, align = 'center', justify, wrap, style, ...props }: Props) {
+export default function Row({ gap = 2, align = 'center', justify, wrap, ...props }: Props) {
   return (
     <View
-      style={[{ flexDirection: 'row', alignItems: align, justifyContent: justify, gap: space[gap] ?? gap }, wrap && { flexWrap: 'wrap' }, style]}
+      style={{
+        flexDirection: 'row',
+        alignItems: align,
+        justifyContent: justify,
+        gap: space[gap],
+        flexWrap: wrap ? 'wrap' : 'nowrap',
+      }}
       {...props}
     />
   )

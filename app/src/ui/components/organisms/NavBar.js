@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import Text from '@/ui/components/atoms/Text'
 import Wordmark from '@/ui/components/atoms/Wordmark'
 import ResumeBar from '@/ui/components/organisms/ResumeBar'
-import { colors, fs, fw, radius, space } from '@/ui/theme'
+import { colors, radius, space } from '@/ui/theme'
 
 // [route, label, icon, onMobile]. Journal is the main view: first in the sidebar, centre of the bottom bar.
 // Notifications lives in the mobile top bar, not the bottom bar.
@@ -30,6 +30,7 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
     if (!route) return null
     const on = active === name
     const color = on ? colors.text : colors.textDim
+    const tone = on ? 'default' : 'dim'
     return (
       <Pressable
         key={name}
@@ -37,10 +38,16 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
         accessibilityRole="tab"
         accessibilityLabel={label}
         accessibilityState={{ selected: on }}
-        style={({ pressed }) => [wide ? st.sideItem : st.bottomItem, wide && on && st.sideItemOn, pressed && { opacity: 0.7 }]}
+        style={({ pressed }) => [
+          wide ? st.sideItem : st.bottomItem,
+          wide && on && st.sideItemOn,
+          pressed && { opacity: 0.7 },
+        ]}
       >
         <Ionicons name={on ? icon : `${icon}-outline`} size={wide ? 22 : 24} color={color} />
-        <Text style={[wide ? st.sideLabel : st.bottomLabel, { color }, on && { fontWeight: fw.semibold }]}>{label}</Text>
+        <Text variant={wide ? 'body' : 'dim'} tone={tone} weight={on ? 'semibold' : 'medium'}>
+          {label}
+        </Text>
       </Pressable>
     )
   }
@@ -51,20 +58,32 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
     return (
       <View>
         {!!resume && <View style={st.resumeMobile}>{resume}</View>}
-        <View accessibilityRole="tablist" style={[st.bottom, { paddingBottom: Math.max(insets.bottom, space[2]) }]}>{items.map(item)}</View>
+        <View accessibilityRole="tablist" style={[st.bottom, { paddingBottom: Math.max(insets.bottom, space[2]) }]}>
+          {items.map(item)}
+        </View>
       </View>
     )
   }
 
   return (
     <View style={[st.side, { paddingTop: insets.top + space[6] }]}>
-      <View style={st.brand}><Wordmark size={20} /></View>
-      <View accessibilityRole="tablist" style={{ gap: space[1] }}>{items.map(item)}</View>
+      <View style={st.brand}>
+        <Wordmark />
+      </View>
+      <View accessibilityRole="tablist" style={{ gap: space[1] }}>
+        {items.map(item)}
+      </View>
       <View style={{ flex: 1 }} />
       {resume}
-      <Pressable onPress={() => router.push('/settings')} accessibilityRole="link" style={({ pressed }) => [st.sideItem, pressed && { opacity: 0.7 }]}>
+      <Pressable
+        onPress={() => router.push('/settings')}
+        accessibilityRole="link"
+        style={({ pressed }) => [st.sideItem, pressed && { opacity: 0.7 }]}
+      >
         <Ionicons name="settings-outline" size={22} color={colors.textDim} />
-        <Text style={[st.sideLabel, { color: colors.textDim }]}>Settings</Text>
+        <Text tone="dim" weight="medium">
+          Settings
+        </Text>
       </Pressable>
     </View>
   )
@@ -72,19 +91,33 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
 
 const st = StyleSheet.create({
   bottom: {
-    flexDirection: 'row', backgroundColor: colors.bgElevated, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderStrong,
+    flexDirection: 'row',
+    backgroundColor: colors.bgElevated,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderStrong,
     paddingTop: space[2],
   },
   resumeMobile: { paddingHorizontal: space[3], paddingBottom: space[2], backgroundColor: colors.bg },
   bottomItem: { flex: 1, alignItems: 'center', gap: 2, minHeight: 44, justifyContent: 'center' },
-  bottomLabel: { fontSize: fs.xs, fontWeight: fw.medium },
 
   side: {
-    width: 232, paddingHorizontal: space[4], paddingBottom: space[6], gap: space[6],
-    backgroundColor: colors.bgElevated, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.borderStrong,
+    width: 232,
+    paddingHorizontal: space[4],
+    paddingBottom: space[6],
+    gap: space[6],
+    backgroundColor: colors.bgElevated,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderRightColor: colors.borderStrong,
   },
   brand: { paddingHorizontal: space[3], paddingBottom: space[2] },
-  sideItem: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], paddingHorizontal: space[3], borderRadius: radius.md, minHeight: 44 },
+  sideItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    paddingVertical: space[3],
+    paddingHorizontal: space[3],
+    borderRadius: radius.md,
+    minHeight: 44,
+  },
   sideItemOn: { backgroundColor: colors.surface },
-  sideLabel: { fontSize: fs.md, fontWeight: fw.medium },
 })

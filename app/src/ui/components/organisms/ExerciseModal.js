@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native'
 import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
-import { colors, fs, radius, space } from '@/ui/theme'
+import { colors, radius, space } from '@/ui/theme'
 import Badge from '@/ui/components/atoms/Badge'
 import Icon from '@/ui/components/atoms/Icon'
 import Row from '@/ui/components/atoms/Row'
@@ -11,32 +11,55 @@ import Dialog from '@/ui/components/molecules/Dialog'
 export default function ExerciseModal({ exercise, onClose }) {
   const e = exercise
   return (
-    <Dialog open={!!e} onClose={onClose} title={e?.name} sub={e && [e.bodyPart, e.equipment].filter(Boolean).join(' · ')}>
+    <Dialog
+      open={!!e}
+      onClose={onClose}
+      title={e?.name}
+      sub={e && [e.bodyPart, e.equipment].filter(Boolean).join(' · ')}
+    >
       {!!e && (
         <>
           {!!e.image && (
             <View style={styles.video}>
               <Image source={e.image} style={styles.frame} resizeMode="contain" />
-              <View style={styles.play}><Icon name="play" size={20} color={colors.textMuted} /></View>
-              <Text variant="dim" color={colors.textMuted} style={styles.soon}>Demo video coming soon</Text>
+              <View style={styles.play}>
+                <Icon name="play" tone="muted" />
+              </View>
+              <View style={styles.soon}>
+                <Text variant="dim" tone="muted">
+                  Demo video coming soon
+                </Text>
+              </View>
             </View>
           )}
 
           <Row wrap>
             {!!e.muscle && <Badge tone="accent">{e.muscle}</Badge>}
-            {e.secondary.map(m => <Badge key={m}>{m}</Badge>)}
+            {e.secondary.map(m => (
+              <Badge key={m}>{m}</Badge>
+            ))}
           </Row>
 
           <View style={{ gap: space[2] }}>
             {e.steps.map((s, i) => (
               <Row key={i} align="flex-start">
-                <Text variant="small" weight="bold" color={colors.accent} style={{ minWidth: 18 }}>{i + 1}.</Text>
-                <Text variant="muted" style={{ flex: 1, lineHeight: 21 }}>{s}</Text>
+                <View style={styles.step}>
+                  <Text variant="small" weight="bold" tone="accent">
+                    {i + 1}.
+                  </Text>
+                </View>
+                <Text variant="muted" fill>
+                  {s}
+                </Text>
               </Row>
             ))}
           </View>
 
-          {!e.steps.length && <Text variant="muted">{e.custom ? 'Your own exercise: no instructions.' : 'Instructions coming soon.'}</Text>}
+          {!e.steps.length && (
+            <Text variant="muted">
+              {e.custom ? 'Your own exercise: no instructions.' : 'Instructions coming soon.'}
+            </Text>
+          )}
           {!!e.image && <Text variant="dim">{EXERCISE_MEDIA_CREDIT}</Text>}
         </>
       )}
@@ -46,16 +69,35 @@ export default function ExerciseModal({ exercise, onClose }) {
 
 const styles = StyleSheet.create({
   video: {
-    height: 200, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
-    backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+    height: 200,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
   },
+  step: { minWidth: 18 },
   frame: { width: 180, height: 180 },
   play: {
-    position: 'absolute', width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.border,
-    backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center',
+    position: 'absolute',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   soon: {
-    position: 'absolute', bottom: space[2], paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.pill,
-    overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.6)', fontSize: fs.xs,
+    position: 'absolute',
+    bottom: space[2],
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+    backgroundColor: colors.scrim,
   },
 })

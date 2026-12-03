@@ -1,6 +1,17 @@
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Button, EmptyState, ExerciseCard, ExercisePicker, FinishReview, IconButton, Row, Screen, StatRow, Text } from '@/ui/components'
+import {
+  Button,
+  EmptyState,
+  ExerciseCard,
+  ExercisePicker,
+  FinishReview,
+  IconButton,
+  Row,
+  Screen,
+  StatRow,
+  Text,
+} from '@/ui/components'
 import { useWorkout } from '@/ui/hooks/useWorkout'
 import { colors, fs, fw, layoutMax, radius, space } from '@/ui/theme'
 
@@ -33,7 +44,9 @@ export default function WorkoutScreen() {
               <TextInput value={w.title} onChangeText={w.setTitle} style={st.title} accessibilityLabel="Workout name" />
               <Text variant="dim">{w.status}</Text>
             </View>
-            <Button size="sm" variant="secondary" onPress={w.toReview}>Finish</Button>
+            <Button size="sm" variant="secondary" onPress={w.toReview}>
+              Finish
+            </Button>
           </View>
           <View style={st.bar} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: w.pct }}>
             <View style={[st.barFill, { width: `${w.pct}%` }]} />
@@ -44,12 +57,26 @@ export default function WorkoutScreen() {
       <Screen edges={review ? ['top'] : []} style={[st.body, !!w.rest && st.bodyRest]}>
         {w.mode === 'plan' && (
           <>
-            {!w.noExercises && <Button size="lg" onPress={w.startFocus}>One exercise at a time</Button>}
+            {!w.noExercises && (
+              <Button size="lg" onPress={w.startFocus}>
+                One exercise at a time
+              </Button>
+            )}
             <View>
-              {w.cards.map(c => <ExerciseCard key={c.exercise.id} {...c} />)}
-              {w.noExercises && <EmptyState icon="barbell-outline" title="No exercises yet" description="Add the first one to start logging." />}
+              {w.cards.map(c => (
+                <ExerciseCard key={c.exercise.id} {...c} />
+              ))}
+              {w.noExercises && (
+                <EmptyState
+                  icon="barbell-outline"
+                  title="No exercises yet"
+                  description="Add the first one to start logging."
+                />
+              )}
             </View>
-            <Button variant="secondary" onPress={w.openPicker}>+ Add exercises</Button>
+            <Button variant="secondary" onPress={w.openPicker}>
+              + Add exercises
+            </Button>
           </>
         )}
 
@@ -61,17 +88,37 @@ export default function WorkoutScreen() {
                 <Text variant="overline">{w.focus.label}</Text>
                 <Row gap={2}>
                   {w.focus.dots.map(d => (
-                    <Pressable key={d.key} accessibilityLabel={d.name} hitSlop={8} onPress={d.onPress} style={[st.dot, d.done && st.dotDone, d.active && st.dotActive]} />
+                    <Pressable
+                      key={d.key}
+                      accessibilityLabel={d.name}
+                      hitSlop={8}
+                      onPress={d.onPress}
+                      style={[st.dot, d.done && st.dotDone, d.active && st.dotActive]}
+                    />
                   ))}
                 </Row>
               </View>
               <Row gap={0}>
-                <IconButton icon="chevron-back" label="Previous exercise" onPress={w.focus.prev} style={w.focus.atFirst && st.faded} />
-                <IconButton icon="chevron-forward" label="Next exercise" onPress={w.focus.next} style={w.focus.atLast && st.faded} />
+                <IconButton
+                  icon="chevron-back"
+                  label="Previous exercise"
+                  onPress={w.focus.prev}
+                  disabled={w.focus.atFirst}
+                />
+                <IconButton
+                  icon="chevron-forward"
+                  label="Next exercise"
+                  onPress={w.focus.next}
+                  disabled={w.focus.atLast}
+                />
               </Row>
             </Row>
             <ExerciseCard key={w.focus.card.exercise.id} {...w.focus.card} />
-            {!!w.focus.nextLabel && <Button variant="secondary" onPress={w.focus.next}>{w.focus.nextLabel}</Button>}
+            {!!w.focus.nextLabel && (
+              <Button variant="secondary" onPress={w.focus.next}>
+                {w.focus.nextLabel}
+              </Button>
+            )}
           </>
         )}
 
@@ -80,12 +127,24 @@ export default function WorkoutScreen() {
             <Row gap={2}>
               <IconButton icon="back" label="Back to workout" onPress={w.toPlan} />
               <View style={st.grow}>
-                <Text variant="h2" numberOfLines={1}>{w.title}</Text>
+                <Text variant="h2" numberOfLines={1}>
+                  {w.title}
+                </Text>
                 <Text variant="dim">Review before saving</Text>
               </View>
             </Row>
-            <FinishReview summary={w.review.summary} saving={w.review.saving} onSave={w.review.save} onBack={w.toPlan} onDiscard={w.review.discard} />
-            {!!w.review.error && <Text variant="small" color={colors.danger}>{w.review.error}</Text>}
+            <FinishReview
+              summary={w.review.summary}
+              saving={w.review.saving}
+              onSave={w.review.save}
+              onBack={w.toPlan}
+              onDiscard={w.review.discard}
+            />
+            {!!w.review.error && (
+              <Text variant="small" tone="danger">
+                {w.review.error}
+              </Text>
+            )}
           </>
         )}
       </Screen>
@@ -95,13 +154,23 @@ export default function WorkoutScreen() {
           <View style={st.rest}>
             <View style={st.grow}>
               <Text variant="dim">{w.rest.label}</Text>
-              <Text weight="bold" style={st.clock}>{w.rest.clock}</Text>
+              <Text variant="h1">{w.rest.clock}</Text>
             </View>
             <Row gap={1} wrap justify="flex-end">
-              <Button size="sm" variant="secondary" onPress={w.rest.minus}>−15s</Button>
-              <Button size="sm" variant="secondary" onPress={w.rest.plus}>+15s</Button>
-              {!!w.rest.pauseLabel && <Button size="sm" variant="secondary" onPress={w.rest.togglePause}>{w.rest.pauseLabel}</Button>}
-              <Button size="sm" onPress={w.rest.end}>{w.rest.endLabel}</Button>
+              <Button size="sm" variant="secondary" onPress={w.rest.minus}>
+                −15s
+              </Button>
+              <Button size="sm" variant="secondary" onPress={w.rest.plus}>
+                +15s
+              </Button>
+              {!!w.rest.pauseLabel && (
+                <Button size="sm" variant="secondary" onPress={w.rest.togglePause}>
+                  {w.rest.pauseLabel}
+                </Button>
+              )}
+              <Button size="sm" onPress={w.rest.end}>
+                {w.rest.endLabel}
+              </Button>
             </Row>
           </View>
         </View>
@@ -120,8 +189,12 @@ function Saved({ s }) {
         <StatRow stats={s.stats} />
         <View style={st.savedActions}>
           <Button onPress={s.view}>View workout</Button>
-          <Button variant="secondary" onPress={s.share}>Share summary</Button>
-          <Button variant="ghost" onPress={s.back}>Back to Journal</Button>
+          <Button variant="secondary" onPress={s.share}>
+            Share summary
+          </Button>
+          <Button variant="ghost" onPress={s.back}>
+            Back to Journal
+          </Button>
         </View>
       </EmptyState>
     </Screen>
@@ -134,12 +207,23 @@ const st = StyleSheet.create({
   body: { gap: space[4], paddingBottom: space[10] },
   bodyRest: { paddingBottom: 160 },
   focusHead: { alignItems: 'center', gap: space[2] },
-  faded: { opacity: 0.3 },
   savedActions: { gap: space[2], alignSelf: 'stretch', marginTop: space[4] },
-  topWrap: { backgroundColor: colors.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-  top: { flexDirection: 'row', alignItems: 'center', gap: space[2], width: '100%', maxWidth: layoutMax, alignSelf: 'center', paddingHorizontal: space[4], paddingVertical: space[2] },
+  topWrap: {
+    backgroundColor: colors.bg,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderStrong,
+  },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
+    width: '100%',
+    maxWidth: layoutMax,
+    alignSelf: 'center',
+    paddingHorizontal: space[4],
+    paddingVertical: space[2],
+  },
   title: { color: colors.text, fontSize: fs.lg, fontWeight: fw.semibold, paddingVertical: 0 },
-  clock: { fontSize: fs.xxl, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
   bar: { height: 2, backgroundColor: colors.surface2 },
   barFill: { height: '100%', backgroundColor: colors.accent },
 
@@ -149,8 +233,17 @@ const st = StyleSheet.create({
 
   restWrap: { position: 'absolute', left: space[4], right: space[4], alignItems: 'center' },
   rest: {
-    width: '100%', maxWidth: 576, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[3],
-    backgroundColor: colors.surface2, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong,
-    borderRadius: radius.lg, paddingVertical: space[3], paddingHorizontal: space[4],
+    width: '100%',
+    maxWidth: 576,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space[3],
+    backgroundColor: colors.surface2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.lg,
+    paddingVertical: space[3],
+    paddingHorizontal: space[4],
   },
 })

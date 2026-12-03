@@ -5,7 +5,8 @@ import { clock } from 'shared/domain/session'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useToast } from '@/ui/hooks/useToast'
 
-const num = (n, digits = 0) => n.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+const num = (n, digits = 0) =>
+  n.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /**
@@ -24,7 +25,15 @@ export function usePublicRoutine(id) {
 
   const run = async (fn, done) => {
     setBusy(true)
-    try { await fn(); showToast(done); reload() } catch { showToast('Something went wrong. Try again.') } finally { setBusy(false) }
+    try {
+      await fn()
+      showToast(done)
+      reload()
+    } catch {
+      showToast('Something went wrong. Try again.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return {
@@ -37,7 +46,9 @@ export function usePublicRoutine(id) {
       ['Level', r.level],
       ['Rating', `★ ${num(r.rating, 1)}`],
     ],
-    meta: [`${num(r.saves)} saves`, `${num(r.ratings)} ratings`, r.daysPerWeek && `${r.daysPerWeek}× a week`].filter(Boolean).join(' · '),
+    meta: [`${num(r.saves)} saves`, `${num(r.ratings)} ratings`, r.daysPerWeek && `${r.daysPerWeek}× a week`]
+      .filter(Boolean)
+      .join(' · '),
     description: r.description,
     equipment: r.equipment.length ? r.equipment.join(' · ') : 'No equipment',
     lines: r.exercises.map((x, i) => ({
@@ -54,11 +65,14 @@ export function usePublicRoutine(id) {
     save: () => run(() => api.saveToJournal(r.id), 'Saved to your routines'),
     stars: [1, 2, 3, 4, 5].map(n => ({
       n,
-      on: (r.myRating ?? 0) >= n,
+      icon: (r.myRating ?? 0) >= n ? 'star' : 'star-outline',
+      tone: (r.myRating ?? 0) >= n ? 'warning' : 'dim',
       label: plural(n, 'star'),
       onPress: () => run(() => api.rateRoutine(r.id, n), `Rated ${plural(n, 'star')}`),
     })),
-    ratingText: r.myRating ? `You rated it ${plural(r.myRating, 'star')}. Tap to change.` : 'How useful was it? Ratings help others pick.',
+    ratingText: r.myRating
+      ? `You rated it ${plural(r.myRating, 'star')}. Tap to change.`
+      : 'How useful was it? Ratings help others pick.',
     toast,
     back: () => (router.canGoBack() ? router.back() : router.replace('/explore')),
   }

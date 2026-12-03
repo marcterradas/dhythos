@@ -1,56 +1,80 @@
-import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, type PressableStateCallbackType, type StyleProp, type ViewStyle } from 'react-native'
-import { Link, type Href } from 'expo-router'
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  type PressableStateCallbackType,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native'
+import { Link } from 'expo-router'
 import { colors, fs, fw, radius, space, touch } from '@/ui/theme'
+import Icon from '@/ui/components/atoms/Icon'
+import type { ButtonProps as Props } from '@/ui/components/types'
 
 const VARIANTS = {
-  primary: { bg: colors.accent, fg: colors.accentInk, border: colors.accent },
-  secondary: { bg: 'transparent', fg: colors.text, border: colors.borderStrong },
-  ghost: { bg: 'transparent', fg: colors.textMuted, border: 'transparent' },
-  danger: { bg: colors.dangerSoft, fg: colors.danger, border: 'transparent' },
-}
-const SIZES = { sm: { h: 36, px: space[3], f: fs.sm }, md: { h: touch, px: space[4], f: fs.md }, lg: { h: 52, px: space[5], f: fs.lg } }
-
-type Props = {
-  /** A string gets styled text; pass your own nodes for icon + label. */
-  children: ReactNode
-  onPress?: () => void
-  /** Navigates (Expo Router Link). Links render the static, unpressed look. */
-  href?: Href
-  variant?: keyof typeof VARIANTS
-  /** `sm` is 36px tall and gets hitSlop up to the 44px touch target. */
-  size?: keyof typeof SIZES
-  disabled?: boolean
-  /** Overrides the label colour. */
-  color?: string
-  style?: StyleProp<ViewStyle>
-  accessibilityLabel?: string
+  primary: { bg: colors.accent, fg: colors.accentInk, border: colors.accent, icon: 'inverse' },
+  secondary: { bg: 'transparent', fg: colors.text, border: colors.borderStrong, icon: 'default' },
+  ghost: { bg: 'transparent', fg: colors.textMuted, border: 'transparent', icon: 'muted' },
+  danger: { bg: colors.dangerSoft, fg: colors.danger, border: 'transparent', icon: 'danger' },
+} as const
+const SIZES = {
+  sm: { h: 36, px: space[3], f: fs.sm },
+  md: { h: touch, px: space[4], f: fs.md },
+  lg: { h: 52, px: space[5], f: fs.lg },
 }
 
-/** Every tappable action that isn't an icon: bordered, bold, ≥ 44px touch target. */
-export default function Button({ children, onPress, href, variant = 'primary', size = 'md', disabled, color, style, accessibilityLabel }: Props) {
+type State = Partial<PressableStateCallbackType> & { hovered?: boolean }
+
+function useButton({ href, variant = 'primary', size = 'md', disabled, fill }: Props) {
   const v = VARIANTS[variant]
-  const { h, px, f } = SIZES[size]
-  const slop = Math.max(0, (touch - h) / 2) || undefined
-  const base = ({ pressed, hovered }: Partial<PressableStateCallbackType> & { hovered?: boolean }) => [
-    { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space[2], borderWidth: 1 } as const,
+  const s = SIZES[size]
+  const look = ({ pressed, hovered }: State): StyleProp<ViewStyle> => [
+    st.base,
     { borderColor: v.border, backgroundColor: hovered && variant !== 'primary' ? colors.surfaceHover : v.bg },
-    { minHeight: h, paddingHorizontal: px, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 },
-    style,
+    { minHeight: s.h, paddingHorizontal: s.px, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 },
+    fill && st.fill,
   ]
+  return {
+    role: href ? ('link' as const) : ('button' as const),
+    slop: Math.max(0, (touch - s.h) / 2) || undefined,
+    style: href ? StyleSheet.flatten(look({})) : look,
+    label: { color: v.fg, fontSize: s.f, fontWeight: fw.semibold },
+    iconTone: v.icon,
+  }
+}
+
+export default function Button(props: Props) {
+  const b = useButton(props)
   const btn = (
     <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole={href ? 'link' : 'button'}
-      accessibilityLabel={accessibilityLabel}
-      hitSlop={slop}
-      style={href ? StyleSheet.flatten(base({})) : base}
+      onPress={props.onPress}
+      disabled={props.disabled}
+      accessibilityRole={b.role}
+      accessibilityLabel={props.accessibilityLabel}
+      hitSlop={b.slop}
+      style={b.style}
     >
-      {typeof children === 'string'
-        ? <Text style={{ color: color ?? v.fg, fontSize: f, fontWeight: fw.semibold }}>{children}</Text>
-        : children}
+      {!!props.icon && <Icon name={props.icon} tone={b.iconTone} />}
+      <Text style={b.label}>{props.children}</Text>
     </Pressable>
   )
-  return href ? <Link href={href} asChild>{btn}</Link> : btn
+  return props.href ? (
+    <Link href={props.href} asChild>
+      {btn}
+    </Link>
+  ) : (
+    btn
+  )
 }
+
+const st = StyleSheet.create({
+  base: {
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: space[2],
+    borderWidth: 1,
+  },
+  fill: { flex: 1 },
+})

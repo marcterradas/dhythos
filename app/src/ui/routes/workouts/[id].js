@@ -1,6 +1,18 @@
 import { StyleSheet, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
-import { Avatar, Button, EmptyState, Icon, IconButton, Row, Screen, SportIcon, StatRow, Text, Toast, UserLink } from '@/ui/components'
+import {
+  Avatar,
+  Button,
+  EmptyState,
+  IconButton,
+  Row,
+  Screen,
+  SportIcon,
+  StatRow,
+  Text,
+  Toast,
+  UserLink,
+} from '@/ui/components'
 import { usePublicRoutine } from '@/ui/hooks/usePublicRoutine'
 import { colors, space } from '@/ui/theme'
 
@@ -51,14 +63,18 @@ export default function PublicRoutineScreen() {
         <View style={st.section}>
           <Text variant="label">Exercises</Text>
           {r.lines.map(l => (
-            <Row key={l.key} gap={3} style={st.line}>
-              <Text variant="small" weight="bold" color={colors.textDim} style={st.n}>{l.n}</Text>
+            <View key={l.key} style={st.line}>
+              <View style={st.n}>
+                <Text variant="small" weight="bold" tone="dim" align="center">
+                  {l.n}
+                </Text>
+              </View>
               <View style={st.grow}>
                 <Text weight="semibold">{l.name}</Text>
                 <Text variant="dim">{l.target}</Text>
               </View>
               {!!l.rest && <Text variant="dim">{l.rest}</Text>}
-            </Row>
+            </View>
           ))}
         </View>
 
@@ -67,10 +83,14 @@ export default function PublicRoutineScreen() {
             <>
               <Text variant="muted">{r.savedText}</Text>
               <Button href={r.openHref}>Open in Journal</Button>
-              <Button variant="ghost" onPress={r.save} disabled={r.busy}>Save another copy</Button>
+              <Button variant="ghost" onPress={r.save} disabled={r.busy}>
+                Save another copy
+              </Button>
             </>
           ) : (
-            <Button size="lg" onPress={r.save} disabled={r.busy}>Save to Journal</Button>
+            <Button size="lg" onPress={r.save} disabled={r.busy}>
+              Save to Journal
+            </Button>
           )}
         </View>
 
@@ -78,9 +98,7 @@ export default function PublicRoutineScreen() {
           <Text variant="label">Rate this workout</Text>
           <Row gap={1}>
             {r.stars.map(s => (
-              <IconButton key={s.n} label={s.label} size={44} onPress={s.onPress}>
-                <Icon name={s.on ? 'star' : 'star-outline'} size={24} color={s.on ? colors.warning : colors.textDim} />
-              </IconButton>
+              <IconButton key={s.n} icon={s.icon} tone={s.tone} label={s.label} size="lg" onPress={s.onPress} />
             ))}
           </Row>
           <Text variant="dim">{r.ratingText}</Text>
@@ -95,7 +113,12 @@ const st = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { gap: space[4], paddingBottom: space[10] },
   grow: { flex: 1, minWidth: 0, gap: space[1] },
-  section: { gap: space[3], paddingTop: space[4], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderStrong },
-  line: { minHeight: 44 },
-  n: { width: 20, textAlign: 'center' },
+  section: {
+    gap: space[3],
+    paddingTop: space[4],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderStrong,
+  },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 44 },
+  n: { width: 20 },
 })

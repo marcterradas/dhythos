@@ -15,16 +15,32 @@ export default function RankCalculator({ visible, onClose, event, defaults }) {
   return (
     <Sheet visible={visible} onClose={onClose} overline="Rank calculator" title={event.label}>
       <Row gap={2}>
-        {c.divisions.map(d => <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>{d.id}</Chip>)}
+        {c.divisions.map(d => (
+          <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>
+            {d.id}
+          </Chip>
+        ))}
       </Row>
-      {c.strength && <Input label="Bodyweight (kg)" keyboardType="decimal-pad" value={c.bodyweight} onChangeText={c.setBodyweight} />}
-      <Input label={c.valueLabel} placeholder={c.valuePlaceholder} keyboardType={c.strength ? 'decimal-pad' : 'numbers-and-punctuation'}
-        value={c.value} onChangeText={c.setValue} error={c.error} />
-      {!!c.error && <Text variant="small" color={colors.danger}>{c.error}</Text>}
+      {c.strength && (
+        <Input label="Bodyweight (kg)" keyboardType="decimal-pad" value={c.bodyweight} onChangeText={c.setBodyweight} />
+      )}
+      <Input
+        label={c.valueLabel}
+        placeholder={c.valuePlaceholder}
+        keyboardType={c.strength ? 'decimal-pad' : 'numbers-and-punctuation'}
+        value={c.value}
+        onChangeText={c.setValue}
+        error={c.error}
+      />
+      {!!c.error && (
+        <Text variant="small" tone="danger">
+          {c.error}
+        </Text>
+      )}
       {!!c.result && (
         <View style={st.result}>
           <Row gap={3}>
-            <RankEmblem tier={c.result.tier} size={48} />
+            <RankEmblem tier={c.result.tier} size="md" />
             <Text variant="h3">{c.result.tierLabel}</Text>
           </Row>
           {c.result.lines.map(l => (

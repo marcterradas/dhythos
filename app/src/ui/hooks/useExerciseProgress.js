@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { trend } from 'shared/domain/journal'
 import { parseYmd } from 'shared/domain/dates'
-import { colors } from '@/ui/theme'
 
 const shortDate = d => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(parseYmd(d))
 
@@ -15,13 +14,21 @@ export function useExerciseProgress(series) {
   const activeIdx = picked ?? pts.length - 1
   const active = pts[activeIdx]
   return {
-    chips: series.map(e => ({ id: e.id, label: e.name, active: e.id === selectedId, onPress: () => { setSelectedId(e.id); setPicked(null) } })),
+    chips: series.map(e => ({
+      id: e.id,
+      label: e.name,
+      active: e.id === selectedId,
+      onPress: () => {
+        setSelectedId(e.id)
+        setPicked(null)
+      },
+    })),
     name: ex.name,
     sub: `Top set · last ${pts.length} weeks`,
     value: active.value,
     unit: ` ${ex.unit}`,
     delta: `${diff >= 0 ? '+' : ''}${diff}${ex.unit} (${pct}%)`,
-    deltaColor: diff < 0 ? colors.danger : colors.accent,
+    deltaTone: diff < 0 ? 'danger' : 'accent',
     max: `${max}${ex.unit}`,
     bars: pts.map((p, i) => ({
       key: i,

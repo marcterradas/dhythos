@@ -28,13 +28,21 @@ export function useRankeds({ competitor, marks }) {
     competing: !!competitor,
     boardEvent: main?.event.id,
     hasRanks: !!top.length,
-    top: top.map((r, i) => ({ ...eventRow(r), size: i === 0 ? 72 : 44, discipline: DISCIPLINES.find(d => d.id === r.event.discipline).label })),
-    next: main && (main.official.next
-      ? `Next in ${main.event.label}: ${main.official.next.tier.label} at ${markValue(main.event, main.official.next.threshold)}, ${gapValue(main.event, main.official.next.gap)} to go.`
-      : `${main.event.label}: highest tier reached.`),
+    top: top.map((r, i) => ({
+      ...eventRow(r),
+      size: i === 0 ? 'lg' : 'md',
+      discipline: DISCIPLINES.find(d => d.id === r.event.discipline).label,
+    })),
+    next:
+      main &&
+      (main.official.next
+        ? `Next in ${main.event.label}: ${main.official.next.tier.label} at ${markValue(main.event, main.official.next.threshold)}, ${gapValue(main.event, main.official.next.gap)} to go.`
+        : `${main.event.label}: highest tier reached.`),
     disciplines: DISCIPLINES.map(d => {
       const rows = ranks.filter(r => r.event.discipline === d.id)
-      const best = rows.filter(r => r.official).sort((a, b) => tierIndex(b.official.tier.id) - tierIndex(a.official.tier.id))[0]
+      const best = rows
+        .filter(r => r.official)
+        .sort((a, b) => tierIndex(b.official.tier.id) - tierIndex(a.official.tier.id))[0]
       return {
         id: d.id,
         label: d.label,
@@ -46,9 +54,16 @@ export function useRankeds({ competitor, marks }) {
         events: rows.map(eventRow),
       }
     }),
-    marks: [...marks].sort((a, b) => b.date.localeCompare(a.date)).map(m => {
-      const event = eventOf(m.eventId)
-      return { id: m.id, href: `/session/${m.sourceId}`, title: `${event.label} · ${markValue(event, m.value)}`, date: shortDate(m.date) }
-    }),
+    marks: [...marks]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map(m => {
+        const event = eventOf(m.eventId)
+        return {
+          id: m.id,
+          href: `/session/${m.sourceId}`,
+          title: `${event.label} · ${markValue(event, m.value)}`,
+          date: shortDate(m.date),
+        }
+      }),
   }
 }

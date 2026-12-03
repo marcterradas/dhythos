@@ -34,7 +34,14 @@ export function workoutSummary(post) {
     splits: cardio
       ? (post.splits ?? []).map(x => {
           const best = x.sec === fastest
-          return { key: x.km, km: x.km, pace: x.pace, color: best ? colors.text : colors.textMuted, barColor: best ? colors.accent : colors.textDim, width: `${Math.round((fastest / x.sec) * 100)}%` }
+          return {
+            key: x.km,
+            km: x.km,
+            pace: x.pace,
+            tone: best ? 'default' : 'muted',
+            barColor: best ? colors.accent : colors.textDim,
+            width: `${Math.round((fastest / x.sec) * 100)}%`,
+          }
         })
       : [],
   }

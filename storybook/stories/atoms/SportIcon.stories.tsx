@@ -3,6 +3,7 @@ import SportIcon from '@/ui/components/atoms/SportIcon'
 
 const meta = {
   component: SportIcon,
+  parameters: { docs: { description: { component: 'Sport glyph in a rounded tile.' } } },
   args: { sport: 'strength' },
 } satisfies Meta<typeof SportIcon>
 export default meta

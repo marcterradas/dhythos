@@ -1,24 +1,47 @@
-import type { ReactNode } from 'react'
-import { Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { colors, fs, fw, radius, sport } from '@/ui/theme'
-import Icon, { type IconName } from '@/ui/components/atoms/Icon'
+import Icon from '@/ui/components/atoms/Icon'
+import type { BadgeProps as Props } from '@/ui/components/types'
 
-const TONES = { neutral: colors.textMuted, accent: colors.accent, success: colors.success, warning: colors.warning, danger: colors.danger, mood: colors.mood, ...sport }
-
-type Props = {
-  children: ReactNode
-  /** Semantic tone or a sport id (sport colour). */
-  tone?: keyof typeof TONES
-  icon?: IconName
+const TONES = {
+  neutral: colors.textMuted,
+  accent: colors.accent,
+  success: colors.success,
+  warning: colors.warning,
+  danger: colors.danger,
+  mood: colors.mood,
+  ...sport,
 }
 
-/** Small coloured label. */
-export default function Badge({ children, tone = 'neutral', icon }: Props) {
+function useBadge({ tone = 'neutral', variant = 'soft' }: Props) {
   const c = TONES[tone] ?? colors.textMuted
+  const solid = variant === 'solid'
+  return {
+    box: [st.box, { backgroundColor: solid ? c : c + '22' }],
+    label: [st.label, { color: solid ? colors.accentInk : c }, solid && st.labelSolid],
+  }
+}
+
+export default function Badge(props: Props) {
+  const b = useBadge(props)
   return (
-    <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2, paddingHorizontal: 8, borderRadius: radius.sm, backgroundColor: c + '22' }}>
-      {!!icon && <Icon name={icon} size={fs.xs} color={colors.textMuted} />}
-      <Text style={{ color: c, fontSize: fs.xs, fontWeight: fw.semibold }}>{children}</Text>
+    <View style={b.box}>
+      {!!props.icon && <Icon name={props.icon} size="xs" tone="muted" />}
+      <Text style={b.label}>{props.children}</Text>
     </View>
   )
 }
+
+const st = StyleSheet.create({
+  box: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: radius.sm,
+  },
+  label: { fontSize: fs.xs, fontWeight: fw.semibold },
+  labelSolid: { fontWeight: fw.bold, letterSpacing: 0.5 },
+})

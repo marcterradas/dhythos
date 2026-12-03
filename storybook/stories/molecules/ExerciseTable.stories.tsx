@@ -3,6 +3,11 @@ import ExerciseTable from '@/ui/components/molecules/ExerciseTable'
 
 const meta = {
   component: ExerciseTable,
+  parameters: {
+    docs: {
+      description: { component: 'Exercise / Sets / Reps [/ Kg] table, every row visible. Renders nothing when empty.' },
+    },
+  },
   args: {
     exercises: [
       { name: 'Bench press', sets: 4, reps: '6-8', weightKg: 85, pr: true },

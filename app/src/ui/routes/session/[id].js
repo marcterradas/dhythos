@@ -1,5 +1,17 @@
 import { StyleSheet, View } from 'react-native'
-import { Button, Chip, EmptyState, IconButton, Input, Row, Screen, Sheet, StatRow, Text, WorkoutCharts } from '@/ui/components'
+import {
+  Button,
+  Chip,
+  EmptyState,
+  IconButton,
+  Input,
+  Row,
+  Screen,
+  Sheet,
+  StatRow,
+  Text,
+  WorkoutCharts,
+} from '@/ui/components'
 import { useWorkoutDetail } from '@/ui/hooks/useWorkoutDetail'
 import { useLocalSearchParams } from 'expo-router'
 import { colors, radius, space } from '@/ui/theme'
@@ -39,8 +51,12 @@ export default function SessionScreen() {
           {!!v.prs && <Text variant="small">{v.prs}</Text>}
           {!!v.rankeds && (
             <Row gap={2}>
-              <Text variant="muted" style={st.grow}>{v.rankeds.text}</Text>
-              <Button variant="secondary" size="sm" onPress={d.toggleVideo}>{v.rankeds.action}</Button>
+              <Text variant="muted" fill>
+                {v.rankeds.text}
+              </Text>
+              <Button variant="secondary" size="sm" onPress={d.toggleVideo}>
+                {v.rankeds.action}
+              </Button>
             </Row>
           )}
         </View>
@@ -48,10 +64,14 @@ export default function SessionScreen() {
         {d.confirmDelete && (
           <View style={st.confirm}>
             <Text weight="semibold">Delete this workout?</Text>
-            <Text variant="muted">Its sets, notes and stats go away. This can't be undone.</Text>
+            <Text variant="muted">Its sets, notes and stats go away. This can’t be undone.</Text>
             <Row>
-              <Button variant="danger" style={st.grow} onPress={d.remove}>Delete</Button>
-              <Button variant="secondary" style={st.grow} onPress={d.cancelDelete}>Keep</Button>
+              <Button variant="danger" fill onPress={d.remove}>
+                Delete
+              </Button>
+              <Button variant="secondary" fill onPress={d.cancelDelete}>
+                Keep
+              </Button>
             </Row>
           </View>
         )}
@@ -61,7 +81,9 @@ export default function SessionScreen() {
             {v.exercises.map(x => (
               <View key={x.name} style={st.exercise}>
                 <Text weight="semibold">{x.name}</Text>
-                <Text variant="small" color={colors.textMuted} style={st.nums}>{x.sets}</Text>
+                <Text variant="small" tone="muted">
+                  {x.sets}
+                </Text>
               </View>
             ))}
           </View>
@@ -71,7 +93,7 @@ export default function SessionScreen() {
           <View style={st.section}>
             <Text variant="overline">Private</Text>
             {!!v.felt && <Text variant="small">{v.felt}</Text>}
-            {!!v.note && <Text color={colors.textMuted}>{v.note}</Text>}
+            {!!v.note && <Text tone="muted">{v.note}</Text>}
           </View>
         )}
 
@@ -84,9 +106,13 @@ export default function SessionScreen() {
             <Input label="Title" value={d.form.title} error={d.error} onChangeText={t => d.setField('title', t)} />
             <Text variant="label">How did it feel?</Text>
             <Row wrap gap={2}>
-              {d.feelings.map(f => <Chip key={f.label} size="sm" active={f.active} onPress={f.onPress}>{f.label}</Chip>)}
+              {d.feelings.map(f => (
+                <Chip key={f.label} size="sm" active={f.active} onPress={f.onPress}>
+                  {f.label}
+                </Chip>
+              ))}
             </Row>
-            <Input label="Private note" value={d.form.notes} onChangeText={t => d.setField('notes', t)} multiline style={st.notes} />
+            <Input label="Private note" value={d.form.notes} onChangeText={t => d.setField('notes', t)} multiline />
             <Button onPress={d.saveEdit}>Save</Button>
           </>
         )}
@@ -98,8 +124,11 @@ export default function SessionScreen() {
 const st = StyleSheet.create({
   grow: { flex: 1 },
   exercise: { gap: 2 },
-  notes: { minHeight: 72, textAlignVertical: 'top' },
-  section: { gap: space[3], paddingVertical: space[5], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+  section: {
+    gap: space[3],
+    paddingVertical: space[5],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderStrong,
+  },
   confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-  nums: { fontVariant: ['tabular-nums'] },
 })

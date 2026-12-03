@@ -12,7 +12,11 @@ export default function ExerciseProgress({ series }) {
   return (
     <View style={{ gap: space[3] }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-        {c.chips.map(e => <Chip key={e.id} size="sm" active={e.active} onPress={e.onPress}>{e.label}</Chip>)}
+        {c.chips.map(e => (
+          <Chip key={e.id} size="sm" active={e.active} onPress={e.onPress}>
+            {e.label}
+          </Chip>
+        ))}
       </ScrollView>
 
       <Row gap={3} justify="space-between" align="flex-start">
@@ -21,8 +25,13 @@ export default function ExerciseProgress({ series }) {
           <Text variant="dim">{c.sub}</Text>
         </View>
         <View style={st.right}>
-          <Text variant="h2">{c.value}<Text variant="dim">{c.unit}</Text></Text>
-          <Text variant="dim" color={c.deltaColor}>{c.delta}</Text>
+          <Text variant="h2">
+            {c.value}
+            <Text variant="dim">{c.unit}</Text>
+          </Text>
+          <Text variant="dim" tone={c.deltaTone}>
+            {c.delta}
+          </Text>
         </View>
       </Row>
 
@@ -30,15 +39,21 @@ export default function ExerciseProgress({ series }) {
         <Text variant="dim">{c.max}</Text>
         <View style={st.chart}>
           {c.bars.map(b => (
-            <Pressable key={b.key} style={st.col} onPress={b.onPress} accessibilityRole="button" accessibilityLabel={b.label}>
+            <Pressable
+              key={b.key}
+              style={st.col}
+              onPress={b.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={b.label}
+            >
               <View style={[st.bar, { height: b.height }, b.active && st.barActive]} />
             </Pressable>
           ))}
         </View>
-        <Row justify="space-between" style={st.axis}>
+        <View style={st.axis}>
           <Text variant="dim">{c.from}</Text>
           <Text variant="dim">{c.to}</Text>
-        </Row>
+        </View>
       </View>
 
       <Text variant="dim">{c.caption}</Text>
@@ -47,11 +62,25 @@ export default function ExerciseProgress({ series }) {
 }
 
 const st = StyleSheet.create({
-  chart: { height: 100, flexDirection: 'row', alignItems: 'flex-end', gap: 3, borderBottomWidth: 1, borderBottomColor: colors.border, marginTop: 4 },
+  chart: {
+    height: 100,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 3,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    marginTop: 4,
+  },
   col: { flex: 1, height: '100%', justifyContent: 'flex-end' },
-  bar: { backgroundColor: colors.accentSoft, borderTopLeftRadius: radius.sm / 2, borderTopRightRadius: radius.sm / 2, borderTopWidth: 2, borderTopColor: colors.accent },
+  bar: {
+    backgroundColor: colors.accentSoft,
+    borderTopLeftRadius: radius.sm / 2,
+    borderTopRightRadius: radius.sm / 2,
+    borderTopWidth: 2,
+    borderTopColor: colors.accent,
+  },
   barActive: { backgroundColor: colors.accent },
-  axis: { marginTop: 4 },
+  axis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   grow: { flex: 1 },
   right: { alignItems: 'flex-end', gap: 2 },
 })

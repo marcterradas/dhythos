@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import { Avatar, IconButton, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
-import { colors, fs, radius, space } from '@/ui/theme'
+import { colors, radius, space } from '@/ui/theme'
 
 const TOGGLES = [
   { key: 'push', label: 'Push notifications' },
@@ -30,16 +30,28 @@ export default function SettingsScreen() {
           <Avatar src={me?.avatar} size="md" />
           <View style={st.main}>
             <Text>{me?.name ?? ' '}</Text>
-            <Text variant="muted" color={colors.textDim}>{me ? `@${me.username}` : ' '}</Text>
+            <Text variant="muted" tone="dim">
+              {me ? `@${me.username}` : ' '}
+            </Text>
           </View>
-          <Text style={st.chev}>›</Text>
+          <Text variant="h3" weight="regular" tone="dim">
+            ›
+          </Text>
         </Pressable>
 
         {TOGGLES.map(t => {
           const on = settings[t.key]
           return (
-            <Pressable key={t.key} style={[st.row, st.sep]} onPress={() => set(t.key, !on)} accessibilityRole="switch" accessibilityState={{ checked: on }}>
-              <View style={st.main}><Text>{t.label}</Text></View>
+            <Pressable
+              key={t.key}
+              style={[st.row, st.sep]}
+              onPress={() => set(t.key, !on)}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: on }}
+            >
+              <View style={st.main}>
+                <Text>{t.label}</Text>
+              </View>
               <View style={[st.toggle, on && st.toggleOn]}>
                 <View style={[st.thumb, on && st.thumbOn]} />
               </View>
@@ -48,13 +60,23 @@ export default function SettingsScreen() {
         })}
 
         <View style={[st.row, st.sep]}>
-          <View style={st.main}><Text>Units</Text></View>
+          <View style={st.main}>
+            <Text>Units</Text>
+          </View>
           <View style={st.seg} accessibilityRole="radiogroup">
             {['metric', 'imperial'].map(u => {
               const on = settings.units === u
               return (
-                <Pressable key={u} style={[st.segOpt, on && st.segOptOn]} onPress={() => set('units', u)} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-                  <Text variant="muted" color={on ? colors.accent : colors.textDim} weight={on ? 'semibold' : undefined}>{u === 'metric' ? 'kg · km' : 'lb · mi'}</Text>
+                <Pressable
+                  key={u}
+                  style={[st.segOpt, on && st.segOptOn]}
+                  onPress={() => set('units', u)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                >
+                  <Text variant="muted" tone={on ? 'accent' : 'dim'} weight={on ? 'semibold' : undefined}>
+                    {u === 'metric' ? 'kg · km' : 'lb · mi'}
+                  </Text>
                 </Pressable>
               )
             })}
@@ -63,17 +85,23 @@ export default function SettingsScreen() {
 
         {LINKS.map(l => (
           <Pressable key={l} style={[st.row, st.sep]}>
-            <View style={st.main}><Text>{l}</Text></View>
-            <Text style={st.chev}>›</Text>
+            <View style={st.main}>
+              <Text>{l}</Text>
+            </View>
+            <Text variant="h3" weight="regular" tone="dim">
+              ›
+            </Text>
           </Pressable>
         ))}
 
         <Pressable style={[st.row, st.sep]} onPress={() => router.replace('/login')}>
-          <Text color={colors.danger}>Log out</Text>
+          <Text tone="danger">Log out</Text>
         </Pressable>
       </View>
 
-      <Text variant="dim" align="center">DYTHOS · v0.1</Text>
+      <Text variant="dim" align="center">
+        DYTHOS · v0.1
+      </Text>
     </Screen>
   )
 }
@@ -82,9 +110,16 @@ const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
   sep: { borderTopWidth: 1, borderTopColor: colors.border },
   main: { flex: 1, minWidth: 0, gap: 2 },
-  chev: { color: colors.textDim, fontSize: fs.lg },
 
-  toggle: { width: 42, height: 24, borderRadius: radius.pill, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, padding: 2 },
+  toggle: {
+    width: 42,
+    height: 24,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface2,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 2,
+  },
   toggleOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   thumb: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.textMuted },
   thumbOn: { backgroundColor: colors.accentInk, transform: [{ translateX: 18 }] },

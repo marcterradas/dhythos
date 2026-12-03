@@ -15,35 +15,67 @@ import { colors, radius, space } from '@/ui/theme'
 export default function PlanSheet(props) {
   const p = usePlanSheet(props)
   return (
-    <Sheet visible={props.visible} onClose={props.onClose} overline="Plan" title={p.title}
-      footer={<Button onPress={p.save}>{p.saveLabel}</Button>}>
+    <Sheet
+      visible={props.visible}
+      onClose={props.onClose}
+      overline="Plan"
+      title={p.title}
+      footer={<Button onPress={p.save}>{p.saveLabel}</Button>}
+    >
       <Text variant="label">Routines</Text>
       {p.rows.map(r => (
-        <Pressable key={r.id} onPress={r.toggle} style={[st.row, r.on && st.rowOn]}
-          accessibilityRole="checkbox" accessibilityState={{ checked: r.on }} accessibilityLabel={r.title}>
+        <Pressable
+          key={r.id}
+          onPress={r.toggle}
+          style={[st.row, r.on && st.rowOn]}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: r.on }}
+          accessibilityLabel={r.title}
+        >
           <SportIcon sport={r.sport} size="sm" />
           <View style={st.grow}>
-            <Text weight="semibold" numberOfLines={1}>{r.title}</Text>
+            <Text weight="semibold" numberOfLines={1}>
+              {r.title}
+            </Text>
             <Text variant="dim">{r.sub}</Text>
           </View>
           <View style={[st.check, r.on && st.checkOn]}>
-            {r.on && <Icon name="checkmark" size={14} color={colors.accentInk} />}
+            {r.on && <Icon name="checkmark" size="xs" tone="inverse" />}
           </View>
         </Pressable>
       ))}
       <Text variant="dim">{p.summary}</Text>
       <Text variant="label">Repeat</Text>
       <Row wrap gap={2}>
-        {p.scopes.map(s => <Chip key={s.id} size="sm" active={s.active} onPress={s.onPress}>{s.label}</Chip>)}
+        {p.scopes.map(s => (
+          <Chip key={s.id} size="sm" active={s.active} onPress={s.onPress}>
+            {s.label}
+          </Chip>
+        ))}
       </Row>
     </Sheet>
   )
 }
 
 const st = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingHorizontal: space[2], borderRadius: radius.md },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    minHeight: 56,
+    paddingHorizontal: space[2],
+    borderRadius: radius.md,
+  },
   rowOn: { backgroundColor: colors.surface },
   grow: { flex: 1, minWidth: 0 },
-  check: { width: 24, height: 24, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  check: {
+    width: 24,
+    height: 24,
+    borderRadius: radius.sm,
+    borderWidth: 1.5,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
 })
