@@ -13,6 +13,7 @@ import UserLink from '@/ui/components/base/UserLink'
 import WorkoutSummary from '@/ui/components/organisms/WorkoutSummary'
 import { usePost } from '@/ui/hooks/usePost'
 import { colors, fs, radius, space } from '@/ui/theme'
+import { useT } from '@/ui/i18n'
 
 // The only post format (Strava-style): who/when → title + text → workout data → media (secondary, 16:9 strip) → actions → comments.
 // `me` = current user ({ name, avatar }) for comments you add. `detail` = post detail screen: all comments, title not a link.
@@ -20,11 +21,12 @@ import { colors, fs, radius, space } from '@/ui/theme'
 export default function Post({ post, me, detail = false }) {
   const trackRef = useRef(null)
   const p = usePost(post, me, detail, trackRef)
+  const t = useT()
   return (
     <View style={st.post}>
       <Row gap={3}>
         <Link href={p.profileHref} asChild>
-          <Pressable accessibilityLabel={`${post.user.name}'s profile`}>
+          <Pressable accessibilityLabel={t('common.profileOf', { name: post.user.name })}>
             <Avatar src={post.user.avatar} size="md" />
           </Pressable>
         </Link>
@@ -75,13 +77,13 @@ export default function Post({ post, me, detail = false }) {
                     source={{ uri: m.uri }}
                     style={StyleSheet.absoluteFill}
                     resizeMode="cover"
-                    accessibilityLabel={post.title || 'Post media'}
+                    accessibilityLabel={post.title || t('post.media')}
                   />
                   {m.video && (
                     <View style={st.videoTag}>
                       <Ionicons name="videocam" size={14} color="#fff" />
                       <Text variant="dim" weight="medium" tone="default">
-                        Video preview
+                        {t('post.videoPreview')}
                       </Text>
                     </View>
                   )}
@@ -90,12 +92,16 @@ export default function Post({ post, me, detail = false }) {
             </ScrollView>
           )}
           {!!p.prev && (
-            <Pressable style={[st.arrow, { left: space[3] }]} onPress={p.prev} accessibilityLabel="Previous">
+            <Pressable
+              style={[st.arrow, { left: space[3] }]}
+              onPress={p.prev}
+              accessibilityLabel={t('common.previous')}
+            >
               <Ionicons name="chevron-back" size={18} color="#fff" />
             </Pressable>
           )}
           {!!p.next && (
-            <Pressable style={[st.arrow, { right: space[3] }]} onPress={p.next} accessibilityLabel="Next">
+            <Pressable style={[st.arrow, { right: space[3] }]} onPress={p.next} accessibilityLabel={t('common.next')}>
               <Ionicons name="chevron-forward" size={18} color="#fff" />
             </Pressable>
           )}
@@ -112,7 +118,7 @@ export default function Post({ post, me, detail = false }) {
                     key={i}
                     onPress={() => p.goToMedia(i)}
                     style={[st.dot, i === p.activeMedia && st.dotActive]}
-                    accessibilityLabel={`Media ${i + 1}`}
+                    accessibilityLabel={t('post.mediaN', { n: i + 1 })}
                   />
                 ))}
               </View>
@@ -177,15 +183,15 @@ export default function Post({ post, me, detail = false }) {
                 value={p.commentText}
                 onChangeText={p.setCommentText}
                 onSubmitEditing={p.addComment}
-                placeholder="Add a comment…"
+                placeholder={t('post.addComment')}
                 placeholderTextColor={colors.textDim}
                 returnKeyType="send"
                 maxLength={500}
-                accessibilityLabel="Comment"
+                accessibilityLabel={t('post.comment')}
                 style={st.commentInput}
               />
               <Button size="sm" onPress={p.addComment} disabled={!p.canPost}>
-                Post
+                {t('post.publish')}
               </Button>
             </View>
           )}

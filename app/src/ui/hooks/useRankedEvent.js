@@ -2,7 +2,16 @@ import { useState } from 'react'
 import { router } from 'expo-router'
 import { api } from '@/api'
 import {
-  DISCIPLINES, DIVISIONS, STANDARDS_VERSION, TIERS, categoryLabel, eventOf, eventRanks, groupOf, groupsOf, tierIndex,
+  DISCIPLINES,
+  DIVISIONS,
+  STANDARDS_VERSION,
+  TIERS,
+  categoryLabel,
+  eventOf,
+  eventRanks,
+  groupOf,
+  groupsOf,
+  tierIndex,
 } from 'shared/domain/rankeds'
 import { gapValue, markValue, shortDate } from '@/ui/format'
 import { useLoad } from '@/ui/hooks/useLoad'
@@ -11,7 +20,12 @@ const loadRankeds = async () => {
   const [rankeds, board] = await Promise.all([api.getRankeds(), api.getBoardEntries()])
   return { ...rankeds, board }
 }
-const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'board', label: 'Leaderboard' }, { id: 'standards', label: 'Standards' }, { id: 'history', label: 'My history' }]
+const TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'board', label: 'Leaderboard' },
+  { id: 'standards', label: 'Standards' },
+  { id: 'history', label: 'My history' },
+]
 
 /**
  * Event page (brief §7.5): rank + next threshold + tier rail, Standards for a division/category
@@ -72,9 +86,26 @@ export function useRankedEvent(eventId) {
     },
 
     standards: {
-      divisions: DIVISIONS.map(d => ({ id: d, active: d === div, onPress: () => { setDivision(d); setCategory(null) } })),
-      categories: strength ? groups.map((g, i) => ({ id: `${i}`, label: categoryLabel(g), active: g === group, onPress: () => setCategory(i) })) : [],
-      source: competitor && division == null && category == null ? 'Showing your competition division and category.' : 'Browsing filter: not your competition data.',
+      divisions: DIVISIONS.map(d => ({
+        id: d,
+        active: d === div,
+        onPress: () => {
+          setDivision(d)
+          setCategory(null)
+        },
+      })),
+      categories: strength
+        ? groups.map((g, i) => ({
+            id: `${i}`,
+            label: categoryLabel(g),
+            active: g === group,
+            onPress: () => setCategory(i),
+          }))
+        : [],
+      source:
+        competitor && division == null && category == null
+          ? 'Showing your competition division and category.'
+          : 'Browsing filter: not your competition data.',
       rows: TIERS.slice(1).map((t, i) => ({
         id: t.id,
         label: t.label,
@@ -83,15 +114,26 @@ export function useRankedEvent(eventId) {
       notice: `Standards ${STANDARDS_VERSION}: provisional reference data, not federation-certified norms. Initiate = an eligible mark below Bronze.`,
     },
 
-    history: marks.filter(m => m.eventId === event.id).sort((a, b) => b.date.localeCompare(a.date)).map(m => ({
-      id: m.id,
-      href: `/session/${m.sourceId}`,
-      title: v(m.value),
-      sub: [shortDate(m.date), m.division, categoryLabel(groupOf(event.id, m.division, m.bodyweightKg))].filter(Boolean).join(' · '),
-    })),
+    history: marks
+      .filter(m => m.eventId === event.id)
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map(m => ({
+        id: m.id,
+        href: `/session/${m.sourceId}`,
+        title: v(m.value),
+        sub: [shortDate(m.date), m.division, categoryLabel(groupOf(event.id, m.division, m.bodyweightKg))]
+          .filter(Boolean)
+          .join(' · '),
+      })),
     noHistory: !marks.some(m => m.eventId === event.id),
 
     board: { entries: data.board, competitor, eventId: event.id },
-    calc: { visible: calcOpen, open: () => setCalcOpen(true), onClose: () => setCalcOpen(false), event, defaults: { division: div, bodyweightKg: competitor?.bodyweightKg ?? null } },
+    calc: {
+      visible: calcOpen,
+      open: () => setCalcOpen(true),
+      onClose: () => setCalcOpen(false),
+      event,
+      defaults: { division: div, bodyweightKg: competitor?.bodyweightKg ?? null },
+    },
   }
 }

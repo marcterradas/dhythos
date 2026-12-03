@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { api } from '@/api'
+import { useT } from '@/ui/i18n'
 
 // One timeline post: kudos, repost, save, comments, the media carousel and reporting a fake video.
 // ponytail: all local state until the API has like/comment/save endpoints.
 export function usePost(post, me, detail, trackRef) {
+  const t = useT()
   const [kudos, setKudos] = useState(post.kudos ?? 0)
   const [liked, setLiked] = useState(!!post.kudoed)
   const [commenting, setCommenting] = useState(false)
@@ -49,27 +51,34 @@ export function usePost(post, me, detail, trackRef) {
   const actions = [
     {
       icon: 'chatbubble',
-      label: 'Comment',
+      label: t('post.comment'),
       on: commenting,
       count: comments.length,
       onPress: () => setCommenting(!commenting),
     },
     {
       icon: 'repeat',
-      label: reposted ? 'Undo repost' : 'Repost',
+      label: t(reposted ? 'post.undoRepost' : 'post.repost'),
       on: reposted,
       toggle: true,
       onPress: () => setReposted(!reposted),
     },
-    { icon: 'heart', label: liked ? 'Unlike' : 'Like', on: liked, toggle: true, count: kudos, onPress: toggleKudos },
+    {
+      icon: 'heart',
+      label: t(liked ? 'post.unlike' : 'post.like'),
+      on: liked,
+      toggle: true,
+      count: kudos,
+      onPress: toggleKudos,
+    },
     {
       icon: 'bookmark',
-      label: saved ? 'Remove from saved' : 'Save',
+      label: t(saved ? 'post.unsave' : 'post.save'),
       on: saved,
       toggle: true,
       onPress: () => setSaved(!saved),
     },
-    { icon: 'share-social', label: 'Share' },
+    { icon: 'share-social', label: t('post.share') },
   ].map(a => ({
     ...a,
     key: a.icon,
@@ -87,7 +96,7 @@ export function usePost(post, me, detail, trackRef) {
     actions,
     comments: allComments ? comments : comments.slice(0, 2),
     showComments: comments.length > 0 || commenting,
-    moreLabel: hidden > 0 ? `View ${hidden} more ${hidden === 1 ? 'comment' : 'comments'}` : null,
+    moreLabel: hidden > 0 ? t('post.moreComments', { count: hidden }) : null,
     showAllComments: () => setAllComments(true),
     commenting,
     commentText,
@@ -108,6 +117,6 @@ export function usePost(post, me, detail, trackRef) {
     canReport,
     reported,
     report,
-    reportLabel: reported ? 'Reported as fake' : 'Report fake video',
+    reportLabel: t(reported ? 'post.reported' : 'post.report'),
   }
 }

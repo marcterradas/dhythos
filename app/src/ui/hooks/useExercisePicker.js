@@ -1,8 +1,19 @@
 import { useMemo, useState } from 'react'
-import { blankCustomExercise, facets, filterExercises, findDuplicate, validateCustomExercise } from 'shared/domain/exercises'
+import {
+  blankCustomExercise,
+  facets,
+  filterExercises,
+  findDuplicate,
+  validateCustomExercise,
+} from 'shared/domain/exercises'
 import { MODE_LABEL } from '@/ui/format'
 
-export const PICKER_TABS = [['all', 'All'], ['recent', 'Recent'], ['favorites', 'Favorites'], ['custom', 'Custom']]
+export const PICKER_TABS = [
+  ['all', 'All'],
+  ['recent', 'Recent'],
+  ['favorites', 'Favorites'],
+  ['custom', 'Custom'],
+]
 const NO_FILTERS = { mode: null, muscle: null, equipment: null }
 
 // Exercise picker state (brief §6.6): search, tabs, filters, multi-select, create custom (with duplicate check).
@@ -17,13 +28,24 @@ export function useExercisePicker({ exercises, recent, onAdd, onCreate }) {
   const [errors, setErrors] = useState({})
   const [info, setInfo] = useState(null)
 
-  const results = useMemo(() => filterExercises(exercises, { query, tab, ...filters }, recent), [exercises, query, tab, filters, recent])
+  const results = useMemo(
+    () => filterExercises(exercises, { query, tab, ...filters }, recent),
+    [exercises, query, tab, filters, recent],
+  )
   const f = useMemo(() => facets(exercises), [exercises])
   const duplicate = form && findDuplicate(exercises, form.name)
   const activeFilters = Object.values(filters).filter(Boolean).length
 
   return {
-    query, setQuery, tab, setTab, showFilters, info, form, errors, duplicate,
+    query,
+    setQuery,
+    tab,
+    setTab,
+    showFilters,
+    info,
+    form,
+    errors,
+    duplicate,
     toggleFilters: () => setShowFilters(s => !s),
     createLabel: `+ Create custom exercise${query ? ` "${query}"` : ''}`,
     filterLabel: activeFilters ? `Filters · ${activeFilters}` : 'Filters',
@@ -31,11 +53,19 @@ export function useExercisePicker({ exercises, recent, onAdd, onCreate }) {
       ['mode', 'Type', f.modes.map(m => [m, MODE_LABEL[m]])],
       ['muscle', 'Muscle', f.muscles.map(m => [m, m])],
       ['equipment', 'Equipment', f.equipment.map(m => [m, m])],
-    ].map(([key, label, options]) => ({ key, label, options: options.map(([value, text]) => ({ value, text, active: filters[key] === value })) })),
+    ].map(([key, label, options]) => ({
+      key,
+      label,
+      options: options.map(([value, text]) => ({ value, text, active: filters[key] === value })),
+    })),
     pickFilter: (key, value) => setFilters(x => ({ ...x, [key]: x[key] === value ? null : value })),
     clearFilters: () => setFilters(NO_FILTERS),
     rows: results.map(e => ({
-      id: e.id, name: e.name, image: e.image, favorite: !!e.favorite, custom: !!e.custom,
+      id: e.id,
+      name: e.name,
+      image: e.image,
+      favorite: !!e.favorite,
+      custom: !!e.custom,
       sub: [e.muscle, e.equipment, MODE_LABEL[e.mode]].filter(Boolean).join(' · '),
       selected: selected.includes(e.id),
     })),
@@ -43,14 +73,19 @@ export function useExercisePicker({ exercises, recent, onAdd, onCreate }) {
     toggle: id => setSelected(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id])),
     openInfo: id => setInfo(exercises.find(e => e.id === id)),
     closeInfo: () => setInfo(null),
-    addLabel: selected.length ? `Add ${selected.length} exercise${selected.length === 1 ? '' : 's'}` : 'Select exercises',
+    addLabel: selected.length
+      ? `Add ${selected.length} exercise${selected.length === 1 ? '' : 's'}`
+      : 'Select exercises',
     canAdd: selected.length > 0,
     add: () => {
       onAdd(selected.map(id => exercises.find(e => e.id === id)).filter(Boolean))
       setSelected([])
     },
     startCreate: () => setForm({ ...blankCustomExercise(), name: query }),
-    cancelCreate: () => { setForm(null); setErrors({}) },
+    cancelCreate: () => {
+      setForm(null)
+      setErrors({})
+    },
     setField: (k, v) => setForm(x => ({ ...x, [k]: v })),
     modeOptions: Object.entries(MODE_LABEL),
     create: async () => {

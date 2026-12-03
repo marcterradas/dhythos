@@ -5,15 +5,16 @@ import Text from '@/ui/components/base/Text'
 import Wordmark from '@/ui/components/base/Wordmark'
 import ResumeBar from '@/ui/components/organisms/ResumeBar'
 import { colors, radius, space } from '@/ui/theme'
+import { useT } from '@/ui/i18n'
 
-// [route, label, icon, onMobile]. Journal is the main view: first in the sidebar, centre of the bottom bar.
+// [route, label key, icon]. Journal is the main view: first in the sidebar, centre of the bottom bar.
 // Notifications lives in the mobile top bar, not the bottom bar.
 const ITEMS = [
-  ['journal', 'Journal', 'book', true],
-  ['index', 'Home', 'home', true],
-  ['explore', 'Explore', 'compass', true],
-  ['notifications', 'Notifications', 'notifications', false],
-  ['profile', 'Profile', 'person', true],
+  ['journal', 'nav.journal', 'book'],
+  ['index', 'nav.home', 'home'],
+  ['explore', 'nav.explore', 'compass'],
+  ['notifications', 'nav.notifications', 'notifications'],
+  ['profile', 'nav.profile', 'person'],
 ]
 
 const MOBILE_ORDER = ['index', 'explore', 'journal', 'profile']
@@ -22,10 +23,12 @@ const MOBILE_ORDER = ['index', 'explore', 'journal', 'profile']
 // Active item = filled icon + cream text; inactive = outline icon + dim.
 // `session` = running workout: a resume strip above the bottom bar / at the foot of the sidebar.
 export default function NavBar({ state, navigateToTab, insets, wide, session }) {
+  const t = useT()
   const active = state.routes[state.index]?.name
   const items = wide ? ITEMS : MOBILE_ORDER.map(n => ITEMS.find(i => i[0] === n))
 
-  const item = ([name, label, icon]) => {
+  const item = ([name, labelKey, icon]) => {
+    const label = t(labelKey)
     const route = state.routes.find(r => r.name === name)
     if (!route) return null
     const on = active === name
@@ -82,7 +85,7 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
       >
         <Ionicons name="settings-outline" size={22} color={colors.textDim} />
         <Text tone="dim" weight="medium">
-          Settings
+          {t('nav.settings')}
         </Text>
       </Pressable>
     </View>

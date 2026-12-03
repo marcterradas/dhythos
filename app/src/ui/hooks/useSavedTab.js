@@ -14,20 +14,39 @@ export function useSavedTab({ routines, plan, todayKey }, { onStart, onDuplicate
   const [confirmId, setConfirmId] = useState(null)
   const sports = [...new Set(routines.map(r => r.sport))]
   const q = norm(query).trim()
-  const list = routines.filter(r => (!sport || r.sport === sport) && (!q || [r.title, ...r.exercises.map(x => x.name)].some(t => norm(t).includes(q))))
+  const list = routines.filter(
+    r =>
+      (!sport || r.sport === sport) &&
+      (!q || [r.title, ...r.exercises.map(x => x.name)].some(t => norm(t).includes(q))),
+  )
   const today = parseYmd(todayKey)
   return {
-    query, setQuery,
-    filters: sports.length > 1
-      ? [{ id: 'all', label: 'All', active: !sport, onPress: () => setSport(null) },
-         ...sports.map(s => ({ id: s, label: sportOf(s)?.label ?? s, active: sport === s, onPress: () => setSport(s) }))]
-      : [],
+    query,
+    setQuery,
+    filters:
+      sports.length > 1
+        ? [
+            { id: 'all', label: 'All', active: !sport, onPress: () => setSport(null) },
+            ...sports.map(s => ({
+              id: s,
+              label: sportOf(s)?.label ?? s,
+              active: sport === s,
+              onPress: () => setSport(s),
+            })),
+          ]
+        : [],
     empty: !routines.length,
     noMatch: routines.length > 0 && !list.length,
     routines: list.map((r, i) => ({
       ...r,
       last: i === list.length - 1,
-      meta: [`${r.exercises.length} exercises`, formatMinutes(r.durationMin), r.lastUsed && `last done ${longDate(parseYmd(r.lastUsed))}`].filter(Boolean).join(' · '),
+      meta: [
+        `${r.exercises.length} exercises`,
+        formatMinutes(r.durationMin),
+        r.lastUsed && `last done ${longDate(parseYmd(r.lastUsed))}`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
       fromLabel: r.from ? `Imported from ${r.from.name}` : null,
       editHref: `/routine/${r.id}`,
       start: () => onStart(r.id),
@@ -35,7 +54,10 @@ export function useSavedTab({ routines, plan, todayKey }, { onStart, onDuplicate
       confirming: confirmId === r.id,
       askDelete: () => setConfirmId(r.id),
       keep: () => setConfirmId(null),
-      remove: () => { setConfirmId(null); onDelete(r.id) },
+      remove: () => {
+        setConfirmId(null)
+        onDelete(r.id)
+      },
     })),
     week: weekRules(plan, routines, todayKey).map(d => ({
       id: d.id,

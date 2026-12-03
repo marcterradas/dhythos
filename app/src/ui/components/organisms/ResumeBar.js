@@ -4,16 +4,18 @@ import Icon from '@/ui/components/base/Icon'
 import Text from '@/ui/components/base/Text'
 import { clock, elapsedMs, progress } from 'shared/domain/session'
 import { colors, radius, space } from '@/ui/theme'
+import { useT } from '@/ui/i18n'
 
 // "Workout in progress" strip shown in every tab (brief §6.5). Elapsed comes from startedAt, so it is
 // right after navigation or reload. Props: session, onPress
 export default function ResumeBar({ session, onPress }) {
   const status = useResumeStatus(session)
+  const t = useT()
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Resume ${session.title}`}
+      accessibilityLabel={t('resume.label', { title: session.title })}
       style={({ pressed }) => [st.bar, pressed && st.pressed]}
     >
       <View style={st.live} />
@@ -24,7 +26,7 @@ export default function ResumeBar({ session, onPress }) {
         <Text variant="dim">{status}</Text>
       </View>
       <Text variant="small" weight="semibold">
-        Resume
+        {t('resume.action')}
       </Text>
       <Icon name="chevron-forward" size="sm" />
     </Pressable>
@@ -33,13 +35,14 @@ export default function ResumeBar({ session, onPress }) {
 
 // Ticks every second: "12:04 · 5/18 sets".
 function useResumeStatus(session) {
+  const t = useT()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
   const p = progress(session)
-  return `${clock(elapsedMs(session, now))} · ${p.done}/${p.total} sets`
+  return t('resume.status', { clock: clock(elapsedMs(session, now)), done: p.done, count: p.total })
 }
 
 const st = StyleSheet.create({

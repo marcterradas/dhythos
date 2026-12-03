@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { colors, space, touch } from '@/ui/theme'
 import { useWide } from '@/ui/hooks/useWide'
+import { useT } from '@/ui/i18n'
 import IconButton from '@/ui/components/base/IconButton'
 import Text from '@/ui/components/base/Text'
 import Wordmark from '@/ui/components/base/Wordmark'
@@ -12,12 +13,17 @@ import Wordmark from '@/ui/components/base/Wordmark'
 // ponytail: navigates with expo-router directly; for Storybook mock expo-router (or add onPress props then).
 export default function AppHeader({ title }) {
   const wide = useWide()
+  const t = useT()
   return (
     <View style={st.bar}>
       {wide ? (
         <Text variant="h2">{title}</Text>
       ) : (
-        <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" accessibilityLabel="DYTHOS home">
+        <Pressable
+          onPress={() => router.navigate('/')}
+          accessibilityRole="link"
+          accessibilityLabel={t('nav.brandHome')}
+        >
           <Wordmark />
         </Pressable>
       )}
@@ -25,7 +31,7 @@ export default function AppHeader({ title }) {
         <View>
           <IconButton
             icon="notifications-outline"
-            label="Notifications"
+            label={t('nav.notifications')}
             size="lg"
             onPress={() => router.navigate('/notifications')}
           />

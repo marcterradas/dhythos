@@ -3,7 +3,14 @@ import { MODES, REST_OPTIONS, clock } from 'shared/domain/session'
 import { MODE_LABEL, setLabel } from '@/ui/format'
 
 // Column header per set field; weighted bodyweight says "+Kg" so added load is never read as total load.
-const COL = { externalLoadKg: 'Kg', assistanceKg: 'Assist kg', reps: 'Reps', rpe: 'RPE', durationSec: 'Sec', distanceM: 'Metres' }
+const COL = {
+  externalLoadKg: 'Kg',
+  assistanceKg: 'Assist kg',
+  reps: 'Reps',
+  rpe: 'RPE',
+  durationSec: 'Sec',
+  distanceM: 'Metres',
+}
 const MODE_ORDER = Object.keys(MODE_LABEL)
 const REST_CYCLE = [...REST_OPTIONS, 0]
 const show = v => (v == null ? '' : String(v))
@@ -21,7 +28,8 @@ export function useExerciseCard({ exercise, focus, errors, onUpdate, onRemove, o
   const doneCount = sets.filter(x => x.completed).length
   const done = sets.length > 0 && doneCount === sets.length
   const restText = exercise.restSec ? clock(exercise.restSec * 1000) : 'off'
-  const editSet = (si, patch) => onUpdate({ ...exercise, sets: sets.map((x, i) => (i === si ? { ...x, ...patch } : x)) })
+  const editSet = (si, patch) =>
+    onUpdate({ ...exercise, sets: sets.map((x, i) => (i === si ? { ...x, ...patch } : x)) })
 
   return {
     done,
@@ -37,12 +45,18 @@ export function useExerciseCard({ exercise, focus, errors, onUpdate, onRemove, o
     modeLabel: MODE_LABEL[mode],
     modeLocked: doneCount > 0,
     modeA11y: `Measured as ${MODE_LABEL[mode]}${doneCount ? '' : ', tap to change'}`,
-    cycleMode: () => !doneCount && onUpdate({ ...exercise, mode: MODE_ORDER[(MODE_ORDER.indexOf(mode) + 1) % MODE_ORDER.length] }),
+    cycleMode: () =>
+      !doneCount && onUpdate({ ...exercise, mode: MODE_ORDER[(MODE_ORDER.indexOf(mode) + 1) % MODE_ORDER.length] }),
     restLabel: `Rest ${restText}`,
     restA11y: `Rest timer ${restText}, tap to change`,
-    cycleRest: () => onUpdate({ ...exercise, restSec: REST_CYCLE[(REST_CYCLE.indexOf(exercise.restSec) + 1) % REST_CYCLE.length] }),
+    cycleRest: () =>
+      onUpdate({ ...exercise, restSec: REST_CYCLE[(REST_CYCLE.indexOf(exercise.restSec) + 1) % REST_CYCLE.length] }),
 
-    columns: fields.map(f => ({ key: f, rpe: f === 'rpe', label: f === 'externalLoadKg' && mode === 'weighted_bw' ? '+Kg' : COL[f] })),
+    columns: fields.map(f => ({
+      key: f,
+      rpe: f === 'rpe',
+      label: f === 'externalLoadKg' && mode === 'weighted_bw' ? '+Kg' : COL[f],
+    })),
     rows: sets.map((set, si) => {
       const prev = setLabel(exercise.previous[si], mode)
       const err = errors[set.id] ?? {}

@@ -9,7 +9,14 @@ export function useJournalEntry(e) {
   const mood = MOODS.find(m => m.id === e.mood)
   return {
     href: `/session/${e.id}`,
-    meta: [longDate(parseYmd(e.date)), sportOf(e.sport)?.label ?? e.sport, mood?.label, e.source === 'manual' && 'Manual'].filter(Boolean).join(' · '),
+    meta: [
+      longDate(parseYmd(e.date)),
+      sportOf(e.sport)?.label ?? e.sport,
+      mood?.label,
+      e.source === 'manual' && 'Manual',
+    ]
+      .filter(Boolean)
+      .join(' · '),
     stats: [
       e.durationMin && ['Time', formatMinutes(e.durationMin)],
       e.distanceKm && ['Distance', `${e.distanceKm} km`],

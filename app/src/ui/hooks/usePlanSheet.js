@@ -16,13 +16,19 @@ export function usePlanSheet({ date, scope: initialScope = 'date', plan, routine
   return {
     title: date === todayKey ? `Today · ${fullDate(d)}` : fullDate(d),
     rows: routines.map(r => ({
-      id: r.id, sport: r.sport, title: r.title,
-      sub: [`${r.exercises.length} exercises`, formatMinutes(r.durationMin), r.from && `from ${r.from.name}`].filter(Boolean).join(' · '),
+      id: r.id,
+      sport: r.sport,
+      title: r.title,
+      sub: [`${r.exercises.length} exercises`, formatMinutes(r.durationMin), r.from && `from ${r.from.name}`]
+        .filter(Boolean)
+        .join(' · '),
       on: ids.includes(r.id),
       toggle: () => toggle(r.id),
     })),
-    scopes: [['date', 'Only this date'], ['series', `Every ${weekday} from now`]]
-      .map(([id, label]) => ({ id, label, active: scope === id, onPress: () => setScope(id) })),
+    scopes: [
+      ['date', 'Only this date'],
+      ['series', `Every ${weekday} from now`],
+    ].map(([id, label]) => ({ id, label, active: scope === id, onPress: () => setScope(id) })),
     summary: ids.length ? `${ids.length} routine${ids.length === 1 ? '' : 's'} planned` : 'Rest day',
     saveLabel: ids.length ? 'Save plan' : 'Make it a rest day',
     save: () => onSave(ids, scope),

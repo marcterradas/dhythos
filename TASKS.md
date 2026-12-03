@@ -7,10 +7,10 @@ Order: Home done → Journal → Explore (Discover · Rankeds in one tab, done a
 Code rules for every component: see CLAUDE.md › Components (no comments, docs in Storybook, typed props, logic in hooks, all text through i18n).
 
 ## 0. Code review (apply the component rules everywhere)
-- [ ] i18n setup: `t('key')` + one dictionary per language (en first, then es); locale from the device, switch in Settings. Decide lib (expo-localization + own `t()` vs i18next) before starting
-- [ ] Move every user-facing string out of components into the dictionaries
+- [ ] Move every user-facing string into `ui/i18n/en.ts` (+ `es.ts`) via `const t = useT()`. Done: Settings, Home (+ NavBar, AppHeader, ResumeBar, Post, WorkoutSummary, ExerciseTable). Next: Journal, Explore, profile, notifications, login, other base `copy` objects (RankEmblem, AchievementTile, Sheet, Dialog, EmptyState), `format.js` labels (MODE_LABEL, BW, "faster")
+- [ ] Fixtures send display text (`post.when` "2h ago", `badge.label`): API should return a timestamp / badge id, app formats with `Intl.RelativeTimeFormat` + `t()`
+- [ ] Persist the chosen language (in-memory now, resets to device language on reload)
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
-- [ ] Fix pre-existing ESLint errors (`npm run lint`): React Compiler rules in `Post.js` (refs during render ×35), `Date.now()` during render (ResumeBar, useStartWorkout, useWorkout), setState in effects (useRoutineEditor, useWorkout), unescaped `'` in JSX (goes away with i18n), unused imports
 - [ ] Remove comments from components (docs move to Storybook; JSDoc only where types can't explain)
 - [ ] Convert components to `.tsx` with typed `Props`. Done: atoms, molecules, theme. Left: organisms, templates, hooks, routes
 

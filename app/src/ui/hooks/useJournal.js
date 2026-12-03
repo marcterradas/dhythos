@@ -9,17 +9,26 @@ import { parseYmd } from 'shared/domain/dates'
 
 async function loadJournal() {
   const [entries, routines, plan, me, progress, active] = await Promise.all([
-    api.getJournal(), api.getRoutines(), api.getPlan(), api.getMe(), api.getProgress(), api.getActiveWorkout(),
+    api.getJournal(),
+    api.getRoutines(),
+    api.getPlan(),
+    api.getMe(),
+    api.getProgress(),
+    api.getActiveWorkout(),
   ])
   const overview = journalOverview(entries, new Date())
   const today = parseYmd(overview.todayKey)
   const doneToday = entries.filter(e => e.date === overview.todayKey).map(e => e.templateId)
   return {
     ...overview,
-    routines, plan, schedule: { plan, routines },
+    routines,
+    plan,
+    schedule: { plan, routines },
     todayRoutines: plannedOn(plan, routines, overview.todayKey).filter(r => !doneToday.includes(r.id)),
     next: nextPlanned(plan, routines, entries, today),
-    goals: me.goals, exerciseProgress: progress, active,
+    goals: me.goals,
+    exerciseProgress: progress,
+    active,
     recent: entries.filter(e => e.exercises?.length).slice(0, 3),
   }
 }
@@ -53,7 +62,11 @@ export function useJournal() {
     data,
     tab,
     setTab: id => router.setParams({ tab: id === 'log' ? undefined : id, view: undefined }),
-    tabs: [{ id: 'log', label: 'Log' }, { id: 'progress', label: 'Progress' }, { id: 'saved', label: 'Saved' }],
+    tabs: [
+      { id: 'log', label: 'Log' },
+      { id: 'progress', label: 'Progress' },
+      { id: 'saved', label: 'Saved' },
+    ],
     view,
     setView: v => router.setParams({ view: v === 'plan' ? 'plan' : undefined }),
     toast,

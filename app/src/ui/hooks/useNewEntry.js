@@ -15,12 +15,26 @@ export function useNewEntry(date, onSave) {
     field: key => ({ value: form[key], onChangeText: v => set({ [key]: v }) }),
     dateError: errors.date || live.date,
     titleError: errors.title,
-    sports: SPORT_TYPES.map(s => ({ id: s.id, label: s.label, active: form.sport === s.id, onPress: () => set({ sport: s.id }) })),
-    moods: MOODS.map(m => ({ id: m.id, label: m.label, active: form.mood === m.id, onPress: () => set({ mood: m.id }) })),
+    sports: SPORT_TYPES.map(s => ({
+      id: s.id,
+      label: s.label,
+      active: form.sport === s.id,
+      onPress: () => set({ sport: s.id }),
+    })),
+    moods: MOODS.map(m => ({
+      id: m.id,
+      label: m.label,
+      active: form.mood === m.id,
+      onPress: () => set({ mood: m.id }),
+    })),
     showDistance: needsDistance(form.sport),
     showVolume: needsVolume(form.sport),
     rpeLabel: `Effort (RPE) — ${form.rpe}/10`,
-    rpe: Array.from({ length: 10 }, (_, i) => ({ n: i + 1, on: i + 1 <= form.rpe, onPress: () => set({ rpe: i + 1 }) })),
+    rpe: Array.from({ length: 10 }, (_, i) => ({
+      n: i + 1,
+      on: i + 1 <= form.rpe,
+      onPress: () => set({ rpe: i + 1 }),
+    })),
     canSave: !Object.keys(live).length,
     save: async () => {
       const result = await onSave(form)

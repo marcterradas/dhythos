@@ -12,11 +12,12 @@ async function loadHome() {
 export function useHome() {
   const { data } = useLoad(loadHome)
   const [followed, setFollowed] = useState(() => new Set())
-  const toggleFollow = id => setFollowed(prev => {
-    const next = new Set(prev)
-    if (!next.delete(id)) next.add(id)
-    return next
-  })
+  const toggleFollow = id =>
+    setFollowed(prev => {
+      const next = new Set(prev)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
   return {
     loading: !data,
     me: data?.me,

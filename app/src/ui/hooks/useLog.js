@@ -17,14 +17,23 @@ export function useLog({ entries, schedule, todayKey, active, next }) {
   return {
     startLabel: active ? 'Resume workout' : 'Start workout',
     today: parseYmd(todayKey),
-    selected, setSelected,
+    selected,
+    setSelected,
     day: dayInfo(parseYmd(selected), entries, schedule, todayKey),
     next: next && `Next: ${next.routine.title} · ${next.key === todayKey ? 'today' : longDate(parseYmd(next.key))}`,
     count: `${history.length} logged`,
-    filters: sports.length > 1
-      ? [{ id: 'all', label: 'All', active: !sport, onPress: () => setSport(null) },
-         ...sports.map(s => ({ id: s, label: sportOf(s)?.label ?? s, active: sport === s, onPress: () => setSport(s) }))]
-      : [],
+    filters:
+      sports.length > 1
+        ? [
+            { id: 'all', label: 'All', active: !sport, onPress: () => setSport(null) },
+            ...sports.map(s => ({
+              id: s,
+              label: sportOf(s)?.label ?? s,
+              active: sport === s,
+              onPress: () => setSport(s),
+            })),
+          ]
+        : [],
     empty: !entries.length,
     sessions: sessions.map((e, i) => ({ entry: e, last: i === sessions.length - 1 })),
     moreLabel: history.length > RECENT ? (showAll ? 'Show less' : `Show all ${history.length} sessions`) : null,

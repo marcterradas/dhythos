@@ -10,7 +10,9 @@ export function useActiveWorkout() {
   useEffect(() => {
     let live = true
     api.getActiveWorkout().then(s => live && setSession(s))
-    return () => { live = false }
+    return () => {
+      live = false
+    }
   }, [pathname])
   return session
 }

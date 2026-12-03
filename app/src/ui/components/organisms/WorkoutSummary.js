@@ -5,10 +5,12 @@ import ExerciseTable from '@/ui/components/base/ExerciseTable'
 import StatRow from '@/ui/components/base/StatRow'
 import { useWorkoutSummary } from '@/ui/hooks/useWorkoutSummary'
 import { colors, radius, space } from '@/ui/theme'
+import { useT } from '@/ui/i18n'
 
 // The workout is the post: always fully visible, never collapsed. Media comes after, smaller.
 export default function WorkoutSummary({ post }) {
   const w = useWorkoutSummary(post)
+  const t = useT()
   return (
     <View style={{ gap: space[3] }}>
       <StatRow stats={w.stats} />
@@ -17,10 +19,10 @@ export default function WorkoutSummary({ post }) {
         <View style={st.table}>
           <Row gap={2}>
             <View style={st.km}>
-              <Text variant="overline">Km</Text>
+              <Text variant="overline">{t('table.km')}</Text>
             </View>
             <Text variant="overline" fill>
-              Pace
+              {t('stat.pace')}
             </Text>
           </Row>
           {w.splits.map(x => (

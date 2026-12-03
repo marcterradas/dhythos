@@ -1,13 +1,14 @@
 import { externalVolumeKg, formatMinutes, workoutKind } from 'shared/domain/journal'
 import { colors } from '@/ui/theme'
 import { kg } from '@/ui/format'
+import { useT } from '@/ui/i18n'
 
 /**
  * Post workout block, display-ready. Strength: stats + every exercise. Cardio: stats + every split.
  * Only real logged fields: missing ones are skipped (never 0), volume only from loaded sets.
  * Split bar length ∝ speed vs the fastest split (ponytail: upgrade to a real chart, journal §6.8).
  */
-export function workoutSummary(post) {
+export function workoutSummary(post, t) {
   const s = post.stats ?? {}
   const exercises = post.exercises ?? []
   const cardio = workoutKind(post.sport) === 'cardio'
@@ -19,17 +20,17 @@ export function workoutSummary(post) {
     exercises: cardio ? [] : exercises,
     stats: cardio
       ? [
-          s.distanceKm && ['Distance', `${s.distanceKm.toFixed(1)} km`],
-          s.paceMinKm && ['Pace', `${s.paceMinKm} /km`],
-          s.avgKmh && ['Avg speed', `${s.avgKmh} km/h`],
-          s.durationMin && ['Time', formatMinutes(s.durationMin)],
-          s.elevationM && ['Elev gain', `${s.elevationM} m`],
+          s.distanceKm && [t('stat.distance'), `${s.distanceKm.toFixed(1)} km`],
+          s.paceMinKm && [t('stat.pace'), `${s.paceMinKm} /km`],
+          s.avgKmh && [t('stat.avgSpeed'), `${s.avgKmh} km/h`],
+          s.durationMin && [t('stat.time'), formatMinutes(s.durationMin)],
+          s.elevationM && [t('stat.elevGain'), `${s.elevationM} m`],
         ]
       : [
-          s.durationMin && ['Time', formatMinutes(s.durationMin)],
-          exercises.length > 0 && ['Exercises', exercises.length],
-          volume > 0 && ['Volume', kg(volume)],
-          prs > 0 && ['PRs', prs],
+          s.durationMin && [t('stat.time'), formatMinutes(s.durationMin)],
+          exercises.length > 0 && [t('stat.exercises'), exercises.length],
+          volume > 0 && [t('stat.volume'), kg(volume)],
+          prs > 0 && [t('stat.prs'), prs],
         ],
     splits: cardio
       ? (post.splits ?? []).map(x => {
@@ -48,4 +49,6 @@ export function workoutSummary(post) {
 }
 
 // ponytail: plain function, no memo; a post renders a handful of rows.
-export const useWorkoutSummary = workoutSummary
+export function useWorkoutSummary(post) {
+  return workoutSummary(post, useT())
+}

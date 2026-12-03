@@ -4,25 +4,35 @@ import { router } from 'expo-router'
 import { Avatar, IconButton, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
+import { LANGS, setLang, useLang, useT } from '@/ui/i18n'
 import { colors, radius, space } from '@/ui/theme'
 
-const TOGGLES = [
-  { key: 'push', label: 'Push notifications' },
-  { key: 'publicProfile', label: 'Public profile' },
-]
-const LINKS = ['Help & support', 'Terms & privacy']
+const TOGGLES = ['push', 'publicProfile']
+const LINKS = ['settings.help', 'settings.terms']
 
 export default function SettingsScreen() {
   const { data: me } = useLoad(api.getMe)
   // ponytail: local state only, no persistence. Wire to a store/API when settings must survive reload.
   const [settings, setSettings] = useState({ push: true, publicProfile: true, units: 'metric' })
   const set = (key, value) => setSettings(x => ({ ...x, [key]: value }))
+  const t = useT()
+  const lang = useLang()
+  const segments = [
+    {
+      label: 'settings.units',
+      value: settings.units,
+      options: ['metric', 'imperial'],
+      prefix: 'units.',
+      pick: u => set('units', u),
+    },
+    { label: 'settings.language', value: lang, options: LANGS, prefix: 'lang.', pick: setLang },
+  ]
 
   return (
     <Screen style={{ gap: space[5] }}>
       <Row gap={3}>
-        <IconButton icon="back" label="Back" onPress={() => router.back()} />
-        <Text variant="h2">Settings</Text>
+        <IconButton icon="back" label={t('common.back')} onPress={() => router.back()} />
+        <Text variant="h2">{t('nav.settings')}</Text>
       </Row>
 
       <View>
@@ -39,18 +49,18 @@ export default function SettingsScreen() {
           </Text>
         </Pressable>
 
-        {TOGGLES.map(t => {
-          const on = settings[t.key]
+        {TOGGLES.map(key => {
+          const on = settings[key]
           return (
             <Pressable
-              key={t.key}
+              key={key}
               style={[st.row, st.sep]}
-              onPress={() => set(t.key, !on)}
+              onPress={() => set(key, !on)}
               accessibilityRole="switch"
               accessibilityState={{ checked: on }}
             >
               <View style={st.main}>
-                <Text>{t.label}</Text>
+                <Text>{t(`settings.${key}`)}</Text>
               </View>
               <View style={[st.toggle, on && st.toggleOn]}>
                 <View style={[st.thumb, on && st.thumbOn]} />
@@ -59,34 +69,36 @@ export default function SettingsScreen() {
           )
         })}
 
-        <View style={[st.row, st.sep]}>
-          <View style={st.main}>
-            <Text>Units</Text>
+        {segments.map(seg => (
+          <View key={seg.label} style={[st.row, st.sep]}>
+            <View style={st.main}>
+              <Text>{t(seg.label)}</Text>
+            </View>
+            <View style={st.seg} accessibilityRole="radiogroup" accessibilityLabel={t(seg.label)}>
+              {seg.options.map(o => {
+                const on = seg.value === o
+                return (
+                  <Pressable
+                    key={o}
+                    style={[st.segOpt, on && st.segOptOn]}
+                    onPress={() => seg.pick(o)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                  >
+                    <Text variant="muted" tone={on ? 'accent' : 'dim'} weight={on ? 'semibold' : undefined}>
+                      {t(seg.prefix + o)}
+                    </Text>
+                  </Pressable>
+                )
+              })}
+            </View>
           </View>
-          <View style={st.seg} accessibilityRole="radiogroup">
-            {['metric', 'imperial'].map(u => {
-              const on = settings.units === u
-              return (
-                <Pressable
-                  key={u}
-                  style={[st.segOpt, on && st.segOptOn]}
-                  onPress={() => set('units', u)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: on }}
-                >
-                  <Text variant="muted" tone={on ? 'accent' : 'dim'} weight={on ? 'semibold' : undefined}>
-                    {u === 'metric' ? 'kg · km' : 'lb · mi'}
-                  </Text>
-                </Pressable>
-              )
-            })}
-          </View>
-        </View>
+        ))}
 
         {LINKS.map(l => (
           <Pressable key={l} style={[st.row, st.sep]}>
             <View style={st.main}>
-              <Text>{l}</Text>
+              <Text>{t(l)}</Text>
             </View>
             <Text variant="h3" weight="regular" tone="dim">
               ›
@@ -95,7 +107,7 @@ export default function SettingsScreen() {
         ))}
 
         <Pressable style={[st.row, st.sep]} onPress={() => router.replace('/login')}>
-          <Text tone="danger">Log out</Text>
+          <Text tone="danger">{t('settings.logout')}</Text>
         </Pressable>
       </View>
 

@@ -9,8 +9,12 @@ export function rankShelf(boardEntries, athleteId, mine) {
   const ranks = athleteRanks(boardEntries, athleteId)
   return {
     ranks: ranks.map(r => ({
-      id: r.event.id, tier: r.tier.id, tierLabel: r.tier.label, event: r.event.label,
-      value: markValue(r.event, r.entry.value), href: `/rankeds/${r.event.id}`,
+      id: r.event.id,
+      tier: r.tier.id,
+      tierLabel: r.tier.label,
+      event: r.event.label,
+      value: markValue(r.event, r.entry.value),
+      href: `/rankeds/${r.event.id}`,
     })),
     bestTier: ranks.length ? tierIndex(ranks[0].tier.id) : -1,
     emptyText: mine ? 'Unranked. Log a ranked lift or run with a video to get a rank.' : 'No Rankeds marks yet.',

@@ -1,26 +1,59 @@
 import { View } from 'react-native'
-import { AppHeader, LogTab, NewEntrySheet, PlanSheet, ProgressTab, SavedTab, Screen, StartWorkoutSheet, Tabs, Toast } from '@/ui/components'
+import {
+  AppHeader,
+  LogTab,
+  NewEntrySheet,
+  PlanSheet,
+  ProgressTab,
+  SavedTab,
+  Screen,
+  StartWorkoutSheet,
+  Tabs,
+  Toast,
+} from '@/ui/components'
 import { useJournal } from '@/ui/hooks/useJournal'
 
 // Main screen of the app: Log / Progress / Saved tabs + the new-entry and start-workout sheets.
 export default function JournalScreen() {
   const j = useJournal()
-  if (!j.data) return <Screen><AppHeader title="Journal" /></Screen>
+  if (!j.data)
+    return (
+      <Screen>
+        <AppHeader title="Journal" />
+      </Screen>
+    )
 
   return (
     <View style={{ flex: 1 }}>
       <Screen>
         <AppHeader title="Journal" />
         <Tabs value={j.tab} onChange={j.setTab} tabs={j.tabs} />
-        {j.tab === 'log' && <LogTab data={j.data} onNewEntry={j.openEntry} onStartWorkout={j.openStart} onPlan={j.openPlan} onStartRoutine={j.startRoutine} />}
+        {j.tab === 'log' && (
+          <LogTab
+            data={j.data}
+            onNewEntry={j.openEntry}
+            onStartWorkout={j.openStart}
+            onPlan={j.openPlan}
+            onStartRoutine={j.startRoutine}
+          />
+        )}
         {j.tab === 'progress' && <ProgressTab data={j.data} />}
         {j.tab === 'saved' && (
-          <SavedTab data={j.data} view={j.view} onView={j.setView} onStart={j.startRoutine}
-            onDuplicate={j.duplicateRoutine} onDelete={j.deleteRoutine} onPlan={j.openPlan} />
+          <SavedTab
+            data={j.data}
+            view={j.view}
+            onView={j.setView}
+            onStart={j.startRoutine}
+            onDuplicate={j.duplicateRoutine}
+            onDelete={j.deleteRoutine}
+            onPlan={j.openPlan}
+          />
         )}
       </Screen>
 
-      {!!j.sheetDate && <NewEntrySheet key={j.sheetDate} visible date={j.sheetDate} onClose={j.closeEntry} onSave={j.addEntry} />}
+      {!!j.sheetDate && (
+        <NewEntrySheet key={j.sheetDate} visible date={j.sheetDate} onClose={j.closeEntry} onSave={j.addEntry} />
+      )}
       <StartWorkoutSheet
         visible={j.startOpen}
         onClose={j.closeStart}
@@ -33,8 +66,17 @@ export default function JournalScreen() {
         onDiscard={j.discard}
       />
       {!!j.planDate && (
-        <PlanSheet key={j.planDate.date} visible date={j.planDate.date} scope={j.planDate.scope} plan={j.data.plan} routines={j.data.routines} todayKey={j.data.todayKey}
-          onClose={j.closePlan} onSave={j.savePlan} />
+        <PlanSheet
+          key={j.planDate.date}
+          visible
+          date={j.planDate.date}
+          scope={j.planDate.scope}
+          plan={j.data.plan}
+          routines={j.data.routines}
+          todayKey={j.data.todayKey}
+          onClose={j.closePlan}
+          onSave={j.savePlan}
+        />
       )}
       <Toast message={j.toast} />
     </View>

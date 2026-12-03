@@ -9,6 +9,10 @@ export function useLoad(load) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const reload = useCallback(() => load().then(setData, setError), [load])
-  useFocusEffect(useCallback(() => { reload() }, [reload]))
+  useFocusEffect(
+    useCallback(() => {
+      reload()
+    }, [reload]),
+  )
   return { data, error, reload }
 }

@@ -3,12 +3,14 @@ import { NavBar } from '@/ui/components'
 import { useWide } from '@/ui/hooks/useWide'
 import { useActiveWorkout } from '@/ui/hooks/useActiveWorkout'
 import { colors } from '@/ui/theme'
+import { useT } from '@/ui/i18n'
 
 // Tab routes. Our own NavBar draws them: left sidebar on wide screens, bottom bar on phones (brief §3).
 // Other routes (settings, workout, u/[handle]...) are stack screens on top.
 export default function TabLayout() {
   const wide = useWide()
   const session = useActiveWorkout()
+  const t = useT()
   return (
     <Tabs
       tabBar={props => <NavBar {...props} wide={wide} session={session} />}
@@ -18,11 +20,11 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="explore" options={{ title: 'Explore' }} />
-      <Tabs.Screen name="journal" options={{ title: 'Journal' }} />
-      <Tabs.Screen name="notifications" options={{ title: 'Notifications' }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen name="index" options={{ title: t('nav.home') }} />
+      <Tabs.Screen name="explore" options={{ title: t('nav.explore') }} />
+      <Tabs.Screen name="journal" options={{ title: t('nav.journal') }} />
+      <Tabs.Screen name="notifications" options={{ title: t('nav.notifications') }} />
+      <Tabs.Screen name="profile" options={{ title: t('nav.profile') }} />
     </Tabs>
   )
 }

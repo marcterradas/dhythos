@@ -4,8 +4,12 @@ import { useLoad } from '@/ui/hooks/useLoad'
 
 async function loadExplore() {
   const [suggestions, routines, exercises, feed, board, rankeds] = await Promise.all([
-    api.getSuggestions(), api.getPublicRoutines(), api.getExercises(), api.getFeed(),
-    api.getBoardEntries(), api.getRankeds(),
+    api.getSuggestions(),
+    api.getPublicRoutines(),
+    api.getExercises(),
+    api.getFeed(),
+    api.getBoardEntries(),
+    api.getRankeds(),
   ])
   return { suggestions, routines, exercises, feed, board, rankeds }
 }

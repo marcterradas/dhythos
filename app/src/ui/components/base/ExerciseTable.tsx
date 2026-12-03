@@ -4,40 +4,41 @@ import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { colors, space, type Tone } from '@/ui/theme'
 import type { ExerciseTableProps as Props, ExerciseRow } from '@/ui/components/types'
-
-const copy = { exercise: 'Exercise', sets: 'Sets', reps: 'Reps', kg: 'Kg', pr: 'PR', bodyweight: 'BW' }
+import { useT } from '@/ui/i18n'
 
 function useExerciseTable(exercises: ExerciseRow[] = []) {
-  return exercises.map(ex => ({
+  const t = useT()
+  const rows = exercises.map(ex => ({
     ...ex,
-    load: ex.weightKg || copy.bodyweight,
+    load: ex.weightKg || t('table.bodyweight'),
     loadTone: (ex.weightKg ? 'default' : 'dim') as Tone,
   }))
+  return { rows, t }
 }
 
 export default function ExerciseTable({ exercises, kg = false }: Props) {
-  const rows = useExerciseTable(exercises)
+  const { rows, t } = useExerciseTable(exercises)
   if (!rows.length) return null
   return (
     <View style={st.table}>
       <Row gap={2}>
         <View style={st.name}>
-          <Text variant="overline">{copy.exercise}</Text>
+          <Text variant="overline">{t('table.exercise')}</Text>
         </View>
         <View style={st.num}>
           <Text variant="overline" align="right">
-            {copy.sets}
+            {t('table.sets')}
           </Text>
         </View>
         <View style={st.num}>
           <Text variant="overline" align="right">
-            {copy.reps}
+            {t('table.reps')}
           </Text>
         </View>
         {kg && (
           <View style={st.kg}>
             <Text variant="overline" align="right">
-              {copy.kg}
+              {t('table.kg')}
             </Text>
           </View>
         )}
@@ -51,7 +52,7 @@ export default function ExerciseTable({ exercises, kg = false }: Props) {
               </Text>
               {ex.pr && (
                 <Badge tone="accent" variant="solid">
-                  {copy.pr}
+                  {t('table.pr')}
                 </Badge>
               )}
             </Row>

@@ -18,12 +18,23 @@ export default function PostScreen() {
   return (
     <Screen style={{ gap: space[2] }}>
       <Row gap={3}>
-        <IconButton icon="back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <IconButton
+          icon="back"
+          label="Back"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
         <Text variant="h2">Activity</Text>
       </Row>
-      {data && (data.post
-        ? <Post post={data.post} me={data.me} detail />
-        : <EmptyState icon="search-outline" title="Post unavailable" description="It was deleted or you can't see it." />)}
+      {data &&
+        (data.post ? (
+          <Post post={data.post} me={data.me} detail />
+        ) : (
+          <EmptyState
+            icon="search-outline"
+            title="Post unavailable"
+            description="It was deleted or you can't see it."
+          />
+        ))}
     </Screen>
   )
 }
