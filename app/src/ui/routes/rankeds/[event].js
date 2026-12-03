@@ -1,10 +1,10 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Link, useLocalSearchParams } from 'expo-router'
-import { Badge, Button, Chip, EmptyState, IconButton, RankCalculator, RankEmblem, Row, Screen, Tabs, Text } from '@/ui/components'
+import { Badge, Button, Chip, EmptyState, IconButton, Leaderboard, RankCalculator, RankEmblem, Row, Screen, Tabs, Text } from '@/ui/components'
 import { useRankedEvent } from '@/ui/hooks/useRankedEvent'
 import { colors, radius, space } from '@/ui/theme'
 
-// Rankeds event page (brief §7.5): Overview (rank, next threshold, tier rail) · Standards (+ calculator) · My history.
+// Rankeds event page (brief §7.5): Overview (rank, next threshold, tier rail) · Leaderboard · Standards (+ calculator) · My history.
 export default function RankedEventScreen() {
   const { event } = useLocalSearchParams()
   const e = useRankedEvent(String(event))
@@ -64,6 +64,8 @@ export default function RankedEventScreen() {
           <Button variant="secondary" onPress={e.calc.open}>Rank calculator</Button>
         </>
       )}
+
+      {e.tab === 'board' && <Leaderboard {...e.board} />}
 
       {e.tab === 'standards' && (
         <>

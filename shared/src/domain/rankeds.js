@@ -90,6 +90,10 @@ export function categoryLabel(g) {
 const beats = (kind, value, threshold) => (kind === 'strength' ? value >= threshold : value <= threshold)
 const round2 = n => Math.round(n * 100) / 100
 
+const reachedIn = (group, kind, value) => group.thresholds.filter(t => beats(kind, value, t)).length
+/** Tier of a value inside a known category group. */
+export const tierAt = (group, kind, value) => TIERS[reachedIn(group, kind, value)]
+
 /**
  * Potential tier of a mark (hypothetical; eligibility is a separate check). Equality qualifies.
  * input: { eventId, division, bodyweightKg (strength), value (kg, or elapsed seconds) }
@@ -104,7 +108,7 @@ export function potentialTier({ eventId, division, bodyweightKg, value }) {
   if (event.kind === 'cardio' && !(Number.isInteger(value) && value > 0)) return { error: 'Enter the time as h:mm:ss.' }
   const group = groupOf(eventId, division, bodyweightKg)
   if (!group) return { error: 'No category for this bodyweight.' }
-  const reached = group.thresholds.filter(t => beats(event.kind, value, t)).length
+  const reached = reachedIn(group, event.kind, value)
   const thresholds = THRESHOLD_TIERS.map((t, i) => ({ tier: t, value: group.thresholds[i], reached: i < reached }))
   const nextThreshold = group.thresholds[reached]
   return {
@@ -246,6 +250,31 @@ export function transition(mark, event, action, who) {
 export const alreadySubmitted = (marks, entryId, eventId) =>
   marks.some(m => m.sourceId === entryId && m.eventId === eventId && m.status !== 'withdrawn')
 
+// ---- Leaderboards (§7.9) ------------------------------------------------------------------
+
+/**
+ * One board: official marks of an event/division (+ category for strength), filtered by scope, verification and period;
+ * best mark per athlete; shared positions on ties (1, 1, 3: a reversible demo policy, not a sporting rule).
+ * entries: BoardEntry[]; f: { eventId, division, category, scope: friends|global|territorial, territory: { country, city },
+ *   verifiedOnly, period: lifetime|month, monthStart: ymd }
+ * → [{ ...entry, position, tier }]
+ */
+export function leaderboard(entries, f) {
+  const event = eventOf(f.eventId)
+  if (!event) return []
+  const pool = entries.filter(e =>
+    e.eventId === event.id && e.division === f.division && (event.kind === 'cardio' || e.category === f.category)
+    && OFFICIAL.includes(e.status) && (!f.verifiedOnly || e.status !== 'accepted-self')
+    && (f.period !== 'month' || e.date >= f.monthStart)
+    && (f.scope !== 'friends' || e.followed || e.me)
+    && (f.scope !== 'territorial' || (!!e.region && e.region.country === f.territory?.country && (!f.territory.city || e.region.city === f.territory.city))))
+  const best = new Map()
+  for (const e of pool) if (!best.has(e.athlete.id) || better(event.kind, e, best.get(e.athlete.id))) best.set(e.athlete.id, e)
+  const rows = [...best.values()].sort((a, b) => (event.kind === 'strength' ? b.value - a.value : a.value - b.value))
+  const group = event.kind === 'cardio' ? groupsOf(event.id, f.division)[0] : groupsOf(event.id, f.division).find(g => g.lower === f.category)
+  return rows.map(e => ({ ...e, position: 1 + rows.filter(o => better(event.kind, o, e)).length, tier: group ? tierAt(group, event.kind, e.value) : UNRANKED }))
+}
+
 /** "25:00" / "1:02:30" → seconds; null if not a valid h:mm:ss / mm:ss. */
 export function parseTime(text) {
   const parts = String(text ?? '').trim().split(':')
@@ -293,6 +322,11 @@ export function parseTime(text) {
   let threw = false
   try { transition(mk, ev, 'approve', { actor: 'Admin', at: 'now' }) } catch { threw = true }
   if (!threw) fail('pending video must not be approvable')
+  const a = (id, value, status = 'approved', extra = {}) => ({ athlete: { id }, eventId: 'run-5k', division: 'Male', category: null, value, status, date: '2026-01-10', ...extra })
+  const board = leaderboard([a('x', 1500), a('y', 1500), a('z', 1600), a('x', 1700), a('w', 1400, 'accepted-self'), a('v', 1300, 'under-review')],
+    { eventId: 'run-5k', division: 'Male', scope: 'global', period: 'lifetime' })
+  if (board.map(r => r.position).join() !== '1,2,2,4' || board.length !== 4) fail('board: best per athlete, shared ranks, official only')
+  if (leaderboard([a('w', 1400, 'accepted-self'), a('x', 1500)], { eventId: 'run-5k', division: 'Male', verifiedOnly: true }).length !== 1) fail('verified-only')
   const ranks = eventRanks([
     { eventId: 'weighted-pull-up', division: 'Male', bodyweightKg: 84, value: 55, status: 'approved' },
     { eventId: 'weighted-pull-up', division: 'Male', bodyweightKg: 84, value: 60, status: 'under-review' },

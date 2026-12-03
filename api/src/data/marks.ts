@@ -4,7 +4,7 @@ import type { Competitor, Mark } from 'shared/types'
 // 5k in exactly 25:00 = Gold (equality qualifies). One rejected dip to show the status in My Marks.
 // ponytail: module-level, reset on reload.
 
-export const competitor: Competitor | null = { division: 'Male', bodyweightKg: 74.5 }
+export const competitor: Competitor | null = { division: 'Male', bodyweightKg: 74.5, region: { country: 'Spain', city: 'Barcelona' } }
 
 const VERSION = 'provisional-v1'
 const ACTOR: Partial<Record<Mark['status'], string>> = { approved: 'Reviewers', rejected: 'Reviewers', 'accepted-gps': 'GPS check (simulated)' }

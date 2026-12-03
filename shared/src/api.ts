@@ -2,9 +2,9 @@
 // must implement ApiContract, so `tsc` fails if a function goes missing or returns the wrong shape.
 // Import with: import type { ApiContract } from 'shared/api'
 import type {
-  Challenge, Conversation, CustomExerciseInput, Exercise, ExerciseProgress, Friend, GlobalBoard, JournalEntry,
-  LeaderboardRow, Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, Routine, RoutineInput, Plan, PlanScope, Ymd,
-  Session, StartFrom, User, Verdict, Workout, PublicRoutine, Competitor, Mark, MarkAction, MarkSubmission,
+  Challenge, Conversation, CustomExerciseInput, Exercise, ExerciseProgress, Friend, JournalEntry,
+  Message, Notification, Person, Post, ReviewerStats, ReviewSubmission, Routine, RoutineInput, Plan, PlanScope, Ymd,
+  Session, StartFrom, User, Verdict, Workout, PublicRoutine, BoardEntry, Competitor, Mark, MarkAction, MarkSubmission,
 } from 'shared/types'
 
 export interface ApiContract {
@@ -50,8 +50,6 @@ export interface ApiContract {
   getChallenges(): Promise<Challenge[]>
   getQuote(): Promise<string>
   // Leaderboard
-  getFriendsBoard(): Promise<LeaderboardRow[]>
-  getGlobalBoard(): Promise<GlobalBoard>
   // Reviews
   getReviewQueue(): Promise<ReviewSubmission[]>
   getReviewerStats(): Promise<ReviewerStats>
@@ -62,6 +60,8 @@ export interface ApiContract {
   toggleFavoriteExercise(id: string): Promise<{ id: string; favorite: boolean }>
   /** Rankeds: my opt-in competition data (null = not competing) and every mark I submitted. */
   getRankeds(): Promise<{ competitor: Competitor | null; marks: Mark[] }>
+  /** Every public official result (all events). ponytail: small demo universe, filtered client-side by domain/rankeds leaderboard(). */
+  getBoardEntries(): Promise<BoardEntry[]>
   /** Opt-in submission of a Journal result (§7.7). Rejects with { errors } on invalid input or a duplicate. */
   submitMark(input: MarkSubmission): Promise<Mark>
   /** Owner: attach / appeal / withdraw. Demo admin (labelled, prototype only): approve / reject (reason) / dispute / pass / flag. */

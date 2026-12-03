@@ -36,7 +36,6 @@ export { default as ExerciseProgress } from '@/ui/components/organisms/ExerciseP
 export { default as FinishReview } from '@/ui/components/organisms/FinishReview'
 export { default as Leaderboard } from '@/ui/components/organisms/Leaderboard'
 export { default as Post } from '@/ui/components/organisms/Post'
-export { default as RankInfo } from '@/ui/components/organisms/RankInfo'
 export { default as ResumeBar } from '@/ui/components/organisms/ResumeBar'
 export { default as ReviewCard } from '@/ui/components/organisms/ReviewCard'
 export { default as ReviewQueue } from '@/ui/components/organisms/ReviewQueue'

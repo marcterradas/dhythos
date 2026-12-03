@@ -440,4 +440,28 @@ export type MarkAction = 'attach' | 'appeal' | 'withdraw' | 'approve' | 'reject'
 export interface Competitor {
   division: Division
   bodyweightKg: number
+  /** Voluntary broad region for Territorial boards; never GPS. */
+  region: Region | null
+}
+
+export interface Region {
+  country: string
+  city: string | null
+}
+
+/** One public official result on a board. No bodyweight: only the category (its lower bound) is public. */
+export interface BoardEntry {
+  id: string
+  athlete: Pick<UserRef, 'id' | 'name' | 'username' | 'avatar'>
+  /** I follow them (demo definition of Friends). */
+  followed: boolean
+  me: boolean
+  region: Region | null
+  eventId: string
+  division: Division
+  /** Strength: lower bound (kg) of the bodyweight category; null for cardio. */
+  category: number | null
+  value: number
+  date: Ymd
+  status: MarkStatus
 }

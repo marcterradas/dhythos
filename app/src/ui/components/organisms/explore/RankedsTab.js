@@ -13,7 +13,7 @@ import { useRankeds } from '@/ui/hooks/useRankeds'
 import { colors, radius, space } from '@/ui/theme'
 
 // Rankeds segment of Explore (brief §7.3): top-three official ranks, next threshold, disciplines → events, My Marks.
-// Props: data (useExplore: rankeds, friendsBoard, globalBoard)
+// Props: data (useExplore: rankeds, board)
 export default function RankedsTab({ data }) {
   const r = useRankeds(data.rankeds)
   return (
@@ -92,7 +92,7 @@ export default function RankedsTab({ data }) {
 
       <View style={st.section}>
         <SectionTitle>Leaderboards</SectionTitle>
-        <Leaderboard friendsBoard={data.friendsBoard} globalBoard={data.globalBoard} />
+        <Leaderboard entries={data.board} competitor={data.rankeds.competitor} initialEventId={r.boardEvent} />
       </View>
     </>
   )

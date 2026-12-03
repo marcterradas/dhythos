@@ -7,13 +7,15 @@ import {
 import { MARK_STATUS, gapValue, markValue, shortDate } from '@/ui/format'
 import { useLoad } from '@/ui/hooks/useLoad'
 
-const loadRankeds = () => api.getRankeds()
-const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'standards', label: 'Standards' }, { id: 'history', label: 'My history' }]
+const loadRankeds = async () => {
+  const [rankeds, board] = await Promise.all([api.getRankeds(), api.getBoardEntries()])
+  return { ...rankeds, board }
+}
+const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'board', label: 'Leaderboard' }, { id: 'standards', label: 'Standards' }, { id: 'history', label: 'My history' }]
 
 /**
  * Event page (brief §7.5): official rank + next threshold + tier rail, Standards for a division/category
  * (selected = my competition data, else a browsing filter), My history, and the Rank Calculator.
- * ponytail: the event's Leaderboard tab waits for per-event boards (§7.9).
  */
 export function useRankedEvent(eventId) {
   const event = eventOf(eventId)
@@ -96,6 +98,7 @@ export function useRankedEvent(eventId) {
     })),
     noHistory: !marks.some(m => m.eventId === event.id),
 
+    board: { entries: data.board, competitor, eventId: event.id },
     calc: { visible: calcOpen, open: () => setCalcOpen(true), onClose: () => setCalcOpen(false), event, defaults: { division: div, bodyweightKg: competitor?.bodyweightKg ?? null } },
   }
 }

@@ -28,6 +28,7 @@ export function useRankeds({ competitor, marks }) {
 
   return {
     competing: !!competitor,
+    boardEvent: main?.event.id,
     hasRanks: !!top.length,
     top: top.map((r, i) => ({ ...eventRow(r), size: i === 0 ? 72 : 44, discipline: DISCIPLINES.find(d => d.id === r.event.discipline).label })),
     next: main && (main.official.next

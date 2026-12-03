@@ -33,12 +33,13 @@ Code rules for every component: see CLAUDE.md › Components (no comments in tem
 - [ ] Cardio: manual entry + labelled synthetic-GPS demo (§6.12)
 
 ## 3. Rankeds (§7) — lives in Explore › Rankeds
-- [ ] Event page Leaderboard tab; My Marks filters (status/sport/date) (§7.3, §7.5)
+- [ ] My Marks filters (status/sport/date); board row → mark detail when permitted; cross-category comparison placeholder (§7.3, §7.9)
 - [ ] Emblem artwork: swap the View/Ionicons emblems (`RankEmblem`) for six original vectors once react-native-svg lands (§7.2)
 - [ ] Submission leftovers: real video pick/preview/upload with progress + retry (needs expo-image-picker), appeal message, notify on invalidation, Review queue reads real pending marks (§7.7, §7.8, §5.5)
-- [ ] Leaderboard scopes Friends / Global / Territorial + filters, shared ranks on ties (§7.9). Replaces the legacy DOTS/points board still shown in Rankeds; then delete `shared/domain/ranking` (Review, profile, achievements still import it)
-- [ ] Duels (§7.10)
+- [ ] Drop legacy DOTS `shared/domain/ranking`: Profile + u/[handle] show top-3 official ranks (§7.11), ReviewCard/ReviewQueue use event tiers, achievements' tier goals use official ranks; then delete `api/src/data/leaderboard.ts` boards (directory still reads names from them)
 - [ ] Promotion celebration + share card (§7.11)
+
+Deferred: Duels (§7.10), not planned for now.
 
 ## 4. Challenges (§8)
 - [ ] Hub: My / Discover / Invitations / Completed; detail page (§8.1, §8.2)

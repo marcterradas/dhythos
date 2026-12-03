@@ -4,6 +4,7 @@ import Button from '@/ui/components/atoms/Button'
 import Chip from '@/ui/components/atoms/Chip'
 import Icon from '@/ui/components/atoms/Icon'
 import IconButton from '@/ui/components/atoms/IconButton'
+import RankEmblem from '@/ui/components/atoms/RankEmblem'
 import Row from '@/ui/components/atoms/Row'
 import SportIcon from '@/ui/components/atoms/SportIcon'
 import Text from '@/ui/components/atoms/Text'
@@ -35,13 +36,13 @@ export default function DiscoverTab({ data, onTab }) {
       {d.idle && (
         <>
           <View style={st.section}>
-            <SectionTitle action="Full ranking" onAction={d.toRankeds}>Top this month</SectionTitle>
+            <SectionTitle action="Rankeds" onAction={d.toRankeds}>{d.topTitle}</SectionTitle>
             {d.top.map(u => (
               <Row key={u.id} gap={3} style={[st.lead, u.me && st.me]}>
                 <Text weight="bold" color={colors.textDim} style={st.pos}>{u.pos}</Text>
                 <Avatar src={u.avatar} size="sm" />
                 <Text weight="medium" style={st.grow} numberOfLines={1}>{u.name}</Text>
-                <Icon name={u.icon} size={16} color={colors.textDim} />
+                <RankEmblem tier={u.tier} size={20} />
                 <Text variant="dim">{u.pts}</Text>
               </Row>
             ))}

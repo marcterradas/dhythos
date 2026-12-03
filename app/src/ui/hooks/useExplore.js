@@ -3,11 +3,11 @@ import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
 
 async function loadExplore() {
-  const [suggestions, routines, exercises, challenges, feed, friendsBoard, globalBoard, queue, reviewerStats, rankeds] = await Promise.all([
+  const [suggestions, routines, exercises, challenges, feed, board, queue, reviewerStats, rankeds] = await Promise.all([
     api.getSuggestions(), api.getPublicRoutines(), api.getExercises(), api.getChallenges(), api.getFeed(),
-    api.getFriendsBoard(), api.getGlobalBoard(), api.getReviewQueue(), api.getReviewerStats(), api.getRankeds(),
+    api.getBoardEntries(), api.getReviewQueue(), api.getReviewerStats(), api.getRankeds(),
   ])
-  return { suggestions, routines, exercises, challenges, feed, friendsBoard, globalBoard, queue, reviewerStats, rankeds }
+  return { suggestions, routines, exercises, challenges, feed, board, queue, reviewerStats, rankeds }
 }
 
 const TABS = ['discover', 'rankeds', 'review']

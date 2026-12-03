@@ -3,7 +3,7 @@
 // Now: in-memory fixtures in ./data. Next: replace each body with a Supabase query, same signature.
 // ponytail: state lives in module memory — survives navigation, resets on reload.
 import type {
-  CustomExerciseInput, Exercise, JournalEntry, Message, PlanScope, MarkAction, MarkSubmission, Mark, Post, PublicRoutine, ReviewerStats, Routine, RoutineInput, Session, StartFrom, Verdict, Workout, Ymd,
+  CustomExerciseInput, Exercise, JournalEntry, Message, PlanScope, BoardEntry, MarkAction, MarkSubmission, Mark, Post, PublicRoutine, ReviewerStats, Routine, RoutineInput, Session, StartFrom, Verdict, Workout, Ymd,
 } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
 import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
@@ -14,11 +14,12 @@ import { exerciseProgress, journalEntries } from './data/workouts'
 import { plan, routines } from './data/routines'
 import { applyRating, copyName, dropRoutine, editPlan, validateRoutine } from 'shared/domain/plan'
 import { challenges, feedPosts, motivationalQuotes, userPosts } from './data/social'
-import { friendsBoard, globalBoard, reviewerStats, reviewQueue } from './data/leaderboard'
+import { reviewerStats, reviewQueue } from './data/leaderboard'
 import { exercises } from './data/exercises'
 import { publicRoutines } from './data/publicRoutines'
 import { competitor, marks } from './data/marks'
-import { STANDARDS_VERSION, OWNER_ACTIONS, alreadySubmitted, candidates, eventOf, initialStatus, potentialTier, transition } from 'shared/domain/rankeds'
+import { boardMarks } from './data/boardMarks'
+import { OFFICIAL, groupOf, STANDARDS_VERSION, OWNER_ACTIONS, alreadySubmitted, candidates, eventOf, initialStatus, potentialTier, transition } from 'shared/domain/rankeds'
 import { notifications } from './data/notifications'
 import { conversations } from './data/conversations'
 import { personOf } from './data/directory'
@@ -202,6 +203,16 @@ export const getQuote = () => respond(motivationalQuotes[new Date().getDate() % 
 // --- Rankeds ---
 export const getRankeds = () => respond({ competitor: rankedsState.competitor, marks })
 const rankedsState = { competitor }
+/** Public view: my official marks join the others; bodyweight becomes its category (lower bound) and is dropped. */
+export function getBoardEntries(): Promise<BoardEntry[]> {
+  const mine: BoardEntry[] = marks.filter(m => OFFICIAL.includes(m.status)).map(m => ({
+    id: m.id, athlete: { id: currentUser.id, name: currentUser.name, username: currentUser.username, avatar: currentUser.avatar },
+    followed: false, me: true, region: rankedsState.competitor?.region ?? null, eventId: m.eventId, division: m.division,
+    category: eventOf(m.eventId)!.kind === 'strength' ? groupOf(m.eventId, m.division, m.bodyweightKg)?.lower ?? null : null,
+    value: m.value, date: m.date, status: m.status,
+  }))
+  return respond([...boardMarks, ...mine])
+}
 const invalid = (errors: Record<string, string>) => Promise.reject(Object.assign(new Error('Invalid submission'), { errors }))
 /** Server re-runs everything: the value comes from the logged entry, never from the client. */
 export function submitMark(input: MarkSubmission) {
@@ -222,7 +233,7 @@ export function submitMark(input: MarkSubmission) {
   }
   marks.unshift(mark)
   // Submitting opts in; the division/bodyweight of this mark become the competition defaults.
-  if (!rankedsState.competitor && bodyweightKg) rankedsState.competitor = { division: input.division, bodyweightKg }
+  if (!rankedsState.competitor && bodyweightKg) rankedsState.competitor = { division: input.division, bodyweightKg, region: null }
   return respond(mark)
 }
 export function actOnMark(id: string, action: MarkAction, reason: string | null = null) {
@@ -234,8 +245,6 @@ export function actOnMark(id: string, action: MarkAction, reason: string | null 
 }
 
 // --- Leaderboard ---
-export const getFriendsBoard = () => respond(friendsBoard)
-export const getGlobalBoard = () => respond(globalBoard)
 
 // --- Reviews ---
 // Votes are per user, so the queue comes back with `myVote`; the client tallies (domain/reviews).

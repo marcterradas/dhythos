@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { router } from 'expo-router'
-import { tierFromDots } from 'shared/domain/ranking'
+import { eventRanks, groupOf, leaderboard, topRanks } from 'shared/domain/rankeds'
+import { markValue } from '@/ui/format'
 
 // One row shape for every kind, so the list markup is written once.
 const sourcesFrom = ({ suggestions, routines, exercises, challenges, feed }) => [
@@ -97,7 +98,15 @@ export function useDiscover(data, setTab) {
       }))
 
   const pending = data.queue.filter(s => !s.myVote)
-  const { globalBoard } = data
+  // Rankeds teaser: friends board of my best event (or the 5 km when not competing).
+  const { competitor, marks } = data.rankeds
+  const best = topRanks(eventRanks(marks), 1)[0]?.event ?? { id: 'run-5k', label: '5 km', kind: 'cardio' }
+  const division = competitor?.division ?? 'Male'
+  const friends = leaderboard(data.board, {
+    eventId: best.id, division, scope: 'friends', period: 'lifetime',
+    category: best.kind === 'strength' && competitor ? groupOf(best.id, division, competitor.bodyweightKg)?.lower : null,
+  })
+  const mine = friends.find(r => r.me)
   return {
     query, setQuery, clear: () => setQuery(''),
     chips: matches.filter(m => !q || m.hits.length || m.id === kind)
@@ -108,10 +117,11 @@ export function useDiscover(data, setTab) {
     resultsLabel: `${total} result${total === 1 ? '' : 's'}${q ? ` for “${query}”` : ''}`,
     sections: sections.map(s => ({ ...s, seeAll: s.more ? () => pick(s.id) : null, credit: s.id === 'exercises' })),
     trending: TRENDING.map(t => ({ tag: t, onPress: () => setQuery(t) })),
-    top: data.friendsBoard.slice(0, 3).map((u, i) => ({
-      ...u, pos: i + 1, name: u.me ? 'You' : u.name, icon: tierFromDots(u.dots).icon, pts: `${u.points.toLocaleString()} pts`,
+    topTitle: `Friends · ${best.label}`,
+    top: friends.slice(0, 3).map(r => ({
+      id: r.athlete.id, pos: r.position, me: r.me, avatar: r.athlete.avatar, name: r.me ? 'You' : r.athlete.name, tier: r.tier.id, pts: markValue(best, r.value),
     })),
-    myRank: `You're #${globalBoard.me.rank.toLocaleString()} of ${globalBoard.totalAthletes.toLocaleString()} athletes globally`,
+    myRank: mine ? `You're #${mine.position} of ${friends.length} among friends` : 'Compete when you are ready: submit a logged result.',
     toRankeds: () => setTab('rankeds'),
     review: {
       text: `${pending.length} high-tier lift${pending.length === 1 ? '' : 's'} need verifying. Every review counts toward your reviewer badge.`,
