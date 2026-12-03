@@ -3,126 +3,127 @@ import { FinishExample, SetRules } from './live'
 
 <Meta title="Logic/Workout" />
 
-# Workout (Journal › active workout, detail, routines)
+# Workout
 
-Everything after **Start workout**: logging sets live, finishing, the saved-workout page, the routine editor and a published routine.
+Everything after **Start workout** in the Journal: logging sets live at the gym, finishing and reviewing the workout, the page of a finished workout, editing routines, and routines published by other athletes.
 
-- **Active workout**: `ui/routes/workout.js` + `ui/hooks/useWorkout.js`
-- **One exercise**: `organisms/ExerciseCard.js` + `hooks/useExerciseCard.js`
-- **Exercise library**: `organisms/ExercisePicker.js` + `hooks/useExercisePicker.js`, `ExerciseModal.js`
-- **Finish review**: `organisms/FinishReview.js` + `hooks/useFinishReview.js`
-- **Completed workout**: `routes/session/[id].js` + `hooks/useWorkoutDetail.js`, `organisms/workout/WorkoutCharts.js`
-- **Routine editor**: `routes/routine/[id].js` + `hooks/useRoutineEditor.js`
-- **Published routine**: `routes/workouts/[id].js` + `hooks/usePublicRoutine.js`
-- **Rules**: `shared/domain/session.js` · `workoutCharts.js` · `plan.js` · `exercises.js`
+## The idea: a live workout that can't get lost
 
-## The session is a server draft
+- **Only one workout runs at a time.** Starting another while one is running brings you back to the running one.
+- **Every change is saved the moment you make it.** You can leave the workout to check the feed, lock the phone, or reload the page, and come back to exactly where you were. A strip on every screen reminds you it's running.
+- **Clocks never drift.** The app remembers when the workout started and when each rest ends, instead of counting seconds. So times stay right even if the app was closed in between.
+- **A routine gives targets, not results.** If the routine says "8-10 reps", that appears as a hint in each set. Nothing is filled in as done until you do it.
+- **"Previous" shows last time.** Next to each set you see what you did in that set the last time you did that exercise, so you know what to beat.
 
-- `api.startWorkout(from)` builds the session with `startSession(plan, history, now)` and stores it as **the** active workout. There is only ever one, and starting again returns the running one.
-- **Every edit is saved straight away** (`api.saveActiveWorkout(next)` inside `update()`). Leaving, navigating or reloading the web page resumes exactly where you were.
-- **Timers are timestamps, not counters.** Elapsed = `now − startedAt`. Rest = `endsAt − now`. `useWorkout` only ticks `now` every second to re-render.
-- Template targets (e.g. `8-10`) are copied into each set's `target` as a **placeholder**, never pre-filled as done values.
-- **Previous** column: `previousSets(history, name)` = the sets of the most recent session containing that exercise (name compared case- and punctuation-insensitively).
+## Exercise types
 
-## Measurement modes
+Not every exercise is measured the same way, so each one has a type that decides what you fill in for each set:
 
-Each exercise has a `mode`. It decides the set columns and what a completed set needs.
+- **Weight** (bench press, squat…): kilograms, reps and effort. Needs reps and a weight. Zero kilograms is fine: an empty bar is a real lift.
+- **Added weight** (weighted pull-ups, dips…): the extra kilograms on top of your body, reps and effort. The column says "+Kg" so nobody reads it as the total weight lifted. Needs reps.
+- **Bodyweight** (push-ups, leg raises…): reps and effort. Needs reps.
+- **Assisted** (machine-assisted pull-ups…): the kilograms of help, reps and effort. Needs reps.
+- **Timed** (plank, holds, yoga poses…): seconds and effort. Needs seconds.
+- **Distance** (running, cycling, swimming): metres and seconds. Needs metres.
 
-- `loaded`: columns Kg · Reps · RPE. Needs reps > 0 **and** a load (0 allowed: empty bar)
-- `weighted_bw`: columns +Kg · Reps · RPE. Needs reps > 0 (the header says **+Kg**, so added load is never read as total)
-- `bodyweight`: columns Reps · RPE. Needs reps > 0
-- `assisted`: columns Assist kg · Reps · RPE. Needs reps > 0
-- `timed`: columns Sec · RPE. Needs seconds > 0
-- `distance`: columns Metres · Sec. Needs metres > 0
+The app guesses the type from the exercise (anything called "plank" is timed, "pull-up" is added weight, cardio sports are always distance). You can switch it by tapping it, **but only until the first set is ticked**: changing the type after that would change the meaning of numbers already logged.
 
-- New exercises get a mode from the catalog, or a guess from the name (`modeFor`: "plank" → timed, "pull-up" → weighted_bw…). Running, cycling and swimming are always `distance`.
-- The mode button cycles through the modes, but it is **locked once a set is completed**: it would change what logged numbers mean.
+"Effort" is the RPE scale: how hard the set felt from 1 (very easy) to 10 (maximum).
 
-## Completing a set (`toggleSet`)
+## Ticking a set
 
-- ✓ on an incomplete set runs `setErrors(set, mode)`. **If anything is wrong, nothing changes**: the errors show under the row and the input turns red.
-- Completing stamps `completedAt` and **starts that exercise's rest timer** (replacing any running one) if its rest isn't off.
-- Tapping ✓ again un-completes the set and clears the rest timer.
-- Inputs accept `32,5` as 32.5. An empty field means "not entered" and is fine unless the mode requires it.
+Tapping ✓ marks a set as done. The app checks it first: **if something is wrong, the set isn't ticked** and the problem is shown under the row in red. A comma works as a decimal point ("32,5" is 32.5), and an empty field just means "not entered".
 
 <SetRules />
 
-Other set actions:
+When a set is ticked:
 
-- **+ Add set** copies the last set's values (not completed). **Remove last** only removes an incomplete last set.
-- Tap **Previous** to copy last time's set into the row. It never completes it.
-- Tap the set number for a per-set note.
-- Removing an exercise that has completed sets asks "Remove with N completed sets?".
+- That exercise's **rest timer starts** (replacing any rest already running), unless rest is turned off for it.
+- Tapping ✓ again un-ticks the set and stops the rest timer.
 
-## Rest timer
+Other things you can do with sets:
 
-One rest timer per session, stored on it: `{ endsAt, leftMs }`.
+- **+ Add set** copies the weight and reps of the last set, ready to adjust. It isn't ticked.
+- **Remove last** removes the last set, but only if it isn't ticked.
+- **Tap "Previous"** to copy last time's numbers into the set. It never ticks it for you.
+- **Tap the set number** to write a note for that set ("felt heavy", "grip slipped").
+- Removing an exercise that already has ticked sets asks for confirmation first.
 
-- **Running**: stores `endsAt` = when it ends, `leftMs: null`, remaining = `max(0, endsAt − now)`
-- **Paused**: stores `endsAt: null`, `leftMs` frozen, remaining = `leftMs`
+## The rest timer
 
-−15s / +15s (`shiftRest`), Pause / Resume (`toggleRestPause`), Skip / Done (clears it). Rest per exercise cycles 1:00 → 1:30 → 2:00 → 3:00 → off.
+There is one rest timer for the whole workout, floating at the bottom of the screen.
 
-## Modes of the screen
+- It counts down from the exercise's rest time. Each exercise cycles its rest through 1:00, 1:30, 2:00, 3:00 or off (the routine's rest, otherwise 2:00, and off for cardio).
+- **−15s / +15s** adjust it, **Pause / Resume** freezes it, **Skip** ends it early.
+- At zero it says "Rest over, go" and the button becomes **Done**.
 
-`mode` in `useWorkout`:
+## Two ways to train
 
-- `plan`: every exercise card, + Add exercises, and "One exercise at a time".
-- `focus`: one card. It opens on the **first exercise not done**, with dots to jump, prev/next, and "Next: *name*" once the current one is done.
-- `review`: the finish review (below). The top bar and rest timer are hidden.
+- **Whole list:** every exercise on one scrolling page, to see the whole session at a glance.
+- **One exercise at a time:** a focused view with one exercise, dots to jump between them, and "Next: *exercise*" once the current one is complete. It opens on the first exercise that isn't finished yet.
 
-**Finish** in the top bar goes to review. Back (top-left) leaves the screen but **the workout keeps running**: the resume strip shows everywhere.
+Exercises can be reordered, renamed, added from the library or removed at any time.
 
-## Finishing (`finishSummary`, `entryFromSession`)
+Leaving the screen never stops the workout. Only **Finish** or **Discard** end it.
 
-- Only **completed, valid** sets are kept (`completedOnly`). Exercises left with no sets are dropped. The api runs the same filter and refuses to save with zero sets.
-- **Volume** = Σ kg × reps of completed `loaded` / `weighted_bw` sets. Bodyweight, assisted, timed and distance add nothing.
-- **PR** = best estimated 1RM (Epley, `e1rm`) **above every earlier one** for that exercise. With no history the exercise is "first", **never** a PR.
-- **vs last time**: the last earlier session of the **same template** (`templateId`).
-- If some planned sets weren't done, the review says so and the button becomes "Save completed sets".
-- Optional feedback: satisfaction 1–5 (Very poor → Excellent) and a private note.
-- `entryFromSession`: entry `id` = session id, so saving twice can't create two workouts. `durationMin ≥ 1`, `source: 'live'`.
+## Finishing
 
-Live, from the real functions (two bench sets and one press ticked, one bench set left):
+**Finish** opens a review before anything is saved:
+
+- **Only ticked sets are kept.** Sets left unticked are dropped, and an exercise with no ticked sets disappears. If some planned sets were skipped, the review says how many, and the button changes to "Save completed sets".
+- A workout with no ticked sets at all can't be saved: the only options are to go back or discard it.
+- **Volume** is weight × reps of the ticked sets, for exercises done with weight. Bodyweight, assisted, timed and cardio exercises don't add to it, because there is no external weight to count.
+- **New records:** for each exercise the app estimates the heaviest single rep you could lift, from the weight and reps you did (the Epley formula). If it beats every earlier session, it's a personal record. An exercise done for the first time is a "first", never a record: with nothing to beat, a record would be meaningless.
+- **Compared with last time:** if the workout came from a routine, the review compares its volume with the last time you did that same routine.
+- Optionally, how the training felt (Very poor to Excellent) and a **private note** only you will ever see.
+
+A real example: a Push workout where two bench sets and one overhead press set were ticked and the third bench set was skipped, compared with the previous Push session:
 
 <FinishExample />
 
-After saving: a confirmation with Time · Exercises · Volume and View workout / Share summary / Back to Journal. **The share text never includes the private note.**
+After saving, the app confirms with the time, number of exercises and volume, and offers to view the workout, share a summary, or go back to the Journal. **The private note is never included when sharing.** Saving twice can never create two copies of the same workout.
 
-## Exercise library (`useExercisePicker`)
+## The exercise library
 
-- Tabs All · Recent · Favorites · Custom, a search, and filters by type (mode), muscle and equipment (`facets` of the catalog).
-- Multi-select, then "Add N exercises". Each one becomes `newExercise(...)` with its catalog mode.
-- **Create custom**: `validateCustomExercise` (name required, ≤ 60 characters). If the name already exists (`findDuplicate`), it warns and the button becomes "Create anyway". The new exercise is selected straight away.
-- Exercise names, muscles, equipment and steps are **catalog data in English** (not translated yet, see TASKS).
+When adding exercises:
 
-## Completed workout (`buildDetail`)
+- Tabs for **All**, **Recent** (what you've done lately), **Favorites** (starred) and **Custom** (your own), a search box, and filters by type, muscle and equipment.
+- Pick several at once and add them together.
+- Each exercise has an info card with its muscles, equipment and step-by-step instructions (demo videos are coming).
+- **Create your own exercise** if it isn't there: it needs a name (up to 60 characters), a type and a sport. If an exercise with the same name already exists, the app warns you and suggests using it, but you can still create yours. The new exercise is selected straight away.
 
-`buildDetail(entry, history, t)` is a pure function: entry + history → everything the page renders.
+## A finished workout's page
 
-- Header: date · sport · "Manual". Stats: Time · Sets · Volume · Distance (missing fields skipped). "New best: …" for PRs.
-- Each exercise as one line of sets: `100 × 5 @8`, `+15 × 8`, `BW × 10`, `−20 × 6`, `60s`, `5000 m`.
-- **Rankeds:** if the workout contains a ranked event (`candidates`), a button attaches or removes a video. Only workouts **with a video** count for Rankeds.
-- Owner actions: edit notes (title required, satisfaction, private note), delete (with confirmation), share (no private note).
+- The title, date, sport and whether it was logged by hand, then time, sets, volume and distance (what wasn't recorded is left out), and any new records.
+- Every exercise with its sets written the way athletes read them: "100 × 5 @8" (100 kg for 5 reps at effort 8), "+15 × 8" (15 kg added), "BW × 10" (bodyweight), "−20 × 6" (20 kg of assistance), "60s", "5000 m".
+- The private part (how it felt and your note), only visible to you.
+- **Rankeds:** if the workout contains an exercise that counts for Rankeds (such as a bench press or a 5 km run), you can attach a video of the effort. **Only workouts with a video count for Rankeds.**
+- You can edit the title, how it felt and the note, delete the workout (after confirming), or share a summary (without the note).
 
-Three charts (`shared/domain/workoutCharts.js`):
+### Three charts
 
-- **Volume by exercise**: kg bars for loaded exercises, scaled to the largest. Bodyweight/assisted listed as reps. Timed and distance listed as "Not in volume".
-- **Vs previous session**: Previous = last earlier session of the **same routine**. Without one, each exercise is matched to its own last occurrence. Shows the volume delta in kg and %. The bottom bar = then.
-- **Of your best**: Session best vs best ever (this session included, so a new record reads 100%). Metric: Epley est. 1RM for 1–10 reps on external load, or longest hold for timed. No earlier record → "First record", never a fake 0% or 100%.
+- **Volume by exercise:** a bar per exercise done with weight, the biggest one full length. Bodyweight exercises are listed by reps, and timed or cardio ones are listed separately as "not in volume", so they never show as empty bars.
+- **Compared with the previous session:** for each weighted exercise, this session's volume against last time, in kilograms and percent. "Last time" means the last session of the same routine, or if the workout wasn't from a routine, the last time you did each exercise.
+- **Of your best:** each exercise's best effort today as a percentage of your best ever. For weights that's the estimated best single rep. For timed exercises it's the longest hold. A new record reads 100%. A first time reads "First record" instead of a misleading 0% or 100%.
 
-> Note: the finish review uses `e1rm` (Epley, reps capped at 12) and the charts use `estimate1rm` (Epley, nothing above 10 reps). For a set of 11–12 reps they can disagree on what counts as a PR.
+One caveat: the finish review and these charts estimate the best single rep slightly differently for sets of 11–12 reps, so for such a set they can disagree on whether it's a record. This is on the task list to unify.
 
-## Routine editor (`useRoutineEditor`)
+## Editing a routine
 
-`/routine/new` creates and `/routine/<id>` edits. Saving changes **only the template**: logged workouts and a running copy are untouched.
+- A routine has a name, a sport, an expected duration, optional notes, and an ordered list of exercises. Each exercise has a number of sets (1 to 20), a free target ("8-10", "60s") and a rest time (off, 1:00, 1:30, 2:00 or 3:00).
+- Rules: a name (up to 60 characters), a duration between 1 and 600 minutes, at least one exercise, and a target of at most 20 characters. Errors only appear after the first attempt to save, then update as you fix them. The server checks the same rules.
+- **Editing a routine only changes the template.** Workouts already logged with it, and a workout running from it right now, stay as they are.
+- Deleting a routine works as in the Journal: it leaves future plan days, history stays.
+- A routine copied from another athlete says so, and your edits never touch theirs.
 
-- Fields: name, sport, duration, notes, and ordered exercises with sets (−/+, 1–20), a free-text target (`8-10`, `60s`) and rest (cycles off → 1:00 → 1:30 → 2:00 → 3:00).
-- Errors only show **after the first Save attempt** (`showErrors`), then update live.
-- `validateRoutine` codes: title `required` / `tooLong` (> 60), durationMin `range` (1–600), exercises `required`, and per line `name` / `sets` / `target` (> 20 characters). The api runs the same check.
-- Delete asks for confirmation (same rule as Saved: it leaves future plan days, history stays).
+## A routine published by another athlete
 
-## Published routine (`usePublicRoutine`)
+- Shows who made it, duration, number of exercises, level, star rating, how many people saved and rated it, how many days a week it's meant for, the equipment needed and the exercise list.
+- **Save to Journal** makes your own copy in your routines. After that the page offers "Open in Journal", and "Save another copy" only if you really want a second one.
+- **Rate it** from 1 to 5 stars for how useful it was. Rating again replaces your previous rating: it never counts you twice.
 
-- **Save to Journal** makes a personal copy (`savedAs`). After that the page offers "Open in Journal" and, only on purpose, "Save another copy".
-- **Rating** 1–5 stars, with a toast for each action. `applyRating` recomputes the average and replaces your previous stars instead of adding a second vote.
+## Not yet in the prototype
+
+- Videos for Rankeds are a switch on the workout page. Recording and uploading a real video comes later.
+- Exercise names, muscles, instructions and routine levels are only in English.
+- Warm-up and drop sets, supersets, ±2.5 kg quick buttons and editing a finished workout's sets are on the task list.

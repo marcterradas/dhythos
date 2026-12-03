@@ -3,7 +3,7 @@ import { dayInfo, validateEntryForm, blankEntryForm } from 'shared/domain/journa
 import { editPlan, plannedIds } from 'shared/domain/plan'
 import { blankSet, finishSummary, setErrors, toggleSet } from 'shared/domain/session'
 import { addDays, parseYmd, ymd } from 'shared/domain/dates'
-import { t, type Key } from '@/ui/i18n'
+import { en } from '@/ui/i18n/en'
 
 const cell = {
   padding: '6px 10px',
@@ -11,7 +11,6 @@ const cell = {
   textAlign: 'left' as const,
   verticalAlign: 'top' as const,
 }
-const mono = { fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13 }
 
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
@@ -29,7 +28,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
         {rows.map((r, i) => (
           <tr key={i}>
             {r.map((c, j) => (
-              <td key={j} style={{ ...cell, ...(j === 0 ? mono : {}) }}>
+              <td key={j} style={cell}>
                 {c}
               </td>
             ))}
@@ -40,15 +39,13 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   )
 }
 
-const code = (v: unknown) => <code style={mono}>{typeof v === 'string' ? v : JSON.stringify(v)}</code>
-const msg = (prefix: string, errors: object) =>
+/** What the athlete reads, always in English here: the message behind each error code. */
+const messages = (keyOf: (field: string, code: string) => string, errors: object) =>
   Object.entries(errors).length
-    ? Object.entries(errors).map(([f, c]) => (
-        <div key={f}>
-          {code(`${f}: '${c}'`)} → {t(`${prefix}${prefix.endsWith('.') ? '' : `.${f}.`}${c}` as Key)}
-        </div>
-      ))
-    : '✓ valid'
+    ? Object.entries(errors).map(([f, c]) => <div key={f}>✗ {String(en[keyOf(f, c) as keyof typeof en])}</div>)
+    : '✓ Accepted'
+
+const day = (key: string) => parseYmd(key).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })
 
 const MONDAY = '2026-01-05'
 const plan = {
@@ -63,24 +60,19 @@ const makeId = () => `r${++n}`
 const once = editPlan(plan, '2026-01-12', ['Pull'], 'date', makeId)
 const series = editPlan(once, '2026-01-15', [], 'series', makeId)
 
-/** Two weeks of the plan before and after a single-date edit and a series edit (domain/plan). */
+/** Two weeks of a weekly plan, before and after changing one date and changing a whole series. */
 export function PlanTimeline() {
   const days = Array.from({ length: 14 }, (_, i) => ymd(addDays(parseYmd(MONDAY), i)))
   const show = (p: typeof plan, d: string) => plannedIds(p, d).join(' + ') || '—'
   return (
     <Table
       head={[
-        'Date',
-        'Rules: Mon Push, Thu Legs',
-        '+ “Only this date” Mon 12 → Pull',
-        '+ “Every Thursday” from Thu 15 → rest',
+        'Day',
+        'Weekly plan: Push on Mondays, Legs on Thursdays',
+        'Then: Mon 12 changed to Pull, “only this date”',
+        'Then: Thu 15 made a rest day, “every Thursday from now”',
       ]}
-      rows={days.map(d => [
-        `${d} ${parseYmd(d).toLocaleDateString('en', { weekday: 'short' })}`,
-        show(plan, d),
-        show(once, d),
-        show(series, d),
-      ])}
+      rows={days.map(d => [day(d), show(plan, d), show(once, d), show(series, d)])}
     />
   )
 }
@@ -98,57 +90,64 @@ const entries = [
   { id: 'e2', date: '2026-01-08', sport: 'strength', title: 'Legs', templateId: 'Legs' },
 ]
 
-/** One week of `dayInfo` with today = Wed 7 Jan (domain/journal). */
+/** One calendar week as the Journal sees it, with today = Wed 7 Jan. */
 export function DayStates() {
   const days = Array.from({ length: 7 }, (_, i) => dayInfo(addDays(parseYmd(MONDAY), i), entries, schedule, TODAY))
   return (
     <Table
-      head={['Day', 'isToday / isFuture', 'planned', 'entries (done)', 'rest']}
+      head={['Day', 'When', 'Planned', 'Done', 'Shown as']}
       rows={days.map(d => [
-        d.key,
-        `${d.isToday} / ${d.isFuture}`,
+        day(d.key),
+        d.isToday ? 'today' : d.isFuture ? 'future' : 'past',
         d.planned.map((r: { title: string }) => r.title).join(', ') || '—',
         d.entries.map((e: { title: string }) => e.title).join(', ') || '—',
-        String(d.rest),
+        d.entries.length ? 'completed' : d.planned.length ? 'planned' : d.rest ? 'rest day' : 'empty',
       ])}
     />
   )
 }
 
-/** `validateEntryForm` on sample forms, with today = 2026-01-07 (domain/journal). */
+/** Logging a session by hand, with today = Wed 7 Jan. */
 export function EntryRules() {
   const base = { ...blankEntryForm(TODAY), title: 'Push day' }
   const cases: [string, object][] = [
-    ['valid form', base],
-    ['empty title', { ...base, title: '  ' }],
-    ['date "7/1/2026"', { ...base, date: '7/1/2026' }],
-    ['date tomorrow', { ...base, date: '2026-01-08' }],
+    ['Title “Push day”, today', base],
+    ['No title', { ...base, title: '  ' }],
+    ['Date written as 7/1/2026', { ...base, date: '7/1/2026' }],
+    ['Date tomorrow', { ...base, date: '2026-01-08' }],
   ]
   return (
     <Table
-      head={['Input', 'Errors (code → message in the active language)']}
-      rows={cases.map(([label, form]) => [label, msg('error.entry', validateEntryForm(form, TODAY))])}
+      head={['The athlete enters', 'Result']}
+      rows={cases.map(([label, form]) => [
+        label,
+        messages((f, c) => `error.entry.${f}.${c}`, validateEntryForm(form, TODAY)),
+      ])}
     />
   )
 }
 
-/** `setErrors(set, mode)`: what blocks ✓ on a set (domain/session). */
+/** Ticking a set as done: what is accepted and what is refused. */
 export function SetRules() {
   const cases: [string, string, object][] = [
-    ['loaded', '100 kg × 5', { externalLoadKg: '100', reps: '5' }],
-    ['loaded', 'empty bar: 0 kg × 10', { externalLoadKg: '0', reps: '10' }],
-    ['loaded', 'reps only', { reps: '5' }],
-    ['loaded', '100 × 5.5', { externalLoadKg: '100', reps: '5.5' }],
-    ['loaded', 'RPE 11', { externalLoadKg: '100', reps: '5', rpe: '11' }],
+    ['loaded', '100 kg × 5 reps', { externalLoadKg: '100', reps: '5' }],
+    ['loaded', 'Empty bar: 0 kg × 10 reps', { externalLoadKg: '0', reps: '10' }],
+    ['loaded', '5 reps, no weight entered', { reps: '5' }],
+    ['loaded', '100 kg × 5.5 reps', { externalLoadKg: '100', reps: '5.5' }],
+    ['loaded', '100 kg × 5 reps at effort 11', { externalLoadKg: '100', reps: '5', rpe: '11' }],
     ['bodyweight', '12 reps', { reps: '12' }],
-    ['assisted', '−20 kg × -3', { assistanceKg: '20', reps: '-3' }],
-    ['timed', '"abc" seconds', { durationSec: 'abc' }],
-    ['distance', 'no metres', { durationSec: '300' }],
+    ['assisted', '20 kg of help × −3 reps', { assistanceKg: '20', reps: '-3' }],
+    ['timed', '“abc” seconds', { durationSec: 'abc' }],
+    ['distance', '5 minutes, no distance', { durationSec: '300' }],
   ]
   return (
     <Table
-      head={['Mode', 'Set', 'Errors (code → message in the active language)']}
-      rows={cases.map(([mode, label, s]) => [mode, label, msg('error.set.', setErrors(blankSet('s', s), mode))])}
+      head={['Exercise type', 'The athlete enters', 'Result']}
+      rows={cases.map(([mode, label, s]) => [
+        en[`mode.${mode}` as keyof typeof en] as string,
+        label,
+        messages((_, c) => `error.set.${c}`, setErrors(blankSet('s', s), mode)),
+      ])}
     />
   )
 }
@@ -162,7 +161,7 @@ const ex = (id: string, name: string, sets: [number, number][]) => ({
   sets: sets.map(([kg, reps], i) => blankSet(`${id}-${i}`, { externalLoadKg: String(kg), reps: String(reps) })),
 })
 
-/** A session run through `toggleSet` and `finishSummary`, against one earlier bench session (domain/session). */
+/** A real finish review: a Push workout with one set left undone, compared with last Friday's Push. */
 export function FinishExample() {
   const start = Date.UTC(2026, 0, 7, 18)
   let session = {
@@ -197,14 +196,21 @@ export function FinishExample() {
   const s = finishSummary(session, history, start + 41 * 60e3)
   return (
     <Table
-      head={['Field', 'Value', 'Why']}
+      head={['The review shows', 'Value', 'Why']}
       rows={[
-        ['doneSets / totalSets', `${s.doneSets} / ${s.totalSets}`, 'Bench set 3 was never ticked: it is not saved.'],
-        ['volumeKg', s.volumeKg, '80×5 + 85×5 + 50×8 (completed, loaded sets only)'],
-        ['durationMin', s.durationMin, 'From startedAt to now, both timestamps.'],
-        ['prs', code(s.prs), 'Bench est. 1RM 99.2 > 93.3 before. Overhead Press has no history: first, never a PR.'],
-        ['previous', code(s.previous), 'Last earlier session of the same template (templateId Push).'],
-        ['rest', code(session.rest), 'The last ✓ started that exercise’s 90 s rest timer as a timestamp.'],
+        ['Sets', `${s.doneSets} of ${s.totalSets}`, 'The third bench set was never ticked, so it is not saved.'],
+        ['Volume', `${s.volumeKg} kg`, '80×5 + 85×5 + 50×8: weight × reps of the ticked sets.'],
+        ['Time', `${s.durationMin} min`, 'From the moment the workout started to the moment it was finished.'],
+        [
+          'New records',
+          s.prs.join(', ') || '—',
+          'Bench: estimated best lift 99 kg, above the 93 kg of last time. Overhead Press has never been done before, so it is a first, not a record.',
+        ],
+        [
+          'Compared with',
+          s.previous ? `${day(s.previous.date)}: ${s.previous.volumeKg} kg` : '—',
+          'The last time this same routine was done.',
+        ],
       ]}
     />
   )

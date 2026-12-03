@@ -26,7 +26,7 @@ Leading candidate **Supabase**. The plan (compare, schema from `ApiContract`, sw
 ## Documentation (read before changing a screen)
 The project's living docs are the Storybook **Logic** pages (`npm run storybook`, or read the MDX directly). They are the single source for how the code works; this file only keeps rules.
 - `storybook/docs/Architecture.mdx`: hexagonal layout (ports & adapters), folder map, `shared` rules, how a screen loads and acts (`useLoad`, validate → api → reload), error codes, i18n (`useT`), where new code goes.
-- `storybook/docs/Home.mdx`, `Journal.mdx` (reference screen), `Workout.mdx`: what each screen does and the domain rules behind it.
+- `storybook/docs/Home.mdx`, `Journal.mdx`, `Workout.mdx`: the business logic of each screen in plain language for any reader: what the user can do, the rules and why, limits of the prototype. **No code, file or function names** there (code lives only in Architecture.mdx).
 - `storybook/docs/live.tsx`: tables computed by the real domain functions, so the docs can't drift. Prefer a live example over hand-written values.
 - When you change behaviour documented there, update the page in the same change. New screens get a Logic page.
 - No `remark-gfm`: Markdown tables don't render in this MDX. Use lists, or the JSX `Table` in `live.tsx` for computed data. In Storybook `expo-router` is aliased to a stub `Link`.
