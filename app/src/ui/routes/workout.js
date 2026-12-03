@@ -13,6 +13,7 @@ import {
   Text,
 } from '@/ui/components'
 import { useWorkout } from '@/ui/hooks/useWorkout'
+import { useT } from '@/ui/i18n'
 import { colors, fs, fw, layoutMax, radius, space } from '@/ui/theme'
 
 // Active workout screen: top bar (name, clock, sets, Finish) → plan list | one-at-a-time focus | finish review,
@@ -20,14 +21,15 @@ import { colors, fs, fw, layoutMax, radius, space } from '@/ui/theme'
 export default function WorkoutScreen() {
   const insets = useSafeAreaInsets()
   const w = useWorkout()
+  const t = useT()
 
   if (w.loading) return <Screen />
   if (w.saved) return <Saved s={w.saved} />
   if (w.empty) {
     return (
       <Screen>
-        <EmptyState icon="barbell-outline" title="No workout in progress" description="Start one from the Journal.">
-          <Button href="/journal">Go to Journal</Button>
+        <EmptyState icon="barbell-outline" title={t('workout.noneTitle')} description={t('workout.noneText')}>
+          <Button href="/journal">{t('common.goJournal')}</Button>
         </EmptyState>
       </Screen>
     )
@@ -39,13 +41,18 @@ export default function WorkoutScreen() {
       {!review && (
         <SafeAreaView edges={['top']} style={st.topWrap}>
           <View style={st.top}>
-            <IconButton icon="back" label="Leave workout (it keeps running)" onPress={w.leave} />
+            <IconButton icon="back" label={t('workout.leave')} onPress={w.leave} />
             <View style={st.grow}>
-              <TextInput value={w.title} onChangeText={w.setTitle} style={st.title} accessibilityLabel="Workout name" />
+              <TextInput
+                value={w.title}
+                onChangeText={w.setTitle}
+                style={st.title}
+                accessibilityLabel={t('workout.name')}
+              />
               <Text variant="dim">{w.status}</Text>
             </View>
             <Button size="sm" variant="secondary" onPress={w.toReview}>
-              Finish
+              {t('workout.finish')}
             </Button>
           </View>
           <View style={st.bar} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: w.pct }}>
@@ -59,7 +66,7 @@ export default function WorkoutScreen() {
           <>
             {!w.noExercises && (
               <Button size="lg" onPress={w.startFocus}>
-                One exercise at a time
+                {t('workout.oneAtATime')}
               </Button>
             )}
             <View>
@@ -69,13 +76,13 @@ export default function WorkoutScreen() {
               {w.noExercises && (
                 <EmptyState
                   icon="barbell-outline"
-                  title="No exercises yet"
-                  description="Add the first one to start logging."
+                  title={t('workout.noExercises')}
+                  description={t('workout.noExercisesText')}
                 />
               )}
             </View>
             <Button variant="secondary" onPress={w.openPicker}>
-              + Add exercises
+              {t('workout.addExercises')}
             </Button>
           </>
         )}
@@ -83,7 +90,7 @@ export default function WorkoutScreen() {
         {w.mode === 'focus' && !!w.focus && (
           <>
             <Row justify="space-between">
-              <IconButton icon="list" label="All exercises" onPress={w.toPlan} />
+              <IconButton icon="list" label={t('workout.allExercises')} onPress={w.toPlan} />
               <View style={st.focusHead}>
                 <Text variant="overline">{w.focus.label}</Text>
                 <Row gap={2}>
@@ -101,13 +108,13 @@ export default function WorkoutScreen() {
               <Row gap={0}>
                 <IconButton
                   icon="chevron-back"
-                  label="Previous exercise"
+                  label={t('workout.prevExercise')}
                   onPress={w.focus.prev}
                   disabled={w.focus.atFirst}
                 />
                 <IconButton
                   icon="chevron-forward"
-                  label="Next exercise"
+                  label={t('workout.nextExercise')}
                   onPress={w.focus.next}
                   disabled={w.focus.atLast}
                 />
@@ -125,12 +132,12 @@ export default function WorkoutScreen() {
         {review && (
           <>
             <Row gap={2}>
-              <IconButton icon="back" label="Back to workout" onPress={w.toPlan} />
+              <IconButton icon="back" label={t('workout.backToWorkout')} onPress={w.toPlan} />
               <View style={st.grow}>
                 <Text variant="h2" numberOfLines={1}>
                   {w.title}
                 </Text>
-                <Text variant="dim">Review before saving</Text>
+                <Text variant="dim">{t('workout.reviewSub')}</Text>
               </View>
             </Row>
             <FinishReview
@@ -183,17 +190,18 @@ export default function WorkoutScreen() {
 
 // After saving: confirmation + optional next steps.
 function Saved({ s }) {
+  const t = useT()
   return (
     <Screen>
-      <EmptyState icon="checkmark-circle-outline" title="Workout saved" description={s.title}>
+      <EmptyState icon="checkmark-circle-outline" title={t('workout.saved')} description={s.title}>
         <StatRow stats={s.stats} />
         <View style={st.savedActions}>
-          <Button onPress={s.view}>View workout</Button>
+          <Button onPress={s.view}>{t('workout.view')}</Button>
           <Button variant="secondary" onPress={s.share}>
-            Share summary
+            {t('workout.shareSummary')}
           </Button>
           <Button variant="ghost" onPress={s.back}>
-            Back to Journal
+            {t('common.backJournal')}
           </Button>
         </View>
       </EmptyState>

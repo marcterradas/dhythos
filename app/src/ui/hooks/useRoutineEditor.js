@@ -6,6 +6,7 @@ import { REST_STEPS, blankRoutine, validateRoutine } from 'shared/domain/plan'
 import { recentExercises } from 'shared/domain/exercises'
 import { SPORT_TYPES } from 'shared/domain/catalog'
 import { clock } from 'shared/domain/session'
+import { useT } from '@/ui/i18n'
 
 async function loadEditor(id) {
   const [routine, exercises, history] = await Promise.all([
@@ -27,6 +28,7 @@ const done = () => (router.canGoBack() ? router.back() : router.replace('/journa
 // Create / edit a routine (brief §6.9): name, sport, duration, notes, ordered exercises with sets, target and rest.
 // Saving changes only the template: logged workouts and a running copy are untouched.
 export function useRoutineEditor(id) {
+  const t = useT()
   const isNew = id === 'new'
   const { data, reload } = useLoad(useCallback(() => loadEditor(id), [id]))
   const [form, setForm] = useState(null)
@@ -40,7 +42,10 @@ export function useRoutineEditor(id) {
   const missing = !!data && !isNew && !data.routine
   if (!data || missing || !form) return { loading: !missing, missing }
 
-  const errors = showErrors ? validateRoutine(fromForm(form)) : {}
+  const codes = showErrors ? validateRoutine(fromForm(form)) : {}
+  const errors = Object.fromEntries(
+    Object.entries(codes).map(([k, c]) => [k, t(`error.routine.${k.startsWith('exercises.') ? 'line' : k}.${c}`)]),
+  )
   const set = patch => setForm(f => ({ ...f, ...patch }))
   const setEx = (i, patch) => set({ exercises: form.exercises.map((x, j) => (j === i ? { ...x, ...patch } : x)) })
   const move = (i, d) => {
@@ -50,27 +55,27 @@ export function useRoutineEditor(id) {
   }
 
   return {
-    title: isNew ? 'New routine' : 'Edit routine',
+    title: t(isNew ? 'routine.new' : 'routine.edit'),
     isNew,
     form,
     field: key => ({ value: form[key], onChangeText: v => set({ [key]: v }) }),
     errors,
-    fromLabel: form.from ? `Imported from ${form.from.name}. Your copy: edits never touch theirs.` : null,
+    fromLabel: form.from ? t('routine.imported', { name: form.from.name }) : null,
     sports: SPORT_TYPES.map(s => ({
       id: s.id,
-      label: s.label,
+      label: t(`sport.${s.id}`),
       active: form.sport === s.id,
       onPress: () => set({ sport: s.id }),
     })),
     lines: form.exercises.map((x, i) => ({
       key: x.id ?? `${x.name}-${i}`,
       name: x.name,
-      sets: `${x.sets} ${x.sets === 1 ? 'set' : 'sets'}`,
+      sets: t('count.sets', { count: x.sets }),
       less: () => setEx(i, { sets: Math.max(1, x.sets - 1) }),
       more: () => setEx(i, { sets: Math.min(20, x.sets + 1) }),
       reps: x.reps,
       setReps: reps => setEx(i, { reps }),
-      rest: x.restSec ? `Rest ${clock(x.restSec * 1000)}` : 'Rest off',
+      rest: x.restSec ? t('card.rest', { time: clock(x.restSec * 1000) }) : t('routine.restOff'),
       cycleRest: () => setEx(i, { restSec: REST_STEPS[(REST_STEPS.indexOf(x.restSec) + 1) % REST_STEPS.length] }),
       up: i > 0 ? () => move(i, -1) : null,
       down: i < form.exercises.length - 1 ? () => move(i, 1) : null,

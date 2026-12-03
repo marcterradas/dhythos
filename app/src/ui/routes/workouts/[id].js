@@ -14,19 +14,21 @@ import {
   UserLink,
 } from '@/ui/components'
 import { usePublicRoutine } from '@/ui/hooks/usePublicRoutine'
+import { useT } from '@/ui/i18n'
 import { colors, space } from '@/ui/theme'
 
 // Published routine (Explore › Workouts, brief §5.3): who made it, the sequence, Save to Journal, star rating.
 export default function PublicRoutineScreen() {
   const { id } = useLocalSearchParams()
   const r = usePublicRoutine(String(id))
+  const t = useT()
 
   if (r.loading) return <Screen />
   if (r.missing) {
     return (
       <Screen>
-        <EmptyState icon="search-outline" title="Workout not found" description="It may have been unpublished.">
-          <Button href="/explore">Back to Explore</Button>
+        <EmptyState icon="search-outline" title={t('public.notFound')} description={t('public.notFoundText')}>
+          <Button href="/explore">{t('public.backExplore')}</Button>
         </EmptyState>
       </Screen>
     )
@@ -36,8 +38,8 @@ export default function PublicRoutineScreen() {
     <View style={st.screen}>
       <Screen style={st.body}>
         <Row gap={2}>
-          <IconButton icon="back" label="Back" onPress={r.back} />
-          <Text variant="overline">Workout</Text>
+          <IconButton icon="back" label={t('common.back')} onPress={r.back} />
+          <Text variant="overline">{t('public.workout')}</Text>
         </Row>
 
         <Row gap={3} align="flex-start">
@@ -56,12 +58,12 @@ export default function PublicRoutineScreen() {
         <Text variant="muted">{r.description}</Text>
 
         <View style={st.section}>
-          <Text variant="label">Equipment</Text>
+          <Text variant="label">{t('public.equipment')}</Text>
           <Text>{r.equipment}</Text>
         </View>
 
         <View style={st.section}>
-          <Text variant="label">Exercises</Text>
+          <Text variant="label">{t('routine.exercises')}</Text>
           {r.lines.map(l => (
             <View key={l.key} style={st.line}>
               <View style={st.n}>
@@ -82,20 +84,20 @@ export default function PublicRoutineScreen() {
           {r.saved ? (
             <>
               <Text variant="muted">{r.savedText}</Text>
-              <Button href={r.openHref}>Open in Journal</Button>
+              <Button href={r.openHref}>{t('public.open')}</Button>
               <Button variant="ghost" onPress={r.save} disabled={r.busy}>
-                Save another copy
+                {t('public.saveAnother')}
               </Button>
             </>
           ) : (
             <Button size="lg" onPress={r.save} disabled={r.busy}>
-              Save to Journal
+              {t('public.save')}
             </Button>
           )}
         </View>
 
         <View style={st.section}>
-          <Text variant="label">Rate this workout</Text>
+          <Text variant="label">{t('public.rate')}</Text>
           <Row gap={1}>
             {r.stars.map(s => (
               <IconButton key={s.n} icon={s.icon} tone={s.tone} label={s.label} size="lg" onPress={s.onPress} />

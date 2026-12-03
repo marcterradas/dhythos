@@ -18,7 +18,9 @@ export function plannedIds(plan, key) {
 
 /** Routines planned on a date (missing routines skipped). */
 export const plannedOn = (plan, routines, key) =>
-  plannedIds(plan, key).map(id => routines.find(r => r.id === id)).filter(Boolean)
+  plannedIds(plan, key)
+    .map(id => routines.find(r => r.id === id))
+    .filter(Boolean)
 
 /**
  * New plan after setting `ids` on `key`.
@@ -45,8 +47,12 @@ export function dropRoutine(plan, routineId, todayKey) {
   return {
     rules: plan.rules
       .filter(r => r.routineId !== routineId || r.from < todayKey)
-      .map(r => (r.routineId === routineId && (!r.until || r.until >= todayKey) ? { ...r, until: dayBefore(todayKey) } : r)),
-    exceptions: plan.exceptions.map(e => (e.date >= todayKey ? { ...e, routineIds: e.routineIds.filter(id => id !== routineId) } : e)),
+      .map(r =>
+        r.routineId === routineId && (!r.until || r.until >= todayKey) ? { ...r, until: dayBefore(todayKey) } : r,
+      ),
+    exceptions: plan.exceptions.map(e =>
+      e.date >= todayKey ? { ...e, routineIds: e.routineIds.filter(id => id !== routineId) } : e,
+    ),
   }
 }
 
@@ -63,37 +69,46 @@ export function nextPlanned(plan, routines, entries, today) {
 
 /** Next date (ymd, today included) that falls on a weekday. */
 export function nextDateOf(weekday, today) {
-  const offset = (WEEKDAYS.findIndex(d => d.id === weekday) - (today.getDay() + 6) % 7 + 7) % 7
+  const offset = (WEEKDAYS.findIndex(d => d.id === weekday) - ((today.getDay() + 6) % 7) + 7) % 7
   return ymd(addDays(today, offset))
 }
 
 /** The weekly view: per weekday, the routines its rules plan from `todayKey` on. */
-export const weekRules = (plan, routines, todayKey) => WEEKDAYS.map(d => ({
-  ...d,
-  routines: plan.rules
-    .filter(r => r.weekday === d.id && (!r.until || r.until >= todayKey))
-    .map(r => routines.find(x => x.id === r.routineId)).filter(Boolean),
-}))
+export const weekRules = (plan, routines, todayKey) =>
+  WEEKDAYS.map(d => ({
+    ...d,
+    routines: plan.rules
+      .filter(r => r.weekday === d.id && (!r.until || r.until >= todayKey))
+      .map(r => routines.find(x => x.id === r.routineId))
+      .filter(Boolean),
+  }))
 
 // ---- Routines -----------------------------------------------------------------------------
 
 export const REST_STEPS = [0, 60, 90, 120, 180]
 
-export const blankRoutine = () => ({ title: '', sport: 'strength', notes: '', durationMin: 45, from: null, exercises: [] })
+export const blankRoutine = () => ({
+  title: '',
+  sport: 'strength',
+  notes: '',
+  durationMin: 45,
+  from: null,
+  exercises: [],
+})
 
-/** field → message; empty = valid. `exercises.<i>` keys point at one line. */
+/** field → error code; empty = valid. `exercises.<i>` keys point at one line. */
 export function validateRoutine(r) {
   const errors = {}
   const title = String(r.title ?? '').trim()
-  if (!title) errors.title = 'Give the routine a name.'
-  else if (title.length > 60) errors.title = 'Keep it under 60 characters.'
-  if (!r.sport) errors.sport = 'Pick a sport.'
-  if (!(r.durationMin > 0 && r.durationMin <= 600)) errors.durationMin = 'Between 1 and 600 minutes.'
-  if (!r.exercises?.length) errors.exercises = 'Add at least one exercise.'
+  if (!title) errors.title = 'required'
+  else if (title.length > 60) errors.title = 'tooLong'
+  if (!r.sport) errors.sport = 'required'
+  if (!(r.durationMin > 0 && r.durationMin <= 600)) errors.durationMin = 'range'
+  if (!r.exercises?.length) errors.exercises = 'required'
   ;(r.exercises ?? []).forEach((x, i) => {
-    if (!String(x.name ?? '').trim()) errors[`exercises.${i}`] = 'Name the exercise.'
-    else if (!(Number.isInteger(x.sets) && x.sets >= 1 && x.sets <= 20)) errors[`exercises.${i}`] = 'Sets: 1 to 20.'
-    else if (String(x.reps ?? '').length > 20) errors[`exercises.${i}`] = 'Target: 20 characters max.'
+    if (!String(x.name ?? '').trim()) errors[`exercises.${i}`] = 'name'
+    else if (!(Number.isInteger(x.sets) && x.sets >= 1 && x.sets <= 20)) errors[`exercises.${i}`] = 'sets'
+    else if (String(x.reps ?? '').length > 20) errors[`exercises.${i}`] = 'target'
   })
   return errors
 }
@@ -119,14 +134,21 @@ export function applyRating(avg, count, mine, stars) {
 {
   let n = 0
   const id = () => `r${++n}`
-  const plan = { rules: [{ id: 'a', weekday: 'mon', routineId: 'push', from: '2026-01-01', until: null }], exceptions: [] }
+  const plan = {
+    rules: [{ id: 'a', weekday: 'mon', routineId: 'push', from: '2026-01-01', until: null }],
+    exceptions: [],
+  }
   if (plannedIds(plan, '2026-01-05').join() !== 'push') throw new Error('plan: monday recurrence broken')
   const once = editPlan(plan, '2026-01-05', ['legs'], 'date', id)
-  if (plannedIds(once, '2026-01-05').join() !== 'legs' || plannedIds(once, '2026-01-12').join() !== 'push') throw new Error('plan: single-date edit leaked')
+  if (plannedIds(once, '2026-01-05').join() !== 'legs' || plannedIds(once, '2026-01-12').join() !== 'push')
+    throw new Error('plan: single-date edit leaked')
   const series = editPlan(once, '2026-01-12', [], 'series', id)
-  if (plannedIds(series, '2026-01-19').length || plannedIds(series, '2026-01-05').join() !== 'legs') throw new Error('plan: series edit broken')
+  if (plannedIds(series, '2026-01-19').length || plannedIds(series, '2026-01-05').join() !== 'legs')
+    throw new Error('plan: series edit broken')
   const gone = dropRoutine(plan, 'push', '2026-01-10')
-  if (plannedIds(gone, '2026-01-05').join() !== 'push' || plannedIds(gone, '2026-01-12').length) throw new Error('plan: delete broken')
+  if (plannedIds(gone, '2026-01-05').join() !== 'push' || plannedIds(gone, '2026-01-12').length)
+    throw new Error('plan: delete broken')
   if (copyName('Push (copy)', ['Push (copy)']) !== 'Push (copy 2)') throw new Error('plan: copy name broken')
-  if (applyRating(4, 3, null, 5).rating !== 4.3 || applyRating(4, 3, 3, 5).ratings !== 3) throw new Error('plan: rating broken')
+  if (applyRating(4, 3, null, 5).rating !== 4.3 || applyRating(4, 3, 3, 5).ratings !== 3)
+    throw new Error('plan: rating broken')
 }

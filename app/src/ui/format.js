@@ -1,5 +1,5 @@
 // Display formatting shared by components (UI only, no business rules).
-import { getLocale } from '@/ui/i18n'
+import { getLocale, t } from '@/ui/i18n'
 import { WEEKDAYS } from 'shared/domain/catalog'
 
 /** A set as the athlete reads it: "100 × 5", "+15 × 8", "BW × 10", "−20 × 6", "60s", "5000 m"; null if empty. */
@@ -8,23 +8,18 @@ export function setLabel(s, mode) {
   if (mode === 'timed') return s.durationSec != null ? `${s.durationSec}s` : null
   if (mode === 'distance') return s.distanceM != null ? `${s.distanceM} m` : null
   if (s.reps == null) return null
+  const bw = t('table.bodyweight')
   const load = {
     loaded: s.externalLoadKg,
-    weighted_bw: s.externalLoadKg ? `+${s.externalLoadKg}` : 'BW',
-    bodyweight: 'BW',
-    assisted: s.assistanceKg ? `−${s.assistanceKg}` : 'BW',
+    weighted_bw: s.externalLoadKg ? `+${s.externalLoadKg}` : bw,
+    bodyweight: bw,
+    assisted: s.assistanceKg ? `−${s.assistanceKg}` : bw,
   }[mode]
   return `${load ?? '—'} × ${s.reps}`
 }
 
-export const MODE_LABEL = {
-  loaded: 'Weight',
-  weighted_bw: 'Added weight',
-  bodyweight: 'Bodyweight',
-  assisted: 'Assisted',
-  timed: 'Timed',
-  distance: 'Distance',
-}
+export const MODES_ORDER = ['loaded', 'weighted_bw', 'bodyweight', 'assisted', 'timed', 'distance']
+export const modeLabel = mode => t(`mode.${mode}`)
 
 export const kg = n => `${Math.round(n).toLocaleString(getLocale())} kg`
 export const signed = (n, unit = '') =>
@@ -53,4 +48,4 @@ export const shortDate = ymd =>
   )
 /** How far to the next threshold: "2.5 kg" or "0:25 faster". */
 export const gapValue = (event, gap) =>
-  event.kind === 'strength' ? `${gap.toLocaleString(getLocale())} kg` : `${duration(gap)} faster`
+  event.kind === 'strength' ? `${gap.toLocaleString(getLocale())} kg` : t('rank.faster', { gap: duration(gap) })

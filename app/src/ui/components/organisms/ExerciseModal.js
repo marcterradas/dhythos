@@ -6,10 +6,12 @@ import Icon from '@/ui/components/base/Icon'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import Dialog from '@/ui/components/base/Dialog'
+import { useT } from '@/ui/i18n'
 
 // Open whenever `exercise` is set; onClose clears it in the parent.
 export default function ExerciseModal({ exercise, onClose }) {
   const e = exercise
+  const t = useT()
   return (
     <Dialog
       open={!!e}
@@ -27,7 +29,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               </View>
               <View style={styles.soon}>
                 <Text variant="dim" tone="muted">
-                  Demo video coming soon
+                  {t('exModal.videoSoon')}
                 </Text>
               </View>
             </View>
@@ -55,11 +57,7 @@ export default function ExerciseModal({ exercise, onClose }) {
             ))}
           </View>
 
-          {!e.steps.length && (
-            <Text variant="muted">
-              {e.custom ? 'Your own exercise: no instructions.' : 'Instructions coming soon.'}
-            </Text>
-          )}
+          {!e.steps.length && <Text variant="muted">{t(e.custom ? 'exModal.custom' : 'exModal.soon')}</Text>}
           {!!e.image && <Text variant="dim">{EXERCISE_MEDIA_CREDIT}</Text>}
         </>
       )}

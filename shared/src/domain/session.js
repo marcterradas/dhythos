@@ -13,7 +13,14 @@ export const MODES = {
   distance: ['distanceM', 'durationSec'],
 }
 // A completed set needs these > 0 (loaded also needs a load, 0 allowed: empty bar).
-const REQUIRED = { loaded: ['reps'], weighted_bw: ['reps'], bodyweight: ['reps'], assisted: ['reps'], timed: ['durationSec'], distance: ['distanceM'] }
+const REQUIRED = {
+  loaded: ['reps'],
+  weighted_bw: ['reps'],
+  bodyweight: ['reps'],
+  assisted: ['reps'],
+  timed: ['durationSec'],
+  distance: ['distanceM'],
+}
 const FIELDS = ['externalLoadKg', 'assistanceKg', 'reps', 'rpe', 'durationSec', 'distanceM']
 export const REST_OPTIONS = [60, 90, 120, 180]
 export const SATISFACTION = ['Very poor', 'Poor', 'Normal', 'Good', 'Excellent']
@@ -49,30 +56,46 @@ export const num = v => (v === '' || v == null ? null : Number(String(v).replace
  * @returns {import('shared/types').SessionSet}
  */
 export const blankSet = (id, p = {}) => ({
-  id, type: 'working', target: null, completed: false, completedAt: null, note: '',
-  externalLoadKg: null, assistanceKg: null, reps: null, rpe: null, durationSec: null, distanceM: null, ...p,
+  id,
+  type: 'working',
+  target: null,
+  completed: false,
+  completedAt: null,
+  note: '',
+  externalLoadKg: null,
+  assistanceKg: null,
+  reps: null,
+  rpe: null,
+  durationSec: null,
+  distanceM: null,
+  ...p,
 })
 
-/** field → message for one set; empty = valid to complete. */
+/** field → error code ('nan' | 'negative' | 'rpeRange' | 'wholeReps' | 'required') for one set; empty = valid to complete. */
 export function setErrors(set, mode) {
   const errors = {}
   for (const f of MODES[mode]) {
     const v = num(set[f])
     if (v === null) continue
-    if (!Number.isFinite(v)) errors[f] = 'Not a number'
-    else if (v < 0) errors[f] = 'Must be 0 or more'
-    else if (f === 'rpe' && (v < 1 || v > 10)) errors[f] = 'RPE is 1–10'
-    else if (f === 'reps' && !Number.isInteger(v)) errors[f] = 'Whole reps'
+    if (!Number.isFinite(v)) errors[f] = 'nan'
+    else if (v < 0) errors[f] = 'negative'
+    else if (f === 'rpe' && (v < 1 || v > 10)) errors[f] = 'rpeRange'
+    else if (f === 'reps' && !Number.isInteger(v)) errors[f] = 'wholeReps'
   }
-  for (const f of REQUIRED[mode]) if (!errors[f] && !(num(set[f]) > 0)) errors[f] = 'Required'
-  if (mode === 'loaded' && !errors.externalLoadKg && num(set.externalLoadKg) === null) errors.externalLoadKg = 'Required'
+  for (const f of REQUIRED[mode]) if (!errors[f] && !(num(set[f]) > 0)) errors[f] = 'required'
+  if (mode === 'loaded' && !errors.externalLoadKg && num(set.externalLoadKg) === null)
+    errors.externalLoadKg = 'required'
   return errors
 }
 
 /** Set with every field as number|null (what gets stored). */
 const clean = s => ({ ...s, ...Object.fromEntries(FIELDS.map(f => [f, num(s[f])])) })
 
-const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+const norm = s =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 
 /** Most recent completed sets of this exercise in the journal history, by set index. */
 export function previousSets(history, name) {
@@ -98,18 +121,29 @@ export function startSession(plan, history, now) {
     templateId: plan.templateId ?? null,
     startedAt: now,
     rest: null,
-    exercises: (plan.lines ?? []).map((l, i) => newExercise(l.name, `${now}-${i}`, history, {
-      mode: l.mode ?? modeFor(l.name, sport),
-      count: Number(l.sets) || 1,
-      target: l.reps && l.reps !== '—' ? String(l.reps) : null,
-      restSec: l.restSec,
-    })),
+    exercises: (plan.lines ?? []).map((l, i) =>
+      newExercise(l.name, `${now}-${i}`, history, {
+        mode: l.mode ?? modeFor(l.name, sport),
+        count: Number(l.sets) || 1,
+        target: l.reps && l.reps !== '—' ? String(l.reps) : null,
+        restSec: l.restSec,
+      }),
+    ),
   }
 }
 
-export function newExercise(name, id, history, { mode = modeFor(name), count = 1, target = null, restSec = undefined } = {}) {
+export function newExercise(
+  name,
+  id,
+  history,
+  { mode = modeFor(name), count = 1, target = null, restSec = undefined } = {},
+) {
   return {
-    id, name, mode, note: '', restSec: restSec ?? (mode === 'distance' ? 0 : 120),
+    id,
+    name,
+    mode,
+    note: '',
+    restSec: restSec ?? (mode === 'distance' ? 0 : 120),
     previous: previousSets(history, name),
     sets: Array.from({ length: count }, (_, j) => blankSet(`${id}-${j}`, { target })),
   }
@@ -135,14 +169,14 @@ export function clock(ms) {
 }
 
 /** Remaining rest in ms (0 = over). Only one rest timer exists: it lives on the session. */
-export const restLeft = (rest, now) => (!rest ? 0 : rest.leftMs ?? Math.max(0, rest.endsAt - now))
+export const restLeft = (rest, now) => (!rest ? 0 : (rest.leftMs ?? Math.max(0, rest.endsAt - now)))
 export const startRest = (sec, now) => ({ endsAt: now + sec * 1000, leftMs: null })
 export const shiftRest = (rest, sec, now) => {
   const left = Math.max(0, restLeft(rest, now) + sec * 1000)
   return rest.leftMs != null ? { endsAt: null, leftMs: left } : { endsAt: now + left, leftMs: null }
 }
 export const toggleRestPause = (rest, now) =>
-  (rest.leftMs != null ? { endsAt: now + rest.leftMs, leftMs: null } : { endsAt: null, leftMs: restLeft(rest, now) })
+  rest.leftMs != null ? { endsAt: now + rest.leftMs, leftMs: null } : { endsAt: null, leftMs: restLeft(rest, now) }
 
 /**
  * Complete / un-complete a set. Returns { session, errors }: completing an invalid set changes nothing.
@@ -155,9 +189,14 @@ export function toggleSet(session, exId, si, now) {
     const errors = setErrors(set, ex.mode)
     if (Object.keys(errors).length) return { session, errors }
   }
-  const sets = ex.sets.map((s, i) => (i === si ? { ...s, completed: !s.completed, completedAt: s.completed ? null : now } : s))
+  const sets = ex.sets.map((s, i) =>
+    i === si ? { ...s, completed: !s.completed, completedAt: s.completed ? null : now } : s,
+  )
   const rest = !set.completed && ex.restSec > 0 ? startRest(ex.restSec, now) : set.completed ? null : session.rest
-  return { session: { ...session, rest, exercises: session.exercises.map(e => (e === ex ? { ...e, sets } : e)) }, errors: {} }
+  return {
+    session: { ...session, rest, exercises: session.exercises.map(e => (e === ex ? { ...e, sets } : e)) },
+    errors: {},
+  }
 }
 
 /** New set copying the previous set's values, not completed (brief §6.4). */
@@ -168,25 +207,38 @@ export function addSet(ex, now) {
 }
 
 /** Copy the Previous column into a set (explicit action, never marks it complete). */
-export const copyPrevious = (ex, si) =>
-  ({ ...ex, sets: ex.sets.map((s, i) => (i === si && ex.previous[si] ? { ...s, ...ex.previous[si] } : s)) })
+export const copyPrevious = (ex, si) => ({
+  ...ex,
+  sets: ex.sets.map((s, i) => (i === si && ex.previous[si] ? { ...s, ...ex.previous[si] } : s)),
+})
 
 // ---- Finish (brief §6.7) -----------------------------------------------------------------
 
 /** External-load volume: Σ kg × reps of completed loaded / weighted sets. Timed, bodyweight, assisted add nothing. */
-export const volumeKg = exercises => exercises.reduce((sum, ex) => sum + (['loaded', 'weighted_bw'].includes(ex.mode)
-  ? ex.sets.filter(s => s.completed).reduce((a, s) => a + (num(s.externalLoadKg) || 0) * (num(s.reps) || 0), 0)
-  : 0), 0)
+export const volumeKg = exercises =>
+  exercises.reduce(
+    (sum, ex) =>
+      sum +
+      (['loaded', 'weighted_bw'].includes(ex.mode)
+        ? ex.sets.filter(s => s.completed).reduce((a, s) => a + (num(s.externalLoadKg) || 0) * (num(s.reps) || 0), 0)
+        : 0),
+    0,
+  )
 
 /** Best estimated 1RM (Epley, external load) among completed sets; 0 if none apply. */
-const bestE1rm = ex => (['loaded', 'weighted_bw'].includes(ex.mode)
-  ? Math.max(0, ...ex.sets.filter(s => s.completed).map(s => e1rm(num(s.externalLoadKg), num(s.reps))))
-  : 0)
+const bestE1rm = ex =>
+  ['loaded', 'weighted_bw'].includes(ex.mode)
+    ? Math.max(0, ...ex.sets.filter(s => s.completed).map(s => e1rm(num(s.externalLoadKg), num(s.reps))))
+    : 0
 
 /** Exercises with their completed, valid sets only (what a finished workout stores). */
-export const completedOnly = exercises => exercises
-  .map(ex => ({ ...ex, sets: ex.sets.filter(s => s.completed && !Object.keys(setErrors(s, ex.mode)).length).map(clean) }))
-  .filter(ex => ex.sets.length)
+export const completedOnly = exercises =>
+  exercises
+    .map(ex => ({
+      ...ex,
+      sets: ex.sets.filter(s => s.completed && !Object.keys(setErrors(s, ex.mode)).length).map(clean),
+    }))
+    .filter(ex => ex.sets.length)
 
 /**
  * Finish review: what was done, PRs vs history, comparison with the last session of the same template.
@@ -200,13 +252,24 @@ export function finishSummary(session, history, now) {
     const best = bestE1rm(ex)
     const past = history.flatMap(e => e.exercises ?? []).filter(x => norm(x.name) === norm(ex.name))
     const pastBest = Math.max(0, ...past.map(bestE1rm))
-    return { name: ex.name, mode: ex.mode, sets: ex.sets.length, pr: best > 0 && pastBest > 0 && best > pastBest, first: !past.length }
+    return {
+      name: ex.name,
+      mode: ex.mode,
+      sets: ex.sets.length,
+      pr: best > 0 && pastBest > 0 && best > pastBest,
+      first: !past.length,
+    }
   })
   const prev = session.templateId
-    ? [...history].filter(e => e.templateId === session.templateId && e.exercises).sort((a, b) => b.date.localeCompare(a.date))[0]
+    ? [...history]
+        .filter(e => e.templateId === session.templateId && e.exercises)
+        .sort((a, b) => b.date.localeCompare(a.date))[0]
     : null
   return {
-    rows, doneSets, totalSets: total, volumeKg: volume,
+    rows,
+    doneSets,
+    totalSets: total,
+    volumeKg: volume,
     durationMin: Math.round(elapsedMs(session, now) / 60000),
     prs: rows.filter(r => r.pr).map(r => r.name),
     previous: prev ? { date: prev.date, volumeKg: prev.volumeKg ?? volumeKg(prev.exercises) } : null,
@@ -241,12 +304,19 @@ export function entryFromSession(session, feedback, now) {
 
 // ponytail: assert self-check (brief §6.13 acceptance numbers). Runs on import; cheap. Move to a test file when tests land.
 {
-  const ex = { mode: 'loaded', sets: [
-    blankSet('a', { externalLoadKg: 80, reps: 5, completed: true }),
-    blankSet('b', { externalLoadKg: '85', reps: '3', completed: true }),
-    blankSet('c', { externalLoadKg: 90, reps: 3, completed: false }),
-  ] }
+  const ex = {
+    mode: 'loaded',
+    sets: [
+      blankSet('a', { externalLoadKg: 80, reps: 5, completed: true }),
+      blankSet('b', { externalLoadKg: '85', reps: '3', completed: true }),
+      blankSet('c', { externalLoadKg: 90, reps: 3, completed: false }),
+    ],
+  }
   const hold = { mode: 'timed', sets: [blankSet('d', { durationSec: 60, completed: true })] }
   if (volumeKg([ex, hold]) !== 655) throw new Error('session: volume convention broken')
-  if (!setErrors(blankSet('e'), 'loaded').reps || setErrors(blankSet('f', { reps: 5, externalLoadKg: 0 }), 'loaded').reps) throw new Error('session: set validation broken')
+  if (
+    !setErrors(blankSet('e'), 'loaded').reps ||
+    setErrors(blankSet('f', { reps: 5, externalLoadKg: 0 }), 'loaded').reps
+  )
+    throw new Error('session: set validation broken')
 }

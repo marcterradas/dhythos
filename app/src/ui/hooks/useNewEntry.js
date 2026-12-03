@@ -12,7 +12,7 @@ export function useNewEntry(date, onSave) {
   const [errors, setErrors] = useState({})
   const set = patch => setForm(f => ({ ...f, ...patch }))
   const live = validateEntryForm(form, ymd(new Date()))
-  const error = (field, code) => code && t(`error.${field}.${code}`)
+  const error = (field, code) => code && t(`error.entry.${field}.${code}`)
   return {
     form,
     field: key => ({ value: form[key], onChangeText: v => set({ [key]: v }) }),

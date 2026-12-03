@@ -19,6 +19,7 @@ import {
 import { formatMinutes } from 'shared/domain/journal'
 import { recentExercises } from 'shared/domain/exercises'
 import { kg } from '@/ui/format'
+import { useT } from '@/ui/i18n'
 
 async function loadWorkout() {
   const [session, history, exercises] = await Promise.all([
@@ -36,6 +37,7 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/journ
 // so leaving, coming back or reloading (web) resumes it. Timers are timestamps, not counters.
 // mode: 'plan' = whole list, 'focus' = one exercise at a time, 'review' = finish. `saved` = the entry once finished.
 export function useWorkout() {
+  const t = useT()
   const { data, reload } = useLoad(loadWorkout)
   const [session, setSession] = useState(null)
   const [mode, setMode] = useState('plan')
@@ -56,7 +58,8 @@ export function useWorkout() {
     return () => clearInterval(id)
   }, [])
 
-  if (!data || saved || !session) return { loading: !data, saved: saved && savedView(saved), empty: !!data && !session }
+  if (!data || saved || !session)
+    return { loading: !data, saved: saved && savedView(saved, t), empty: !!data && !session }
 
   const { exercises, rest } = session
   const p = progress(session)
@@ -107,7 +110,7 @@ export function useWorkout() {
     mode,
     title: session.title,
     setTitle: title => update({ ...session, title }),
-    status: `${clock(elapsedMs(session, now))} · ${p.done}/${p.total} sets`,
+    status: t('resume.status', { clock: clock(elapsedMs(session, now)), done: p.done, count: p.total }),
     pct: p.pct,
     leave,
     toReview: () => setMode('review'),
@@ -128,7 +131,7 @@ export function useWorkout() {
 
     focus: ex && {
       card: card(ex, current, true),
-      label: `Exercise ${current + 1} of ${exercises.length}`,
+      label: t('workout.exerciseOf', { n: current + 1, count: exercises.length }),
       dots: exercises.map((e, i) => ({
         key: e.id,
         name: e.name,
@@ -140,13 +143,14 @@ export function useWorkout() {
       atLast: current >= exercises.length - 1,
       prev: () => setCurrent(c => Math.max(0, c - 1)),
       next: () => setCurrent(c => Math.min(exercises.length - 1, c + 1)),
-      nextLabel: exDone(ex) && current < exercises.length - 1 ? `Next: ${exercises[current + 1].name}` : null,
+      nextLabel:
+        exDone(ex) && current < exercises.length - 1 ? t('workout.next', { name: exercises[current + 1].name }) : null,
     },
 
     review: {
       summary: finishSummary(session, data.history, now),
       saving,
-      error: errors.save ? `${errors.save}. Your workout is still here; try again.` : null,
+      error: errors.save ? t('workout.saveError') : null,
       save: async feedback => {
         if (saving) return
         setSaving(true)
@@ -165,13 +169,13 @@ export function useWorkout() {
     },
 
     rest: rest && {
-      label: restMs === 0 ? 'Rest over, go' : paused ? 'Rest paused' : 'Rest',
+      label: t(restMs === 0 ? 'workout.restOver' : paused ? 'workout.restPaused' : 'workout.rest'),
       clock: clock(restMs),
       minus: () => setRest(shiftRest(rest, -15, Date.now())),
       plus: () => setRest(shiftRest(rest, 15, Date.now())),
-      pauseLabel: restMs > 0 ? (paused ? 'Resume' : 'Pause') : null,
+      pauseLabel: restMs > 0 ? t(paused ? 'resume.action' : 'workout.pause') : null,
       togglePause: () => setRest(toggleRestPause(rest, Date.now())),
-      endLabel: restMs === 0 ? 'Done' : 'Skip',
+      endLabel: t(restMs === 0 ? 'common.done' : 'workout.skip'),
       end: () => setRest(null),
     },
 
@@ -181,12 +185,12 @@ export function useWorkout() {
       exercises: data.exercises,
       recent: data.recent,
       onAdd: list => {
-        const t = Date.now()
+        const stamp = Date.now()
         update({
           ...session,
           exercises: [
             ...exercises,
-            ...list.map((e, i) => newExercise(e.name, `x${t}-${i}`, data.history, { mode: e.mode })),
+            ...list.map((e, i) => newExercise(e.name, `x${stamp}-${i}`, data.history, { mode: e.mode })),
           ],
         })
         setPicking(false)
@@ -205,19 +209,24 @@ export function useWorkout() {
 }
 
 // After saving: confirmation + next steps. The private note never goes into the share text.
-function savedView(entry) {
+function savedView(entry, t) {
   return {
     title: entry.title,
     stats: [
-      ['Time', formatMinutes(entry.durationMin)],
-      ['Exercises', entry.exercises.length],
-      entry.volumeKg && ['Volume', kg(entry.volumeKg)],
+      [t('stat.time'), formatMinutes(entry.durationMin)],
+      [t('stat.exercises'), entry.exercises.length],
+      entry.volumeKg && [t('stat.volume'), kg(entry.volumeKg)],
     ],
     view: () => router.replace(`/session/${entry.id}`),
     share: () =>
       Share.share({
         title: entry.title,
-        message: [entry.title, ...entry.exercises.map(e => `${e.name}: ${e.sets.length} sets`)].join('\n'),
+        message: [
+          entry.title,
+          ...entry.exercises.map(e =>
+            t('workout.shareLine', { name: e.name, sets: t('count.sets', { count: e.sets.length }) }),
+          ),
+        ].join('\n'),
       }).catch(() => {}),
     back: () => router.replace('/journal'),
   }

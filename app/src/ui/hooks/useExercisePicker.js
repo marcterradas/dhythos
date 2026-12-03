@@ -6,19 +6,16 @@ import {
   findDuplicate,
   validateCustomExercise,
 } from 'shared/domain/exercises'
-import { MODE_LABEL } from '@/ui/format'
+import { MODES_ORDER, modeLabel } from '@/ui/format'
+import { useT } from '@/ui/i18n'
 
-export const PICKER_TABS = [
-  ['all', 'All'],
-  ['recent', 'Recent'],
-  ['favorites', 'Favorites'],
-  ['custom', 'Custom'],
-]
+export const PICKER_TABS = ['all', 'recent', 'favorites', 'custom']
 const NO_FILTERS = { mode: null, muscle: null, equipment: null }
 
 // Exercise picker state (brief §6.6): search, tabs, filters, multi-select, create custom (with duplicate check).
 // API calls stay with the caller: onAdd(exercises), onCreate(form) → Promise<Exercise>.
 export function useExercisePicker({ exercises, recent, onAdd, onCreate }) {
+  const t = useT()
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState('all')
   const [filters, setFilters] = useState(NO_FILTERS)
@@ -44,15 +41,15 @@ export function useExercisePicker({ exercises, recent, onAdd, onCreate }) {
     showFilters,
     info,
     form,
-    errors,
+    nameError: errors.name && t(`error.exercise.name.${errors.name}`),
     duplicate,
     toggleFilters: () => setShowFilters(s => !s),
-    createLabel: `+ Create custom exercise${query ? ` "${query}"` : ''}`,
-    filterLabel: activeFilters ? `Filters · ${activeFilters}` : 'Filters',
+    createLabel: query ? t('picker.createNamed', { query }) : t('picker.createCustom'),
+    filterLabel: activeFilters ? t('picker.filtersN', { count: activeFilters }) : t('picker.filters'),
     filterGroups: [
-      ['mode', 'Type', f.modes.map(m => [m, MODE_LABEL[m]])],
-      ['muscle', 'Muscle', f.muscles.map(m => [m, m])],
-      ['equipment', 'Equipment', f.equipment.map(m => [m, m])],
+      ['mode', t('picker.type'), f.modes.map(m => [m, modeLabel(m)])],
+      ['muscle', t('picker.muscle'), f.muscles.map(m => [m, m])],
+      ['equipment', t('picker.equipment'), f.equipment.map(m => [m, m])],
     ].map(([key, label, options]) => ({
       key,
       label,
@@ -66,16 +63,14 @@ export function useExercisePicker({ exercises, recent, onAdd, onCreate }) {
       image: e.image,
       favorite: !!e.favorite,
       custom: !!e.custom,
-      sub: [e.muscle, e.equipment, MODE_LABEL[e.mode]].filter(Boolean).join(' · '),
+      sub: [e.muscle, e.equipment, e.mode && modeLabel(e.mode)].filter(Boolean).join(' · '),
       selected: selected.includes(e.id),
     })),
     empty: !results.length,
     toggle: id => setSelected(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id])),
     openInfo: id => setInfo(exercises.find(e => e.id === id)),
     closeInfo: () => setInfo(null),
-    addLabel: selected.length
-      ? `Add ${selected.length} exercise${selected.length === 1 ? '' : 's'}`
-      : 'Select exercises',
+    addLabel: selected.length ? t('picker.add', { count: selected.length }) : t('picker.select'),
     canAdd: selected.length > 0,
     add: () => {
       onAdd(selected.map(id => exercises.find(e => e.id === id)).filter(Boolean))
@@ -87,7 +82,7 @@ export function useExercisePicker({ exercises, recent, onAdd, onCreate }) {
       setErrors({})
     },
     setField: (k, v) => setForm(x => ({ ...x, [k]: v })),
-    modeOptions: Object.entries(MODE_LABEL),
+    modeOptions: MODES_ORDER.map(m => [m, modeLabel(m)]),
     create: async () => {
       const e = validateCustomExercise(form)
       setErrors(e)

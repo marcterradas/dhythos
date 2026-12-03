@@ -13,6 +13,7 @@ import {
   WorkoutCharts,
 } from '@/ui/components'
 import { useWorkoutDetail } from '@/ui/hooks/useWorkoutDetail'
+import { useT } from '@/ui/i18n'
 import { useLocalSearchParams } from 'expo-router'
 import { colors, radius, space } from '@/ui/theme'
 
@@ -20,13 +21,14 @@ import { colors, radius, space } from '@/ui/theme'
 export default function SessionScreen() {
   const { id } = useLocalSearchParams()
   const d = useWorkoutDetail(id)
+  const t = useT()
 
   if (d.loading) return <Screen />
   if (d.missing) {
     return (
       <Screen>
-        <EmptyState icon="search-outline" title="Workout not found" description="It was deleted or never saved.">
-          <Button href="/journal">Go to Journal</Button>
+        <EmptyState icon="search-outline" title={t('session.notFound')} description={t('session.notFoundText')}>
+          <Button href="/journal">{t('common.goJournal')}</Button>
         </EmptyState>
       </Screen>
     )
@@ -37,11 +39,11 @@ export default function SessionScreen() {
     <View style={{ flex: 1 }}>
       <Screen>
         <Row gap={1}>
-          <IconButton icon="back" label="Back" onPress={d.back} />
+          <IconButton icon="back" label={t('common.back')} onPress={d.back} />
           <View style={st.grow} />
-          <IconButton icon="share-outline" label="Share summary" onPress={d.share} />
-          <IconButton icon="create-outline" label="Edit notes" onPress={d.startEdit} />
-          <IconButton icon="trash-outline" label="Delete workout" onPress={d.askDelete} />
+          <IconButton icon="share-outline" label={t('session.share')} onPress={d.share} />
+          <IconButton icon="create-outline" label={t('session.editNotes')} onPress={d.startEdit} />
+          <IconButton icon="trash-outline" label={t('session.delete')} onPress={d.askDelete} />
         </Row>
 
         <View style={st.section}>
@@ -63,14 +65,14 @@ export default function SessionScreen() {
 
         {d.confirmDelete && (
           <View style={st.confirm}>
-            <Text weight="semibold">Delete this workout?</Text>
-            <Text variant="muted">Its sets, notes and stats go away. This can’t be undone.</Text>
+            <Text weight="semibold">{t('session.deleteQ')}</Text>
+            <Text variant="muted">{t('session.deleteText')}</Text>
             <Row>
               <Button variant="danger" fill onPress={d.remove}>
-                Delete
+                {t('common.delete')}
               </Button>
               <Button variant="secondary" fill onPress={d.cancelDelete}>
-                Keep
+                {t('common.keep')}
               </Button>
             </Row>
           </View>
@@ -91,7 +93,7 @@ export default function SessionScreen() {
 
         {v.hasPrivate && (
           <View style={st.section}>
-            <Text variant="overline">Private</Text>
+            <Text variant="overline">{t('session.private')}</Text>
             {!!v.felt && <Text variant="small">{v.felt}</Text>}
             {!!v.note && <Text tone="muted">{v.note}</Text>}
           </View>
@@ -100,11 +102,16 @@ export default function SessionScreen() {
         {!!v.charts && <WorkoutCharts charts={v.charts} />}
       </Screen>
 
-      <Sheet visible={!!d.form} onClose={d.cancelEdit} overline="Workout" title="Edit notes">
+      <Sheet visible={!!d.form} onClose={d.cancelEdit} overline={t('session.workout')} title={t('session.editNotes')}>
         {!!d.form && (
           <>
-            <Input label="Title" value={d.form.title} error={d.error} onChangeText={t => d.setField('title', t)} />
-            <Text variant="label">How did it feel?</Text>
+            <Input
+              label={t('entry.titleLabel')}
+              value={d.form.title}
+              error={d.error}
+              onChangeText={v => d.setField('title', v)}
+            />
+            <Text variant="label">{t('session.howFelt')}</Text>
             <Row wrap gap={2}>
               {d.feelings.map(f => (
                 <Chip key={f.label} size="sm" active={f.active} onPress={f.onPress}>
@@ -112,8 +119,13 @@ export default function SessionScreen() {
                 </Chip>
               ))}
             </Row>
-            <Input label="Private note" value={d.form.notes} onChangeText={t => d.setField('notes', t)} multiline />
-            <Button onPress={d.saveEdit}>Save</Button>
+            <Input
+              label={t('session.privateNote')}
+              value={d.form.notes}
+              onChangeText={v => d.setField('notes', v)}
+              multiline
+            />
+            <Button onPress={d.saveEdit}>{t('common.save')}</Button>
           </>
         )}
       </Sheet>

@@ -8,6 +8,7 @@ import Text from '@/ui/components/base/Text'
 import EmptyState from '@/ui/components/base/EmptyState'
 import StatRow from '@/ui/components/base/StatRow'
 import { useFinishReview } from '@/ui/hooks/useFinishReview'
+import { useT } from '@/ui/i18n'
 import { colors, space } from '@/ui/theme'
 
 // Finish review (brief §6.7): what was done, PRs, vs last time, then optional satisfaction + private note.
@@ -15,18 +16,15 @@ import { colors, space } from '@/ui/theme'
 // onBack(), onDiscard()
 export default function FinishReview({ summary, saving, onSave, onBack, onDiscard }) {
   const f = useFinishReview(summary, saving, onSave)
+  const t = useT()
 
   if (f.nothingDone) {
     return (
-      <EmptyState
-        icon="hourglass-outline"
-        title="No completed sets"
-        description="Complete at least one set to save this workout, or discard it."
-      >
+      <EmptyState icon="hourglass-outline" title={t('finish.noSets')} description={t('finish.noSetsText')}>
         <Row>
-          <Button onPress={onBack}>Back to workout</Button>
+          <Button onPress={onBack}>{t('workout.backToWorkout')}</Button>
           <Button variant="danger" onPress={onDiscard}>
-            Discard
+            {t('common.discard')}
           </Button>
         </Row>
       </EmptyState>
@@ -45,7 +43,7 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
             </Text>
             {r.pr && (
               <Badge tone="accent" variant="solid">
-                PR
+                {t('table.pr')}
               </Badge>
             )}
             <Text variant="muted">{r.setsLabel}</Text>
@@ -57,16 +55,14 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
         <View style={{ gap: space[1] }}>
           {!!f.prs && <Text variant="small">{f.prs}</Text>}
           {!!f.vsLast && <Text variant="dim">{f.vsLast}</Text>}
-          <Text variant="dim">
-            Volume = external load × reps of completed sets; bodyweight and timed sets not included.
-          </Text>
+          <Text variant="dim">{t('finish.volumeNote')}</Text>
         </View>
       )}
 
       {!!f.missed && <Text variant="muted">{f.missed}</Text>}
 
       <View style={{ gap: space[2] }}>
-        <Text variant="label">How did today’s training feel? (optional)</Text>
+        <Text variant="label">{t('finish.feel')}</Text>
         <Row wrap gap={2}>
           {f.feelings.map(x => (
             <Chip key={x.label} size="sm" active={x.active} onPress={x.onPress}>
@@ -77,11 +73,11 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
       </View>
 
       <Input
-        label="Private note (only you see it)"
+        label={t('finish.note')}
         value={f.reflection}
         onChangeText={f.setReflection}
         multiline
-        placeholder="Anything worth remembering?"
+        placeholder={t('finish.notePlaceholder')}
       />
 
       <View style={{ gap: space[2] }}>
@@ -89,7 +85,7 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
           {f.saveLabel}
         </Button>
         <Button variant="ghost" onPress={onBack}>
-          Back to workout
+          {t('workout.backToWorkout')}
         </Button>
       </View>
     </View>

@@ -6,6 +6,7 @@ import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 import { useExerciseCard } from '@/ui/hooks/useExerciseCard'
+import { useT } from '@/ui/i18n'
 
 // One exercise of the active workout: header + set table (SET · PREVIOUS · <mode columns> · ✓). Brief §6.4.
 // Section with a hairline under it, not a boxed card.
@@ -16,6 +17,7 @@ import { useExerciseCard } from '@/ui/hooks/useExerciseCard'
 export default function ExerciseCard(props) {
   const { exercise, index, focus = false, first, last, onAddSet, onRemoveSet, onMove } = props
   const c = useExerciseCard({ ...props, errors: props.errors ?? {} })
+  const t = useT()
   return (
     <View style={[st.section, focus && st.flat]}>
       <Row gap={3}>
@@ -38,10 +40,10 @@ export default function ExerciseCard(props) {
               onBlur={c.endRename}
               onSubmitEditing={c.endRename}
               style={st.nameInput}
-              accessibilityLabel="Exercise name"
+              accessibilityLabel={t('card.exerciseName')}
             />
           ) : (
-            <Pressable onPress={c.startRename} accessibilityRole="button" accessibilityHint="Rename exercise">
+            <Pressable onPress={c.startRename} accessibilityRole="button" accessibilityHint={t('card.rename')}>
               <Text variant={focus ? 'h2' : 'h3'} weight="semibold" numberOfLines={1}>
                 {exercise.name}
               </Text>
@@ -69,7 +71,7 @@ export default function ExerciseCard(props) {
           <IconButton
             icon={c.collapsed ? 'chevron-down' : 'chevron-up'}
             tone="dim"
-            label={c.collapsed ? 'Expand' : 'Collapse'}
+            label={t(c.collapsed ? 'card.expand' : 'card.collapse')}
             size="sm"
             onPress={c.toggleCollapsed}
           />
@@ -80,10 +82,10 @@ export default function ExerciseCard(props) {
         <View style={{ gap: space[1] }}>
           <View style={st.headRow}>
             <View style={st.cNum}>
-              <Text variant="overline">Set</Text>
+              <Text variant="overline">{t('card.set')}</Text>
             </View>
             <View style={st.cPrev}>
-              <Text variant="overline">Previous</Text>
+              <Text variant="overline">{t('card.previous')}</Text>
             </View>
             {c.columns.map(col => (
               <View key={col.key} style={col.rpe ? st.cRpe : st.cFlex}>
@@ -102,7 +104,7 @@ export default function ExerciseCard(props) {
                   style={st.cNum}
                   onPress={r.toggleNote}
                   accessibilityRole="button"
-                  accessibilityLabel={`Set ${r.n} note`}
+                  accessibilityLabel={t('card.setNote', { n: r.n })}
                 >
                   <Text variant="small" weight="semibold">
                     {r.n}
@@ -138,7 +140,7 @@ export default function ExerciseCard(props) {
                   onPress={r.toggle}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: r.done }}
-                  accessibilityLabel={`Complete set ${r.n}`}
+                  accessibilityLabel={t('card.completeSet', { n: r.n })}
                 >
                   <Icon name="checkmark" size="md" tone={r.done ? 'inverse' : 'dim'} />
                 </Pressable>
@@ -155,10 +157,10 @@ export default function ExerciseCard(props) {
                   multiline
                   value={r.note}
                   onChangeText={r.setNote}
-                  placeholder="How did it feel? Any cues?"
+                  placeholder={t('card.notePlaceholder')}
                   placeholderTextColor={colors.textDim}
                   style={st.note}
-                  accessibilityLabel={`Set ${r.n} note`}
+                  accessibilityLabel={t('card.setNote', { n: r.n })}
                 />
               )}
             </View>
@@ -170,26 +172,32 @@ export default function ExerciseCard(props) {
                 {c.confirmText}
               </Text>
               <Button variant="danger" size="sm" onPress={props.onRemove}>
-                Remove
+                {t('common.remove')}
               </Button>
               <Button variant="secondary" size="sm" onPress={c.keep}>
-                Keep
+                {t('common.keep')}
               </Button>
             </View>
           ) : (
             <View style={st.toggles}>
               <Button variant="secondary" size="sm" onPress={onAddSet}>
-                + Add set
+                {t('card.addSet')}
               </Button>
               {c.canRemoveLast && (
                 <Button variant="ghost" size="sm" onPress={() => onRemoveSet(exercise.sets.length - 1)}>
-                  Remove last
+                  {t('card.removeLast')}
                 </Button>
               )}
               <View style={st.grow} />
-              {!first && <IconButton icon="arrow-up" label="Move exercise up" size="sm" onPress={() => onMove(-1)} />}
-              {!last && <IconButton icon="arrow-down" label="Move exercise down" size="sm" onPress={() => onMove(1)} />}
-              <IconButton icon="trash-outline" tone="dim" label="Remove exercise" size="sm" onPress={c.remove} />
+              {!first && <IconButton icon="arrow-up" label={t('card.moveUp')} size="sm" onPress={() => onMove(-1)} />}
+              {!last && <IconButton icon="arrow-down" label={t('card.moveDown')} size="sm" onPress={() => onMove(1)} />}
+              <IconButton
+                icon="trash-outline"
+                tone="dim"
+                label={t('card.removeExercise')}
+                size="sm"
+                onPress={c.remove}
+              />
             </View>
           )}
         </View>
