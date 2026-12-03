@@ -31,7 +31,7 @@ app/src/api/index.ts     the app's only data import: export const api: ApiContra
 app/src/ui/routes/       Expo Router screens (app.json plugin option "root": "src/ui/routes")
 app/src/ui/hooks/        useLoad, useToast, useActiveWorkout + one useX per screen / organism
 app/src/ui/components/   base/ (design system) · organisms/ (feature blocks, organisms/<feature>/) · templates/ (Screen)
-app/src/ui/i18n/         t(), useT(), en.ts + es.ts
+app/src/ui/i18n/         t(), useT(), en/ + es/ (one file per domain)
 app/src/ui/format.js     display formatting (Intl with the active locale)
 app/src/ui/theme.ts      tokens (+ sportColor: colours are UI, never domain or data)
 ```
@@ -90,14 +90,18 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - `setErrors` (session): `nan` · `negative` · `rpeRange` · `wholeReps` · `required` → `error.set.<code>`
 - `validateCustomExercise` (exercises): `required` · `tooLong` → `error.exercise.<field>.<code>`
 - `validateRoutine` (plan): `required` · `tooLong` · `range` · `name` · `sets` · `target` → `error.routine.<field or line>.<code>`
+- `potentialTier` (rankeds): `event` · `division` · `bodyweight` · `load` · `time` · `category` → `error.rank.<code>`
+- `validateAuth` (authRules): `required` · `format` · `short` · `mismatch` → `error.auth.<field>.<code>`
+- `bmiClass` (body): `under` · `healthy` · `over` · `obese` → `bmi.<code>` (not an error, same idea)
 
 ## Text: `useT()`
 
 - `const t = useT()` in any component or hook that shows text. It re-renders the caller when the language changes.
 - `t('key', { name })` fills `{name}`. Entries shaped `{ one, other }` pick the plural form from `vars.count` (`Intl.PluralRules`).
-- `en.ts` defines the keys. Other languages are `Partial`, and a missing key falls back to English.
+- Dictionaries are split by domain: `en/<domain>.ts` and `es/<domain>.ts` (common, home, journal, workout, explore, rankeds, profile, auth, notifications). Each language's `index.ts` merges them into one flat dictionary, so keys stay `'rankeds.noMark'` and callers never see the split. A key defined in two files throws at startup.
+- A key goes in the file of the domain that owns it (`error.rank.*` in rankeds). `en/` defines the keys; other languages are `Partial`, and a missing key falls back to English.
 - Dates and numbers: `Intl` with `getLocale()` (in `ui/format.js`), never a hard-coded locale.
-- Sports, moods and "felt" ratings are translated **by id** (`sport.running`, `mood.tired`, `felt.4`). The labels still in `shared/domain` are legacy and will be removed.
+- Sports, moods, "felt" ratings, tiers, disciplines, divisions and sexes are translated **by id** (`sport.running`, `mood.tired`, `felt.4`, `tier.gold`, `discipline.running`, `division.Male`, `sex.unset`). The labels still in `shared/domain` are legacy and will be removed.
 
 ## Where to put new code
 

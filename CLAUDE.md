@@ -49,7 +49,7 @@ The project's living docs are the Storybook **Logic** pages (`npm run storybook`
 - **Fixed parameters only (base components).** They are the design system: props are enums/tokens (`variant`, `size: 'sm' | 'md'…`, `tone` from `theme.tone`), never `style`, raw colours or numeric sizes. Layout around a component (margins, flex, widths) lives in a `View` of the caller; stretching in a row = `fill`.
 - **Compose base components.** Screens and organisms build on `ui/components/base` (catalogue in Storybook); no hand-rolled text styles, use `Text` variants.
 - **No logic in templates.** JSX only renders: values, simple conditionals (`a && <X/>`, `a ? <X/> : <Y/>`) and `.map`. Derivations, formatting, handlers, state → a `useX()` hook next to the component (UI logic) or `shared/domain` (business rules). Hooks and domain are what we unit-test.
-- **i18n:** no hard-coded user-facing strings: `const t = useT()` + keys in `ui/i18n/en.ts` (and `es.ts`). Dates/numbers via `Intl` with `getLocale()`, never a fixed locale. How it works: Architecture.mdx › Text.
+- **i18n:** no hard-coded user-facing strings: `const t = useT()` + keys in `ui/i18n/en/<domain>.ts` (and `es/<domain>.ts`). Dates/numbers via `Intl` with `getLocale()`, never a fixed locale. How it works: Architecture.mdx › Text.
 - **Mobile first.** Tokens in `ui/theme.js` (primitives → modular scale `baseSize · ratio^n` → semantic, like the portfolio's tokens.css). Never hard-code a `fontSize` or colour: use `fs`/`colors`; `fs.xs` (13) is the floor. Anything tappable with text is a `Button` (bordered, `href` for navigation, ≥ 44px target), never underlined text.
 
 ## Testing
