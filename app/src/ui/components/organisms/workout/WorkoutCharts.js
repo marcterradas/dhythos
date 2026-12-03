@@ -2,12 +2,13 @@ import { StyleSheet, View } from 'react-native'
 import Text from '@/ui/components/base/Text'
 import BarRow from '@/ui/components/base/BarRow'
 import SectionTitle from '@/ui/components/base/SectionTitle'
-import { colors, space } from '@/ui/theme'
+import { space, makeStyles } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // The three session charts of a completed workout (brief §6.8). Display-ready data from useWorkoutDetail.
 // Props: charts { volume, compare, best }
 export default function WorkoutCharts({ charts: { volume, compare, best } }) {
+  const st = useSt()
   const t = useT()
   return (
     <>
@@ -45,12 +46,14 @@ export default function WorkoutCharts({ charts: { volume, compare, best } }) {
   )
 }
 
-const st = StyleSheet.create({
-  section: {
-    gap: space[2],
-    paddingVertical: space[5],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  last: { borderBottomWidth: 0 },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    section: {
+      gap: space[2],
+      paddingVertical: space[5],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    last: { borderBottomWidth: 0 },
+  }),
+)

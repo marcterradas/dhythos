@@ -4,10 +4,11 @@ import { Avatar, EmptyState, Icon, IconButton, Row, Screen, Text } from '@/ui/co
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useWide } from '@/ui/hooks/useWide'
 import { api } from '@/api'
-import { colors, space } from '@/ui/theme'
+import { space, makeStyles } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 export default function NotificationsScreen() {
+  const st = useSt()
   const t = useT()
   const wide = useWide() // a sidebar tab on wide screens (no back), reached from the top-bar bell on phones
   const { data, reload } = useLoad(api.getNotifications)
@@ -75,17 +76,19 @@ export default function NotificationsScreen() {
   )
 }
 
-const st = StyleSheet.create({
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingVertical: space[4] },
-  sep: { borderTopWidth: 1, borderTopColor: colors.border },
-  glyph: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.surface2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  main: { flex: 1, minWidth: 0, gap: 2 },
-  dot: { alignSelf: 'center', width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    item: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingVertical: space[4] },
+    sep: { borderTopWidth: 1, borderTopColor: colors.border },
+    glyph: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    main: { flex: 1, minWidth: 0, gap: 2 },
+    dot: { alignSelf: 'center', width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
+  }),
+)

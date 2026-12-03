@@ -9,12 +9,13 @@ import EmptyState from '@/ui/components/base/EmptyState'
 import StatRow from '@/ui/components/base/StatRow'
 import { useFinishReview } from '@/ui/hooks/useFinishReview'
 import { useT } from '@/ui/i18n'
-import { colors, space } from '@/ui/theme'
+import { space, makeStyles } from '@/ui/theme'
 
 // Finish review (brief §6.7): what was done, PRs, vs last time, then optional satisfaction + private note.
 // Nothing is published from here. Props: summary (domain finishSummary), saving, onSave({ satisfaction, reflection }),
 // onBack(), onDiscard()
 export default function FinishReview({ summary, saving, onSave, onBack, onDiscard }) {
+  const st = useSt()
   const f = useFinishReview(summary, saving, onSave)
   const t = useT()
 
@@ -92,14 +93,16 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
   )
 }
 
-const st = StyleSheet.create({
-  list: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    paddingVertical: space[2],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    list: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      paddingVertical: space[2],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+  }),
+)

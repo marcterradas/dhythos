@@ -1,11 +1,12 @@
 import { StyleSheet, View } from 'react-native'
 import Text from '@/ui/components/base/Text'
-import { colors, space } from '@/ui/theme'
+import { space, makeStyles } from '@/ui/theme'
 import type { StatRowProps as Props, StatItem } from '@/ui/components/types'
 
 const useStatRow = (stats: Props['stats']) => stats.filter(Boolean) as StatItem[]
 
 export default function StatRow({ stats }: Props) {
+  const st = useSt()
   const items = useStatRow(stats)
   if (!items.length) return null
   return (
@@ -20,8 +21,10 @@ export default function StatRow({ stats }: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[3] },
-  stat: { gap: 2, paddingRight: space[4] },
-  divider: { paddingLeft: space[4], borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.borderStrong },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[3] },
+    stat: { gap: 2, paddingRight: space[4] },
+    divider: { paddingLeft: space[4], borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.borderStrong },
+  }),
+)

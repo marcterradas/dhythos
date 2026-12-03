@@ -14,11 +14,12 @@ import {
 } from '@/ui/components'
 import { useWorkout } from '@/ui/hooks/useWorkout'
 import { useT } from '@/ui/i18n'
-import { colors, fs, fw, layoutMax, radius, space } from '@/ui/theme'
+import { fs, fw, layoutMax, radius, space, makeStyles } from '@/ui/theme'
 
 // Active workout screen: top bar (name, clock, sets, Finish) → plan list | one-at-a-time focus | finish review,
 // floating rest timer, exercise picker. All state and rules: useWorkout + domain/session.
 export default function WorkoutScreen() {
+  const st = useSt()
   const insets = useSafeAreaInsets()
   const w = useWorkout()
   const t = useT()
@@ -190,6 +191,7 @@ export default function WorkoutScreen() {
 
 // After saving: confirmation + optional next steps.
 function Saved({ s }) {
+  const st = useSt()
   const t = useT()
   return (
     <Screen>
@@ -215,49 +217,51 @@ function Saved({ s }) {
   )
 }
 
-const st = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  grow: { flex: 1, minWidth: 0 },
-  body: { gap: space[4], paddingBottom: space[10] },
-  bodyRest: { paddingBottom: 160 },
-  focusHead: { alignItems: 'center', gap: space[2] },
-  savedActions: { gap: space[2], alignSelf: 'stretch', marginTop: space[4] },
-  topWrap: {
-    backgroundColor: colors.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    width: '100%',
-    maxWidth: layoutMax,
-    alignSelf: 'center',
-    paddingHorizontal: space[4],
-    paddingVertical: space[2],
-  },
-  title: { color: colors.text, fontSize: fs.lg, fontWeight: fw.semibold, paddingVertical: 0 },
-  bar: { height: 2, backgroundColor: colors.surface2 },
-  barFill: { height: '100%', backgroundColor: colors.accent },
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.bg },
+    grow: { flex: 1, minWidth: 0 },
+    body: { gap: space[4], paddingBottom: space[10] },
+    bodyRest: { paddingBottom: 160 },
+    focusHead: { alignItems: 'center', gap: space[2] },
+    savedActions: { gap: space[2], alignSelf: 'stretch', marginTop: space[4] },
+    topWrap: {
+      backgroundColor: colors.bg,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    top: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      width: '100%',
+      maxWidth: layoutMax,
+      alignSelf: 'center',
+      paddingHorizontal: space[4],
+      paddingVertical: space[2],
+    },
+    title: { color: colors.text, fontSize: fs.lg, fontWeight: fw.semibold, paddingVertical: 0 },
+    bar: { height: 2, backgroundColor: colors.surface2 },
+    barFill: { height: '100%', backgroundColor: colors.accent },
 
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.surface2 },
-  dotDone: { backgroundColor: colors.textMuted },
-  dotActive: { width: 18, backgroundColor: colors.accent },
+    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.surface2 },
+    dotDone: { backgroundColor: colors.textMuted },
+    dotActive: { width: 18, backgroundColor: colors.accent },
 
-  restWrap: { position: 'absolute', left: space[4], right: space[4], alignItems: 'center' },
-  rest: {
-    width: '100%',
-    maxWidth: 576,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: space[3],
-    backgroundColor: colors.surface2,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderStrong,
-    borderRadius: radius.lg,
-    paddingVertical: space[3],
-    paddingHorizontal: space[4],
-  },
-})
+    restWrap: { position: 'absolute', left: space[4], right: space[4], alignItems: 'center' },
+    rest: {
+      width: '100%',
+      maxWidth: 576,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: space[3],
+      backgroundColor: colors.surface2,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.borderStrong,
+      borderRadius: radius.lg,
+      paddingVertical: space[3],
+      paddingHorizontal: space[4],
+    },
+  }),
+)

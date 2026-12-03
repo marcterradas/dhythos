@@ -8,12 +8,13 @@ import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { usePlanSheet } from '@/ui/hooks/usePlanSheet'
 import { useT } from '@/ui/i18n'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Plan one day (brief §6.9): pick routines (several allowed, none = rest), then "only this date" or
 // "every <weekday> from now". Past workouts never change. Mount with a fresh `key` per opening.
 // Props: visible, date (ymd), scope ('date' | 'series'), plan, routines, todayKey, onClose, onSave(ids, scope)
 export default function PlanSheet(props) {
+  const st = useSt()
   const p = usePlanSheet(props)
   const t = useT()
   return (
@@ -59,25 +60,27 @@ export default function PlanSheet(props) {
   )
 }
 
-const st = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    minHeight: 56,
-    paddingHorizontal: space[2],
-    borderRadius: radius.md,
-  },
-  rowOn: { backgroundColor: colors.surface },
-  grow: { flex: 1, minWidth: 0 },
-  check: {
-    width: 24,
-    height: 24,
-    borderRadius: radius.sm,
-    borderWidth: 1.5,
-    borderColor: colors.borderStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 56,
+      paddingHorizontal: space[2],
+      borderRadius: radius.md,
+    },
+    rowOn: { backgroundColor: colors.surface },
+    grow: { flex: 1, minWidth: 0 },
+    check: {
+      width: 24,
+      height: 24,
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      borderColor: colors.borderStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  }),
+)

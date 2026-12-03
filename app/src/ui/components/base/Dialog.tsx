@@ -1,5 +1,5 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 import IconButton from '@/ui/components/base/IconButton'
 import Text from '@/ui/components/base/Text'
 import { useT } from '@/ui/i18n'
@@ -8,6 +8,7 @@ import type { DialogProps as Props } from '@/ui/components/types'
 const noop = () => {}
 
 export default function Dialog({ open, onClose, title, sub, children }: Props) {
+  const st = useSt()
   const t = useT()
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
@@ -27,32 +28,34 @@ export default function Dialog({ open, onClose, title, sub, children }: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: colors.scrim,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: space[4],
-  },
-  panel: {
-    width: '100%',
-    maxWidth: 560,
-    maxHeight: '85%',
-    backgroundColor: colors.bgElevated,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-  },
-  title: { flex: 1, gap: 2 },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space[3],
-    padding: space[4],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  body: { padding: space[4], gap: space[3] },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.scrim,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: space[4],
+    },
+    panel: {
+      width: '100%',
+      maxWidth: 560,
+      maxHeight: '85%',
+      backgroundColor: colors.bgElevated,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.lg,
+      overflow: 'hidden',
+    },
+    title: { flex: 1, gap: 2 },
+    head: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: space[3],
+      padding: space[4],
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    body: { padding: space[4], gap: space[3] },
+  }),
+)

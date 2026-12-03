@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text } from 'react-native'
-import { colors, fs, fw, radius, touch } from '@/ui/theme'
+import { fs, fw, radius, touch, makeStyles } from '@/ui/theme'
 import type { ChipProps as Props } from '@/ui/components/types'
 
 const SIZES = { sm: { h: 28, px: 10, f: fs.xs }, md: { h: 36, px: 14, f: fs.sm } }
 
 function useChip({ active, size = 'md' }: Props) {
+  const st = useSt()
   const s = SIZES[size]
   return {
     slop: (touch - s.h) / 2,
@@ -28,15 +29,17 @@ export default function Chip(props: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  chip: {
-    justifyContent: 'center',
-    borderRadius: radius.sm,
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  on: { backgroundColor: colors.accent, borderColor: colors.accent },
-  label: { color: colors.textMuted, fontWeight: fw.semibold },
-  labelOn: { color: colors.accentInk },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    chip: {
+      justifyContent: 'center',
+      borderRadius: radius.sm,
+      backgroundColor: 'transparent',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    on: { backgroundColor: colors.accent, borderColor: colors.accent },
+    label: { color: colors.textMuted, fontWeight: fw.semibold },
+    labelOn: { color: colors.accentInk },
+  }),
+)

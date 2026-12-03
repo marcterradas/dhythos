@@ -12,12 +12,14 @@ import ExerciseModal from '@/ui/components/organisms/ExerciseModal'
 import { PICKER_TABS, useExercisePicker } from '@/ui/hooks/useExercisePicker'
 import { useT } from '@/ui/i18n'
 import { SPORT_TYPES } from 'shared/domain/catalog'
-import { colors, fs, radius, space } from '@/ui/theme'
+import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
 
 // Exercise library picker (brief §6.6): search, All/Recent/Favorites/Custom, filters, multi-select, create custom.
 // Props: visible, onClose, exercises, recent (names from history), onAdd(exercises), onCreate(form) → Promise<Exercise>,
 // onToggleFavorite(id)
 export default function ExercisePicker({ visible, onClose, exercises, recent, onAdd, onCreate, onToggleFavorite }) {
+  const colors = useColors()
+  const st = useSt()
   const p = useExercisePicker({ exercises, recent, onAdd, onCreate })
   const t = useT()
 
@@ -192,45 +194,47 @@ export default function ExercisePicker({ visible, onClose, exercises, recent, on
   )
 }
 
-const st = StyleSheet.create({
-  flex: { flex: 1, minWidth: 0 },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    backgroundColor: colors.surface2,
-    borderRadius: radius.md,
-    paddingHorizontal: space[3],
-    minHeight: 44,
-  },
-  input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    paddingVertical: space[2],
-    paddingHorizontal: space[2],
-    borderRadius: radius.md,
-    minHeight: 56,
-  },
-  rowOn: { backgroundColor: colors.surface },
-  thumb: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  check: {
-    width: 22,
-    height: 22,
-    borderRadius: radius.sm,
-    borderWidth: 1.5,
-    borderColor: colors.borderStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  create: { alignSelf: 'center', marginVertical: space[4] },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    flex: { flex: 1, minWidth: 0 },
+    search: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      backgroundColor: colors.surface2,
+      borderRadius: radius.md,
+      paddingHorizontal: space[3],
+      minHeight: 44,
+    },
+    input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      paddingVertical: space[2],
+      paddingHorizontal: space[2],
+      borderRadius: radius.md,
+      minHeight: 56,
+    },
+    rowOn: { backgroundColor: colors.surface },
+    thumb: {
+      width: 40,
+      height: 40,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    check: {
+      width: 22,
+      height: 22,
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      borderColor: colors.borderStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+    create: { alignSelf: 'center', marginVertical: space[4] },
+  }),
+)

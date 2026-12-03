@@ -3,12 +3,13 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import Icon from '@/ui/components/base/Icon'
 import Text from '@/ui/components/base/Text'
 import { clock, elapsedMs, progress } from 'shared/domain/session'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // "Workout in progress" strip shown in every tab (brief §6.5). Elapsed comes from startedAt, so it is
 // right after navigation or reload. Props: session, onPress
 export default function ResumeBar({ session, onPress }) {
+  const st = useSt()
   const status = useResumeStatus(session)
   const t = useT()
   return (
@@ -45,20 +46,22 @@ function useResumeStatus(session) {
   return t('resume.status', { clock: clock(elapsedMs(session, now)), done: p.done, count: p.total })
 }
 
-const st = StyleSheet.create({
-  grow: { flex: 1, minWidth: 0 },
-  pressed: { opacity: 0.8 },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    minHeight: 52,
-    paddingHorizontal: space[4],
-    paddingVertical: space[2],
-    backgroundColor: colors.surface2,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderStrong,
-  },
-  live: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.text },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    grow: { flex: 1, minWidth: 0 },
+    pressed: { opacity: 0.8 },
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 52,
+      paddingHorizontal: space[4],
+      paddingVertical: space[2],
+      backgroundColor: colors.surface2,
+      borderRadius: radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.borderStrong,
+    },
+    live: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.text },
+  }),
+)

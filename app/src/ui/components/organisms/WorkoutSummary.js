@@ -4,11 +4,12 @@ import Text from '@/ui/components/base/Text'
 import ExerciseTable from '@/ui/components/base/ExerciseTable'
 import StatRow from '@/ui/components/base/StatRow'
 import { useWorkoutSummary } from '@/ui/hooks/useWorkoutSummary'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // The workout is the post: always fully visible, never collapsed. Media comes after, smaller.
 export default function WorkoutSummary({ post }) {
+  const st = useSt()
   const w = useWorkoutSummary(post)
   const t = useT()
   return (
@@ -46,15 +47,17 @@ export default function WorkoutSummary({ post }) {
   )
 }
 
-const st = StyleSheet.create({
-  table: {
-    gap: space[2],
-    paddingTop: space[3],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
-  track: { flex: 1, height: 6, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
-  bar: { height: '100%', borderRadius: radius.pill },
-  km: { width: 40 },
-  pace: { width: 48 },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    table: {
+      gap: space[2],
+      paddingTop: space[3],
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    track: { flex: 1, height: 6, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
+    bar: { height: '100%', borderRadius: radius.pill },
+    km: { width: 40 },
+    pace: { width: 48 },
+  }),
+)

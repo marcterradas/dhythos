@@ -7,11 +7,12 @@ import RankEmblem from '@/ui/components/base/RankEmblem'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { useLeaderboard } from '@/ui/hooks/useLeaderboard'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Rankeds leaderboard (brief §7.9): one event/division/category at a time, scopes, filters, shared ranks.
 // Props: entries (BoardEntry[]), competitor, eventId (fixed: hides discipline/event pickers) or initialEventId.
 export default function Leaderboard(props) {
+  const st = useSt()
   const b = useLeaderboard(props)
   return (
     <View style={st.wrap}>
@@ -66,6 +67,7 @@ export default function Leaderboard(props) {
 
 // Horizontal scrollable chips.
 function ChipRow({ items }) {
+  const st = useSt()
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
       {items.map(i => (
@@ -79,6 +81,7 @@ function ChipRow({ items }) {
 
 // One athlete: position, avatar, name + tier/status/date, emblem, best mark.
 function BoardRow({ r }) {
+  const st = useSt()
   return (
     <Link href={r.href} asChild>
       <Pressable style={r.me ? st.rowMe : st.row} accessibilityRole="link" accessibilityLabel={r.a11y}>
@@ -116,19 +119,21 @@ const row = {
   paddingHorizontal: space[2],
   borderRadius: radius.md,
 }
-const st = StyleSheet.create({
-  wrap: { gap: space[3] },
-  chips: { gap: space[2] },
-  row,
-  rowMe: { ...row, backgroundColor: colors.accentSoft },
-  pos: { width: 24 },
-  grow: { flex: 1, minWidth: 0, gap: 2 },
-  value: { minWidth: 64 },
-  empty: { paddingVertical: space[4] },
-  mine: {
-    gap: space[1],
-    paddingTop: space[2],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderStrong,
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    wrap: { gap: space[3] },
+    chips: { gap: space[2] },
+    row,
+    rowMe: { ...row, backgroundColor: colors.accentSoft },
+    pos: { width: 24 },
+    grow: { flex: 1, minWidth: 0, gap: 2 },
+    value: { minWidth: 64 },
+    empty: { paddingVertical: space[4] },
+    mine: {
+      gap: space[1],
+      paddingTop: space[2],
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.borderStrong,
+    },
+  }),
+)

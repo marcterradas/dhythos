@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet } from 'react-native'
-import { colors, touch } from '@/ui/theme'
+import { touch, makeStyles } from '@/ui/theme'
 import Icon from '@/ui/components/base/Icon'
 import type { IconButtonProps as Props, IconSize } from '@/ui/components/types'
 
@@ -10,6 +10,7 @@ const SIZES = {
 } satisfies Record<string, { box: number; icon: IconSize }>
 
 function useIconButton({ size = 'md', variant = 'plain', disabled }: Props) {
+  const st = useSt()
   const s = SIZES[size]
   return {
     icon: s.icon,
@@ -39,7 +40,9 @@ export default function IconButton(props: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  base: { alignItems: 'center', justifyContent: 'center' },
-  filled: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    base: { alignItems: 'center', justifyContent: 'center' },
+    filled: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
+  }),
+)

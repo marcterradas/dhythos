@@ -16,10 +16,11 @@ import {
   Text,
 } from '@/ui/components'
 import { useRankedEvent } from '@/ui/hooks/useRankedEvent'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Rankeds event page (brief §7.5): Overview (rank, next threshold, tier rail) · Leaderboard · Standards (+ calculator) · My history.
 export default function RankedEventScreen() {
+  const st = useSt()
   const { event } = useLocalSearchParams()
   const e = useRankedEvent(String(event))
 
@@ -151,38 +152,40 @@ export default function RankedEventScreen() {
   )
 }
 
-const st = StyleSheet.create({
-  body: { gap: space[4], paddingBottom: space[10] },
-  grow: { flex: 1, minWidth: 0, gap: space[1] },
-  card: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-  rail: { gap: space[2] },
-  step: {
-    width: 112,
-    alignItems: 'center',
-    gap: space[1],
-    padding: space[3],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  stepOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  faded: { opacity: 0.55 },
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    minHeight: 56,
-    paddingVertical: space[2],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  link: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    minHeight: 56,
-    paddingVertical: space[2],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    body: { gap: space[4], paddingBottom: space[10] },
+    grow: { flex: 1, minWidth: 0, gap: space[1] },
+    card: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    rail: { gap: space[2] },
+    step: {
+      width: 112,
+      alignItems: 'center',
+      gap: space[1],
+      padding: space[3],
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    stepOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    faded: { opacity: 0.55 },
+    line: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 56,
+      paddingVertical: space[2],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    link: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 56,
+      paddingVertical: space[2],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+  }),
+)

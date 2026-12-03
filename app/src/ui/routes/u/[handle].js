@@ -23,7 +23,7 @@ import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { topAchievements } from 'shared/domain/achievements'
 import { WEEKDAYS } from 'shared/domain/catalog'
 import { nextDateOf, plannedIds } from 'shared/domain/plan'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 import { weekdayName } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
@@ -104,6 +104,7 @@ export default function UserScreen() {
 }
 
 function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copyTo }) {
+  const st = useSt()
   const t = useT()
   const awards = topAchievements({ ...person, bestTier: shelf.bestTier })
 
@@ -207,39 +208,41 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
   )
 }
 
-const st = StyleSheet.create({
-  stats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    gap: space[2],
-    paddingTop: space[4],
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  ex: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[3],
-    paddingVertical: space[1],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  days: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: space[2],
-    paddingTop: space[3],
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  dayBtn: {
-    paddingVertical: 3,
-    paddingHorizontal: space[3],
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    stats: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-around',
+      gap: space[2],
+      paddingTop: space[4],
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    ex: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: space[3],
+      paddingVertical: space[1],
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    days: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: space[2],
+      paddingTop: space[3],
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    dayBtn: {
+      paddingVertical: 3,
+      paddingHorizontal: space[3],
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.pill,
+    },
+  }),
+)

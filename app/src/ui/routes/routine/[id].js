@@ -3,10 +3,12 @@ import { useLocalSearchParams } from 'expo-router'
 import { Button, Chip, EmptyState, ExercisePicker, IconButton, Input, Row, Screen, Text } from '@/ui/components'
 import { useRoutineEditor } from '@/ui/hooks/useRoutineEditor'
 import { useT } from '@/ui/i18n'
-import { colors, fs, fw, radius, space } from '@/ui/theme'
+import { fs, fw, radius, space, makeStyles, useColors } from '@/ui/theme'
 
 // Routine editor (brief §6.9). `/routine/new` creates; `/routine/<id>` edits. Template only: history never changes.
 export default function RoutineScreen() {
+  const colors = useColors()
+  const st = useSt()
   const { id } = useLocalSearchParams()
   const r = useRoutineEditor(String(id))
   const t = useT()
@@ -148,27 +150,29 @@ export default function RoutineScreen() {
   )
 }
 
-const st = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  body: { gap: space[4], paddingBottom: space[10] },
-  group: { gap: space[2] },
-  line: {
-    gap: space[2],
-    paddingVertical: space[3],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  sets: { minWidth: 56 },
-  reps: {
-    flex: 1,
-    minWidth: 120,
-    height: 36,
-    backgroundColor: colors.surface2,
-    color: colors.text,
-    borderRadius: radius.sm,
-    paddingHorizontal: space[3],
-    fontSize: fs.sm,
-    fontWeight: fw.semibold,
-  },
-  confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.bg },
+    body: { gap: space[4], paddingBottom: space[10] },
+    group: { gap: space[2] },
+    line: {
+      gap: space[2],
+      paddingVertical: space[3],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    sets: { minWidth: 56 },
+    reps: {
+      flex: 1,
+      minWidth: 120,
+      height: 36,
+      backgroundColor: colors.surface2,
+      color: colors.text,
+      borderRadius: radius.sm,
+      paddingHorizontal: space[3],
+      fontSize: fs.sm,
+      fontWeight: fw.semibold,
+    },
+    confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+  }),
+)

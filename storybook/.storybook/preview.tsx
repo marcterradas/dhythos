@@ -1,6 +1,11 @@
 import type { Preview } from '@storybook/react-native-web-vite'
 import { View } from 'react-native'
-import { colors, space } from '@/ui/theme'
+import { space, useColors } from '@/ui/theme'
+
+function Canvas({ children }: { children: React.ReactNode }) {
+  const colors = useColors()
+  return <View style={{ backgroundColor: colors.bg, padding: space[4], minHeight: '100%' }}>{children}</View>
+}
 
 const preview: Preview = {
   tags: ['autodocs'],
@@ -11,9 +16,9 @@ const preview: Preview = {
   },
   decorators: [
     Story => (
-      <View style={{ backgroundColor: colors.bg, padding: space[4], minHeight: '100%' }}>
+      <Canvas>
         <Story />
-      </View>
+      </Canvas>
     ),
   ],
 }

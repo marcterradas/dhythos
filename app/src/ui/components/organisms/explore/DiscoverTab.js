@@ -13,12 +13,14 @@ import SectionTitle from '@/ui/components/base/SectionTitle'
 import ExerciseModal from '@/ui/components/organisms/ExerciseModal'
 import { useDiscover } from '@/ui/hooks/useDiscover'
 import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
-import { colors, fs, radius, space } from '@/ui/theme'
+import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
 
 // Discover segment of Explore (brief §5.3–5.4): search across every kind, kind chips, and when idle
 // the Rankeds teaser, trending tags and curated lists. Hairline sections, no boxed cards.
 // Props: data (useExplore), onTab(id)
 export default function DiscoverTab({ data, onTab }) {
+  const colors = useColors()
+  const st = useSt()
   const d = useDiscover(data, onTab)
   return (
     <>
@@ -136,43 +138,45 @@ export default function DiscoverTab({ data, onTab }) {
   )
 }
 
-const st = StyleSheet.create({
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    backgroundColor: colors.surface2,
-    borderRadius: radius.md,
-    paddingHorizontal: space[3],
-    minHeight: 44,
-  },
-  input: { flex: 1, paddingVertical: space[3], color: colors.text, fontSize: fs.md },
-  section: {
-    gap: space[3],
-    paddingVertical: space[4],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  lead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    paddingVertical: space[2],
-    paddingHorizontal: space[2],
-    borderRadius: radius.md,
-  },
-  me: { backgroundColor: colors.accentSoft },
-  pos: { width: 20 },
-  grow: { flex: 1, minWidth: 0, gap: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], minHeight: 56 },
-  pressed: { opacity: 0.7 },
-  thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surface2 },
-  glyph: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    search: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      backgroundColor: colors.surface2,
+      borderRadius: radius.md,
+      paddingHorizontal: space[3],
+      minHeight: 44,
+    },
+    input: { flex: 1, paddingVertical: space[3], color: colors.text, fontSize: fs.md },
+    section: {
+      gap: space[3],
+      paddingVertical: space[4],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    lead: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      paddingVertical: space[2],
+      paddingHorizontal: space[2],
+      borderRadius: radius.md,
+    },
+    me: { backgroundColor: colors.accentSoft },
+    pos: { width: 20 },
+    grow: { flex: 1, minWidth: 0, gap: 2 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], minHeight: 56 },
+    pressed: { opacity: 0.7 },
+    thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surface2 },
+    glyph: {
+      width: 40,
+      height: 40,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  }),
+)

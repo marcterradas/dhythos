@@ -5,18 +5,20 @@ import { Avatar, IconButton, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { LANGS, setLang, useLang, useT } from '@/ui/i18n'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles, setTheme, THEMES, useThemePref } from '@/ui/theme'
 
 const TOGGLES = ['push', 'publicProfile']
 const LINKS = ['settings.help', 'settings.terms']
 
 export default function SettingsScreen() {
+  const st = useSt()
   const { data: me } = useLoad(api.getMe)
   // ponytail: local state only, no persistence. Wire to a store/API when settings must survive reload.
   const [settings, setSettings] = useState({ push: true, publicProfile: true, units: 'metric' })
   const set = (key, value) => setSettings(x => ({ ...x, [key]: value }))
   const t = useT()
   const lang = useLang()
+  const theme = useThemePref()
   const segments = [
     {
       label: 'settings.units',
@@ -26,6 +28,7 @@ export default function SettingsScreen() {
       pick: u => set('units', u),
     },
     { label: 'settings.language', value: lang, options: LANGS, prefix: 'lang.', pick: setLang },
+    { label: 'settings.theme', value: theme, options: THEMES, prefix: 'theme.', pick: setTheme },
   ]
 
   return (
@@ -118,25 +121,27 @@ export default function SettingsScreen() {
   )
 }
 
-const st = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
-  sep: { borderTopWidth: 1, borderTopColor: colors.border },
-  main: { flex: 1, minWidth: 0, gap: 2 },
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
+    sep: { borderTopWidth: 1, borderTopColor: colors.border },
+    main: { flex: 1, minWidth: 0, gap: 2 },
 
-  toggle: {
-    width: 42,
-    height: 24,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface2,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 2,
-  },
-  toggleOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  thumb: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.textMuted },
-  thumbOn: { backgroundColor: colors.accentInk, transform: [{ translateX: 18 }] },
+    toggle: {
+      width: 42,
+      height: 24,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface2,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 2,
+    },
+    toggleOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+    thumb: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.textMuted },
+    thumbOn: { backgroundColor: colors.accentInk, transform: [{ translateX: 18 }] },
 
-  seg: { flexDirection: 'row', gap: space[1] },
-  segOpt: { paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill },
-  segOptOn: { backgroundColor: colors.accentSoft },
-})
+    seg: { flexDirection: 'row', gap: space[1] },
+    segOpt: { paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill },
+    segOptOn: { backgroundColor: colors.accentSoft },
+  }),
+)

@@ -15,10 +15,11 @@ import {
 import { useWorkoutDetail } from '@/ui/hooks/useWorkoutDetail'
 import { useT } from '@/ui/i18n'
 import { useLocalSearchParams } from 'expo-router'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Completed workout (brief §6.8): header, sets, private reflection, the three charts; owner can edit notes or delete.
 export default function SessionScreen() {
+  const st = useSt()
   const { id } = useLocalSearchParams()
   const d = useWorkoutDetail(id)
   const t = useT()
@@ -133,14 +134,16 @@ export default function SessionScreen() {
   )
 }
 
-const st = StyleSheet.create({
-  grow: { flex: 1 },
-  exercise: { gap: 2 },
-  section: {
-    gap: space[3],
-    paddingVertical: space[5],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    grow: { flex: 1 },
+    exercise: { gap: 2 },
+    section: {
+      gap: space[3],
+      paddingVertical: space[5],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+  }),
+)

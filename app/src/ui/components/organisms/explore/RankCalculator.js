@@ -6,11 +6,12 @@ import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { useRankCalculator } from '@/ui/hooks/useRankCalculator'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Rank Calculator drawer (brief §7.5): hypothetical mark → category, potential tier, next threshold.
 // Props: visible, onClose, event, defaults ({ division, bodyweightKg })
 export default function RankCalculator({ visible, onClose, event, defaults }) {
+  const st = useSt()
   const c = useRankCalculator(event, defaults)
   return (
     <Sheet visible={visible} onClose={onClose} overline={c.overline} title={event.label}>
@@ -61,6 +62,8 @@ export default function RankCalculator({ visible, onClose, event, defaults }) {
   )
 }
 
-const st = StyleSheet.create({
-  result: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    result: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+  }),
+)

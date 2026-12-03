@@ -27,7 +27,7 @@ import { SEXES, bmi, bmiClass, ageFrom } from 'shared/domain/body'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { SPORT_TYPES } from 'shared/domain/catalog'
 import { achievementStats, achievementsFrom } from 'shared/domain/achievements'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles, useColors } from '@/ui/theme'
 import { getLocale, useT } from '@/ui/i18n'
 
 const EDITABLE = [
@@ -53,6 +53,8 @@ async function loadProfile() {
 }
 
 export default function ProfileScreen() {
+  const colors = useColors()
+  const st = useSt()
   const t = useT()
   const { data, reload } = useLoad(loadProfile)
   const [tab, setTab] = useState('posts')
@@ -432,6 +434,7 @@ export default function ProfileScreen() {
 
 // Input that shares a wrapping row with its siblings.
 function Field(props) {
+  const st = useSt()
   return (
     <View style={st.field}>
       <Input {...props} />
@@ -439,71 +442,73 @@ function Field(props) {
   )
 }
 
-const st = StyleSheet.create({
-  stats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    gap: space[3],
-    paddingTop: space[4],
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    stats: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-around',
+      gap: space[3],
+      paddingTop: space[4],
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
 
-  lp: { height: 4, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
-  // ponytail: tier pips hidden below ~400px would need useWindowDimensions; they just wrap instead
+    lp: { height: 4, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
+    // ponytail: tier pips hidden below ~400px would need useWindowDimensions; they just wrap instead
 
-  highlights: {
-    gap: space[2],
-    padding: space[3],
-    backgroundColor: colors.surface2,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-  },
-  hlChip: {
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: radius.pill,
-    overflow: 'hidden',
-    backgroundColor: colors.accentSoft,
-  },
+    highlights: {
+      gap: space[2],
+      padding: space[3],
+      backgroundColor: colors.surface2,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+    },
+    hlChip: {
+      paddingVertical: 2,
+      paddingHorizontal: 8,
+      borderRadius: radius.pill,
+      overflow: 'hidden',
+      backgroundColor: colors.accentSoft,
+    },
 
-  bodyGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: 0 },
-  bodyItem: { width: '33.33%', gap: 2, paddingRight: space[2] },
+    bodyGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: 0 },
+    bodyItem: { width: '33.33%', gap: 2, paddingRight: space[2] },
 
-  tile: { flexBasis: 100, flexGrow: 1, maxWidth: '33%' },
-  next: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+    tile: { flexBasis: 100, flexGrow: 1, maxWidth: '33%' },
+    next: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
 
-  backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
-  panel: {
-    width: '100%',
-    maxWidth: 576,
-    maxHeight: '88%',
-    backgroundColor: colors.bgElevated,
-    borderTopWidth: 1,
-    borderColor: colors.border,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    paddingTop: space[4],
-    paddingHorizontal: space[5],
-    paddingBottom: space[6],
-  },
-  handleBar: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: radius.pill,
-    backgroundColor: colors.borderStrong,
-    marginBottom: space[2],
-  },
-  field: { gap: space[1], flex: 1, minWidth: 112 },
-  hint: {
-    backgroundColor: colors.surface,
-    paddingVertical: space[2],
-    paddingHorizontal: space[3],
-    borderRadius: radius.md,
-    overflow: 'hidden',
-  },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
-})
+    backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
+    panel: {
+      width: '100%',
+      maxWidth: 576,
+      maxHeight: '88%',
+      backgroundColor: colors.bgElevated,
+      borderTopWidth: 1,
+      borderColor: colors.border,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+      paddingTop: space[4],
+      paddingHorizontal: space[5],
+      paddingBottom: space[6],
+    },
+    handleBar: {
+      alignSelf: 'center',
+      width: 40,
+      height: 4,
+      borderRadius: radius.pill,
+      backgroundColor: colors.borderStrong,
+      marginBottom: space[2],
+    },
+    field: { gap: space[1], flex: 1, minWidth: 112 },
+    hint: {
+      backgroundColor: colors.surface,
+      paddingVertical: space[2],
+      paddingHorizontal: space[3],
+      borderRadius: radius.md,
+      overflow: 'hidden',
+    },
+    actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
+  }),
+)

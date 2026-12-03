@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native'
 import Badge from '@/ui/components/base/Badge'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { colors, space, type Tone } from '@/ui/theme'
+import { space, type Tone, makeStyles } from '@/ui/theme'
 import type { ExerciseTableProps as Props, ExerciseRow } from '@/ui/components/types'
 import { useT } from '@/ui/i18n'
 
@@ -17,6 +17,7 @@ function useExerciseTable(exercises: ExerciseRow[] = []) {
 }
 
 export default function ExerciseTable({ exercises, kg = false }: Props) {
+  const st = useSt()
   const { rows, t } = useExerciseTable(exercises)
   if (!rows.length) return null
   return (
@@ -80,14 +81,16 @@ export default function ExerciseTable({ exercises, kg = false }: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  table: {
-    gap: space[2],
-    paddingTop: space[3],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
-  name: { flex: 1, minWidth: 0 },
-  num: { width: 48 },
-  kg: { width: 52 },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    table: {
+      gap: space[2],
+      paddingTop: space[3],
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    name: { flex: 1, minWidth: 0 },
+    num: { width: 48 },
+    kg: { width: 52 },
+  }),
+)

@@ -8,11 +8,12 @@ import SectionTitle from '@/ui/components/base/SectionTitle'
 import ExerciseProgress from '@/ui/components/organisms/ExerciseProgress'
 import { useProgress } from '@/ui/hooks/useProgress'
 import { useT } from '@/ui/i18n'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Progress tab: filters → totals vs the period before → exercise trend → goals. Ranks live in Rankeds, not here.
 // Props: data (useJournal), onGoal(goal | {}), onStart, onBrowse
 export default function ProgressTab({ data, onGoal, onStart, onBrowse }) {
+  const st = useSt()
   const t = useT()
   const p = useProgress(data, { onGoal, onStart, onBrowse })
   return (
@@ -86,6 +87,7 @@ export default function ProgressTab({ data, onGoal, onStart, onBrowse }) {
 }
 
 function ChipRow({ items }) {
+  const st = useSt()
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
       {items.map(i => (
@@ -97,21 +99,23 @@ function ChipRow({ items }) {
   )
 }
 
-const st = StyleSheet.create({
-  last: { borderBottomWidth: 0 },
-  section: {
-    gap: space[4],
-    paddingVertical: space[5],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  filters: { gap: space[2], paddingVertical: space[4] },
-  chips: { gap: space[2] },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: space[6] },
-  stat: { gap: 2, minWidth: 120 },
-  goal: { gap: space[2], minHeight: 44 },
-  paused: { opacity: 0.6 },
-  grow: { flex: 1, gap: 2 },
-  track: { height: 4, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: colors.accent, borderRadius: radius.pill },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    last: { borderBottomWidth: 0 },
+    section: {
+      gap: space[4],
+      paddingVertical: space[5],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    filters: { gap: space[2], paddingVertical: space[4] },
+    chips: { gap: space[2] },
+    stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: space[6] },
+    stat: { gap: 2, minWidth: 120 },
+    goal: { gap: space[2], minHeight: 44 },
+    paused: { opacity: 0.6 },
+    grow: { flex: 1, gap: 2 },
+    track: { height: 4, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
+    fill: { height: '100%', backgroundColor: colors.accent, borderRadius: radius.pill },
+  }),
+)

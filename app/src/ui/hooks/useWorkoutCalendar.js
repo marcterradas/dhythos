@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { calendar, formatMinutes, shiftAnchor } from 'shared/domain/journal'
 import { addDays, mondayOf, parseYmd, ymd } from 'shared/domain/dates'
-import { colors } from '@/ui/theme'
+import { useColors } from '@/ui/theme'
 import { getLocale, useT } from '@/ui/i18n'
 import { weekdayName } from '@/ui/format'
 import { WEEKDAYS } from 'shared/domain/catalog'
@@ -15,6 +15,7 @@ const rangeLabel = (anchor, view) => {
 
 // Calendar state (week ⇄ month, anchor) + display-ready cells. Grid math lives in domain/journal calendar().
 export function useWorkoutCalendar({ entries, schedule, today, selected, onSelect }) {
+  const colors = useColors()
   const t = useT()
   const [view, setView] = useState('week')
   const [anchor, setAnchor] = useState(today)

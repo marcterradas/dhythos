@@ -7,13 +7,14 @@ import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { useStartWorkout } from '@/ui/hooks/useStartWorkout'
 import { useT } from '@/ui/i18n'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Start Workout choice (brief §6.2): Scheduled / Empty / Routine / Repeat.
 // With a workout already running it only offers Resume or Discard (confirmed): never a silent overwrite.
 // Props: visible, onClose, today (routines planned today, not done), routines, recent (entries with exercises), active (session | null),
 // onStart(from), onResume(), onDiscard()
 export default function StartWorkoutSheet(props) {
+  const st = useSt()
   const { visible, onClose, onResume } = props
   const s = useStartWorkout(props)
   const t = useT()
@@ -86,6 +87,7 @@ export default function StartWorkoutSheet(props) {
 }
 
 function Group({ title, children }) {
+  const st = useSt()
   return (
     <View style={st.group}>
       {!!title && <Text variant="overline">{title}</Text>}
@@ -95,6 +97,7 @@ function Group({ title, children }) {
 }
 
 function Option({ sport, icon, title, sub, onPress }) {
+  const st = useSt()
   const t = useT()
   return (
     <Pressable
@@ -123,19 +126,21 @@ function Option({ sport, icon, title, sub, onPress }) {
   )
 }
 
-const st = StyleSheet.create({
-  grow: { flex: 1, minWidth: 0 },
-  pressed: { opacity: 0.7 },
-  group: { gap: space[1], paddingTop: space[2] },
-  option: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2] },
-  glyph: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pad: { paddingVertical: space[2] },
-  confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    grow: { flex: 1, minWidth: 0 },
+    pressed: { opacity: 0.7 },
+    group: { gap: space[1], paddingTop: space[2] },
+    option: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2] },
+    glyph: {
+      width: 28,
+      height: 28,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pad: { paddingVertical: space[2] },
+    confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+  }),
+)

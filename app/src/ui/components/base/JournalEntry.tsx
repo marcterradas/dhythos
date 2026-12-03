@@ -5,10 +5,11 @@ import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import StatRow from '@/ui/components/base/StatRow'
 import { useJournalEntry } from '@/ui/hooks/useJournalEntry'
-import { colors, space } from '@/ui/theme'
+import { space, makeStyles } from '@/ui/theme'
 import type { JournalEntryProps as Props } from '@/ui/components/types'
 
 export default function JournalEntry({ entry, last = false }: Props) {
+  const st = useSt()
   const e = useJournalEntry(entry)
   return (
     <Link href={e.href} asChild>
@@ -35,9 +36,11 @@ export default function JournalEntry({ entry, last = false }: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  body: { flex: 1, minWidth: 0, gap: space[3] },
-  head: { gap: 2, minHeight: 28, justifyContent: 'center' },
-  item: { gap: space[3], paddingVertical: space[4] },
-  sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    body: { flex: 1, minWidth: 0, gap: space[3] },
+    head: { gap: 2, minHeight: 28, justifyContent: 'center' },
+    item: { gap: space[3], paddingVertical: space[4] },
+    sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+  }),
+)

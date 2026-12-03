@@ -49,7 +49,6 @@ export default function JournalScreen() {
             selected={j.selected}
             onSelect={j.setSelected}
             dayPanel={dayPanel}
-            onNewEntry={j.openEntry}
             onStartWorkout={j.openStart}
           />
         )}

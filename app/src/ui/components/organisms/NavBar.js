@@ -4,28 +4,31 @@ import { router } from 'expo-router'
 import Text from '@/ui/components/base/Text'
 import Wordmark from '@/ui/components/base/Wordmark'
 import ResumeBar from '@/ui/components/organisms/ResumeBar'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles, useColors } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
-// [route, label key, icon]. Journal is the main view: first in the sidebar, centre of the bottom bar.
-// Notifications lives in the mobile top bar, not the bottom bar.
+// [route, label key, icon]. Home first; Journal second in the bottom bar.
+// Notifications: mobile top bar; on desktop at the foot of the sidebar, above Settings.
 const ITEMS = [
-  ['journal', 'nav.journal', 'book'],
   ['index', 'nav.home', 'home'],
+  ['journal', 'nav.journal', 'book'],
   ['explore', 'nav.explore', 'compass'],
   ['notifications', 'nav.notifications', 'notifications'],
   ['profile', 'nav.profile', 'person'],
 ]
 
-const MOBILE_ORDER = ['index', 'explore', 'journal', 'profile']
+const MOBILE_ORDER = ['index', 'journal', 'explore', 'profile']
+const NOTIFICATIONS = ITEMS.find(i => i[0] === 'notifications')
 
 // Custom tab bar for expo-router <Tabs tabBar>: left sidebar when `wide`, bottom bar otherwise.
 // Active item = filled icon + cream text; inactive = outline icon + dim.
 // `session` = running workout: a resume strip above the bottom bar / at the foot of the sidebar.
 export default function NavBar({ state, navigateToTab, insets, wide, session }) {
+  const colors = useColors()
+  const st = useSt()
   const t = useT()
   const active = state.routes[state.index]?.name
-  const items = wide ? ITEMS : MOBILE_ORDER.map(n => ITEMS.find(i => i[0] === n))
+  const items = wide ? ITEMS.filter(i => i !== NOTIFICATIONS) : MOBILE_ORDER.map(n => ITEMS.find(i => i[0] === n))
 
   const item = ([name, labelKey, icon]) => {
     const label = t(labelKey)
@@ -78,6 +81,7 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
       </View>
       <View style={{ flex: 1 }} />
       {resume}
+      {item(NOTIFICATIONS)}
       <Pressable
         onPress={() => router.push('/settings')}
         accessibilityRole="link"
@@ -92,35 +96,37 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
   )
 }
 
-const st = StyleSheet.create({
-  bottom: {
-    flexDirection: 'row',
-    backgroundColor: colors.bgElevated,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderStrong,
-    paddingTop: space[2],
-  },
-  resumeMobile: { paddingHorizontal: space[3], paddingBottom: space[2], backgroundColor: colors.bg },
-  bottomItem: { flex: 1, alignItems: 'center', gap: 2, minHeight: 44, justifyContent: 'center' },
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    bottom: {
+      flexDirection: 'row',
+      backgroundColor: colors.bgElevated,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.borderStrong,
+      paddingTop: space[2],
+    },
+    resumeMobile: { paddingHorizontal: space[3], paddingBottom: space[2], backgroundColor: colors.bg },
+    bottomItem: { flex: 1, alignItems: 'center', gap: 2, minHeight: 44, justifyContent: 'center' },
 
-  side: {
-    width: 232,
-    paddingHorizontal: space[4],
-    paddingBottom: space[6],
-    gap: space[6],
-    backgroundColor: colors.bgElevated,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: colors.borderStrong,
-  },
-  brand: { paddingHorizontal: space[3], paddingBottom: space[2] },
-  sideItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    paddingVertical: space[3],
-    paddingHorizontal: space[3],
-    borderRadius: radius.md,
-    minHeight: 44,
-  },
-  sideItemOn: { backgroundColor: colors.surface },
-})
+    side: {
+      width: 232,
+      paddingHorizontal: space[4],
+      paddingBottom: space[6],
+      gap: space[6],
+      backgroundColor: colors.bgElevated,
+      borderRightWidth: StyleSheet.hairlineWidth,
+      borderRightColor: colors.borderStrong,
+    },
+    brand: { paddingHorizontal: space[3], paddingBottom: space[2] },
+    sideItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      paddingVertical: space[3],
+      paddingHorizontal: space[3],
+      borderRadius: radius.md,
+      minHeight: 44,
+    },
+    sideItemOn: { backgroundColor: colors.surface },
+  }),
+)

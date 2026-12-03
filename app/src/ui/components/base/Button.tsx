@@ -7,16 +7,19 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { Link } from 'expo-router'
-import { colors, fs, fw, radius, space, touch } from '@/ui/theme'
+import { fs, fw, radius, space, touch, makeStyles, useColors } from '@/ui/theme'
 import Icon from '@/ui/components/base/Icon'
 import type { ButtonProps as Props } from '@/ui/components/types'
 
-const VARIANTS = {
-  primary: { bg: colors.accent, fg: colors.accentInk, border: colors.accent, icon: 'inverse' },
-  secondary: { bg: 'transparent', fg: colors.text, border: colors.borderStrong, icon: 'default' },
-  ghost: { bg: 'transparent', fg: colors.textMuted, border: 'transparent', icon: 'muted' },
-  danger: { bg: colors.dangerSoft, fg: colors.danger, border: 'transparent', icon: 'danger' },
-} as const
+const useVariants = makeStyles(
+  colors =>
+    ({
+      primary: { bg: colors.accent, fg: colors.accentInk, border: colors.accent, icon: 'inverse' },
+      secondary: { bg: 'transparent', fg: colors.text, border: colors.borderStrong, icon: 'default' },
+      ghost: { bg: 'transparent', fg: colors.textMuted, border: 'transparent', icon: 'muted' },
+      danger: { bg: colors.dangerSoft, fg: colors.danger, border: 'transparent', icon: 'danger' },
+    }) as const,
+)
 const SIZES = {
   sm: { h: 36, px: space[3], f: fs.sm },
   md: { h: touch, px: space[4], f: fs.md },
@@ -26,7 +29,8 @@ const SIZES = {
 type State = Partial<PressableStateCallbackType> & { hovered?: boolean }
 
 function useButton({ href, variant = 'primary', size = 'md', disabled, fill }: Props) {
-  const v = VARIANTS[variant]
+  const colors = useColors()
+  const v = useVariants()[variant]
   const s = SIZES[size]
   const look = ({ pressed, hovered }: State): StyleProp<ViewStyle> => [
     st.base,

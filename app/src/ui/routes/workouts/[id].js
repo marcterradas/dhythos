@@ -15,10 +15,11 @@ import {
 } from '@/ui/components'
 import { usePublicRoutine } from '@/ui/hooks/usePublicRoutine'
 import { useT } from '@/ui/i18n'
-import { colors, space } from '@/ui/theme'
+import { space, makeStyles } from '@/ui/theme'
 
 // Published routine (Explore › Workouts, brief §5.3): who made it, the sequence, Save to Journal, star rating.
 export default function PublicRoutineScreen() {
+  const st = useSt()
   const { id } = useLocalSearchParams()
   const r = usePublicRoutine(String(id))
   const t = useT()
@@ -111,16 +112,18 @@ export default function PublicRoutineScreen() {
   )
 }
 
-const st = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  body: { gap: space[4], paddingBottom: space[10] },
-  grow: { flex: 1, minWidth: 0, gap: space[1] },
-  section: {
-    gap: space[3],
-    paddingTop: space[4],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderStrong,
-  },
-  line: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 44 },
-  n: { width: 20 },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.bg },
+    body: { gap: space[4], paddingBottom: space[10] },
+    grow: { flex: 1, minWidth: 0, gap: space[1] },
+    section: {
+      gap: space[3],
+      paddingTop: space[4],
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.borderStrong,
+    },
+    line: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 44 },
+    n: { width: 20 },
+  }),
+)

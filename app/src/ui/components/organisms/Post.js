@@ -12,13 +12,15 @@ import Text from '@/ui/components/base/Text'
 import UserLink from '@/ui/components/base/UserLink'
 import WorkoutSummary from '@/ui/components/organisms/WorkoutSummary'
 import { usePost } from '@/ui/hooks/usePost'
-import { colors, fs, radius, space } from '@/ui/theme'
+import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // The only post format (Strava-style): who/when → title + text → workout data → media (secondary, 16:9 strip) → actions → comments.
 // `me` = current user ({ name, avatar }) for comments you add. `detail` = post detail screen: all comments, title not a link.
 // Video is a labelled poster only (ponytail: upgrade with expo-video).
 export default function Post({ post, me, detail = false }) {
+  const colors = useColors()
+  const st = useSt()
   const trackRef = useRef(null)
   const p = usePost(post, me, detail, trackRef)
   const t = useT()
@@ -203,98 +205,100 @@ export default function Post({ post, me, detail = false }) {
 
 const overlay = { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.55)' }
 // Timeline item, not a boxed card: hairline separator between posts.
-const st = StyleSheet.create({
-  report: { alignSelf: 'flex-start' },
-  post: {
-    paddingVertical: space[4],
-    gap: space[3],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    report: { alignSelf: 'flex-start' },
+    post: {
+      paddingVertical: space[4],
+      gap: space[3],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
 
-  who: { flex: 1, minWidth: 0, gap: 2 },
+    who: { flex: 1, minWidth: 0, gap: 2 },
 
-  body: { gap: space[1] },
+    body: { gap: space[1] },
 
-  media: {
-    borderRadius: radius.md,
-    overflow: 'hidden',
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  videoTag: {
-    ...overlay,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-    left: space[3],
-    bottom: space[3],
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    borderRadius: radius.sm,
-  },
-  arrow: {
-    ...overlay,
-    top: '50%',
-    marginTop: -16,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  counter: {
-    ...overlay,
-    top: space[3],
-    right: space[3],
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: radius.sm,
-    overflow: 'hidden',
-  },
-  dots: {
-    position: 'absolute',
-    bottom: space[3],
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-  },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.38)' },
-  dotActive: { width: 18, backgroundColor: '#fff' },
+    media: {
+      borderRadius: radius.md,
+      overflow: 'hidden',
+      backgroundColor: colors.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    videoTag: {
+      ...overlay,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[1],
+      left: space[3],
+      bottom: space[3],
+      paddingVertical: 3,
+      paddingHorizontal: 8,
+      borderRadius: radius.sm,
+    },
+    arrow: {
+      ...overlay,
+      top: '50%',
+      marginTop: -16,
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    counter: {
+      ...overlay,
+      top: space[3],
+      right: space[3],
+      paddingVertical: 2,
+      paddingHorizontal: 8,
+      borderRadius: radius.sm,
+      overflow: 'hidden',
+    },
+    dots: {
+      position: 'absolute',
+      bottom: space[3],
+      left: 0,
+      right: 0,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 5,
+    },
+    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.38)' },
+    dotActive: { width: 18, backgroundColor: '#fff' },
 
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-    marginHorizontal: -space[2],
-  },
-  btn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-    minWidth: 44,
-    paddingHorizontal: space[2],
-    borderRadius: radius.md,
-  },
+    actions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: space[2],
+      marginHorizontal: -space[2],
+    },
+    btn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      minHeight: 44,
+      minWidth: 44,
+      paddingHorizontal: space[2],
+      borderRadius: radius.md,
+    },
 
-  comments: { gap: space[2] },
-  more: { alignSelf: 'flex-start' },
-  commentRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[1] },
-  commentInput: {
-    flex: 1,
-    backgroundColor: colors.surface2,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingVertical: space[2],
-    paddingHorizontal: space[3],
-    color: colors.text,
-    fontSize: fs.sm,
-  },
-})
+    comments: { gap: space[2] },
+    more: { alignSelf: 'flex-start' },
+    commentRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[1] },
+    commentInput: {
+      flex: 1,
+      backgroundColor: colors.surface2,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      paddingVertical: space[2],
+      paddingHorizontal: space[3],
+      color: colors.text,
+      fontSize: fs.sm,
+    },
+  }),
+)

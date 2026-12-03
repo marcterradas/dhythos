@@ -4,11 +4,12 @@ import Chip from '@/ui/components/base/Chip'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { useExerciseProgress } from '@/ui/hooks/useExerciseProgress'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Best estimated 1RM per session, per exercise. Props: series (domain/progress exerciseSeries).
 // ponytail: column bars (no SVG lib); tap a bar instead of hover. Upgrade: react-native-svg.
 export default function ExerciseProgress({ series }) {
+  const st = useSt()
   const c = useExerciseProgress(series)
   return (
     <View style={{ gap: space[3] }}>
@@ -69,26 +70,28 @@ export default function ExerciseProgress({ series }) {
   )
 }
 
-const st = StyleSheet.create({
-  chart: {
-    height: 100,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 3,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    marginTop: 4,
-  },
-  col: { flex: 1, height: '100%', justifyContent: 'flex-end' },
-  bar: {
-    backgroundColor: colors.accentSoft,
-    borderTopLeftRadius: radius.sm / 2,
-    borderTopRightRadius: radius.sm / 2,
-    borderTopWidth: 2,
-    borderTopColor: colors.accent,
-  },
-  barActive: { backgroundColor: colors.accent },
-  axis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
-  grow: { flex: 1 },
-  right: { alignItems: 'flex-end', gap: 2 },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    chart: {
+      height: 100,
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      gap: 3,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+      marginTop: 4,
+    },
+    col: { flex: 1, height: '100%', justifyContent: 'flex-end' },
+    bar: {
+      backgroundColor: colors.accentSoft,
+      borderTopLeftRadius: radius.sm / 2,
+      borderTopRightRadius: radius.sm / 2,
+      borderTopWidth: 2,
+      borderTopColor: colors.accent,
+    },
+    barActive: { backgroundColor: colors.accent },
+    axis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
+    grow: { flex: 1 },
+    right: { alignItems: 'flex-end', gap: 2 },
+  }),
+)

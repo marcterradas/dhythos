@@ -1,5 +1,7 @@
+import { useSyncExternalStore } from 'react'
+import { useColorScheme } from 'react-native'
 // Design tokens. Palette spec: docs/design/design-system.md §2.2.
-// Black + cream, neutral greys (no tint), monochrome accent.
+// Dark: black + cream, neutral greys (no tint), monochrome accent. Light: paper + ink, same roles inverted.
 // ponytail: accent = cream; to add a brand colour later, change accent/accentSoft/accentInk only.
 // Tokens in three layers (same shape as the portfolio's tokens.css):
 // 1. primitives: raw palette, base size, ratio, spacer. 2. derived: modular type scale + spacing from the primitives.
@@ -15,15 +17,29 @@ const palette = {
   gray800: '#242424',
   gray750: '#222222',
   gray700: '#333333',
+  gray600: '#555555',
+  gray500: '#666666',
   gray400: '#7d7d7d',
   gray300: '#a3a3a3',
+  stone300: '#cfcbc2',
+  stone200: '#e2dfd8',
+  stone150: '#e9e7e1',
+  stone100: '#f0eee9',
+  paper: '#faf9f6',
+  white: '#ffffff',
   cream: '#f5f3ee',
   blue: '#83b7dd',
+  blueDeep: '#2f6f9f',
   green: '#6fcf97',
+  greenDeep: '#1f7a45',
   amber: '#e4b66b',
+  amberDeep: '#8f5c00',
   red: '#e87979',
+  redDeep: '#b83232',
   violet: '#c084fc',
+  violetDeep: '#7c3fc9',
   rose: '#fb7185',
+  roseDeep: '#c42d4f',
 }
 const baseSize = 16
 const ratio = 1.125
@@ -32,8 +48,8 @@ const spacer = 16
 // 2. Derived: step n of the modular scale = baseSize · ratio^n.
 const step = (n: number) => Math.round(baseSize * ratio ** n)
 
-// 3. Semantic
-export const colors = {
+// 3. Semantic: one set per theme, same keys. Components read them via useColors() / makeStyles().
+const dark = {
   bg: palette.black,
   bgElevated: palette.ink,
   surface: palette.gray900,
@@ -60,19 +76,92 @@ export const colors = {
   mood: palette.rose,
   scrim: 'rgba(0, 0, 0, 0.6)',
 }
+export type Colors = typeof dark
+
+const light: Colors = {
+  bg: palette.paper,
+  bgElevated: palette.white,
+  surface: palette.stone100,
+  surface2: palette.stone150,
+  surfaceHover: palette.stone200,
+  border: palette.stone150,
+  borderStrong: palette.stone300,
+
+  text: palette.ink,
+  textMuted: palette.gray600,
+  textDim: palette.gray500,
+
+  accent: palette.ink,
+  accentSoft: 'rgba(10, 10, 10, 0.06)',
+  accentInk: palette.cream,
+  secondary: palette.blueDeep,
+  secondarySoft: 'rgba(47, 111, 159, 0.12)',
+
+  success: palette.greenDeep,
+  warning: palette.amberDeep,
+  danger: palette.redDeep,
+  dangerSoft: 'rgba(184, 50, 50, 0.10)',
+  rest: palette.violetDeep,
+  mood: palette.roseDeep,
+  scrim: 'rgba(0, 0, 0, 0.4)',
+}
+
+export const palettes = { dark, light }
+export type Scheme = keyof typeof palettes
+export type ThemePref = 'system' | Scheme
+export const THEMES: ThemePref[] = ['system', 'light', 'dark']
+
+let pref: ThemePref = 'system'
+const listeners = new Set<() => void>()
+const subscribe = (f: () => void) => {
+  listeners.add(f)
+  return () => listeners.delete(f)
+}
+
+// ponytail: in-memory only, resets to 'system' on reload. Persist with the Settings store.
+export function setTheme(p: ThemePref) {
+  pref = p
+  listeners.forEach(f => f())
+}
+
+export const useThemePref = () => useSyncExternalStore(subscribe, () => pref)
+
+/** Active scheme: the user's choice, or the device's when 'system' (dark if the device doesn't say). */
+export function useScheme(): Scheme {
+  const device = useColorScheme()
+  const p = useThemePref()
+  return p === 'system' ? (device === 'light' ? 'light' : 'dark') : p
+}
+
+/** `const colors = useColors()`: the active theme's colours; re-renders on theme change. */
+export const useColors = () => palettes[useScheme()]
+
+/**
+ * Module-level themed styles: `const useSt = makeStyles(c => StyleSheet.create({ … c.text … }))`,
+ * then `const st = useSt()` inside the component. Built once per theme.
+ */
+export function makeStyles<T>(build: (c: Colors) => T) {
+  const cache = new Map<Colors, T>()
+  return () => {
+    const c = useColors()
+    if (!cache.has(c)) cache.set(c, build(c))
+    return cache.get(c) as T
+  }
+}
 
 // Foreground colours a Text/Icon may take: components pick a tone, never a raw colour.
-export const tone = {
-  default: colors.text,
-  muted: colors.textMuted,
-  dim: colors.textDim,
-  accent: colors.accent,
-  inverse: colors.accentInk,
-  success: colors.success,
-  warning: colors.warning,
-  danger: colors.danger,
-}
-export type Tone = keyof typeof tone
+export const tonesOf = (c: Colors) => ({
+  default: c.text,
+  muted: c.textMuted,
+  dim: c.textDim,
+  accent: c.accent,
+  inverse: c.accentInk,
+  success: c.success,
+  warning: c.warning,
+  danger: c.danger,
+})
+export const useTones = makeStyles(tonesOf)
+export type Tone = keyof ReturnType<typeof tonesOf>
 
 export const sport = {
   strength: '#fb923c',
@@ -110,4 +199,4 @@ export const layoutMax = 720
 // Breakpoints (px): `wide` = sidebar nav instead of bottom bar, `rail` = Home right rail.
 export const bp = { wide: 1024, rail: 1200 }
 
-export const sportColor = (id: string) => sport[id as keyof typeof sport] || colors.accent
+export const sportColor = (id: string, c: Colors) => sport[id as keyof typeof sport] || c.accent

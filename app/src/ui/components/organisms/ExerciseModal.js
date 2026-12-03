@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native'
 import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 import Badge from '@/ui/components/base/Badge'
 import Icon from '@/ui/components/base/Icon'
 import Row from '@/ui/components/base/Row'
@@ -10,6 +10,7 @@ import { useT } from '@/ui/i18n'
 
 // Open whenever `exercise` is set; onClose clears it in the parent.
 export default function ExerciseModal({ exercise, onClose }) {
+  const styles = useStyles()
   const e = exercise
   const t = useT()
   return (
@@ -65,37 +66,39 @@ export default function ExerciseModal({ exercise, onClose }) {
   )
 }
 
-const styles = StyleSheet.create({
-  video: {
-    height: 200,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  step: { minWidth: 18 },
-  frame: { width: 180, height: 180 },
-  play: {
-    position: 'absolute',
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  soon: {
-    position: 'absolute',
-    bottom: space[2],
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: radius.pill,
-    overflow: 'hidden',
-    backgroundColor: colors.scrim,
-  },
-})
+const useStyles = makeStyles(colors =>
+  StyleSheet.create({
+    video: {
+      height: 200,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+    },
+    step: { minWidth: 18 },
+    frame: { width: 180, height: 180 },
+    play: {
+      position: 'absolute',
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: 'rgba(0,0,0,0.55)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    soon: {
+      position: 'absolute',
+      bottom: space[2],
+      paddingVertical: 2,
+      paddingHorizontal: 8,
+      borderRadius: radius.pill,
+      overflow: 'hidden',
+      backgroundColor: colors.scrim,
+    },
+  }),
+)

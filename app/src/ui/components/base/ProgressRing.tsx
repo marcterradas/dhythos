@@ -1,10 +1,12 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native'
-import { colors } from '@/ui/theme'
+import { makeStyles, useColors } from '@/ui/theme'
 import type { ProgressRingProps as Props } from '@/ui/components/types'
 
 const SIZES = { sm: { d: 48, stroke: 5 }, md: { d: 96, stroke: 8 } }
 
 function useProgressRing({ value, size = 'md' }: Props) {
+  const colors = useColors()
+  const st = useSt()
   const { d, stroke } = SIZES[size]
   const p = Math.max(0, Math.min(1, value))
   const half = d / 2
@@ -33,6 +35,7 @@ function useProgressRing({ value, size = 'md' }: Props) {
 
 /** ponytail: two clipped halves rotating a half-bordered ring (no SVG); square caps, no animation. Upgrade: react-native-svg. */
 export default function ProgressRing(props: Props) {
+  const st = useSt()
   const r = useProgressRing(props)
   return (
     <View style={r.box}>
@@ -48,9 +51,11 @@ export default function ProgressRing(props: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  box: { alignItems: 'center', justifyContent: 'center' },
-  track: { borderColor: colors.surface2 },
-  half: { position: 'absolute', top: 0, overflow: 'hidden' },
-  center: { alignItems: 'center' },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    box: { alignItems: 'center', justifyContent: 'center' },
+    track: { borderColor: colors.surface2 },
+    half: { position: 'absolute', top: 0, overflow: 'hidden' },
+    center: { alignItems: 'center' },
+  }),
+)

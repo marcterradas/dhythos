@@ -7,11 +7,12 @@ import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { useNewEntry } from '@/ui/hooks/useNewEntry'
 import { useT } from '@/ui/i18n'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Bottom sheet with the new-entry form. Mount it with a fresh `key` per opening to reset the form.
 // Props: visible, date, onClose, onSave(form) → Promise<{ errors? }>
 export default function NewEntrySheet({ visible, date, onClose, onSave }) {
+  const st = useSt()
   const f = useNewEntry(date, onSave)
   const t = useT()
   return (
@@ -104,10 +105,12 @@ function Field({ label, children }) {
   )
 }
 
-const st = StyleSheet.create({
-  col: { flex: 1, minWidth: 0 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
-  rpeOn: { backgroundColor: colors.accent },
-  rpeSeg: { flex: 1, height: 12, borderRadius: radius.pill, backgroundColor: colors.surface2 },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    col: { flex: 1, minWidth: 0 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+    actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
+    rpeOn: { backgroundColor: colors.accent },
+    rpeSeg: { flex: 1, height: 12, borderRadius: radius.pill, backgroundColor: colors.surface2 },
+  }),
+)

@@ -8,11 +8,12 @@ import Text from '@/ui/components/base/Text'
 import SectionTitle from '@/ui/components/base/SectionTitle'
 import Leaderboard from '@/ui/components/organisms/Leaderboard'
 import { useRankeds } from '@/ui/hooks/useRankeds'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Rankeds segment of Explore (brief §7.3): top-three official ranks, next threshold, disciplines → events, My Marks.
 // Props: data (useExplore: rankeds, board)
 export default function RankedsTab({ data }) {
+  const st = useSt()
   const r = useRankeds(data.rankeds)
   return (
     <>
@@ -107,26 +108,28 @@ export default function RankedsTab({ data }) {
   )
 }
 
-const st = StyleSheet.create({
-  section: {
-    gap: space[3],
-    paddingVertical: space[4],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  topItem: { alignItems: 'center', gap: 2, width: 104 },
-  grow: { flex: 1, minWidth: 0, gap: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2] },
-  event: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    minHeight: 48,
-    paddingVertical: space[2],
-    paddingLeft: space[4],
-    marginLeft: space[5],
-    borderLeftWidth: 1,
-    borderLeftColor: colors.border,
-    borderRadius: radius.sm,
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    section: {
+      gap: space[3],
+      paddingVertical: space[4],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    topItem: { alignItems: 'center', gap: 2, width: 104 },
+    grow: { flex: 1, minWidth: 0, gap: 2 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2] },
+    event: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 48,
+      paddingVertical: space[2],
+      paddingLeft: space[4],
+      marginLeft: space[5],
+      borderLeftWidth: 1,
+      borderLeftColor: colors.border,
+      borderRadius: radius.sm,
+    },
+  }),
+)

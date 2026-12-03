@@ -1,11 +1,12 @@
 import { ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useWide } from '@/ui/hooks/useWide'
-import { colors, layoutMax, space } from '@/ui/theme'
+import { layoutMax, space, useColors } from '@/ui/theme'
 
 // Page shell: safe area + centered max-width column (web/tablet). scroll=false for fixed layouts.
 // `aside` = optional right rail, shown only at bp.rail+ (collapse the rail first).
 export default function Screen({ children, scroll = true, edges = ['top'], style, aside }) {
+  const colors = useColors()
   const rail = useWide('rail') && aside
   const inner = {
     width: '100%',

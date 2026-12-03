@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { tone as tones } from '@/ui/theme'
+import { useTones } from '@/ui/theme'
 import type { IconAlias, IconProps as Props, IconName, IconSize } from '@/ui/components/types'
 
 const ALIASES = {
@@ -24,5 +24,6 @@ const glyphOf = (name: IconName) =>
   name in ALIASES ? ALIASES[name as keyof typeof ALIASES] : (name as keyof typeof Ionicons.glyphMap)
 
 export default function Icon({ name, size = 'lg', tone = 'default' }: Props) {
+  const tones = useTones()
   return <Ionicons name={glyphOf(name)} size={SIZES[size]} color={tones[tone]} />
 }

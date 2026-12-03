@@ -3,10 +3,11 @@ import { StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Button, Input, Row, Screen, Text, Wordmark } from '@/ui/components'
 import { validateAuth } from 'shared/domain/authRules'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 export default function LoginScreen() {
+  const st = useSt()
   const t = useT()
   // ponytail: mode state instead of /login /signup /forgot routes. Split when they need deep links.
   const [mode, setMode] = useState('login')
@@ -128,16 +129,18 @@ export default function LoginScreen() {
   )
 }
 
-const st = StyleSheet.create({
-  auth: { maxWidth: 384, gap: space[5], paddingVertical: space[8], flexGrow: 1, justifyContent: 'center' },
-  notice: {
-    backgroundColor: colors.accentSoft,
-    borderWidth: 1,
-    borderColor: colors.accent,
-    borderRadius: radius.md,
-    padding: space[4],
-    overflow: 'hidden',
-  },
-  forgot: { alignSelf: 'flex-end', marginTop: -space[2] },
-  line: { flex: 1, height: 1, backgroundColor: colors.border },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    auth: { maxWidth: 384, gap: space[5], paddingVertical: space[8], flexGrow: 1, justifyContent: 'center' },
+    notice: {
+      backgroundColor: colors.accentSoft,
+      borderWidth: 1,
+      borderColor: colors.accent,
+      borderRadius: radius.md,
+      padding: space[4],
+      overflow: 'hidden',
+    },
+    forgot: { alignSelf: 'flex-end', marginTop: -space[2] },
+    line: { flex: 1, height: 1, backgroundColor: colors.border },
+  }),
+)

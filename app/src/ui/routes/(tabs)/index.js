@@ -3,10 +3,11 @@ import { Link } from 'expo-router'
 import { AppHeader, Avatar, Button, Post, Row, Screen, SectionTitle, Text } from '@/ui/components'
 import { useHome } from '@/ui/hooks/useHome'
 import { useT } from '@/ui/i18n'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Home = timeline of followed athletes' activity posts, newest first. Right rail (wide only): suggested athletes.
 export default function HomeScreen() {
+  const st = useSt()
   const { loading, me, posts, suggestions } = useHome()
   const t = useT()
   if (loading)
@@ -60,15 +61,17 @@ export default function HomeScreen() {
   )
 }
 
-const st = StyleSheet.create({
-  end: { alignItems: 'center', gap: space[3], paddingVertical: space[8] },
-  who: { flex: 1, minWidth: 0 },
-  railBlock: {
-    gap: space[4],
-    padding: space[4],
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.bgElevated,
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    end: { alignItems: 'center', gap: space[3], paddingVertical: space[8] },
+    who: { flex: 1, minWidth: 0 },
+    railBlock: {
+      gap: space[4],
+      padding: space[4],
+      borderRadius: radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.bgElevated,
+    },
+  }),
+)

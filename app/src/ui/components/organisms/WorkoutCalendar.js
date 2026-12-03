@@ -6,13 +6,14 @@ import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { useWorkoutCalendar } from '@/ui/hooks/useWorkoutCalendar'
 import { useT } from '@/ui/i18n'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Journal calendar (brief §6.1), week or month. Monochrome; shape carries the status:
 // completed = grey fill + filled dot per session, planned = dashed outline + hollow dot, rest = dash,
 // today = cream ring, selected = cream fill.
 // Props: entries, schedule ({ plan, routines }), today, selected (ymd), onSelect(ymd)
 export default function WorkoutCalendar(props) {
+  const st = useSt()
   const cal = useWorkoutCalendar(props)
   const t = useT()
   return (
@@ -110,27 +111,29 @@ function Legend({ mark, children }) {
   )
 }
 
-const st = StyleSheet.create({
-  head: { alignItems: 'center', gap: 2 },
-  filled: { backgroundColor: colors.accent },
-  row: { flexDirection: 'row', gap: space[1] },
-  cellWrap: { flex: 1, aspectRatio: 1, maxHeight: 56 },
-  cell: {
-    flex: 1,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  has: { backgroundColor: colors.surface2 },
-  planned: { borderColor: colors.borderStrong, borderStyle: 'dashed' },
-  today: { borderColor: colors.accent, borderStyle: 'solid' },
-  active: { backgroundColor: colors.accent },
-  marks: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 5 },
-  dot: { width: 5, height: 5, borderRadius: 3 },
-  hollow: { borderWidth: 1, borderColor: colors.textMuted },
-  dash: { width: 6, height: 1.5, borderRadius: 1, backgroundColor: colors.textDim },
-  ring: { width: 10, height: 10, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.accent },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    head: { alignItems: 'center', gap: 2 },
+    filled: { backgroundColor: colors.accent },
+    row: { flexDirection: 'row', gap: space[1] },
+    cellWrap: { flex: 1, aspectRatio: 1, maxHeight: 56 },
+    cell: {
+      flex: 1,
+      borderRadius: radius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 3,
+      borderWidth: 1.5,
+      borderColor: 'transparent',
+    },
+    has: { backgroundColor: colors.surface2 },
+    planned: { borderColor: colors.borderStrong, borderStyle: 'dashed' },
+    today: { borderColor: colors.accent, borderStyle: 'solid' },
+    active: { backgroundColor: colors.accent },
+    marks: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 5 },
+    dot: { width: 5, height: 5, borderRadius: 3 },
+    hollow: { borderWidth: 1, borderColor: colors.textMuted },
+    dash: { width: 6, height: 1.5, borderRadius: 1, backgroundColor: colors.textDim },
+    ring: { width: 10, height: 10, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.accent },
+  }),
+)

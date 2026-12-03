@@ -1,5 +1,5 @@
 import { externalVolumeKg, formatMinutes, workoutKind } from 'shared/domain/journal'
-import { colors } from '@/ui/theme'
+import { useColors } from '@/ui/theme'
 import { kg } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
@@ -8,7 +8,7 @@ import { useT } from '@/ui/i18n'
  * Only real logged fields: missing ones are skipped (never 0), volume only from loaded sets.
  * Split bar length ∝ speed vs the fastest split (ponytail: upgrade to a real chart, journal §6.8).
  */
-export function workoutSummary(post, t) {
+export function workoutSummary(post, t, colors) {
   const s = post.stats ?? {}
   const exercises = post.exercises ?? []
   const cardio = workoutKind(post.sport) === 'cardio'
@@ -50,5 +50,5 @@ export function workoutSummary(post, t) {
 
 // ponytail: plain function, no memo; a post renders a handful of rows.
 export function useWorkoutSummary(post) {
-  return workoutSummary(post, useT())
+  return workoutSummary(post, useT(), useColors())
 }

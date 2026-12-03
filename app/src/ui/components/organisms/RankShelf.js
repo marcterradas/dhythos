@@ -4,11 +4,12 @@ import Button from '@/ui/components/base/Button'
 import RankEmblem from '@/ui/components/base/RankEmblem'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Profile rank shelf (brief §7.11): up to three event ranks, best first; no overall rank, no points.
 // Props: shelf (rankShelf()), href (Rankeds link).
 export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
+  const st = useSt()
   return (
     <View style={st.wrap}>
       <Row justify="space-between">
@@ -40,16 +41,18 @@ export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
   )
 }
 
-const st = StyleSheet.create({
-  wrap: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-  item: {
-    flexGrow: 1,
-    flexBasis: 96,
-    alignItems: 'center',
-    gap: 2,
-    padding: space[2],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    wrap: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    item: {
+      flexGrow: 1,
+      flexBasis: 96,
+      alignItems: 'center',
+      gap: 2,
+      padding: space[2],
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+  }),
+)

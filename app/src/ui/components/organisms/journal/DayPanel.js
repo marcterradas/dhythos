@@ -7,13 +7,14 @@ import ExerciseTable from '@/ui/components/base/ExerciseTable'
 import JournalEntry from '@/ui/components/base/JournalEntry'
 import { useDayPanel } from '@/ui/hooks/useDayPanel'
 import { useT } from '@/ui/i18n'
-import { colors, space } from '@/ui/theme'
+import { space, makeStyles } from '@/ui/theme'
 
 // The selected calendar day (brief §6.1–6.2): planned and completed with distinct status, rest as
 // an intentional state, and the action that fits the date: past/today can be logged, the future only planned.
 // Props: day (domain dayInfo), onLog(ymd), onPlan(ymd), onStart(routineId), onRest(ymd),
 // onMove(routineId, ymd) / onSkip(routineId, ymd) for a missed planned routine.
 export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, onSkip }) {
+  const st = useSt()
   const d = useDayPanel(day)
   const t = useT()
   return (
@@ -91,13 +92,15 @@ export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, 
   )
 }
 
-const st = StyleSheet.create({
-  grow: { flex: 1, minWidth: 0 },
-  empty: { paddingVertical: space[2] },
-  planned: {
-    gap: space[2],
-    paddingVertical: space[3],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    grow: { flex: 1, minWidth: 0 },
+    empty: { paddingVertical: space[2] },
+    planned: {
+      gap: space[2],
+      paddingVertical: space[3],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+  }),
+)

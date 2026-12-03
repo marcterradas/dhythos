@@ -1,21 +1,21 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SPORT_TYPES, WEEKDAYS } from 'shared/domain/catalog'
 import { ymd } from 'shared/domain/dates'
-import { colors, radius, space, sportColor } from '@/ui/theme'
+import { makeStyles, radius, space, sportColor, useColors } from '@/ui/theme'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { weekdayName } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
 const WEEKS = 12
-// 0 = rest, 1–4 = intensity buckets: cream at rising opacity (monochrome palette)
-const LEVEL_BG = [
+// 0 = rest, 1–4 = intensity buckets: accent at rising opacity (#rrggbbaa; monochrome palette)
+const useLevelBg = makeStyles(colors => [
   colors.surface2,
-  'rgba(245,243,238,0.25)',
-  'rgba(245,243,238,0.45)',
-  'rgba(245,243,238,0.7)',
+  colors.accent + '40',
+  colors.accent + '73',
+  colors.accent + 'b3',
   colors.accent,
-]
+])
 
 // ponytail: computed every render from the journal entries the screen passes in
 function buildGrid(entries) {
@@ -56,6 +56,8 @@ function buildSplit(entries) {
 // `entries` = journal entries (api.getJournal).
 export default function TrainingSummary({ entries }) {
   const t = useT()
+  const colors = useColors()
+  const LEVEL_BG = useLevelBg()
   const dayLabels = WEEKDAYS.map((d, i) => (i % 2 ? '' : weekdayName(d.id, 'narrow')))
   const grid = buildGrid(entries)
   const split = buildSplit(entries)
@@ -103,13 +105,13 @@ export default function TrainingSummary({ entries }) {
         </Text>
         <View style={st.bar}>
           {split.map(sp => (
-            <View key={sp.id} style={{ width: `${sp.pct}%`, backgroundColor: sportColor(sp.id) }} />
+            <View key={sp.id} style={{ width: `${sp.pct}%`, backgroundColor: sportColor(sp.id, colors) }} />
           ))}
         </View>
         <View style={st.splitLegend}>
           {split.map(sp => (
             <View key={sp.id} style={st.item}>
-              <View style={[st.dot, { backgroundColor: sportColor(sp.id) }]} />
+              <View style={[st.dot, { backgroundColor: sportColor(sp.id, colors) }]} />
               <Text variant="dim" tone="muted" fill>
                 {t(`sport.${sp.id}`)}
               </Text>

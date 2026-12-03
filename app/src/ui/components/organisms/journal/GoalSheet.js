@@ -7,11 +7,12 @@ import Sheet from '@/ui/components/base/Sheet'
 import Text from '@/ui/components/base/Text'
 import { useGoalSheet } from '@/ui/hooks/useGoalSheet'
 import { useT } from '@/ui/i18n'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 
 // Create / edit a goal. Mount with a fresh `key` per opening to reset the form.
 // Props: goal ({} = new), onClose, onSave(form) → Promise<{ errors? }>, onStatus(status), onDelete()
 export default function GoalSheet({ goal, onClose, onSave, onStatus, onDelete }) {
+  const st = useSt()
   const g = useGoalSheet(goal, { onSave, onStatus, onDelete })
   const t = useT()
   return (
@@ -96,6 +97,7 @@ function Field({ label, children }) {
 }
 
 function Chips({ items }) {
+  const st = useSt()
   return (
     <View style={st.chips}>
       {items.map(i => (
@@ -107,8 +109,10 @@ function Chips({ items }) {
   )
 }
 
-const st = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
-  confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+    actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
+    confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+  }),
+)

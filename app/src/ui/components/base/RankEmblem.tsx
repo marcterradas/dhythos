@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { StyleSheet, View, type ViewStyle } from 'react-native'
 import Text from '@/ui/components/base/Text'
-import { colors, rank, space } from '@/ui/theme'
+import { rank, space, useColors } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 import type { RankEmblemProps as Props } from '@/ui/components/types'
 
@@ -29,6 +29,7 @@ const SHAPES = {
 const SIZES = { xs: 24, sm: 32, md: 44, lg: 72, xl: 96 }
 
 function useRankEmblem({ tier = 'unranked', size: sizeKey = 'sm', pending = false }: Props) {
+  const colors = useColors()
   const t = useT()
   const size = SIZES[sizeKey]
   const s: Shape = SHAPES[tier] ?? SHAPES.unranked

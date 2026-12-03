@@ -2,12 +2,13 @@ import { StyleSheet, View } from 'react-native'
 import Badge from '@/ui/components/base/Badge'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { colors, radius, space } from '@/ui/theme'
+import { radius, space, makeStyles } from '@/ui/theme'
 import type { BarRowProps as Props } from '@/ui/components/types'
 
 const width = (p: number) => `${p * 100}%` as const
 
 function useBarRow({ label, value, pct = 0, secondaryPct, tag, caption }: Props) {
+  const st = useSt()
   return {
     a11y: [`${label}: ${value}`, tag, caption].filter(Boolean).join(', '),
     fill: [st.fill, { width: width(pct) }],
@@ -16,6 +17,7 @@ function useBarRow({ label, value, pct = 0, secondaryPct, tag, caption }: Props)
 }
 
 export default function BarRow(props: Props) {
+  const st = useSt()
   const b = useBarRow(props)
   return (
     <View style={st.row} accessible accessibilityLabel={b.a11y}>
@@ -45,9 +47,11 @@ export default function BarRow(props: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  row: { gap: 4, paddingVertical: space[1] },
-  track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.accent },
-  secondary: { backgroundColor: colors.textDim },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    row: { gap: 4, paddingVertical: space[1] },
+    track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+    fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.accent },
+    secondary: { backgroundColor: colors.textDim },
+  }),
+)

@@ -2,12 +2,13 @@ import { Tabs } from 'expo-router'
 import { NavBar } from '@/ui/components'
 import { useWide } from '@/ui/hooks/useWide'
 import { useActiveWorkout } from '@/ui/hooks/useActiveWorkout'
-import { colors } from '@/ui/theme'
+import { useColors } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // Tab routes. Our own NavBar draws them: left sidebar on wide screens, bottom bar on phones (brief §3).
 // Other routes (settings, workout, u/[handle]...) are stack screens on top.
 export default function TabLayout() {
+  const colors = useColors()
   const wide = useWide()
   const session = useActiveWorkout()
   const t = useT()

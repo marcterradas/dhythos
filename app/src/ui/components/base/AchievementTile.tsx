@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native'
-import { colors, radius, space, type Tone } from '@/ui/theme'
+import { radius, space, type Tone, makeStyles } from '@/ui/theme'
 import Text from '@/ui/components/base/Text'
 import Icon from '@/ui/components/base/Icon'
 import { useT } from '@/ui/i18n'
@@ -17,6 +17,7 @@ function useAchievementTile(a: Achievement) {
 }
 
 export default function AchievementTile({ a }: Props) {
+  const st = useSt()
   const t = useAchievementTile(a)
   return (
     <View style={[st.ach, !a.earned && st.locked, a.done && st.done]}>
@@ -39,28 +40,30 @@ export default function AchievementTile({ a }: Props) {
   )
 }
 
-const st = StyleSheet.create({
-  ach: {
-    alignItems: 'center',
-    gap: space[1],
-    padding: space[3],
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-  },
-  locked: { opacity: 0.55 },
-  done: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  pips: { flexDirection: 'row', gap: 3 },
-  pip: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.surface2,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  pipOn: { backgroundColor: colors.accent, borderColor: 'transparent' },
-  track: { width: '100%', height: 3, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
-  bar: { height: '100%', backgroundColor: colors.accent },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    ach: {
+      alignItems: 'center',
+      gap: space[1],
+      padding: space[3],
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+    },
+    locked: { opacity: 0.55 },
+    done: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    pips: { flexDirection: 'row', gap: 3 },
+    pip: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.surface2,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    pipOn: { backgroundColor: colors.accent, borderColor: 'transparent' },
+    track: { width: '100%', height: 3, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
+    bar: { height: '100%', backgroundColor: colors.accent },
+  }),
+)

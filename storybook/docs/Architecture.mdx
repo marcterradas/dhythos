@@ -103,6 +103,13 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - Dates and numbers: `Intl` with `getLocale()` (in `ui/format.js`), never a hard-coded locale.
 - Sports, moods, "felt" ratings, tiers, disciplines, divisions and sexes are translated **by id** (`sport.running`, `mood.tired`, `felt.4`, `tier.gold`, `discipline.running`, `division.Male`, `sex.unset`). `shared/domain` holds only the ids; it never carries display text. A workout without a title gets its name from the client (`untitled`, translated), never from the api or domain.
 
+## Colours: `useColors()` / `makeStyles()`
+
+- Two palettes in `ui/theme.ts` (`palettes.dark`, `palettes.light`) with the same semantic keys. Settings › Theme picks System, Light or Dark (`setTheme`); System follows the device (`useColorScheme`), dark if it says nothing. In memory only for now.
+- Styles that use colours are built per theme: `const useSt = makeStyles(colors => StyleSheet.create({ … }))` at module level, `const st = useSt()` in the component. Each theme's sheet is built once and cached.
+- A colour needed in JSX or a hook: `const colors = useColors()`. Text/Icon tones: `useTones()`. Never import a palette directly in a component, or it won't switch.
+- Styles without colours stay a plain `StyleSheet.create`.
+
 ## Where to put new code
 
 - **A business rule (validation, ranking, plan, dates)**: `shared/src/domain`, pure, with a self-check or test

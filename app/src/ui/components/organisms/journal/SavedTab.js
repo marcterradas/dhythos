@@ -9,12 +9,14 @@ import Text from '@/ui/components/base/Text'
 import EmptyState from '@/ui/components/base/EmptyState'
 import { useSavedTab } from '@/ui/hooks/useSavedTab'
 import { useT } from '@/ui/i18n'
-import { colors, fs, radius, space } from '@/ui/theme'
+import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
 
 // Saved (brief §6.9): Routines (templates: start, edit, duplicate, delete) and Weekly plan (what repeats each weekday).
 // Deleting a routine only removes it from future plan days; logged workouts are snapshots and never change.
 // Props: data (journal), view ('routines' | 'plan'), onView(v), onStart(id), onDuplicate(id), onDelete(id), onPlan(ymd, scope)
 export default function SavedTab({ data, view, onView, ...actions }) {
+  const colors = useColors()
+  const st = useSt()
   const s = useSavedTab(data, actions)
   const t = useT()
   return (
@@ -139,32 +141,34 @@ export default function SavedTab({ data, view, onView, ...actions }) {
   )
 }
 
-const st = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[4] },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    flex: 1,
-    backgroundColor: colors.surface2,
-    borderRadius: radius.md,
-    paddingHorizontal: space[3],
-    minHeight: 44,
-  },
-  input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
-  item: { paddingVertical: space[4] },
-  sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-  body: { flex: 1, minWidth: 0, gap: space[3] },
-  head: { gap: 2, minHeight: 28, justifyContent: 'center' },
-  grow: { flex: 1, minWidth: 0 },
-  confirm: { gap: space[2], padding: space[3], borderRadius: radius.md, backgroundColor: colors.surface },
-  day: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    minHeight: 56,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  weekday: { width: 96 },
-})
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    top: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[4] },
+    search: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      flex: 1,
+      backgroundColor: colors.surface2,
+      borderRadius: radius.md,
+      paddingHorizontal: space[3],
+      minHeight: 44,
+    },
+    input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
+    item: { paddingVertical: space[4] },
+    sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+    body: { flex: 1, minWidth: 0, gap: space[3] },
+    head: { gap: 2, minHeight: 28, justifyContent: 'center' },
+    grow: { flex: 1, minWidth: 0 },
+    confirm: { gap: space[2], padding: space[3], borderRadius: radius.md, backgroundColor: colors.surface },
+    day: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 56,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    weekday: { width: 96 },
+  }),
+)

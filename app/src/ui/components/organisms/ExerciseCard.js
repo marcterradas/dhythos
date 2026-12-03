@@ -4,7 +4,7 @@ import Icon from '@/ui/components/base/Icon'
 import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { colors, fs, fw, radius, space } from '@/ui/theme'
+import { fs, fw, radius, space, makeStyles, useColors } from '@/ui/theme'
 import { useExerciseCard } from '@/ui/hooks/useExerciseCard'
 import { useT } from '@/ui/i18n'
 
@@ -15,6 +15,8 @@ import { useT } from '@/ui/i18n'
 // Props: exercise, index, focus, errors ({ [setId]: { field: msg } }), first, last,
 // onUpdate(next), onToggleSet(si), onAddSet(), onRemoveSet(si), onCopyPrevious(si), onMove(delta), onRemove()
 export default function ExerciseCard(props) {
+  const colors = useColors()
+  const st = useSt()
   const { exercise, index, focus = false, first, last, onAddSet, onRemoveSet, onMove } = props
   const c = useExerciseCard({ ...props, errors: props.errors ?? {} })
   const t = useT()
@@ -206,103 +208,105 @@ export default function ExerciseCard(props) {
   )
 }
 
-const st = StyleSheet.create({
-  flat: { borderBottomWidth: 0 },
-  grow: { flex: 1, minWidth: 0 },
-  toggles: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
-  section: {
-    gap: space[3],
-    paddingVertical: space[5],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  index: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.surface2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  indexDone: { backgroundColor: colors.accent },
-  nameInput: {
-    color: colors.text,
-    fontSize: fs.lg,
-    fontWeight: fw.semibold,
-    paddingVertical: 2,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.accent,
-  },
+const useSt = makeStyles(colors =>
+  StyleSheet.create({
+    flat: { borderBottomWidth: 0 },
+    grow: { flex: 1, minWidth: 0 },
+    toggles: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
+    section: {
+      gap: space[3],
+      paddingVertical: space[5],
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    index: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    indexDone: { backgroundColor: colors.accent },
+    nameInput: {
+      color: colors.text,
+      fontSize: fs.lg,
+      fontWeight: fw.semibold,
+      paddingVertical: 2,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.accent,
+    },
 
-  headRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[2] },
-  setRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    paddingVertical: space[1],
-    paddingHorizontal: space[2],
-    borderRadius: radius.md,
-    minHeight: 48,
-  },
-  setDone: { backgroundColor: colors.surface },
-  cNum: { width: 28, alignItems: 'center', justifyContent: 'center' },
-  cPrev: { width: 88, justifyContent: 'center' },
-  cFlex: { flex: 1, minWidth: 0 },
-  cRpe: { width: 48 },
-  cCheck: { width: 40 },
+    headRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[2] },
+    setRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      paddingVertical: space[1],
+      paddingHorizontal: space[2],
+      borderRadius: radius.md,
+      minHeight: 48,
+    },
+    setDone: { backgroundColor: colors.surface },
+    cNum: { width: 28, alignItems: 'center', justifyContent: 'center' },
+    cPrev: { width: 88, justifyContent: 'center' },
+    cFlex: { flex: 1, minWidth: 0 },
+    cRpe: { width: 48 },
+    cCheck: { width: 40 },
 
-  noteDot: {
-    position: 'absolute',
-    top: 0,
-    right: 4,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.accent,
-  },
-  input: {
-    height: 40,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface2,
-    color: colors.text,
-    textAlign: 'center',
-    fontSize: fs.md,
-    fontWeight: fw.semibold,
-    fontVariant: ['tabular-nums'],
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  inputDone: { backgroundColor: 'transparent', color: colors.textMuted },
-  inputErr: { borderColor: colors.danger },
-  errText: { marginLeft: 28 + space[4], marginTop: 2 },
-  check: {
-    height: 40,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkOn: { backgroundColor: colors.accent },
+    noteDot: {
+      position: 'absolute',
+      top: 0,
+      right: 4,
+      width: 4,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.accent,
+    },
+    input: {
+      height: 40,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface2,
+      color: colors.text,
+      textAlign: 'center',
+      fontSize: fs.md,
+      fontWeight: fw.semibold,
+      fontVariant: ['tabular-nums'],
+      borderWidth: 1,
+      borderColor: 'transparent',
+    },
+    inputDone: { backgroundColor: 'transparent', color: colors.textMuted },
+    inputErr: { borderColor: colors.danger },
+    errText: { marginLeft: 28 + space[4], marginTop: 2 },
+    check: {
+      height: 40,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    checkOn: { backgroundColor: colors.accent },
 
-  note: {
-    marginTop: space[1],
-    marginLeft: 28 + space[4],
-    backgroundColor: colors.surface,
-    borderRadius: radius.sm,
-    color: colors.text,
-    paddingVertical: space[2],
-    paddingHorizontal: space[3],
-    fontSize: fs.sm,
-    minHeight: 48,
-    textAlignVertical: 'top',
-  },
-  confirm: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    marginTop: space[2],
-    padding: space[3],
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-})
+    note: {
+      marginTop: space[1],
+      marginLeft: 28 + space[4],
+      backgroundColor: colors.surface,
+      borderRadius: radius.sm,
+      color: colors.text,
+      paddingVertical: space[2],
+      paddingHorizontal: space[3],
+      fontSize: fs.sm,
+      minHeight: 48,
+      textAlignVertical: 'top',
+    },
+    confirm: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      marginTop: space[2],
+      padding: space[3],
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+  }),
+)
