@@ -1,0 +1,88 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { BoardTies, MarkSources, TierExamples } from './live'
+
+<Meta title="Logic/Rankeds" />
+
+# Rankeds
+
+Rankeds is the optional competitive side of the app. Each sporting event (a weighted pull-up, a 5 km run…) has fixed performance standards, and an athlete's best result in that event earns a tier. It lives in **Explore › Rankeds**, and each event has its own page.
+
+## Three ideas behind Rankeds
+
+- **Optional.** Nobody has to compete. Logging a workout never forces anything into Rankeds, and boards stay open to browse for everyone.
+- **A rank belongs to one event.** There is no overall rank, no points, no average of tiers. An athlete can be Gold in the pull-up and Bronze in the 5 km, and that's the whole story.
+- **Tiers are fixed standards, positions are relative.** A tier says "you lifted at least this much". A position on a board says "you are third among these people". They are shown separately and never mixed.
+
+## Events, divisions and categories
+
+- **21 events in five disciplines:** Streetlifting, Powerlifting and Strongman (measured in kilograms, more is better), Running and Cycling (measured in time, less is better). Two Strongman carries and the atlas stones show a warning: their exact protocol is still being defined.
+- **Division:** Male or Female, as declared for competition. It is a competition field only, separate from the profile.
+- **Category (strength only):** a bodyweight range, such as "above 75 up to 82.5 kg". The upper limit belongs to the range: exactly 82.5 kg is in that one, 82.501 kg is in the next. The heaviest range has no upper limit. Running and cycling have no categories.
+- The standards are **provisional reference data**, not federation norms. Every screen that shows them says so, with the version.
+
+## Tiers
+
+Six tiers, from lowest to highest: **Initiate, Bronze, Silver, Gold, Diamond, Titan**. Each event, division and category has five thresholds (Bronze to Titan). Initiate has none: it's any valid result below Bronze. An athlete with no valid result in an event is **Unranked**, never Initiate.
+
+Reaching a threshold exactly counts. Some real results, computed by the app's own rules:
+
+<TierExamples />
+
+## Where marks come from
+
+In the prototype there is no form to submit a result. Marks come straight from the Journal:
+
+- A **strength** mark is the heaviest weight of a **ticked** set in a workout, when the exercise is exactly the event (a variant such as incline bench doesn't count). The estimated best lift used for personal records is **never** used here: only weight actually lifted.
+- A **running or cycling** mark is a session of exactly the event distance, recorded with a route. Sessions typed in by hand never count.
+- The workout must have a **video attached** (toggled on the workout's page). Without one it stays a normal Journal entry.
+- Nobody reviews marks. Instead, anyone can report a fake video from the feed.
+
+<MarkSources />
+
+Each event keeps only the athlete's **best** mark, and its tier is that event's rank.
+
+## The Rankeds tab
+
+- **Top three ranks**, the highest tier first. Ranks with the same tier stay in event order: kilograms and minutes are never compared with each other. Under them, what's needed for the next tier of the best one ("Next in Weighted Pull-up: Diamond at 57.5 kg, 2.5 kg to go"). With no rank yet, an invitation explains how it works instead.
+- **Disciplines**, each showing how many events it has and the best tier in it. Tap one to see its events and open an event's page.
+- **My marks**, newest first. Each opens the Journal workout it came from.
+- **Leaderboards** (below).
+
+## Leaderboards
+
+A board always shows one event, one division and, for strength, one category. Filters:
+
+- **Scope:** Friends (you and the athletes you follow), Global, or Territorial (the city or country an athlete chose to share, never their location).
+- **Period:** all time, or this month.
+- Changing the discipline, event or division jumps to the matching category (yours if you compete in it, otherwise the lightest). The other filters stay.
+
+Each athlete appears once, with their best mark. Ties share a position, and the next one skips: 1, 2, 2, 4. This is a demo rule, not a final sporting one.
+
+<BoardTies />
+
+The list shows 10 athletes at a time, with **Show more**. If you're on the board but beyond the visible rows, your own row is pinned below under **Your position**.
+
+## An event's page
+
+Four tabs:
+
+- **Overview:** your tier, best result and date, the next tier and how far away it is, and a rail of all six tiers with their thresholds (reached, current, locked). With no mark, it links to the Journal.
+- **Leaderboard:** the same board, fixed on this event.
+- **Standards:** the five thresholds for a division and category. It starts on your own competition data and says so; changing the filter says you're browsing other data.
+- **My history:** every mark in this event, newest first, each linking to its workout.
+
+## Rank calculator
+
+Available on an event's page. Enter a division, a bodyweight (strength) and a weight or a time, and it shows the category, the tier that result would earn, the next threshold and the improvement needed. It's **hypothetical**: it never creates a mark. Wrong input shows a message instead of a tier (no bodyweight, a time not written as h:mm:ss…).
+
+## On profiles
+
+A profile shows up to three ranks, the best first, using the same marks and rules as the boards. Your own empty shelf explains how to get a rank; someone else's just says they have none.
+
+## Not yet in the prototype
+
+- Strength marks use the athlete's **current** bodyweight, not the bodyweight on the day of the lift.
+- A reported video doesn't remove the mark yet: reports are only stored.
+- No promotion celebration, no choosing which rank to feature, no cross-category comparison.
+- The tier emblems are simple placeholder shapes until the original artwork is drawn.
+- Event names are English only for now.

@@ -1,11 +1,6 @@
 // Body metrics: pure helpers.
 
-export const SEXES = [
-  { id: 'female', label: 'Female' },
-  { id: 'male', label: 'Male' },
-  { id: 'other', label: 'Other' },
-  { id: 'unset', label: 'Rather not say' },
-]
+export const SEXES = [{ id: 'female' }, { id: 'male' }, { id: 'other' }, { id: 'unset' }]
 
 export function bmi(weightKg, heightCm) {
   if (!weightKg || !heightCm) return null

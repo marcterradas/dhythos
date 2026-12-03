@@ -23,7 +23,6 @@ const REQUIRED = {
 }
 const FIELDS = ['externalLoadKg', 'assistanceKg', 'reps', 'rpe', 'durationSec', 'distanceM']
 export const REST_OPTIONS = [60, 90, 120, 180]
-export const SATISFACTION = ['Very poor', 'Poor', 'Normal', 'Good', 'Excellent']
 
 // ponytail: name keywords → mode. Upgrade: the exercise catalog carries `mode` (picker, §6.6).
 /** @type {[import('shared/types').MeasureMode, string[]][]} */
@@ -112,14 +111,14 @@ export function previousSets(history, name) {
 }
 
 /**
- * New draft session. `plan` = { title, sport, templateId?, lines: [{ name, sets, reps, mode?, restSec? }] }.
+ * New draft session. `plan` = { title (the client names untitled ones), sport, templateId?, lines: [{ name, sets, reps, mode?, restSec? }] }.
  * Template targets are copied, never pre-filled as done values; Previous comes from history.
  */
 export function startSession(plan, history, now) {
   const sport = plan.sport ?? 'strength'
   return {
     id: `w${now.toString(36)}`,
-    title: plan.title || 'Workout',
+    title: plan.title,
     sport,
     date: ymd(new Date(now)),
     templateId: plan.templateId ?? null,
@@ -282,10 +281,11 @@ export function finishSummary(session, history, now) {
 
 /**
  * Finished session → journal entry. id = session id, so saving twice can't create two workouts.
- * @param {{ satisfaction?: number | null, reflection?: string }} [feedback]
+ * `untitled` = the client's (translated) name for a session whose title was cleared.
+ * @param {{ satisfaction?: number | null, reflection?: string, untitled?: string }} [feedback]
  */
 export function entryFromSession(session, feedback, now) {
-  const { satisfaction = null, reflection = '' } = feedback ?? {}
+  const { satisfaction = null, reflection = '', untitled = '' } = feedback ?? {}
   const exercises = completedOnly(session.exercises).map(({ previous, ...ex }) => ex)
   const volume = volumeKg(exercises)
   const rate = Number(satisfaction)
@@ -293,7 +293,7 @@ export function entryFromSession(session, feedback, now) {
     id: session.id,
     date: session.date,
     sport: session.sport,
-    title: session.title.trim() || 'Workout',
+    title: session.title.trim() || untitled,
     durationMin: Math.max(1, Math.round(elapsedMs(session, now) / 60000)),
     ...(volume > 0 ? { volumeKg: Math.round(volume) } : {}),
     notes: String(reflection).trim(),

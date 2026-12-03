@@ -3,6 +3,8 @@ import { dayInfo, validateEntryForm, blankEntryForm } from 'shared/domain/journa
 import { editPlan, plannedIds } from 'shared/domain/plan'
 import { blankSet, finishSummary, setErrors, toggleSet } from 'shared/domain/session'
 import { addDays, parseYmd, ymd } from 'shared/domain/dates'
+import { candidates, categoryLabel, eventOf, leaderboard, potentialTier } from 'shared/domain/rankeds'
+import { markValue } from '@/ui/format'
 import { en } from '@/ui/i18n/en'
 
 const cell = {
@@ -212,6 +214,89 @@ export function FinishExample() {
           'The last time this same routine was done.',
         ],
       ]}
+    />
+  )
+}
+
+const tierName = (id: string) => String(en[`tier.${id}` as keyof typeof en])
+
+/** The Rank Calculator on real standards: an 84 kg man's weighted pull-up, and 5 km times. */
+export function TierExamples() {
+  const pull = { id: 'weighted-pull-up' }
+  const run = { id: 'run-5k' }
+  const cases: [string, { eventId: string; division: string; bodyweightKg?: number; value: number }, string][] = [
+    ['Pull-up +12.49 kg', { eventId: pull.id, division: 'Male', bodyweightKg: 84, value: 12.49 }, 'Eligible but below Bronze.'],
+    ['Pull-up +12.5 kg', { eventId: pull.id, division: 'Male', bodyweightKg: 84, value: 12.5 }, 'Exactly the threshold: equality qualifies.'],
+    ['Pull-up +55 kg', { eventId: pull.id, division: 'Male', bodyweightKg: 84, value: 55 }, 'The demo athlete.'],
+    ['Pull-up +85 kg', { eventId: pull.id, division: 'Male', bodyweightKg: 84, value: 85 }, 'Top tier: there is no next one.'],
+    ['5 km in 35:00', { eventId: run.id, division: 'Male', value: 2100 }, 'For times, lower is better.'],
+    ['5 km in 35:01', { eventId: run.id, division: 'Male', value: 2101 }, 'One second slower drops a tier.'],
+  ]
+  return (
+    <Table
+      head={['Result', 'Category', 'Tier', 'Next', 'Why']}
+      rows={cases.map(([label, input, why]) => {
+        // ponytail: shared/domain is JS, so its inferred types are loose here. Typed once the domain moves to TS.
+        const r = potentialTier(input as never)
+        const event = eventOf(input.eventId)!
+        return [
+          label,
+          categoryLabel(r.group) ?? '—',
+          tierName(r.tier!.id),
+          r.next ? `${tierName(r.next.tier.id)} at ${markValue(event, r.next.threshold)}` : 'Highest tier reached',
+          why,
+        ]
+      })}
+    />
+  )
+}
+
+/** Which logged workouts become marks. */
+export function MarkSources() {
+  const set = (kg: number, reps: number, completed = true) => ({ externalLoadKg: kg, reps, completed })
+  const cases: [string, object, string][] = [
+    ['Pull-ups +40 kg × 1 (not ticked), +20 kg × 3, with video', { video: true, sport: 'strength', exercises: [{ name: 'Pull Ups', sets: [set(40, 1, false), set(20, 3)] }] }, 'Only ticked sets count; the heaviest one is the mark.'],
+    ['Squat 100 kg × 1, no video', { sport: 'strength', exercises: [{ name: 'Squat', sets: [set(100, 1)] }] }, 'No video, no mark. The workout stays in the Journal.'],
+    ['Incline Bench Press 80 kg × 5, with video', { video: true, sport: 'strength', exercises: [{ name: 'Incline Bench Press', sets: [set(80, 5)] }] }, 'A variant is not the event.'],
+    ['5 km run, 25:00, GPS route, with video', { video: true, sport: 'running', distanceKm: 5, elapsedSec: 1500, gps: 'synthetic' }, 'Exact distance with a recorded route.'],
+    ['5 km run, 25:00, typed by hand, with video', { video: true, sport: 'running', distanceKm: 5, elapsedSec: 1500 }, 'Manual cardio never counts.'],
+  ]
+  return (
+    <Table
+      head={['Logged workout', 'Mark', 'Why']}
+      rows={cases.map(([label, entry, why], i) => {
+        const found = candidates([{ id: `e${i}`, date: '2026-01-07', title: label, ...entry }])
+        const marks = found.map(c => {
+          const event = eventOf(c.eventId)!
+          return `${event.label} ${markValue(event, c.value)}`
+        })
+        return [label, marks.join(', ') || '—', why]
+      })}
+    />
+  )
+}
+
+/** A 5 km board: one row per athlete (their best), shared positions on ties. */
+export function BoardTies() {
+  const row = (id: string, value: number) => ({
+    athlete: { id, name: id },
+    eventId: 'run-5k',
+    division: 'Male',
+    category: null,
+    value,
+    date: '2026-01-10',
+  })
+  const board = leaderboard([row('Ana', 1500), row('Ben', 1500), row('Carl', 1600), row('Ana', 1700), row('Dan', 1400)], {
+    eventId: 'run-5k',
+    division: 'Male',
+    scope: 'global',
+    period: 'lifetime',
+  })
+  const run = eventOf('run-5k')
+  return (
+    <Table
+      head={['Position', 'Athlete', 'Best', 'Tier']}
+      rows={board.map(r => [r.position, r.athlete.name, markValue(run, r.value), tierName(r.tier.id)])}
     />
   )
 }

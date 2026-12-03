@@ -8,7 +8,6 @@ Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`
 
 ## 0. Code review (apply the component rules everywhere)
 - [ ] Fixtures send display text (`post.when` "2h ago", `badge.label`): API should return a timestamp / badge id, app formats with `Intl.RelativeTimeFormat` + `t()`
-- [ ] Drop display labels from `shared/domain` (screens now translate by id): `SPORT_TYPES.label`, `MOODS.label`, `WEEKDAYS.label/long`, `SATISFACTION`, `TIERS`/`UNRANKED.label`, `DISCIPLINES.label`, `SEXES.label`; default session title `'Workout'`
 - [ ] Catalog/fixture content is English data: exercise names, muscles, equipment, steps, routine level, Rankeds event labels, achievement labels/groups, notification text. Localize in the API (per-locale fields) when the backend lands
 - [ ] Persist the chosen language (in-memory now, resets to device language on reload)
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
@@ -18,7 +17,7 @@ Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`
 ## 0b. Storybook (component docs)
 - [ ] Stories for organisms + templates (all states/variants, fixture-shaped props). Atoms + molecules done
 - [ ] On-device `@storybook/react-native` only if needed later
-- [ ] Logic docs (MDX) for the remaining screens: Explore, Rankeds, profile, notifications
+- [ ] Logic docs (MDX) for the remaining screens: Explore (Discover), profile, notifications. Rankeds done
 - [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms. Done: Home, Journal (+ workout, session detail), Explore. Left: profile, u/[handle], notifications, settings, login, templates, post, StoryViewer/TrainingSummary/RankInfo/ExerciseModal
 
 

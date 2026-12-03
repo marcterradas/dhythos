@@ -3,7 +3,10 @@
 import { e1rm } from 'shared/domain/session'
 import { TIERS } from 'shared/domain/rankeds'
 
-const norm = s => String(s || '').toLowerCase().replace(/[_-]+/g, ' ')
+const norm = s =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/[_-]+/g, ' ')
 
 // Share of bodyweight a bodyweight move lifts, so a pull-up 1RM counts the athlete too (personal stat only).
 const LEVERAGE = { 'pull up': 1, 'chin up': 1, 'muscle up': 1.3, dip: 0.95, 'push up': 0.64 }
@@ -21,36 +24,111 @@ function bestLift(sets, key, bodyweightKg) {
 
 // value: read from the stats bundle. goals: the ladder, ascending. unit: appended to the goal in the label.
 const LADDERS = [
-  { id: 'workouts', icon: 'checkmark-circle-outline', title: 'workouts', group: 'Consistency',
-    goals: [10, 50, 100, 500, 1000], value: s => s.workouts },
-  { id: 'streak', icon: 'flame-outline', title: 'day streak', group: 'Consistency',
-    goals: [7, 30, 100, 365], value: s => s.streakDays },
-  { id: 'sports', icon: 'color-palette-outline', title: 'sports logged', group: 'Consistency',
-    goals: [2, 3, 5], value: s => s.sports },
+  {
+    id: 'workouts',
+    icon: 'checkmark-circle-outline',
+    title: 'workouts',
+    group: 'Consistency',
+    goals: [10, 50, 100, 500, 1000],
+    value: s => s.workouts,
+  },
+  {
+    id: 'streak',
+    icon: 'flame-outline',
+    title: 'day streak',
+    group: 'Consistency',
+    goals: [7, 30, 100, 365],
+    value: s => s.streakDays,
+  },
+  {
+    id: 'sports',
+    icon: 'color-palette-outline',
+    title: 'sports logged',
+    group: 'Consistency',
+    goals: [2, 3, 5],
+    value: s => s.sports,
+  },
 
-  { id: 'bench', icon: 'barbell-outline', title: 'bench press', unit: ' kg', group: 'Strength',
-    goals: [60, 80, 100, 140], value: s => bestLift(s.sets, 'bench', s.bodyweightKg) },
-  { id: 'squat', icon: 'barbell-outline', title: 'squat', unit: ' kg', group: 'Strength',
-    goals: [80, 120, 160, 200], value: s => bestLift(s.sets, 'squat', s.bodyweightKg) },
-  { id: 'deadlift', icon: 'barbell-outline', title: 'deadlift', unit: ' kg', group: 'Strength',
-    goals: [100, 140, 180, 220], value: s => bestLift(s.sets, 'deadlift', s.bodyweightKg) },
-  { id: 'pullup', icon: 'body-outline', title: 'pull-up (bodyweight in)', unit: ' kg', group: 'Strength',
-    goals: [70, 90, 110, 140], value: s => bestLift(s.sets, 'pull up', s.bodyweightKg) },
+  {
+    id: 'bench',
+    icon: 'barbell-outline',
+    title: 'bench press',
+    unit: ' kg',
+    group: 'Strength',
+    goals: [60, 80, 100, 140],
+    value: s => bestLift(s.sets, 'bench', s.bodyweightKg),
+  },
+  {
+    id: 'squat',
+    icon: 'barbell-outline',
+    title: 'squat',
+    unit: ' kg',
+    group: 'Strength',
+    goals: [80, 120, 160, 200],
+    value: s => bestLift(s.sets, 'squat', s.bodyweightKg),
+  },
+  {
+    id: 'deadlift',
+    icon: 'barbell-outline',
+    title: 'deadlift',
+    unit: ' kg',
+    group: 'Strength',
+    goals: [100, 140, 180, 220],
+    value: s => bestLift(s.sets, 'deadlift', s.bodyweightKg),
+  },
+  {
+    id: 'pullup',
+    icon: 'body-outline',
+    title: 'pull-up (bodyweight in)',
+    unit: ' kg',
+    group: 'Strength',
+    goals: [70, 90, 110, 140],
+    value: s => bestLift(s.sets, 'pull up', s.bodyweightKg),
+  },
 
-  { id: 'run', icon: 'footsteps-outline', title: 'in one run', unit: ' km', group: 'Endurance',
-    goals: [5, 10, 21.1, 42.2], names: [null, null, 'Half marathon', 'Marathon'],
-    value: s => s.longestRunKm, decimals: 1 },
-  { id: 'ride', icon: 'bicycle-outline', title: 'in one ride', unit: ' km', group: 'Endurance',
-    goals: [20, 50, 100, 160], names: [null, null, 'Century ride (100 km)', null],
-    value: s => s.longestRideKm, decimals: 1 },
+  {
+    id: 'run',
+    icon: 'footsteps-outline',
+    title: 'in one run',
+    unit: ' km',
+    group: 'Endurance',
+    goals: [5, 10, 21.1, 42.2],
+    names: [null, null, 'Half marathon', 'Marathon'],
+    value: s => s.longestRunKm,
+    decimals: 1,
+  },
+  {
+    id: 'ride',
+    icon: 'bicycle-outline',
+    title: 'in one ride',
+    unit: ' km',
+    group: 'Endurance',
+    goals: [20, 50, 100, 160],
+    names: [null, null, 'Century ride (100 km)', null],
+    value: s => s.longestRideKm,
+    decimals: 1,
+  },
 
   // Rankeds tier (index in TIERS) of the best event; -1 = unranked. Marks come from the Journal (§7.11).
-  { id: 'rank', icon: 'diamond-outline', title: 'Rankeds tier', group: 'Rank',
+  {
+    id: 'rank',
+    icon: 'diamond-outline',
+    title: 'Rankeds tier',
+    group: 'Rank',
     goals: ['gold', 'diamond', 'titan'].map(id => TIERS.findIndex(t => t.id === id)),
-    names: ['Gold in a Rankeds event', 'Diamond in a Rankeds event', 'Titan in a Rankeds event'], value: s => s.bestTier, hideValue: true },
+    names: ['Gold in a Rankeds event', 'Diamond in a Rankeds event', 'Titan in a Rankeds event'],
+    value: s => s.bestTier,
+    hideValue: true,
+  },
 
-  { id: 'followers', icon: 'people-outline', title: 'followers', group: 'Community',
-    goals: [50, 250, 1000], value: s => s.followers },
+  {
+    id: 'followers',
+    icon: 'people-outline',
+    title: 'followers',
+    group: 'Community',
+    goals: [50, 250, 1000],
+    value: s => s.followers,
+  },
 ]
 
 /** Where a value sits on a ladder: how many rungs cleared, and how far to the next one. */
@@ -91,7 +169,7 @@ export function achievementsFrom(stats) {
     const idx = Math.min(p.level, def.goals.length - 1)
     const shown = p.done ? def.goals[def.goals.length - 1] : def.goals[idx]
     // The rung you are working on vs the last one you cleared — badges must show the latter.
-    const rung = (i) => def.names?.[i] ?? `${fmt(def.goals[i], def.decimals)}${def.unit ?? ''} ${def.title}`
+    const rung = i => def.names?.[i] ?? `${fmt(def.goals[i], def.decimals)}${def.unit ?? ''} ${def.title}`
     return {
       ...def,
       value,
@@ -99,7 +177,9 @@ export function achievementsFrom(stats) {
       // "100 kg bench press", or a named rung like "Marathon"
       label: rung(p.done ? def.goals.length - 1 : idx),
       earnedLabel: p.level ? rung(p.level - 1) : null,
-      valueLabel: def.hideValue ? `${p.level} / ${def.goals.length}` : `${fmt(value, def.decimals)}${def.unit ?? ''} / ${fmt(shown, def.decimals)}${def.unit ?? ''}`,
+      valueLabel: def.hideValue
+        ? `${p.level} / ${def.goals.length}`
+        : `${fmt(value, def.decimals)}${def.unit ?? ''} / ${fmt(shown, def.decimals)}${def.unit ?? ''}`,
       earned: p.level > 0,
       levels: def.goals.length,
     }
@@ -109,8 +189,15 @@ export function achievementsFrom(stats) {
 // Other athletes only expose a few numbers (a board row, a feed author). Everything unknown reads
 // as zero, so their locked ladders drop out and only what they actually earned shows.
 const EMPTY = {
-  workouts: 0, streakDays: 0, followers: 0, sports: 0, longestRunKm: 0, longestRideKm: 0,
-  sets: [], bodyweightKg: 0, bestTier: -1,
+  workouts: 0,
+  streakDays: 0,
+  followers: 0,
+  sports: 0,
+  longestRunKm: 0,
+  longestRideKm: 0,
+  sets: [],
+  bodyweightKg: 0,
+  bestTier: -1,
 }
 
 /** Best few achievements a person has actually earned, hardest first. */

@@ -155,7 +155,7 @@ export function useWorkout() {
         if (saving) return
         setSaving(true)
         try {
-          setSaved(await api.finishWorkout(feedback))
+          setSaved(await api.finishWorkout({ ...feedback, untitled: t('session.workout') }))
         } catch (e) {
           setErrors({ save: e.message })
         } finally {

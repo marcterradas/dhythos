@@ -56,7 +56,7 @@ export function useJournal() {
   }
   const startRoutine = async id => {
     if (data.active) return setStartOpen(true)
-    await api.startWorkout({ kind: 'routine', id })
+    await api.startWorkout({ kind: 'routine', id }, t('session.workout'))
     openWorkout()
   }
 
@@ -85,7 +85,7 @@ export function useJournal() {
     openStart: () => setStartOpen(true),
     closeStart: () => setStartOpen(false),
     start: async from => {
-      await api.startWorkout(from)
+      await api.startWorkout(from, t('session.workout'))
       openWorkout()
     },
     resume: openWorkout,

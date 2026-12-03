@@ -2,9 +2,29 @@
 // must implement ApiContract, so `tsc` fails if a function goes missing or returns the wrong shape.
 // Import with: import type { ApiContract } from 'shared/api'
 import type {
-  Conversation, CustomExerciseInput, Exercise, ExerciseProgress, Friend, JournalEntry,
-  Message, Notification, Person, Post, Routine, RoutineInput, Plan, PlanScope, Ymd,
-  Session, StartFrom, User, Workout, PublicRoutine, BoardEntry, Competitor, Mark,
+  Conversation,
+  CustomExerciseInput,
+  Exercise,
+  ExerciseProgress,
+  Friend,
+  JournalEntry,
+  Message,
+  Notification,
+  Person,
+  Post,
+  Routine,
+  RoutineInput,
+  Plan,
+  PlanScope,
+  Ymd,
+  Session,
+  StartFrom,
+  User,
+  Workout,
+  PublicRoutine,
+  BoardEntry,
+  Competitor,
+  Mark,
 } from 'shared/types'
 
 export interface ApiContract {
@@ -28,11 +48,12 @@ export interface ApiContract {
   getProgress(): Promise<ExerciseProgress[]>
   // Active workout (one at a time). start never overwrites: it returns the running one if any.
   getActiveWorkout(): Promise<Session | null>
-  startWorkout(from: StartFrom): Promise<Session>
+  /** `untitled`: translated name for a workout whose source has no title. */
+  startWorkout(from: StartFrom, untitled: string): Promise<Session>
   saveActiveWorkout(session: Session): Promise<Session>
   discardActiveWorkout(): Promise<void>
   /** Idempotent: finishing the same session twice returns the same entry. Throws if nothing was completed. */
-  finishWorkout(feedback: { satisfaction: number | null; reflection: string }): Promise<JournalEntry>
+  finishWorkout(feedback: { satisfaction: number | null; reflection: string; untitled: string }): Promise<JournalEntry>
   // Routines (templates)
   getRoutines(): Promise<Routine[]>
   getRoutine(id: string): Promise<Routine | null>

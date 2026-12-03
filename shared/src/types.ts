@@ -66,13 +66,14 @@ export interface Friend extends UserRef {
 }
 
 /** Everything known about a person, merged from every slice (api.users.get). */
-export type Person = UserRef & Partial<Omit<User, keyof UserRef>> & {
-  workouts?: number
-  streak?: number
-  bodyweightKg?: number
-  followed?: boolean
-  sport?: string
-}
+export type Person = UserRef &
+  Partial<Omit<User, keyof UserRef>> & {
+    workouts?: number
+    streak?: number
+    bodyweightKg?: number
+    followed?: boolean
+    sport?: string
+  }
 
 // --- Training ---
 
@@ -150,10 +151,7 @@ export interface Session {
 }
 
 /** What a new workout starts from (Start Workout sheet, brief §6.2). */
-export type StartFrom =
-  | { kind: 'empty' }
-  | { kind: 'routine'; id: string }
-  | { kind: 'repeat'; id: string }
+export type StartFrom = { kind: 'empty' } | { kind: 'routine'; id: string } | { kind: 'repeat'; id: string }
 
 /** Catalog exercise (api.exercises.list). */
 export interface Exercise {
@@ -207,7 +205,6 @@ export interface Workout {
   durationMin: number
   exercises: WorkoutExercise[]
 }
-
 
 /**
  * A routine an athlete published (Explore › Workouts, brief §5.3). Saving it clones it into the user's

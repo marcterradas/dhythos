@@ -83,7 +83,7 @@ export function calendar(entries, schedule, anchor, today, view = 'month') {
     while (cells.length % 7) cells.push({ blank: true, key: `t${cells.length}` })
   }
   return {
-    weekdays: WEEKDAYS.map(d => d.label),
+    weekdays: WEEKDAYS.map(d => d.id),
     weeks: Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7)),
     summary: totals(days.flatMap(d => d.entries)),
   }

@@ -3,7 +3,20 @@
 // Now: in-memory fixtures in ./data. Next: replace each body with a Supabase query, same signature.
 // ponytail: state lives in module memory — survives navigation, resets on reload.
 import type {
-  CustomExerciseInput, Exercise, JournalEntry, Message, PlanScope, BoardEntry, Post, PublicRoutine, Routine, RoutineInput, Session, StartFrom, Workout, Ymd,
+  CustomExerciseInput,
+  Exercise,
+  JournalEntry,
+  Message,
+  PlanScope,
+  BoardEntry,
+  Post,
+  PublicRoutine,
+  Routine,
+  RoutineInput,
+  Session,
+  StartFrom,
+  Workout,
+  Ymd,
 } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
 import { completedOnly, entryFromSession, startSession } from 'shared/domain/session'
@@ -51,7 +64,8 @@ export const getJournalEntry = (id: string) => respond(journalEntries.find(e => 
 export function updateJournalEntry(id: string, patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'>) {
   const e = journalEntries.find(x => x.id === id)
   const rate = patch.satisfaction
-  if (!e || !patch.title?.trim() || (rate != null && !(Number.isInteger(rate) && rate >= 1 && rate <= 5))) return Promise.reject(new Error('Invalid edit'))
+  if (!e || !patch.title?.trim() || (rate != null && !(Number.isInteger(rate) && rate >= 1 && rate <= 5)))
+    return Promise.reject(new Error('Invalid edit'))
   Object.assign(e, { title: patch.title.trim(), notes: patch.notes?.trim() ?? '', satisfaction: rate ?? null })
   return respond(e)
 }
@@ -75,7 +89,13 @@ export const getProgress = () => respond(exerciseProgress)
 const DRAFT_KEY = 'fj.activeWorkout'
 type KV = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 const kv = (globalThis as { localStorage?: KV }).localStorage
-let active: Session | null = (() => { try { return JSON.parse(kv?.getItem(DRAFT_KEY) ?? 'null') } catch { return null } })()
+let active: Session | null = (() => {
+  try {
+    return JSON.parse(kv?.getItem(DRAFT_KEY) ?? 'null')
+  } catch {
+    return null
+  }
+})()
 function setActive(s: Session | null) {
   active = s
   if (s) kv?.setItem(DRAFT_KEY, JSON.stringify(s))
@@ -84,22 +104,39 @@ function setActive(s: Session | null) {
 
 export const getActiveWorkout = () => respond(active)
 
-export function startWorkout(from: StartFrom) {
+export function startWorkout(from: StartFrom, untitled: string) {
   if (active) return respond(active) // never silently overwrite a running workout
-  const pick = (): Pick<Workout, 'title' | 'sport' | 'exercises'> & { templateId?: string } | null => {
-    if (from.kind === 'routine') { const r = routines.find(x => x.id === from.id); return r ? { ...r, templateId: r.id } : null }
+  const pick = (): (Pick<Workout, 'title' | 'sport' | 'exercises'> & { templateId?: string }) | null => {
+    if (from.kind === 'routine') {
+      const r = routines.find(x => x.id === from.id)
+      return r ? { ...r, templateId: r.id } : null
+    }
     if (from.kind === 'repeat') {
       const e = journalEntries.find(x => x.id === from.id)
-      return e ? { title: e.title, sport: e.sport, templateId: e.templateId ?? undefined,
-        exercises: (e.exercises ?? []).map(x => ({ name: x.name, sets: x.sets.length, reps: '', mode: x.mode })) } : null
+      return e
+        ? {
+            title: e.title,
+            sport: e.sport,
+            templateId: e.templateId ?? undefined,
+            exercises: (e.exercises ?? []).map(x => ({ name: x.name, sets: x.sets.length, reps: '', mode: x.mode })),
+          }
+        : null
     }
     return null
   }
   const src = pick()
-  setActive(startSession(
-    { title: src?.title ?? 'Workout', sport: src?.sport ?? 'strength', templateId: src?.templateId ?? null, lines: src?.exercises ?? [] },
-    journalEntries, Date.now(),
-  ))
+  setActive(
+    startSession(
+      {
+        title: src?.title || untitled,
+        sport: src?.sport ?? 'strength',
+        templateId: src?.templateId ?? null,
+        lines: src?.exercises ?? [],
+      },
+      journalEntries,
+      Date.now(),
+    ),
+  )
   return respond(active!)
 }
 
@@ -113,9 +150,16 @@ export function discardActiveWorkout() {
   return respond()
 }
 
-export function finishWorkout(feedback: { satisfaction: number | null; reflection: string }): Promise<JournalEntry> {
+export function finishWorkout(feedback: {
+  satisfaction: number | null
+  reflection: string
+  untitled: string
+}): Promise<JournalEntry> {
   const done = active && journalEntries.find(e => e.id === active!.id)
-  if (done) { setActive(null); return respond(done) }
+  if (done) {
+    setActive(null)
+    return respond(done)
+  }
   if (!active) return Promise.reject(new Error('No workout in progress'))
   // Server re-runs the domain validation: only completed, valid sets count.
   if (!completedOnly(active.exercises).length) return Promise.reject(new Error('Complete at least one set to save'))
@@ -128,21 +172,44 @@ export function finishWorkout(feedback: { satisfaction: number | null; reflectio
 // --- Routines ---
 const withLastUsed = (r: Routine): Routine => ({
   ...r,
-  lastUsed: journalEntries.filter(e => e.templateId === r.id).map(e => e.date).sort().at(-1) ?? null,
+  lastUsed:
+    journalEntries
+      .filter(e => e.templateId === r.id)
+      .map(e => e.date)
+      .sort()
+      .at(-1) ?? null,
 })
 export const getRoutines = () => respond(routines.map(withLastUsed))
-export const getRoutine = (id: string) => respond(routines.find(r => r.id === id) ? withLastUsed(routines.find(r => r.id === id)!) : null)
+export const getRoutine = (id: string) =>
+  respond(routines.find(r => r.id === id) ? withLastUsed(routines.find(r => r.id === id)!) : null)
 /** Server re-runs the same validation as the editor. Exercises get fresh ids so a copy never shares lines. */
 export function saveRoutine(input: RoutineInput) {
   const errors = validateRoutine(input)
   if (Object.keys(errors).length) return Promise.reject(Object.assign(new Error('Invalid routine'), { errors }))
   const clean = {
-    title: input.title.trim(), sport: input.sport, notes: input.notes.trim(), durationMin: input.durationMin, from: input.from ?? null,
-    exercises: input.exercises.map(x => ({ id: x.id ?? newId('rx'), name: x.name.trim(), sets: x.sets, reps: String(x.reps ?? '').trim(), mode: x.mode, restSec: x.restSec })),
+    title: input.title.trim(),
+    sport: input.sport,
+    notes: input.notes.trim(),
+    durationMin: input.durationMin,
+    from: input.from ?? null,
+    exercises: input.exercises.map(x => ({
+      id: x.id ?? newId('rx'),
+      name: x.name.trim(),
+      sets: x.sets,
+      reps: String(x.reps ?? '').trim(),
+      mode: x.mode,
+      restSec: x.restSec,
+    })),
   }
   const existing = input.id ? routines.find(r => r.id === input.id) : null
   if (existing) return respond(withLastUsed(Object.assign(existing, clean)))
-  const created: Routine = { ...clean, sourceId: input.sourceId ?? null, id: newId('rt'), createdAt: ymd(new Date()), lastUsed: null }
+  const created: Routine = {
+    ...clean,
+    sourceId: input.sourceId ?? null,
+    id: newId('rt'),
+    createdAt: ymd(new Date()),
+    lastUsed: null,
+  }
   routines.unshift(created)
   return respond(created)
 }
@@ -150,7 +217,14 @@ export function duplicateRoutine(id: string) {
   const src = routines.find(r => r.id === id)
   if (!src) return Promise.reject(new Error('Routine not found'))
   const { id: _id, createdAt: _c, lastUsed: _l, ...rest } = src
-  return saveRoutine({ ...rest, title: copyName(src.title, routines.map(r => r.title)), exercises: rest.exercises.map(({ id: _x, ...x }) => x) })
+  return saveRoutine({
+    ...rest,
+    title: copyName(
+      src.title,
+      routines.map(r => r.title),
+    ),
+    exercises: rest.exercises.map(({ id: _x, ...x }) => x),
+  })
 }
 export function deleteRoutine(id: string) {
   const i = routines.findIndex(r => r.id === id)
@@ -163,7 +237,9 @@ export function deleteRoutine(id: string) {
 // ponytail: one user, so my ratings are a module-level map. Upgrade: a routine_ratings table (user_id, routine_id, stars).
 const myRatings = new Map<string, number>()
 const asSeen = (p: (typeof publicRoutines)[number]): PublicRoutine => ({
-  ...p, myRating: myRatings.get(p.id) ?? null, savedAs: routines.find(r => r.sourceId === p.id)?.id ?? null,
+  ...p,
+  myRating: myRatings.get(p.id) ?? null,
+  savedAs: routines.find(r => r.sourceId === p.id)?.id ?? null,
 })
 export const getPublicRoutines = () => respond(publicRoutines.map(asSeen))
 export function getPublicRoutine(id: string) {
@@ -176,8 +252,12 @@ export async function saveToJournal(publicId: string) {
   if (!p) throw new Error('Routine not found')
   const taken = routines.map(r => r.title)
   const created = await saveRoutine({
-    title: taken.includes(p.title) ? copyName(p.title, taken) : p.title, sport: p.sport, durationMin: p.durationMin,
-    notes: p.description, from: { name: p.creator.name, username: p.creator.username }, sourceId: p.id,
+    title: taken.includes(p.title) ? copyName(p.title, taken) : p.title,
+    sport: p.sport,
+    durationMin: p.durationMin,
+    notes: p.description,
+    from: { name: p.creator.name, username: p.creator.username },
+    sourceId: p.id,
     exercises: p.exercises.map(({ id: _x, ...x }) => x),
   })
   p.saves += 1
@@ -186,7 +266,11 @@ export async function saveToJournal(publicId: string) {
 export function rateRoutine(publicId: string, stars: number) {
   const p = publicRoutines.find(x => x.id === publicId)
   if (!p) return Promise.reject(new Error('Routine not found'))
-  try { Object.assign(p, applyRating(p.rating, p.ratings, myRatings.get(p.id) ?? null, stars)) } catch (e) { return Promise.reject(e) }
+  try {
+    Object.assign(p, applyRating(p.rating, p.ratings, myRatings.get(p.id) ?? null, stars))
+  } catch (e) {
+    return Promise.reject(e)
+  }
   myRatings.set(p.id, stars)
   return respond(asSeen(p))
 }
@@ -195,7 +279,10 @@ export function rateRoutine(publicId: string, stars: number) {
 export const getPlan = () => respond(plan)
 export function setPlannedRoutines(date: Ymd, routineIds: string[], scope: PlanScope) {
   const known = routineIds.filter(id => routines.some(r => r.id === id))
-  Object.assign(plan, editPlan(plan, date, known, scope, () => newId('pr')))
+  Object.assign(
+    plan,
+    editPlan(plan, date, known, scope, () => newId('pr')),
+  )
   return respond(plan)
 }
 
@@ -223,10 +310,17 @@ export const getRankeds = () => respond({ competitor, marks: myMarks() })
 /** Public view: my marks join the others; bodyweight becomes its category (lower bound) and is dropped. */
 export function getBoardEntries(): Promise<BoardEntry[]> {
   const mine: BoardEntry[] = myMarks().map(m => ({
-    id: m.id, athlete: { id: currentUser.id, name: currentUser.name, username: currentUser.username, avatar: currentUser.avatar },
-    followed: false, me: true, region: competitor?.region ?? null, eventId: m.eventId, division: m.division,
-    category: eventOf(m.eventId)!.kind === 'strength' ? groupOf(m.eventId, m.division, m.bodyweightKg)?.lower ?? null : null,
-    value: m.value, date: m.date,
+    id: m.id,
+    athlete: { id: currentUser.id, name: currentUser.name, username: currentUser.username, avatar: currentUser.avatar },
+    followed: false,
+    me: true,
+    region: competitor?.region ?? null,
+    eventId: m.eventId,
+    division: m.division,
+    category:
+      eventOf(m.eventId)!.kind === 'strength' ? (groupOf(m.eventId, m.division, m.bodyweightKg)?.lower ?? null) : null,
+    value: m.value,
+    date: m.date,
   }))
   return respond([...boardMarks, ...mine])
 }
@@ -238,8 +332,18 @@ export const getExercises = () => respond(exercises.map(e => ({ ...e, favorite: 
 export function createExercise(input: CustomExerciseInput) {
   if (Object.keys(validateCustomExercise(input)).length) return Promise.reject(new Error('Invalid exercise'))
   const created: Exercise = {
-    id: newId('cx'), name: input.name.trim(), sport: input.sport, mode: input.mode, muscle: input.muscle.trim(),
-    equipment: input.equipment.trim(), bodyPart: '', secondary: [], steps: [], synonyms: [], source: '', custom: true,
+    id: newId('cx'),
+    name: input.name.trim(),
+    sport: input.sport,
+    mode: input.mode,
+    muscle: input.muscle.trim(),
+    equipment: input.equipment.trim(),
+    bodyPart: '',
+    secondary: [],
+    steps: [],
+    synonyms: [],
+    source: '',
+    custom: true,
   }
   exercises.push(created)
   return respond(created)
@@ -257,7 +361,9 @@ export function markNotificationRead(id: number) {
   return respond()
 }
 export function markAllNotificationsRead() {
-  notifications.forEach(n => { n.read = true })
+  notifications.forEach(n => {
+    n.read = true
+  })
   return respond()
 }
 

@@ -7,14 +7,14 @@ export { STANDARDS_VERSION }
 
 /** Ascending prestige. Initiate = eligible mark below Bronze (no own threshold); no mark = UNRANKED. */
 export const TIERS = [
-  { id: 'initiate', label: 'Initiate' },
-  { id: 'bronze', label: 'Bronze' },
-  { id: 'silver', label: 'Silver' },
-  { id: 'gold', label: 'Gold' },
-  { id: 'diamond', label: 'Diamond' },
-  { id: 'titan', label: 'Titan' },
+  { id: 'initiate' },
+  { id: 'bronze' },
+  { id: 'silver' },
+  { id: 'gold' },
+  { id: 'diamond' },
+  { id: 'titan' },
 ]
-export const UNRANKED = { id: 'unranked', label: 'Unranked' }
+export const UNRANKED = { id: 'unranked' }
 const THRESHOLD_TIERS = TIERS.slice(1)
 export const tierIndex = id => TIERS.findIndex(t => t.id === id)
 export const tierOf = id => TIERS.find(t => t.id === id) ?? UNRANKED
@@ -22,11 +22,11 @@ export const tierOf = id => TIERS.find(t => t.id === id) ?? UNRANKED
 export const DIVISIONS = ['Male', 'Female']
 
 export const DISCIPLINES = [
-  { id: 'streetlifting', label: 'Streetlifting', sport: 'strength' },
-  { id: 'powerlifting', label: 'Powerlifting', sport: 'strength' },
-  { id: 'strongman', label: 'Strongman', sport: 'strength' },
-  { id: 'running', label: 'Running', sport: 'running' },
-  { id: 'cycling', label: 'Cycling', sport: 'cycling' },
+  { id: 'streetlifting', sport: 'strength' },
+  { id: 'powerlifting', sport: 'strength' },
+  { id: 'strongman', sport: 'strength' },
+  { id: 'running', sport: 'running' },
+  { id: 'cycling', sport: 'cycling' },
 ]
 
 /** 21 events, Appendix A.1 order. kind strength = kg, higher wins; cardio = seconds, lower wins. */
