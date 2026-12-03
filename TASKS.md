@@ -4,12 +4,12 @@ Spec: [`docs/design/`](docs/design/README.md) (§ = section in the spec).
 **Current focus: design / frontend on mock data.** Backend, database and tests wait until the design phases are done.
 When a part is complete, remove its tasks here **and** its section from `docs/design/` (the code is the record from then on).
 Order: Home done → Journal → Explore (Discover · Rankeds in one tab, done as structure) → identity/social → privacy/a11y → extras.
-Code rules for every component: see CLAUDE.md › Components (no comments, docs in Storybook, typed props, logic in hooks, all text through i18n).
+Code rules: CLAUDE.md › Components. How the code works: Storybook › Logic (`storybook/docs/`).
 
 ## 0. Code review (apply the component rules everywhere)
-- [ ] Move every user-facing string into `ui/i18n/en.ts` (+ `es.ts`) via `const t = useT()`. Done: Settings, Home (+ NavBar, AppHeader, ResumeBar, Post, WorkoutSummary, ExerciseTable), Journal tab (Log/Progress/Saved + sheets, calendar, JournalEntry), workout, session/[id], routine/[id], workouts/[id] (+ ExerciseCard, ExercisePicker, ExerciseModal, FinishReview, WorkoutCharts), `format.js`. Next: Explore, profile, notifications, login, other base `copy` objects (RankEmblem, AchievementTile, Sheet, Dialog, EmptyState)
+- [ ] Move every user-facing string into the i18n dictionaries. Done: Settings, Home (+ NavBar, AppHeader, ResumeBar, Post, WorkoutSummary, ExerciseTable), Journal tab (Log/Progress/Saved + sheets, calendar, JournalEntry), workout, session/[id], routine/[id], workouts/[id] (+ ExerciseCard, ExercisePicker, ExerciseModal, FinishReview, WorkoutCharts), `format.js`. Next: Explore, profile, notifications, login, other base `copy` objects (RankEmblem, AchievementTile, Sheet, Dialog, EmptyState)
 - [ ] Fixtures send display text (`post.when` "2h ago", `badge.label`): API should return a timestamp / badge id, app formats with `Intl.RelativeTimeFormat` + `t()`
-- [ ] Drop display labels from `shared/domain` once no screen reads them (UI translates by id: `sport.*`, `mood.*`, `felt.*`, weekdays via `weekdayName`): `SPORT_TYPES.label`, `MOODS.label`, `WEEKDAYS.label/long`, `SATISFACTION`. Domain errors are codes (done: `validateEntryForm`, `setErrors`, `validateCustomExercise`, `validateRoutine`; `percentOfBest` metric is an id). Domain default title `'Workout'` (session) still English
+- [ ] Drop display labels from `shared/domain` once no screen reads them: `SPORT_TYPES.label`, `MOODS.label`, `WEEKDAYS.label/long`, `SATISFACTION`; default session title `'Workout'`. Remaining validators → error codes as screens are converted
 - [ ] Catalog/fixture content is English data: exercise names, muscles, equipment, steps, routine level. Localize in the API (per-locale fields) when the backend lands
 - [ ] Persist the chosen language (in-memory now, resets to device language on reload)
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
@@ -19,7 +19,8 @@ Code rules for every component: see CLAUDE.md › Components (no comments, docs 
 ## 0b. Storybook (component docs)
 - [ ] Stories for organisms + templates (all states/variants, fixture-shaped props). Atoms + molecules done
 - [ ] On-device `@storybook/react-native` only if needed later
-- [ ] Hook/logic docs: MDX pages for the main `useX()` hooks and domain flows where a story isn't enough
+- [ ] Logic docs (MDX) for the remaining screens: Explore, Rankeds, profile, notifications
+- [ ] Unify the two Epley 1RM functions `session.e1rm` / `workoutCharts.estimate1rm` (see Logic › Workout note)
 - [ ] Review pass, one folder at a time: routes → organisms → molecules → atoms. Done: Home, Journal (+ workout, session detail), Explore. Left: profile, u/[handle], notifications, settings, login, templates, post, StoryViewer/TrainingSummary/RankInfo/ExerciseModal
 
 
@@ -78,8 +79,8 @@ MVP rule: marks are derived from the Journal (`marksFrom` in `shared/domain/rank
 
 ## After design: backend, tests, ops
 
-### Real backend (Supabase) — see CLAUDE.md
-- [ ] Compare Supabase vs Firebase / PocketBase / own Node API; record decision
+### Real backend (Supabase)
+- [ ] Compare Supabase vs Firebase / PocketBase / own Node API on: relational fit for social data (follows, likes, comments, leaderboards), auth (email + Google/Apple), media storage, realtime, row-level security, free tier, lock-in, offline; record decision
 - [ ] Model Postgres schema from `ApiContract` + `api/src/data/*` + spec entities (data.md §16.1)
 - [ ] Auth: email + Google/Apple; replace `login.js` mock
 - [ ] Storage for post/story/evidence media

@@ -1,0 +1,78 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Logic/Home" />
+
+# Home
+
+Timeline of the athletes you follow, newest first, plus suggested athletes in a right rail on wide screens.
+
+- **Route**: `ui/routes/(tabs)/index.js`
+- **Screen hook**: `ui/hooks/useHome.js`
+- **Post**: `ui/components/organisms/Post.js` + `ui/hooks/usePost.js`
+- **Workout block in a post**: `organisms/WorkoutSummary.js` + `hooks/useWorkoutSummary.js`
+- **App shell**: `organisms/NavBar.js`, `AppHeader.js`, `ResumeBar.js`, `hooks/useActiveWorkout.js`
+
+## Loading
+
+```js
+loadHome = () => Promise.all([api.getMe(), api.getFeed(), api.getSuggestions()])
+// suggestions are cut to the first 4
+```
+
+`useHome()` returns `{ loading, me, posts, suggestions }`. Each suggestion carries `href`, `following` and `toggle`.
+
+- **Follow is local state** (a `Set` of ids in `useHome`). It is not saved: reloading the app forgets it. *Upgrade:* `api.followUser()` + a feed made of followed accounts only (TASKS › Real backend).
+- **Feed** = `api.getFeed()`, the whole fixture list. There is no pagination and no "new posts" indicator yet.
+- **End of the feed:** with posts it shows "You’re caught up" + Discover more. With no posts it shows "Follow athletes to build your feed" + Find athletes. Both buttons link to Explore.
+- **Right rail:** passed to `Screen` as `aside`. `Screen` only shows it when the window is wide (`useWide`).
+
+## A post (`usePost`)
+
+The only post format: who/when → title + text → workout data → media → actions → comments. `me` is the current user (needed to add comments and to hide "report" on your own posts). `detail` = the post page: all comments, and the title is not a link.
+
+### Interactions (all local state for now)
+
+- **Like**: Toggles `liked` and moves the count ±1. Starts from `post.kudos` / `post.kudoed`.
+- **Comment**: Opens the input. **Post** trims the text, does nothing if it is empty, appends `{ user: me.name, avatar: me.avatar, text }`, closes the input and shows every comment.
+- **Repost, Save**: Plain toggles (`reposted`, `saved`).
+- **Share**: No-op button until there is a share sheet.
+- **Report fake video**: Only on **someone else's** post that **has a video**. Calls `api.reportVideo(id)` and then shows "Reported as fake" (disabled). `post.reported` comes from the api, so a report survives a reload.
+
+Icons: outline = off, filled = on. A toggle exposes `accessibilityState.selected`.
+
+**Comments preview:** the feed shows the first 2 comments and a "View N more comment(s)" button (pluralised). The post page shows all of them.
+
+### Media carousel
+
+- Source: `post.media` (`{ type: 'image' | 'video', url, thumb }`), or the legacy single `post.image`.
+- A video shows its `thumb` with a "Video preview" label. There is no playback yet (*upgrade:* `expo-video`).
+- Width comes from `onLayout`. Height = `min(width × 9/16, 300)`.
+- Swiping updates the active index (`round(scrollX / width)`). The arrows and dots scroll to `i × width`.
+- The counter (`2/3`) and dots only show with more than one item.
+
+## Workout block (`workoutSummary(post, t)`)
+
+The workout **is** the post, so it is always shown in full, never collapsed.
+
+- Kind: `workoutKind(sport)` → **cardio** for running, cycling and swimming, **strength** for everything else.
+- **Missing fields are skipped, never shown as 0.**
+- Strength stats: Time · Exercises · Volume · PRs. Volume = `externalVolumeKg` = Σ sets × reps × kg over **loaded** exercises only, so bodyweight adds nothing.
+- Cardio stats: Distance · Pace · Avg speed · Time · Elev gain, then a splits table. Bar length = `fastest / split seconds` (the fastest split is 100%, highlighted in accent).
+- Exercise table header: Exercise · Sets · Reps · Kg. A missing weight shows `BW` (bodyweight).
+
+## App shell
+
+**NavBar** (custom `tabBar` for Expo Router `Tabs`):
+
+- **Items**: phone Home · Explore · **Journal** · Profile; wide **Journal** · Home · Explore · Notifications · Profile, Settings at the bottom
+- **Notifications**: phone bell in `AppHeader`; wide in the sidebar
+
+Active item = filled icon + regular text. Inactive = outline icon + dim text.
+
+**AppHeader:** on phone it shows the wordmark (links home) and a bell with an always-on unread dot (*upgrade:* real unread count). On wide screens it shows just the page title, because the sidebar carries the brand.
+
+**Resume strip** (`ResumeBar` + `useActiveWorkout`):
+
+- `useActiveWorkout()` calls `api.getActiveWorkout()` **on every navigation** (`usePathname`), because layouts don't get focus events. So the strip appears as soon as a workout starts and disappears when it ends.
+- The status line ticks every second: `clock(now − startedAt) · done/total sets`. Elapsed time comes from the `startedAt` timestamp, so it stays correct after navigation or a reload.
+- Tapping it opens `/workout`. On phone it sits above the bottom bar, on wide screens at the foot of the sidebar.

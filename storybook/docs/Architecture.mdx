@@ -1,0 +1,108 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Logic/Architecture" />
+
+# How a screen works
+
+Every screen follows the same path. Learn it once on Journal (the reference screen) and the rest read the same.
+
+```
+route (ui/routes)         thin: renders what the hook returns
+  └─ useX() (ui/hooks)    UI state, derivations, actions
+       ├─ useLoad(loadX)  loadX = api calls + domain derivations, run on every focus
+       ├─ api.*           the port (shared/api.ts ApiContract), fixtures today, Supabase next
+       └─ shared/domain   pure business rules: the same functions run in the app and in the api
+components (ui/components) receive display-ready props, no logic
+```
+
+Dependencies point inward: `ui → api`, `ui → shared`, `api → shared`. `shared` imports nothing from React, Expo or the network.
+
+## Folders
+
+```
+shared/src/types.ts      data shapes (import type { User } from 'shared/types')
+shared/src/domain/       business rules: journal, session, plan, workoutCharts, exercises, rankeds (+ standards),
+                         achievements, body, dates, catalog, authRules
+shared/src/api.ts        the port: ApiContract, every getX / setX function, typed
+api/src/index.ts         the backend: every contract function (async, plain JSON). Fixtures now, Supabase next
+api/src/data/*.ts        typed fixtures (the fake db). api/assets/exercises/ = exercise images
+api/src/respond.ts       latency + deep copies (see below)
+app/src/api/index.ts     the app's only data import: export const api: ApiContract = backend. Switch backend here
+app/src/ui/routes/       Expo Router screens (app.json plugin option "root": "src/ui/routes")
+app/src/ui/hooks/        useLoad, useToast, useActiveWorkout + one useX per screen / organism
+app/src/ui/components/   base/ (design system) · organisms/ (feature blocks, organisms/<feature>/) · templates/ (Screen)
+app/src/ui/i18n/         t(), useT(), en.ts + es.ts
+app/src/ui/format.js     display formatting (Intl with the active locale)
+app/src/ui/theme.ts      tokens (+ sportColor: colours are UI, never domain or data)
+```
+
+- `app/src/api/index.ts` declares `api: ApiContract`, so `tsc` fails if the backend drifts from the port.
+- Inside `api/` imports are relative and the package exports only `.`: the app can't reach the fixtures.
+- Components: routes import from the barrel (`import { Text, Card } from '@/ui/components'`). Inside components, import the file directly (`@/ui/components/base/Text`), never the barrel, to avoid import cycles.
+- Organisms get their data via props from the route (Post `me`, Leaderboard boards…). Base components take data via props only (no api, navigation only as an `href`), so every one of them works in Storybook.
+
+**Reference screen:** Journal (`routes/(tabs)/journal.js`, `organisms/journal/`, `domain/journal.js`). New screens copy its structure. See **Logic › Journal**.
+
+## `shared` rules
+
+- **Pure only:** no React, no `fetch`, no Supabase, no Expo, no IO. Code that needs one of those is an adapter: it stays in `app` or `api`.
+- Mock data, the HTTP client and DB queries never go in `shared`.
+- Business rules only. UI logic (navigation, formatting, colours) stays in `app/src/ui`.
+- **Same rule on both sides:** the app validates for instant feedback and the api re-runs the same domain function (never trust the client). Rankings and achievements will be computed server-side with the same functions the app uses to preview them.
+- Imports itself by package name (`shared/domain/x`), never `@/`, so it runs in plain Node and tests need no setup.
+- Caveat for later: Supabase Edge Functions run on Deno, so importing `shared` there needs an import map or a bundling step.
+
+## Loading: `useLoad(loadX)`
+
+- `loadX` lives at **module level** (stable reference) and does every `api.getX()` in parallel, then the domain derivations.
+- `useLoad` runs it each time the screen **gains focus** (`useFocusEffect`), so a change made on another screen is there when you come back. No cache yet.
+- It returns `{ data, error, reload }`. While `data` is `null` the screen renders its header only.
+- Param-dependent loaders: `useLoad(useCallback(() => loadX(id), [id]))`.
+
+> React note (for Vue devs): there is no reactive store. `data` is plain state; after a mutation you call `reload()` to fetch it again, like re-running a `fetch` in `onActivated`.
+
+## Actions: validate → api → reload
+
+Every user action in a hook has the same shape:
+
+```js
+addEntry: async form => {
+  const errors = validateEntryForm(form, data.todayKey) // 1. domain rule, instant feedback
+  if (Object.keys(errors).length) return { errors }
+  await api.createJournalEntry(entryFromForm(form))    // 2. the api re-checks (never trusts the client)
+  setSheetDate(null)                                    // 3. close UI
+  showToast(t('journal.entrySaved'))                    //    feedback
+  reload()                                              // 4. fresh data
+}
+```
+
+The api package (`api/src/index.ts`) imports the **same** domain function and rejects invalid input, so the rule exists in one place.
+
+## The api is a fake server
+
+`api/src/respond.ts` makes the fixtures behave like a remote server: every call is async (120 ms) and returns a **deep copy**, so a screen can never mutate the "database" by accident. To change anything, call the api.
+
+## Errors are codes, text is UI
+
+Domain validators return **codes**, never sentences: `{ title: 'required', date: 'future' }`. The hook turns a code into text with `t('error.entry.date.future')`. The real backend will return the same codes, and the app translates them.
+
+- `validateEntryForm` (journal): `required` · `format` · `future` → `error.entry.<field>.<code>`
+- `setErrors` (session): `nan` · `negative` · `rpeRange` · `wholeReps` · `required` → `error.set.<code>`
+- `validateCustomExercise` (exercises): `required` · `tooLong` → `error.exercise.<field>.<code>`
+- `validateRoutine` (plan): `required` · `tooLong` · `range` · `name` · `sets` · `target` → `error.routine.<field or line>.<code>`
+
+## Text: `useT()`
+
+- `const t = useT()` in any component or hook that shows text. It re-renders the caller when the language changes.
+- `t('key', { name })` fills `{name}`. Entries shaped `{ one, other }` pick the plural form from `vars.count` (`Intl.PluralRules`).
+- `en.ts` defines the keys. Other languages are `Partial`, and a missing key falls back to English.
+- Dates and numbers: `Intl` with `getLocale()` (in `ui/format.js`), never a hard-coded locale.
+- Sports, moods and "felt" ratings are translated **by id** (`sport.running`, `mood.tired`, `felt.4`). The labels still in `shared/domain` are legacy and will be removed.
+
+## Where to put new code
+
+- **A business rule (validation, ranking, plan, dates)**: `shared/src/domain`, pure, with a self-check or test
+- **A screen's state, derivations, handlers**: `ui/hooks/useX.js`
+- **Formatting for display**: `ui/format.js` or the hook
+- **Rendering**: the component (values, simple ifs and `.map` only)
+- **Data access**: `api.getX()` / `api.setX()`. Add it to `ApiContract` first

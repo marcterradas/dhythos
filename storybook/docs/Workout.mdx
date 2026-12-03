@@ -1,0 +1,128 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { FinishExample, SetRules } from './live'
+
+<Meta title="Logic/Workout" />
+
+# Workout (Journal › active workout, detail, routines)
+
+Everything after **Start workout**: logging sets live, finishing, the saved-workout page, the routine editor and a published routine.
+
+- **Active workout**: `ui/routes/workout.js` + `ui/hooks/useWorkout.js`
+- **One exercise**: `organisms/ExerciseCard.js` + `hooks/useExerciseCard.js`
+- **Exercise library**: `organisms/ExercisePicker.js` + `hooks/useExercisePicker.js`, `ExerciseModal.js`
+- **Finish review**: `organisms/FinishReview.js` + `hooks/useFinishReview.js`
+- **Completed workout**: `routes/session/[id].js` + `hooks/useWorkoutDetail.js`, `organisms/workout/WorkoutCharts.js`
+- **Routine editor**: `routes/routine/[id].js` + `hooks/useRoutineEditor.js`
+- **Published routine**: `routes/workouts/[id].js` + `hooks/usePublicRoutine.js`
+- **Rules**: `shared/domain/session.js` · `workoutCharts.js` · `plan.js` · `exercises.js`
+
+## The session is a server draft
+
+- `api.startWorkout(from)` builds the session with `startSession(plan, history, now)` and stores it as **the** active workout. There is only ever one, and starting again returns the running one.
+- **Every edit is saved straight away** (`api.saveActiveWorkout(next)` inside `update()`). Leaving, navigating or reloading the web page resumes exactly where you were.
+- **Timers are timestamps, not counters.** Elapsed = `now − startedAt`. Rest = `endsAt − now`. `useWorkout` only ticks `now` every second to re-render.
+- Template targets (e.g. `8-10`) are copied into each set's `target` as a **placeholder**, never pre-filled as done values.
+- **Previous** column: `previousSets(history, name)` = the sets of the most recent session containing that exercise (name compared case- and punctuation-insensitively).
+
+## Measurement modes
+
+Each exercise has a `mode`. It decides the set columns and what a completed set needs.
+
+- `loaded`: columns Kg · Reps · RPE. Needs reps > 0 **and** a load (0 allowed: empty bar)
+- `weighted_bw`: columns +Kg · Reps · RPE. Needs reps > 0 (the header says **+Kg**, so added load is never read as total)
+- `bodyweight`: columns Reps · RPE. Needs reps > 0
+- `assisted`: columns Assist kg · Reps · RPE. Needs reps > 0
+- `timed`: columns Sec · RPE. Needs seconds > 0
+- `distance`: columns Metres · Sec. Needs metres > 0
+
+- New exercises get a mode from the catalog, or a guess from the name (`modeFor`: "plank" → timed, "pull-up" → weighted_bw…). Running, cycling and swimming are always `distance`.
+- The mode button cycles through the modes, but it is **locked once a set is completed**: it would change what logged numbers mean.
+
+## Completing a set (`toggleSet`)
+
+- ✓ on an incomplete set runs `setErrors(set, mode)`. **If anything is wrong, nothing changes**: the errors show under the row and the input turns red.
+- Completing stamps `completedAt` and **starts that exercise's rest timer** (replacing any running one) if its rest isn't off.
+- Tapping ✓ again un-completes the set and clears the rest timer.
+- Inputs accept `32,5` as 32.5. An empty field means "not entered" and is fine unless the mode requires it.
+
+<SetRules />
+
+Other set actions:
+
+- **+ Add set** copies the last set's values (not completed). **Remove last** only removes an incomplete last set.
+- Tap **Previous** to copy last time's set into the row. It never completes it.
+- Tap the set number for a per-set note.
+- Removing an exercise that has completed sets asks "Remove with N completed sets?".
+
+## Rest timer
+
+One rest timer per session, stored on it: `{ endsAt, leftMs }`.
+
+- **Running**: stores `endsAt` = when it ends, `leftMs: null`, remaining = `max(0, endsAt − now)`
+- **Paused**: stores `endsAt: null`, `leftMs` frozen, remaining = `leftMs`
+
+−15s / +15s (`shiftRest`), Pause / Resume (`toggleRestPause`), Skip / Done (clears it). Rest per exercise cycles 1:00 → 1:30 → 2:00 → 3:00 → off.
+
+## Modes of the screen
+
+`mode` in `useWorkout`:
+
+- `plan`: every exercise card, + Add exercises, and "One exercise at a time".
+- `focus`: one card. It opens on the **first exercise not done**, with dots to jump, prev/next, and "Next: *name*" once the current one is done.
+- `review`: the finish review (below). The top bar and rest timer are hidden.
+
+**Finish** in the top bar goes to review. Back (top-left) leaves the screen but **the workout keeps running**: the resume strip shows everywhere.
+
+## Finishing (`finishSummary`, `entryFromSession`)
+
+- Only **completed, valid** sets are kept (`completedOnly`). Exercises left with no sets are dropped. The api runs the same filter and refuses to save with zero sets.
+- **Volume** = Σ kg × reps of completed `loaded` / `weighted_bw` sets. Bodyweight, assisted, timed and distance add nothing.
+- **PR** = best estimated 1RM (Epley, `e1rm`) **above every earlier one** for that exercise. With no history the exercise is "first", **never** a PR.
+- **vs last time**: the last earlier session of the **same template** (`templateId`).
+- If some planned sets weren't done, the review says so and the button becomes "Save completed sets".
+- Optional feedback: satisfaction 1–5 (Very poor → Excellent) and a private note.
+- `entryFromSession`: entry `id` = session id, so saving twice can't create two workouts. `durationMin ≥ 1`, `source: 'live'`.
+
+Live, from the real functions (two bench sets and one press ticked, one bench set left):
+
+<FinishExample />
+
+After saving: a confirmation with Time · Exercises · Volume and View workout / Share summary / Back to Journal. **The share text never includes the private note.**
+
+## Exercise library (`useExercisePicker`)
+
+- Tabs All · Recent · Favorites · Custom, a search, and filters by type (mode), muscle and equipment (`facets` of the catalog).
+- Multi-select, then "Add N exercises". Each one becomes `newExercise(...)` with its catalog mode.
+- **Create custom**: `validateCustomExercise` (name required, ≤ 60 characters). If the name already exists (`findDuplicate`), it warns and the button becomes "Create anyway". The new exercise is selected straight away.
+- Exercise names, muscles, equipment and steps are **catalog data in English** (not translated yet, see TASKS).
+
+## Completed workout (`buildDetail`)
+
+`buildDetail(entry, history, t)` is a pure function: entry + history → everything the page renders.
+
+- Header: date · sport · "Manual". Stats: Time · Sets · Volume · Distance (missing fields skipped). "New best: …" for PRs.
+- Each exercise as one line of sets: `100 × 5 @8`, `+15 × 8`, `BW × 10`, `−20 × 6`, `60s`, `5000 m`.
+- **Rankeds:** if the workout contains a ranked event (`candidates`), a button attaches or removes a video. Only workouts **with a video** count for Rankeds.
+- Owner actions: edit notes (title required, satisfaction, private note), delete (with confirmation), share (no private note).
+
+Three charts (`shared/domain/workoutCharts.js`):
+
+- **Volume by exercise**: kg bars for loaded exercises, scaled to the largest. Bodyweight/assisted listed as reps. Timed and distance listed as "Not in volume".
+- **Vs previous session**: Previous = last earlier session of the **same routine**. Without one, each exercise is matched to its own last occurrence. Shows the volume delta in kg and %. The bottom bar = then.
+- **Of your best**: Session best vs best ever (this session included, so a new record reads 100%). Metric: Epley est. 1RM for 1–10 reps on external load, or longest hold for timed. No earlier record → "First record", never a fake 0% or 100%.
+
+> Note: the finish review uses `e1rm` (Epley, reps capped at 12) and the charts use `estimate1rm` (Epley, nothing above 10 reps). For a set of 11–12 reps they can disagree on what counts as a PR.
+
+## Routine editor (`useRoutineEditor`)
+
+`/routine/new` creates and `/routine/<id>` edits. Saving changes **only the template**: logged workouts and a running copy are untouched.
+
+- Fields: name, sport, duration, notes, and ordered exercises with sets (−/+, 1–20), a free-text target (`8-10`, `60s`) and rest (cycles off → 1:00 → 1:30 → 2:00 → 3:00).
+- Errors only show **after the first Save attempt** (`showErrors`), then update live.
+- `validateRoutine` codes: title `required` / `tooLong` (> 60), durationMin `range` (1–600), exercises `required`, and per line `name` / `sets` / `target` (> 20 characters). The api runs the same check.
+- Delete asks for confirmation (same rule as Saved: it leaves future plan days, history stays).
+
+## Published routine (`usePublicRoutine`)
+
+- **Save to Journal** makes a personal copy (`savedAs`). After that the page offers "Open in Journal" and, only on purpose, "Save another copy".
+- **Rating** 1–5 stars, with a toast for each action. `applyRating` recomputes the average and replaces your previous stars instead of adding a second vote.

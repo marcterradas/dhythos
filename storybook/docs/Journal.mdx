@@ -1,0 +1,139 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { DayStates, EntryRules, PlanTimeline } from './live'
+
+<Meta title="Logic/Journal" />
+
+# Journal
+
+The main screen of the app and the **reference implementation**: every other screen copies its structure. Three tabs (Log · Progress · Saved) and three sheets (new entry, start workout, plan a day). The active workout and the workout pages have their own page: **Logic › Workout**.
+
+- **Route**: `ui/routes/(tabs)/journal.js`
+- **Screen hook (data + every action)**: `ui/hooks/useJournal.js`
+- **Tabs**: `organisms/journal/LogTab.js` · `ProgressTab.js` · `SavedTab.js` + `useLog` · `useSavedTab`
+- **Calendar + selected day**: `organisms/WorkoutCalendar.js` · `journal/DayPanel.js` + `useWorkoutCalendar` · `useDayPanel`
+- **Sheets**: `journal/NewEntrySheet.js` · `StartWorkoutSheet.js` · `PlanSheet.js` + `useNewEntry` · `useStartWorkout` · `usePlanSheet`
+- **Rules**: `shared/domain/journal.js` · `plan.js` · `dates.js`
+
+## Screen state lives in the URL
+
+`/journal?tab=saved&view=plan`. The tab (`log` default, `progress`, `saved`) and the Saved subview (`routines` default, `plan`) are **route params**, not React state, so other screens can link straight to them (the routine editor goes back to `/journal?tab=saved`). Changing tab clears `view`.
+
+Sheets are React state in `useJournal`: `sheetDate` (new entry for a date), `startOpen`, `planDate` (`{ date, scope }`). The entry and plan sheets are mounted with `key={date}`, so every opening starts with a fresh form.
+
+## Loading (`loadJournal`)
+
+Six parallel calls: `getJournal`, `getRoutines`, `getPlan`, `getMe`, `getProgress`, `getActiveWorkout`. Derived from them:
+
+- `todayKey`, `entries`, `last30`: `journalOverview(entries, now)`: entries sorted newest first, and 30-day totals
+- `schedule`: `{ plan, routines }`, what the calendar needs to show planned days
+- `todayRoutines`: `plannedOn(plan, routines, today)` minus routines already done today (matched by `entry.templateId`)
+- `next`: `nextPlanned(...)`: first planned routine not yet done, from today, within 14 days, or `null`
+- `goals`: `me.goals`
+- `exerciseProgress`: `api.getProgress()` series
+- `active`: the running workout, or `null`
+- `recent`: the 3 newest entries that have exercises (for "Repeat a past workout")
+
+## Actions (`useJournal`)
+
+- **Save new entry**: check `validateEntryForm` → `entryFromForm`; api `createJournalEntry` (re-checks title and no future date); then close sheet, toast, reload
+- **Start (routine / empty / repeat)**: api `startWorkout(from)`. **Never overwrites** a running workout: it returns the existing one; then open `/workout`
+- **Start a routine from the day panel or Saved**: if a workout is already running, opens the Start sheet instead; otherwise api `startWorkout({ kind: 'routine', id })`; then open `/workout`
+- **Discard running workout**: confirm in the sheet; api `discardActiveWorkout`; then toast, reload
+- **Duplicate routine**: check `copyName` (server); api `duplicateRoutine`; then toast, reload
+- **Delete routine**: check `dropRoutine` (server); api `deleteRoutine`; then toast "Past workouts are kept", reload
+- **Save plan for a day**: check `editPlan` (server); api `setPlannedRoutines(date, ids, scope)`; then toast (day vs weekly), reload
+
+## Log tab
+
+Top to bottom: **Start / Resume workout** (label depends on `active`) and "Next: *routine* · today | date" → **calendar** with the selected day → **history**.
+
+### Calendar (`calendar()` + `useWorkoutCalendar`)
+
+- Two views: `week` (Mon→Sun of the anchor) and `month` (padded with blank cells to full weeks, weeks start Monday).
+- `anchor` is the date in view. `shiftAnchor` moves it by 7 days or 1 month. **Today** jumps back and selects today. It is hidden when today is already selected and visible.
+- Header: the range (`Jan 5 – Jan 11` or `January 2026`, via `Intl`), plus totals of the **completed** sessions in range (sessions · time · km).
+- Cells: up to 3 dots for completed entries, a hollow mark for planned, a dash for rest. Each cell's accessibility label spells out its state.
+- Weekday headers: `weekdayName(id, 'narrow')`, localised by `Intl`.
+
+### A day (`dayInfo`)
+
+The rules, shown with today = **Wed 7 Jan**, a plan of Mon Push + Thu Legs, a run done on Tue and Legs done on Thu:
+
+<DayStates />
+
+- **Plans only show for today and later.** A past planned day that was skipped is history, not a failure, so Mon 5 shows nothing.
+- A planned routine **done that day** (`entry.templateId === routine.id`) shows once, as completed (Thu 8).
+- `rest` = today or future, nothing planned, nothing done.
+
+The **day panel** picks its actions from the date:
+
+- **Past**: log "+ Log a session for this day"
+- **Today**: log "+ Log a finished session", plan / change plan, start a planned routine (the first planned one also shows its exercise table)
+- **Future**: plan / change plan. Can’t log the future.
+
+Empty day text: "Rest day. Recovery is part of training." when `rest`, otherwise "No workout recorded."
+
+### History
+
+- Sport filter chips appear only when the history has **more than one** sport (`sportsIn`). "All" resets the filter.
+- Shows the newest **5**. "Show all N sessions" / "Show less" toggles the rest.
+- `JournalEntry` meta line: date · sport · mood · "Manual" (if logged by hand). Stats: Time · Distance · Volume · Effort (RPE/10) · Felt · Sets. **Missing fields are skipped, never 0.**
+
+## Progress tab
+
+- **Last 30 days** (`last30Stats`, today included): sessions, hours rounded to one decimal, km rounded. Distance only shows if it is above 0.
+- **Exercise progress** (`useExerciseProgress` + `trend`): weekly top set per exercise (chips switch exercise). Bars are scaled between the series min and max, and the lowest keeps a **15% stub** so it stays visible. Delta = last − first (kg and %). Tapping a bar shows its date and value. Tap it again to go back to the latest.
+- **Goals:** `me.goals`, shown as `round(progress × 100)%` progress bars.
+
+## Saved tab
+
+### Routines
+
+- Search matches the routine title **and** its exercise names (case-insensitive). Sport chips appear only with more than one sport.
+- Meta line: N exercises · duration · "last done *date*" (from the newest entry with that `templateId`). "Imported from *name*" when it was copied from another athlete.
+- **Delete** asks for confirmation inline. In the domain (`dropRoutine`): rules for that routine **end yesterday**, and future exceptions lose it. **Logged workouts never change**: they are snapshots.
+- **Duplicate:** `copyName`: "Push" → "Push (copy)" → "Push (copy 2)".
+
+### Weekly plan
+
+One row per weekday (`weekRules`): the routines its rules plan from today on, or "Rest". **Change** opens the plan sheet on the next date with that weekday (`nextDateOf`) with scope `series`.
+
+## The plan model (`shared/domain/plan.js`)
+
+The plan is a **recurrence definition**, not a list of dated events: weekly **rules** (`{ weekday, routineId, from, until }`) plus per-date **exceptions** (`{ date, routineIds }`). Occurrences are derived on the fly (`plannedIds`), so the calendar can show any future week without creating records.
+
+- `plannedIds(plan, date)`: the date's exception if there is one (even an empty one, which means rest), else the rules active on that weekday and date.
+- `editPlan(plan, date, ids, 'date')`: only that date. Writes an exception.
+- `editPlan(plan, date, ids, 'series')`: "every *weekday* from now". That weekday's rules end the day before, new rules start on `date`, and later exceptions on that weekday are dropped (the series wins).
+
+Live, from the real functions:
+
+<PlanTimeline />
+
+### Plan sheet (`usePlanSheet`)
+
+- Starts from what the plan already says for that date (`plannedIds`).
+- Several routines allowed. None selected = rest day: the summary says "Rest day" and the button says "Make it a rest day".
+- Scope chips: "Only this date" · "Every *weekday* from now" (weekday name via `Intl`).
+
+## New entry sheet (`useNewEntry`)
+
+Logs a session done **without** the live workout (`source: 'manual'`).
+
+- Defaults (`blankEntryForm`): the tapped date, strength, 45 min, mood focused, RPE 7.
+- Distance field only for running, cycling and swimming (`needsDistance`). Volume only for strength (`needsVolume`).
+- RPE: 10 tappable segments (core React Native has no slider).
+- Date is a plain `YYYY-MM-DD` field (no date-picker dependency).
+- Validation runs **while typing** (date) and again **on save** (all fields). The api re-checks title and future date.
+
+<EntryRules />
+
+## Start workout sheet (`useStartWorkout`)
+
+- **A workout is running:** it only offers **Resume** or **Discard…**. Discard asks for confirmation and says what is lost: "N completed sets will be lost" (or "Nothing logged yet") + "This can't be undone."
+- **Otherwise**, four sources, sent to `api.startWorkout(from)`:
+
+- **Scheduled today** `{ kind: 'routine', id }`: today's planned routines not yet done
+- **Empty workout** `{ kind: 'empty' }`: nothing, exercises are added as you go
+- **Routines** `{ kind: 'routine', id }`: the other routines
+- **Repeat a past workout** `{ kind: 'repeat', id }`: the 3 latest entries with exercises: same exercises and set count, reps left empty

@@ -4,7 +4,7 @@ import type { StorybookConfig } from '@storybook/react-native-web-vite'
 const at = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
 const config: StorybookConfig = {
-  stories: ['../stories/**/*.stories.tsx'],
+  stories: ['../docs/**/*.mdx', '../stories/**/*.stories.tsx'],
   addons: ['@storybook/addon-docs'],
   framework: { name: '@storybook/react-native-web-vite', options: {} },
   viteFinal: async config => {
