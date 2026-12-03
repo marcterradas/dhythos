@@ -3,6 +3,7 @@ import { PLACEMENT_SESSIONS, REVIEW_TIER, TIERS } from 'shared/domain/ranking'
 import { colors, radius, space } from '@/ui/theme'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
+import Icon from '@/ui/components/atoms/Icon'
 import Dialog from '@/ui/components/molecules/Dialog'
 
 const reviewTier = TIERS.find(t => t.id === REVIEW_TIER)
@@ -63,7 +64,7 @@ export default function RankInfo({ open, onClose }) {
       <View style={{ gap: 2 }}>
         {TIERS.map(t => (
           <Row key={t.id} style={[styles.tier, { backgroundColor: t.color + '1a' }]}>
-            <Text>{t.icon}</Text>
+            <Icon name={t.icon} size={16} color={colors.textMuted} />
             <Text variant="small" weight="semibold" color={t.color}>{t.label}</Text>
             <Text variant="dim" style={{ marginLeft: 'auto' }}>{t.min}+ DOTS</Text>
           </Row>
@@ -74,7 +75,7 @@ export default function RankInfo({ open, onClose }) {
         current division.
       </Text>
 
-      <Text weight="semibold" style={styles.h}>{reviewTier.icon} {reviewTier.label} and above: community review</Text>
+      <Text weight="semibold" style={styles.h}>{reviewTier.label} and above: community review</Text>
       <Text variant="muted">
         From {reviewTier.label} up, scores are not taken on trust. Every lift that counts toward your total
         needs a video attached, and the community reviews it:

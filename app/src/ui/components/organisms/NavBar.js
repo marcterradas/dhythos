@@ -6,13 +6,12 @@ import Wordmark from '@/ui/components/atoms/Wordmark'
 import { colors, fs, fw, radius, space } from '@/ui/theme'
 
 // [route, label, icon, onMobile]. Journal is the main view: first in the sidebar, centre of the bottom bar.
-// Chat + Notifications live in the mobile top bar, not the bottom bar.
+// Notifications lives in the mobile top bar, not the bottom bar.
 const ITEMS = [
   ['journal', 'Journal', 'book', true],
   ['index', 'Home', 'home', true],
   ['search', 'Explore', 'compass', true],
   ['rankeds', 'Rankeds', 'trophy', true],
-  ['messages', 'Chat', 'chatbubble-ellipses', false],
   ['notifications', 'Notifications', 'notifications', false],
   ['profile', 'Profile', 'person', true],
 ]

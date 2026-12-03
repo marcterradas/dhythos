@@ -58,7 +58,7 @@ export default function Post({ post, me, detail = false }) {
   const actions = [
     { icon: 'chatbubble', label: 'Comment', on: showCommentInput, count: comments.length, onPress: () => setShowCommentInput(!showCommentInput) },
     { icon: 'repeat', label: reposted ? 'Undo repost' : 'Repost', on: reposted, onPress: () => setReposted(!reposted) },
-    { icon: 'heart', label: liked ? 'Unlike' : 'Like', on: liked, count: kudos, onPress: toggleKudos, onColor: colors.mood },
+    { icon: 'heart', label: liked ? 'Unlike' : 'Like', on: liked, count: kudos, onPress: toggleKudos, onColor: colors.text },
     { icon: 'bookmark', label: saved ? 'Remove from saved' : 'Save', on: saved, onPress: () => setSaved(!saved) },
     // ponytail: share is a dead button until there's a share sheet (expo-sharing / Web Share API).
     { icon: 'share-social', label: 'Share' },

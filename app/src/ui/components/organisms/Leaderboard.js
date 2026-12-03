@@ -5,12 +5,12 @@ import Card from '@/ui/components/atoms/Card'
 import Chip from '@/ui/components/atoms/Chip'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
+import Icon from '@/ui/components/atoms/Icon'
 import RankInfo from '@/ui/components/organisms/RankInfo'
 import UserLink from '@/ui/components/molecules/UserLink'
 import { POINTS_FORMULA, TIERS, needsReview, tierFromDots } from 'shared/domain/ranking'
 import { colors, fs, radius, space } from '@/ui/theme'
 
-const MEDALS = ['🥇', '🥈', '🥉']
 
 function Delta({ d }) {
   const color = d > 0 ? colors.success : d < 0 ? colors.danger : colors.textDim
@@ -31,8 +31,8 @@ export default function Leaderboard({ friendsBoard, globalBoard }) {
   return (
     <View style={{ gap: space[4] }}>
       <Row>
-        <Chip active={tab === 'friends'} onPress={() => setTab('friends')}>👥 Friends</Chip>
-        <Chip active={tab === 'global'} onPress={() => setTab('global')}>🌍 Global</Chip>
+        <Chip active={tab === 'friends'} onPress={() => setTab('friends')}>Friends</Chip>
+        <Chip active={tab === 'global'} onPress={() => setTab('global')}>Global</Chip>
         <Text variant="dim" style={{ marginLeft: 'auto' }}>All-time · never resets</Text>
       </Row>
 
@@ -43,13 +43,13 @@ export default function Leaderboard({ friendsBoard, globalBoard }) {
           const t = tierFromDots(u.dots)
           return (
             <View key={u.id} style={[styles.spot, first && { paddingBottom: space[4] }]}>
-              <Text style={{ fontSize: 22 }}>{MEDALS[podium.indexOf(u)]}</Text>
+              <Text variant="h3" color={first ? colors.text : colors.textDim} style={styles.nums}>{podium.indexOf(u) + 1}</Text>
               <Avatar src={u.avatar} size={first ? 'xl' : 'lg'} ring={first ? 'accent' : 'none'} />
               <UserLink user={u} style={[styles.podiumName, u.me && { color: colors.accent }]}>
                 {u.me ? 'You' : u.name.split(' ')[0]}
               </UserLink>
               <Text variant="small" weight="bold" style={styles.nums}>{u.points.toLocaleString()} pts</Text>
-              <Text variant="dim">{t.icon} {t.label} {t.division}</Text>
+              <Text variant="dim" color={t.color}>{t.label} {t.division}</Text>
             </View>
           )
         })}
@@ -64,10 +64,10 @@ export default function Leaderboard({ friendsBoard, globalBoard }) {
             <View style={styles.who}>
               <Text numberOfLines={1}>
                 <UserLink user={u} style={{ fontSize: fs.sm }}>{u.me ? 'You' : u.name}</UserLink>
-                <Text variant="dim"> {tierFromDots(u.dots).icon}</Text>
+                <Text> </Text><Icon name={tierFromDots(u.dots).icon} size={12} color={colors.textDim} />
               </Text>
               <Text variant="dim">
-                <UserLink user={u} style={styles.handle}>@{u.username}</UserLink> · 🔥 {u.streak}d
+                <UserLink user={u} style={styles.handle}>@{u.username}</UserLink> · {u.streak}d streak
               </Text>
             </View>
             <Delta d={u.delta} />
@@ -82,7 +82,7 @@ export default function Leaderboard({ friendsBoard, globalBoard }) {
               <Text variant="small" weight="bold" color={colors.textDim} style={styles.pos}>{me.rank.toLocaleString()}</Text>
               <Avatar src={me.avatar} size="sm" />
               <View style={styles.who}>
-                <Text variant="small" weight="semibold">You <Text variant="dim">{meTier.icon}</Text></Text>
+                <Text variant="small" weight="semibold">You <Icon name={meTier.icon} size={12} color={colors.textDim} /></Text>
                 <Text variant="dim">
                   top {Math.ceil((me.rank / globalBoard.totalAthletes) * 100)}% of {globalBoard.totalAthletes.toLocaleString()} athletes
                 </Text>
@@ -105,9 +105,9 @@ export default function Leaderboard({ friendsBoard, globalBoard }) {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
           {TIERS.map(r => (
             <View key={r.id} style={[styles.tier, { borderColor: r.color + '59', backgroundColor: r.color + '14' }]}>
-              <Text style={{ fontSize: 18 }}>{r.icon}</Text>
+              <Icon name={r.icon} size={18} color={colors.textMuted} />
               <Text variant="dim" weight="semibold" color={r.color}>
-                {r.label}{needsReview(r.id) ? ' 🎥' : ''}
+                {r.label}{needsReview(r.id) && <> <Icon name="videocam-outline" size={11} color={colors.textDim} /></>}
               </Text>
               <Text variant="dim" style={{ fontSize: 10 }}>{r.min}+</Text>
             </View>
@@ -117,7 +117,7 @@ export default function Leaderboard({ friendsBoard, globalBoard }) {
 
       <Text variant="dim" align="center">{POINTS_FORMULA}</Text>
       <Text variant="dim" align="center">
-        Tier = best push + pull + legs 1RM, scaled to bodyweight &amp; sex (DOTS) · 🎥 from Diamond up, lifts are community-reviewed
+        Tier = best push + pull + legs 1RM, scaled to bodyweight &amp; sex (DOTS) · from Diamond up, lifts are community-reviewed
       </Text>
 
       <RankInfo open={infoOpen} onClose={() => setInfoOpen(false)} />

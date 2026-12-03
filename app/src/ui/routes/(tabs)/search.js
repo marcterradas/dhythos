@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import {
-  AppHeader, Avatar, Button, Card, Chip, EmptyState, ExerciseModal, IconButton, ReviewQueue, Row, Screen, SportIcon, Text, UserLink,
+  AppHeader, Avatar, Button, Card, Chip, EmptyState, ExerciseModal, Icon, IconButton, ReviewQueue, Row, Screen, SportIcon, Text, UserLink,
 } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
@@ -29,35 +29,35 @@ async function loadExplore() {
 // ponytail: one row shape for every kind, so the list markup is written once
 const buildSources = ({ friends, workoutPlans, exercises, challenges, feedPosts }) => [
   {
-    id: 'people', label: 'People', icon: '👥', action: 'Follow', done: 'Following',
+    id: 'people', label: 'People', action: 'Follow', done: 'Following',
     items: friends.map(u => ({
       id: u.id, title: u.name, sub: `@${u.username} · ${u.sport}`, avatar: u.avatar, handle: u.username,
       terms: [u.name, u.username, u.sport],
     })),
   },
   {
-    id: 'workouts', label: 'Workouts', icon: '💪', action: 'Try', done: 'Saved',
+    id: 'workouts', label: 'Workouts', action: 'Try', done: 'Saved',
     items: workoutPlans.map(w => ({
       id: w.id, title: w.title, sub: `${w.durationMin} min · ${w.level}`, sport: w.sport,
       terms: [w.title, w.sport, w.level],
     })),
   },
   {
-    id: 'exercises', label: 'Exercises', icon: '🏋️', action: 'Add', done: 'Added',
+    id: 'exercises', label: 'Exercises', action: 'Add', done: 'Added',
     items: exercises.map(e => ({
       id: e.id, title: e.name, sub: `${e.muscle} · ${e.equipment}`, image: e.image, text: e.steps[0], open: e,
       terms: [e.name, e.muscle, e.equipment, e.bodyPart, ...e.secondary],
     })),
   },
   {
-    id: 'challenges', label: 'Challenges', icon: '🎯', action: 'Join', done: 'Joined',
+    id: 'challenges', label: 'Challenges', action: 'Join', done: 'Joined',
     items: challenges.map(c => ({
-      id: c.id, title: c.title, sub: `${c.members.toLocaleString()} members · ${c.daysLeft} days left`, emoji: c.emoji,
+      id: c.id, title: c.title, sub: `${c.members.toLocaleString()} members · ${c.daysLeft} days left`, icon: 'flag-outline',
       terms: [c.title],
     })),
   },
   {
-    id: 'posts', label: 'Posts', icon: '📝',
+    id: 'posts', label: 'Posts',
     items: feedPosts.map(p => ({
       id: p.id, title: p.title, sub: `${p.user.name} · ${p.when}`, avatar: p.user.avatar, text: p.text,
       terms: [p.title, p.text, p.user.name],
@@ -73,7 +73,6 @@ const DISCOVER = [
   { id: 'challenges', label: 'Open challenges', take: 2 },
 ]
 const PREVIEW = 4
-const MEDALS = ['🥇', '🥈', '🥉']
 
 export default function ExploreScreen() {
   const { tab } = useLocalSearchParams()
@@ -141,7 +140,7 @@ export default function ExploreScreen() {
       {!panel && (
         <>
           <Row style={styles.bar}>
-            <Text>🔍</Text>
+            <Icon name="search-outline" size={18} color={colors.textDim} />
             <TextInput
               value={query}
               onChangeText={setQuery}
@@ -161,7 +160,7 @@ export default function ExploreScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
               {chips.map(c => (
                 <Chip key={c.id} active={kind === c.id} onPress={() => pick(c.id)}>
-                  {c.icon} {c.label}{q ? `  ${c.hits.length}` : ''}
+                  {c.label}{q ? `  ${c.hits.length}` : ''}
                 </Chip>
               ))}
             </ScrollView>
@@ -174,15 +173,15 @@ export default function ExploreScreen() {
                   {/* Discover: the two panels and trending tags sit above the curated lists */}
                   <Pressable onPress={() => router.navigate('/rankeds')}>
                     <Card style={{ gap: space[2] }}>
-                      <PanelHead title="🏆 Top this month" go="Full ranking →" />
+                      <PanelHead title="Top this month" go="Full ranking →" />
                       {topThree.map((u, i) => (
                         <Row key={u.id} gap={3} style={[styles.lead, u.me && { backgroundColor: colors.accentSoft }]}>
-                          <Text>{MEDALS[i]}</Text>
+                          <Text weight="bold" color={colors.textDim}>{i + 1}</Text>
                           <Avatar src={u.avatar} size="sm" />
                           <View style={{ flex: 1 }}>
                             <UserLink user={u} style={{ fontWeight: fw.medium }}>{u.me ? 'You' : u.name}</UserLink>
                           </View>
-                          <Text variant="small">{tierFromDots(u.dots).icon}</Text>
+                          <Icon name={tierFromDots(u.dots).icon} size={14} color={colors.textDim} />
                           <Text variant="dim">{u.points.toLocaleString()} pts</Text>
                         </Row>
                       ))}
@@ -195,7 +194,7 @@ export default function ExploreScreen() {
 
                   <Pressable onPress={() => openPanel('review')}>
                     <Card style={{ gap: space[2] }}>
-                      <PanelHead title="🎥 Waiting on the community" go="Review queue →" />
+                      <PanelHead title="Waiting on the community" go="Review queue →" />
                       <Text variant="muted">
                         <Text variant="muted" weight="bold" color={colors.text}>{pending.length}</Text>
                         {' '}high-tier lift{pending.length === 1 ? '' : 's'} need verifying. Every review counts toward your reviewer badge.
@@ -245,7 +244,7 @@ export default function ExploreScreen() {
                           {i.image ? <Image source={i.image} style={styles.thumb} />
                             : i.avatar ? <Avatar src={i.avatar} size="md" />
                             : i.sport ? <SportIcon sport={i.sport} size="md" />
-                            : <View style={styles.emoji}><Text style={{ fontSize: 24 }}>{i.emoji}</Text></View>}
+                            : <View style={styles.glyph}><Icon name={i.icon} size={20} color={colors.textMuted} /></View>}
                           <View style={styles.rowMain}>
                             <Text weight="semibold">{i.title}</Text>
                             <Text variant="dim">{i.sub}</Text>
@@ -264,7 +263,7 @@ export default function ExploreScreen() {
               ))}
             </>
           ) : (
-            <EmptyState icon="🔎" title="Nothing found" description={query ? `No matches for "${query}".` : 'Try a different filter.'} />
+            <EmptyState icon="search-outline" title="Nothing found" description={query ? `No matches for "${query}".` : 'Try a different filter.'} />
           )}
 
           <ExerciseModal exercise={openExercise} onClose={() => setOpenExercise(null)} />
@@ -292,6 +291,6 @@ const styles = StyleSheet.create({
   block: { gap: space[2] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surface2 },
-  emoji: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  glyph: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
   rowMain: { flex: 1, minWidth: 0, gap: space[1] },
 })

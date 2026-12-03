@@ -14,38 +14,38 @@ function bestLift(sets, key, bodyweightKg) {
 
 // value: read from the stats bundle. goals: the ladder, ascending. unit: appended to the goal in the label.
 const LADDERS = [
-  { id: 'workouts', icon: '✅', title: 'workouts', group: 'Consistency',
+  { id: 'workouts', icon: 'checkmark-circle-outline', title: 'workouts', group: 'Consistency',
     goals: [10, 50, 100, 500, 1000], value: s => s.workouts },
-  { id: 'streak', icon: '🔥', title: 'day streak', group: 'Consistency',
+  { id: 'streak', icon: 'flame-outline', title: 'day streak', group: 'Consistency',
     goals: [7, 30, 100, 365], value: s => s.streakDays },
-  { id: 'sports', icon: '🌈', title: 'sports logged', group: 'Consistency',
+  { id: 'sports', icon: 'color-palette-outline', title: 'sports logged', group: 'Consistency',
     goals: [2, 3, 5], value: s => s.sports },
 
-  { id: 'bench', icon: '🏋️', title: 'bench press', unit: ' kg', group: 'Strength',
+  { id: 'bench', icon: 'barbell-outline', title: 'bench press', unit: ' kg', group: 'Strength',
     goals: [60, 80, 100, 140], value: s => bestLift(s.sets, 'bench', s.bodyweightKg) },
-  { id: 'squat', icon: '🦵', title: 'squat', unit: ' kg', group: 'Strength',
+  { id: 'squat', icon: 'barbell-outline', title: 'squat', unit: ' kg', group: 'Strength',
     goals: [80, 120, 160, 200], value: s => bestLift(s.sets, 'squat', s.bodyweightKg) },
-  { id: 'deadlift', icon: '🪝', title: 'deadlift', unit: ' kg', group: 'Strength',
+  { id: 'deadlift', icon: 'barbell-outline', title: 'deadlift', unit: ' kg', group: 'Strength',
     goals: [100, 140, 180, 220], value: s => bestLift(s.sets, 'deadlift', s.bodyweightKg) },
-  { id: 'pullup', icon: '🧲', title: 'pull-up (bodyweight in)', unit: ' kg', group: 'Strength',
+  { id: 'pullup', icon: 'body-outline', title: 'pull-up (bodyweight in)', unit: ' kg', group: 'Strength',
     goals: [70, 90, 110, 140], value: s => bestLift(s.sets, 'pull up', s.bodyweightKg) },
 
-  { id: 'run', icon: '🏃', title: 'in one run', unit: ' km', group: 'Endurance',
+  { id: 'run', icon: 'footsteps-outline', title: 'in one run', unit: ' km', group: 'Endurance',
     goals: [5, 10, 21.1, 42.2], names: [null, null, 'Half marathon', 'Marathon'],
     value: s => s.longestRunKm, decimals: 1 },
-  { id: 'ride', icon: '🚴', title: 'in one ride', unit: ' km', group: 'Endurance',
+  { id: 'ride', icon: 'bicycle-outline', title: 'in one ride', unit: ' km', group: 'Endurance',
     goals: [20, 50, 100, 160], names: [null, null, 'Century ride (100 km)', null],
     value: s => s.longestRideKm, decimals: 1 },
 
-  { id: 'rank', icon: '💎', title: 'DOTS rank', group: 'Rank',
+  { id: 'rank', icon: 'diamond-outline', title: 'DOTS rank', group: 'Rank',
     goals: TIERS.filter(t => ['gold', 'diamond', 'master', 'god'].includes(t.id)).map(t => t.min),
     names: ['Gold tier', 'Diamond tier', 'Master tier', 'God tier'], value: s => s.dots },
 
   // Same ladder the Explore review queue awards — one source, two places it shows up.
-  { id: 'reviews', icon: '🎥', title: 'lifts reviewed', group: 'Community',
+  { id: 'reviews', icon: 'videocam-outline', title: 'lifts reviewed', group: 'Community',
     goals: REVIEWER_BADGES.map(b => b.min),
-    names: REVIEWER_BADGES.map(b => `${b.icon} ${b.label}`), value: s => s.reviewed },
-  { id: 'followers', icon: '👥', title: 'followers', group: 'Community',
+    names: REVIEWER_BADGES.map(b => b.label), value: s => s.reviewed },
+  { id: 'followers', icon: 'people-outline', title: 'followers', group: 'Community',
     goals: [50, 250, 1000], value: s => s.followers },
 ]
 

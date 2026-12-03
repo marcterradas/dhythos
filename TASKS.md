@@ -60,6 +60,7 @@ Order follows the spec's priority (product.md §0), Home done: Explore → Journ
 - [ ] Private Saved library (§10.6)
 
 ## 7. Chat & communities (§11)
+Out of v1: chat screen removed (old version: `git show be441a9:"app/src/ui/routes/(tabs)/messages.js"`). `api` conversations contract + fixtures kept.
 - [ ] DM list + conversation: drafts, failed/retry, shared cards (§11.1, §11.2)
 - [ ] New message / new group (§11.3)
 - [ ] Communities with channels and roles (§11.4)

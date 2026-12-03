@@ -45,7 +45,7 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
             <Field label="Sport">
               <View style={st.chips}>
                 {SPORT_TYPES.map(s => (
-                  <Chip key={s.id} size="sm" active={form.sport === s.id} onPress={() => set({ sport: s.id })}>{s.emoji} {s.label}</Chip>
+                  <Chip key={s.id} size="sm" active={form.sport === s.id} onPress={() => set({ sport: s.id })}>{s.label}</Chip>
                 ))}
               </View>
             </Field>
@@ -71,7 +71,7 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
             <Field label="Mood">
               <View style={st.chips}>
                 {MOODS.map(m => (
-                  <Chip key={m.id} size="sm" active={form.mood === m.id} onPress={() => set({ mood: m.id })}>{m.emoji} {m.label}</Chip>
+                  <Chip key={m.id} size="sm" active={form.mood === m.id} onPress={() => set({ mood: m.id })}>{m.label}</Chip>
                 ))}
               </View>
             </Field>

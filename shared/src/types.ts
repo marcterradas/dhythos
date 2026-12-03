@@ -231,7 +231,6 @@ export interface Challenge {
   daysLeft: number
   /** 0..1 */
   progress: number
-  emoji: string
 }
 
 export interface Notification {

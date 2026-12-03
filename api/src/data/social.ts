@@ -6,7 +6,7 @@ export const feedPosts: Post[] = [
     when: '20 min ago',
     sport: 'running',
     title: 'Sunrise 10k — under 50min!',
-    text: 'First time breaking 50 minutes. Slow build pays off. 🌅',
+    text: 'First time breaking 50 minutes. Slow build pays off.',
     media: [
       { type: 'image', url: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=800' },
       { type: 'image', url: 'https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=800' },
@@ -25,12 +25,12 @@ export const feedPosts: Post[] = [
       { km: 9, pace: '4:48', sec: 288 },
       { km: 10, pace: '4:43', sec: 283 },
     ],
-    badge: { label: 'Personal record', icon: '🏆' },
+    badge: { label: 'Personal record', icon: 'trophy-outline' },
     kudos: 24,
     comments: [
       { user: 'Liam Turner', avatar: 'https://i.pravatar.cc/150?u=liam', text: 'Huge! That pace is dialed in.' },
-      { user: 'Maya Lee', avatar: 'https://i.pravatar.cc/150?u=maya', text: 'Inspiring 🌱' },
-      { user: 'Noah Reed', avatar: 'https://i.pravatar.cc/150?u=noah', text: 'Next goal: sub 48! 🔥' },
+      { user: 'Maya Lee', avatar: 'https://i.pravatar.cc/150?u=maya', text: 'Inspiring' },
+      { user: 'Noah Reed', avatar: 'https://i.pravatar.cc/150?u=noah', text: 'Next goal: sub 48!' },
     ],
     kudoed: false,
   },
@@ -51,7 +51,7 @@ export const feedPosts: Post[] = [
     media: [
       { type: 'image', url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800' },
     ],
-    badge: { label: 'Challenge complete', icon: '🎯' },
+    badge: { label: 'Challenge complete', icon: 'flag-outline' },
     kudos: 41,
     comments: [],
     kudoed: false,
@@ -89,16 +89,16 @@ export const feedPosts: Post[] = [
     ],
     kudos: 9,
     comments: [
-      { user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Triple plates incoming 🔥' },
+      { user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Triple plates incoming' },
     ],
     kudoed: false,
   },
 ];
 
 export const challenges: Challenge[] = [
-  { id: 'c1', title: 'April Mobility', members: 1280, daysLeft: 4, progress: 0.7, emoji: '🧘' },
-  { id: 'c2', title: '100 Pull-ups / week', members: 542, daysLeft: 11, progress: 0.4, emoji: '💪' },
-  { id: 'c3', title: 'Run streak — 30 days', members: 2104, daysLeft: 22, progress: 0.25, emoji: '🏃' },
+  { id: 'c1', title: 'April Mobility', members: 1280, daysLeft: 4, progress: 0.7 },
+  { id: 'c2', title: '100 Pull-ups / week', members: 542, daysLeft: 11, progress: 0.4 },
+  { id: 'c3', title: 'Run streak — 30 days', members: 2104, daysLeft: 22, progress: 0.25 },
 ];
 
 export const userPosts: Post[] = [
@@ -110,7 +110,7 @@ export const userPosts: Post[] = [
     title: 'Pull day — new PR on weighted pull-ups',
     text: 'Hit +22.5kg × 5. Three months of patient progression. The plan works.',
     stats: { durationMin: 58 },
-    badge: { label: 'Personal record', icon: '🏆' },
+    badge: { label: 'Personal record', icon: 'trophy-outline' },
     exercises: [
       { name: 'Weighted Pull-ups', sets: 4, reps: 5, weightKg: 22.5, pr: true },
       { name: 'Barbell Row', sets: 4, reps: 8, weightKg: 80 },
@@ -120,7 +120,7 @@ export const userPosts: Post[] = [
     ],
     kudos: 31,
     comments: [
-      { user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Absolute unit 💪' },
+      { user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Absolute unit' },
     ],
     kudoed: false,
   },

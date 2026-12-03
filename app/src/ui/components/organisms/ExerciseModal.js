@@ -22,7 +22,7 @@ export default function ExerciseModal({ exercise, onClose }) {
           </View>
 
           <Row wrap>
-            <Badge tone="accent" icon="🎯">{e.muscle}</Badge>
+            <Badge tone="accent">{e.muscle}</Badge>
             {e.secondary.map(m => <Badge key={m}>{m}</Badge>)}
           </Row>
 

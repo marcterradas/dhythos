@@ -1,12 +1,13 @@
 import { StyleSheet, View } from 'react-native'
 import { colors, radius, space } from '@/ui/theme'
 import Text from '@/ui/components/atoms/Text'
+import Icon from '@/ui/components/atoms/Icon'
 
 // `style` lets the parent size the tile inside its wrap grid.
 export default function AchievementTile({ a, style }) {
   return (
     <View style={[st.ach, !a.earned && st.locked, a.done && st.done, style]}>
-      <Text style={{ fontSize: 24 }}>{a.earned ? a.icon : '🔒'}</Text>
+      <Icon name={a.earned ? a.icon : 'lock-closed-outline'} size={24} color={a.earned ? colors.accent : colors.textDim} />
       <Text variant="dim" color={colors.text} weight="semibold" align="center" numberOfLines={2}>{a.label}</Text>
 
       {/* Rung pips: how far up this ladder you are at a glance */}

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link, Redirect, router, useLocalSearchParams } from 'expo-router'
-import { Avatar, Badge, Button, Card, EmptyState, IconButton, Post, Row, Screen, SportIcon, Stat, Text, Toast } from '@/ui/components'
+import { Avatar, Badge, Button, Card, EmptyState, Icon, IconButton, Post, Row, Screen, SportIcon, Stat, Text, Toast } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { tierFromDots, UNRANKED } from 'shared/domain/ranking'
@@ -47,7 +47,7 @@ export default function UserScreen() {
         </Row>
 
         {!person ? (
-          <EmptyState icon="🔍" title="No such athlete" description={`Nobody here goes by @${handle}.`} />
+          <EmptyState icon="search-outline" title="No such athlete" description={`Nobody here goes by @${handle}.`} />
         ) : (
           <Profile person={person} me={me} workouts={workouts} posts={posts} tier={tier} picking={picking} setPicking={setPicking} copyTo={copyTo} />
         )}
@@ -76,7 +76,7 @@ function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyT
         </View>
 
         <Row gap={3} style={[st.rank, { backgroundColor: tier.color + '1f', borderColor: tier.color + '59' }]}>
-          <Text style={{ fontSize: 32 }}>{tier.icon}</Text>
+          <Icon name={tier.icon} size={32} color={colors.text} />
           <View style={{ flex: 1, gap: space[1] }}>
             <Text weight="bold" color={tier.color}>{tier.label} {tier.division}</Text>
             <Text variant="dim">{person.dots ? `${tier.dots} DOTS` : 'No ranked lifts yet'}</Text>
@@ -91,9 +91,9 @@ function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyT
         )}
 
         <Row justify="space-around" style={st.stats}>
-          <Stat icon="✅" value={person.workouts ?? person.stats?.workouts ?? '—'} label="workouts" />
-          <Stat icon="🔥" value={person.streak ?? person.stats?.streakDays ?? '—'} label="day streak" />
-          <Stat icon="🏅" value={person.points?.toLocaleString() ?? '—'} label="points" />
+          <Stat value={person.workouts ?? person.stats?.workouts ?? '—'} label="workouts" />
+          <Stat value={person.streak ?? person.stats?.streakDays ?? '—'} label="day streak" />
+          <Stat value={person.points?.toLocaleString() ?? '—'} label="points" />
         </Row>
       </Card>
 
@@ -141,7 +141,7 @@ function Profile({ person, me, workouts, posts, tier, picking, setPicking, copyT
         <Text variant="overline" color={colors.textMuted}>Posts</Text>
         {posts.map(p => <Post key={p.id} post={p} me={me} />)}
         {!posts.length && (
-          <EmptyState icon="📭" title="Nothing posted yet" description={`${person.name} hasn't shared a session here.`} />
+          <EmptyState icon="mail-open-outline" title="Nothing posted yet" description={`${person.name} hasn't shared a session here.`} />
         )}
       </View>
     </>

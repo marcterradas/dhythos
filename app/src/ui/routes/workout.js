@@ -249,7 +249,7 @@ export default function WorkoutScreen() {
 
             <View>
               {exercises.map((ex, ei) => <ExerciseCard key={ex.id} {...cardProps(ex, ei, false)} />)}
-              {!exercises.length && <EmptyState icon="🏋️" title="No exercises" description="Add one, or load a day from your weekly plan." />}
+              {!exercises.length && <EmptyState icon="barbell-outline" title="No exercises" description="Add one, or load a day from your weekly plan." />}
             </View>
 
             <Button variant="secondary" onPress={addExercise}>+ Add exercise</Button>
@@ -317,7 +317,7 @@ export default function WorkoutScreen() {
             <StatRow stats={[['Time', elapsed], ['Sets', `${completedCount}/${totalSets}`], totalVolume > 0 && ['Volume', volumeLabel]]} />
             {doneRows.length
               ? <ExerciseTable exercises={doneRows} kg />
-              : <EmptyState icon="⏳" title="No completed sets" description="Complete at least one set to save this workout." />}
+              : <EmptyState icon="hourglass-outline" title="No completed sets" description="Complete at least one set to save this workout." />}
             {completedCount < totalSets && completedCount > 0 && (
               <Text variant="dim">{totalSets - completedCount} planned sets not done: only completed sets are saved.</Text>
             )}

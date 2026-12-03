@@ -68,7 +68,7 @@ export default function LogTab({ data, onNewEntry }) {
       <View style={[st.section, { borderBottomWidth: 0, paddingBottom: 0, gap: 0 }]}>
         <SectionTitle meta={`${entries.length} logged`} action="+ Log session" onAction={() => onNewEntry()}>Sessions</SectionTitle>
         {!entries.length ? (
-          <EmptyState icon="📓" title="No sessions yet" description="Log your first training session to start the journal.">
+          <EmptyState icon="book-outline" title="No sessions yet" description="Log your first training session to start the journal.">
             <Button onPress={() => onNewEntry()}>Log session</Button>
           </EmptyState>
         ) : visible.map((e, i) => <JournalEntry key={e.id} entry={e} last={i === visible.length - 1} />)}

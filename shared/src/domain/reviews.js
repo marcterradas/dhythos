@@ -3,10 +3,10 @@
 
 // Reviewing is the contribution: badges are the reward for doing it.
 export const REVIEWER_BADGES = [
-  { id: 'scout',      label: 'Scout',      icon: '🔍', min: 10 },
-  { id: 'spotter',    label: 'Spotter',    icon: '👀', min: 50 },
-  { id: 'judge',      label: 'Judge',      icon: '⚖️', min: 250 },
-  { id: 'head_judge', label: 'Head Judge', icon: '🏛️', min: 1000 },
+  { id: 'scout',      label: 'Scout',      icon: 'search-outline', min: 10 },
+  { id: 'spotter',    label: 'Spotter',    icon: 'eye-outline', min: 50 },
+  { id: 'judge',      label: 'Judge',      icon: 'scale-outline', min: 250 },
+  { id: 'head_judge', label: 'Head Judge', icon: 'ribbon-outline', min: 1000 },
 ]
 
 /** Live tally for a submission: server counts plus my own vote ('valid' | 'invalid' | null). */

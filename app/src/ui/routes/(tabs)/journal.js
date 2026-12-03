@@ -33,7 +33,7 @@ export default function JournalScreen() {
     if (Object.keys(errors).length) return { errors }
     await api.createJournalEntry(entryFromForm(form))
     setSheetDate(null)
-    showToast('Entry saved 💪')
+    showToast('Entry saved')
     reload()
   }
 

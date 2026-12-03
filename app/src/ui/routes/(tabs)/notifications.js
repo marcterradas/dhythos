@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { Avatar, EmptyState, IconButton, Row, Screen, Text } from '@/ui/components'
+import { Avatar, EmptyState, Icon, IconButton, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useWide } from '@/ui/hooks/useWide'
 import { api } from '@/api'
@@ -31,7 +31,7 @@ export default function NotificationsScreen() {
         <View>
           {notifications.map((n, i) => (
             <Pressable key={n.id} style={[st.item, i > 0 && st.sep]} onPress={() => markRead(n.id)}>
-              {n.avatar ? <Avatar src={n.avatar} size="md" /> : <View style={st.glyph}><Text style={{ fontSize: 18 }}>🏆</Text></View>}
+              {n.avatar ? <Avatar src={n.avatar} size="md" /> : <View style={st.glyph}><Icon name="trophy-outline" size={18} color={colors.textMuted} /></View>}
               <View style={st.main}>
                 <Text variant="muted" color={n.read ? undefined : colors.text} style={{ lineHeight: 20 }}>
                   {!!n.user && <Text variant="muted" weight="semibold" color={colors.text}>{n.user} </Text>}
@@ -45,7 +45,7 @@ export default function NotificationsScreen() {
           ))}
         </View>
       ) : (
-        <EmptyState icon="🔕" title="All caught up" description="Nothing here right now." />
+        <EmptyState icon="notifications-off-outline" title="All caught up" description="Nothing here right now." />
       )}
     </Screen>
   )

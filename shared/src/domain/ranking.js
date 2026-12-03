@@ -2,17 +2,17 @@
 // Score = DOTS points of a push + pull + legs "total" built from estimated 1RMs.
 
 export const TIERS = [
-  { id: 'bronze',   label: 'Bronze',   icon: '🥉', min: 0,   color: '#cd7f32' },
-  { id: 'silver',   label: 'Silver',   icon: '🥈', min: 150, color: '#c0c0c0' },
-  { id: 'gold',     label: 'Gold',     icon: '🥇', min: 225, color: '#ffd700' },
-  { id: 'platinum', label: 'Platinum', icon: '🔷', min: 300, color: '#00bcd4' },
-  { id: 'emerald',  label: 'Emerald',  icon: '💚', min: 375, color: '#50c878' },
-  { id: 'diamond',  label: 'Diamond',  icon: '💎', min: 450, color: '#b9f2ff' },
-  { id: 'master',   label: 'Master',   icon: '👑', min: 525, color: '#a259ff' },
-  { id: 'god',      label: 'God Tier', icon: '⚡', min: 600, color: '#ff6b35' },
+  { id: 'bronze',   label: 'Bronze',   icon: 'medal-outline', min: 0,   color: '#cd7f32' },
+  { id: 'silver',   label: 'Silver',   icon: 'medal-outline', min: 150, color: '#c0c0c0' },
+  { id: 'gold',     label: 'Gold',     icon: 'medal-outline', min: 225, color: '#ffd700' },
+  { id: 'platinum', label: 'Platinum', icon: 'shield-outline', min: 300, color: '#00bcd4' },
+  { id: 'emerald',  label: 'Emerald',  icon: 'shield-half-outline', min: 375, color: '#50c878' },
+  { id: 'diamond',  label: 'Diamond',  icon: 'diamond-outline', min: 450, color: '#b9f2ff' },
+  { id: 'master',   label: 'Master',   icon: 'ribbon-outline', min: 525, color: '#a259ff' },
+  { id: 'god',      label: 'God Tier', icon: 'flash-outline', min: 600, color: '#ff6b35' },
 ]
 
-export const UNRANKED = { id: 'unranked', label: 'Unranked', icon: '❔', min: 0, color: '#8a8f98' }
+export const UNRANKED = { id: 'unranked', label: 'Unranked', icon: 'help-circle-outline', min: 0, color: '#8a8f98' }
 
 export const DIVISIONS = ['IV', 'III', 'II', 'I']
 

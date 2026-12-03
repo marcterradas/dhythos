@@ -4,6 +4,7 @@ import Button from '@/ui/components/atoms/Button'
 import Card from '@/ui/components/atoms/Card'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
+import Icon from '@/ui/components/atoms/Icon'
 import UserLink from '@/ui/components/molecules/UserLink'
 import { tierFromDots } from 'shared/domain/ranking'
 import { tally as tallyOf } from 'shared/domain/reviews'
@@ -20,7 +21,7 @@ export default function ReviewCard({ sub, reason = '', onVote }) {
   return (
     <Card>
       <Row justify="space-between">
-        <Text variant="dim" weight="bold" color={tier.color} style={{ letterSpacing: 0.5 }}>🎥 COMMUNITY REVIEW</Text>
+        <Text variant="dim" weight="bold" color={tier.color} style={{ letterSpacing: 0.5 }}>COMMUNITY REVIEW</Text>
         <Text variant="dim">{sub.submittedAgo}</Text>
       </Row>
 
@@ -31,7 +32,7 @@ export default function ReviewCard({ sub, reason = '', onVote }) {
         <View>
           <UserLink user={sub.athlete} style={{ fontSize: fs.sm }}>{sub.athlete.name}</UserLink>
           <Text variant="dim" color={tier.color}>
-            {tier.icon} {tier.label} {tier.division} · {tier.dots} DOTS
+            {tier.label} {tier.division} · {tier.dots} DOTS
           </Text>
         </View>
       </Row>
@@ -43,15 +44,15 @@ export default function ReviewCard({ sub, reason = '', onVote }) {
 
       {/* ponytail: placeholder frame — real clips land when uploads exist */}
       <View style={styles.video}>
-        <Text variant="muted" style={{ fontSize: 28 }}>▶</Text>
+        <Icon name="play" size={28} color={colors.textMuted} />
         <Text variant="dim" color={colors.textMuted} style={styles.dur}>0:{sub.videoSeconds}</Text>
       </View>
 
       <Text variant="muted">Full lift, plates visible, no cuts? Your vote decides whether it counts toward their rank.</Text>
 
       <Row>
-        <Button size="sm" disabled={!!cast} onPress={() => cast_('valid')} style={{ flex: 1 }}>👍 Approve</Button>
-        <Button variant="danger" size="sm" disabled={!!cast} onPress={() => cast_('invalid')} style={{ flex: 1 }}>👎 Deny</Button>
+        <Button size="sm" disabled={!!cast} onPress={() => cast_('valid')} style={{ flex: 1 }}>Approve</Button>
+        <Button variant="danger" size="sm" disabled={!!cast} onPress={() => cast_('invalid')} style={{ flex: 1 }}>Deny</Button>
       </Row>
 
       <View style={{ gap: space[1] }}>
@@ -64,7 +65,7 @@ export default function ReviewCard({ sub, reason = '', onVote }) {
       </View>
 
       {!!cast && (
-        <Text variant="small" weight="semibold" color={colors.accent}>{cast === 'valid' ? '👍 Approved' : '👎 Denied'} — vote recorded, +1 review.</Text>
+        <Text variant="small" weight="semibold" color={colors.accent}>{cast === 'valid' ? 'Approved' : 'Denied'} — vote recorded, +1 review.</Text>
       )}
     </Card>
   )

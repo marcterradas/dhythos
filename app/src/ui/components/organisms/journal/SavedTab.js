@@ -14,7 +14,7 @@ import { colors, fs, space } from '@/ui/theme'
 // Saved routines, each fully visible (numbers + exercise table) and ready to start. Props: saved, onRemove(id)
 export default function SavedTab({ saved, onRemove }) {
   if (!saved.length) {
-    return <EmptyState icon="🔖" title="Nothing saved yet" description="Save a workout from another athlete's profile and it lands here." />
+    return <EmptyState icon="bookmark-outline" title="Nothing saved yet" description="Save a workout from another athlete's profile and it lands here." />
   }
 
   return saved.map((w, i) => (

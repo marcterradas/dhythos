@@ -23,7 +23,7 @@ export default function PostScreen() {
       </Row>
       {data && (data.post
         ? <Post post={data.post} me={data.me} detail />
-        : <EmptyState icon="🔍" title="Post unavailable" description="It was deleted or you can't see it." />)}
+        : <EmptyState icon="search-outline" title="Post unavailable" description="It was deleted or you can't see it." />)}
     </Screen>
   )
 }

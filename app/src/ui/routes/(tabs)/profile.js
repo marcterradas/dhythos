@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Link, router } from 'expo-router'
 import {
-  AchievementTile, AppHeader, Avatar, Button, Card, Chip, IconButton, Input, Post, Row, Screen, Stat, Tabs, Text, Toast, TrainingSummary,
+  AchievementTile, AppHeader, Avatar, Button, Card, Chip, Icon, IconButton, Input, Post, Row, Screen, Stat, Tabs, Text, Toast, TrainingSummary,
 } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
@@ -95,20 +95,18 @@ export default function ProfileScreen() {
             <Avatar src={user.avatar} size="xl" ring="accent" />
             <Row wrap>
               <Button variant="secondary" size="sm" onPress={openEdit}>Edit profile</Button>
-              <IconButton label="Settings" variant="filled" onPress={() => router.push('/settings')}>
-                <Text>⚙️</Text>
-              </IconButton>
+              <IconButton icon="settings-outline" label="Settings" variant="filled" onPress={() => router.push('/settings')} />
             </Row>
           </Row>
           <View style={{ gap: space[2] }}>
             <Text variant="h1">{user.name}</Text>
-            <Text variant="muted" color={colors.textDim}>@{user.username} · 📍 {user.location}</Text>
+            <Text variant="muted" color={colors.textDim}>@{user.username} · {user.location}</Text>
             <Text color={colors.textMuted}>{user.bio}</Text>
           </View>
 
           {/* Rank */}
           <Row gap={3} style={[st.rank, { backgroundColor: rank.color + '1f', borderColor: rank.color + '59' }]}>
-            <Text style={{ fontSize: 32 }}>{rank.icon}</Text>
+            <Icon name={rank.icon} size={32} color={colors.text} />
             <View style={{ flex: 1, gap: space[1] }}>
               <Text weight="bold" color={rank.color}>{rank.label} {rank.division}</Text>
               <Text variant="dim">
@@ -137,21 +135,21 @@ export default function ProfileScreen() {
             </Row>
             <Row gap={1} wrap>
               {highlights.map(a => (
-                <Text key={a.id} variant="dim" weight="semibold" color={colors.accent} style={st.hlChip}>{a.icon} {a.earnedLabel}</Text>
+                <Text key={a.id} variant="dim" weight="semibold" color={colors.accent} style={st.hlChip}>{a.earnedLabel}</Text>
               ))}
               {!!nextUp && (
                 <Text variant="dim" weight="semibold" style={[st.hlChip, { backgroundColor: colors.surface }]}>
-                  🔜 {nextUp.label} · {Math.round(nextUp.progress * 100)}%
+                  Next: {nextUp.label} · {Math.round(nextUp.progress * 100)}%
                 </Text>
               )}
             </Row>
           </Pressable>
 
           <Row gap={3} justify="space-around" style={st.stats}>
-            <Stat icon="✅" value={user.stats.workouts} label="workouts" />
-            <Stat icon="👥" value={user.stats.followers} label="followers" />
-            <Stat icon="↗️" value={user.stats.following} label="following" />
-            <Stat icon="🔥" value={user.stats.streakDays} label="day streak" />
+            <Stat value={user.stats.workouts} label="workouts" />
+            <Stat value={user.stats.followers} label="followers" />
+            <Stat value={user.stats.following} label="following" />
+            <Stat value={user.stats.streakDays} label="day streak" />
           </Row>
         </Card>
 
@@ -191,7 +189,7 @@ export default function ProfileScreen() {
 
             {!!nextUp && (
               <Card padding="md" style={st.next}>
-                <Text style={{ fontSize: 24 }}>{nextUp.icon}</Text>
+                <Icon name={nextUp.icon} size={24} color={colors.accent} />
                 <View style={{ flex: 1, gap: space[2] }}>
                   <Text variant="small" weight="semibold">Next up · {nextUp.label}</Text>
                   <View style={st.lp}><View style={{ height: '100%', width: `${nextUp.progress * 100}%`, backgroundColor: colors.accent }} /></View>
@@ -263,7 +261,7 @@ export default function ProfileScreen() {
                   <Row wrap>
                     {SPORT_TYPES.map(sp => (
                       <Chip key={sp.id} size="sm" active={form.primarySport === sp.id} onPress={() => set('primarySport')(sp.id)}>
-                        {sp.emoji} {sp.label}
+                        {sp.label}
                       </Chip>
                     ))}
                   </Row>

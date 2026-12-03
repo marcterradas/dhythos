@@ -1,20 +1,21 @@
 // Fixed catalogs the whole app shares. Colors are presentation: see ui/theme.js `sport`.
+// `icon` = Ionicons glyph name (vector, same on every platform); the UI renders it via the Icon atom.
 export const SPORT_TYPES = [
-  { id: 'strength', label: 'Strength', emoji: '🏋️' },
-  { id: 'running', label: 'Running', emoji: '🏃' },
-  { id: 'cycling', label: 'Cycling', emoji: '🚴' },
-  { id: 'yoga', label: 'Yoga', emoji: '🧘' },
-  { id: 'swimming', label: 'Swimming', emoji: '🏊' },
-  { id: 'cardio', label: 'Cardio', emoji: '🔥' },
+  { id: 'strength', label: 'Strength', icon: 'barbell-outline' },
+  { id: 'running', label: 'Running', icon: 'footsteps-outline' },
+  { id: 'cycling', label: 'Cycling', icon: 'bicycle-outline' },
+  { id: 'yoga', label: 'Yoga', icon: 'body-outline' },
+  { id: 'swimming', label: 'Swimming', icon: 'water-outline' },
+  { id: 'cardio', label: 'Cardio', icon: 'pulse-outline' },
 ]
 
 export const MOODS = [
-  { id: 'energized', label: 'Energized', emoji: '⚡' },
-  { id: 'focused', label: 'Focused', emoji: '🎯' },
-  { id: 'tired', label: 'Tired', emoji: '😮‍💨' },
-  { id: 'happy', label: 'Happy', emoji: '😄' },
-  { id: 'sore', label: 'Sore', emoji: '🥵' },
-  { id: 'proud', label: 'Proud', emoji: '🏆' },
+  { id: 'energized', label: 'Energized' },
+  { id: 'focused', label: 'Focused' },
+  { id: 'tired', label: 'Tired' },
+  { id: 'happy', label: 'Happy' },
+  { id: 'sore', label: 'Sore' },
+  { id: 'proud', label: 'Proud' },
 ]
 
 export const sportOf = id => SPORT_TYPES.find(s => s.id === id) || null

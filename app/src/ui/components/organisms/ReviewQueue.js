@@ -5,6 +5,7 @@ import Card from '@/ui/components/atoms/Card'
 import Chip from '@/ui/components/atoms/Chip'
 import Row from '@/ui/components/atoms/Row'
 import Text from '@/ui/components/atoms/Text'
+import Icon from '@/ui/components/atoms/Icon'
 import EmptyState from '@/ui/components/molecules/EmptyState'
 import ReviewCard from '@/ui/components/organisms/ReviewCard'
 import { REVIEW_TIER, TIERS } from 'shared/domain/ranking'
@@ -28,7 +29,7 @@ export default function ReviewQueue({ queue: submissions, stats, onVote }) {
       {/* Reward for contributing: the badge ladder, driven by lifetime reviews. */}
       <Card>
         <Row gap={3}>
-          <Text style={{ fontSize: 28 }}>{badge.earned?.icon ?? '🔍'}</Text>
+          <Icon name={badge.earned?.icon ?? 'search-outline'} size={28} color={badge.earned ? colors.accent : colors.textDim} />
           <View style={{ flex: 1 }}>
             <Text weight="semibold">{badge.earned?.label ?? 'Not a reviewer yet'}</Text>
             <Text variant="dim" weight="medium">
@@ -44,7 +45,7 @@ export default function ReviewQueue({ queue: submissions, stats, onVote }) {
         {!!badge.next && (
           <View style={{ gap: space[1] }}>
             <View style={styles.track}><View style={[styles.bar, { width: `${badge.progress * 100}%` }]} /></View>
-            <Text variant="dim" weight="medium">{badge.toNext} more to {badge.next.icon} {badge.next.label}</Text>
+            <Text variant="dim" weight="medium">{badge.toNext} more to {badge.next.label}</Text>
           </View>
         )}
 
@@ -58,13 +59,13 @@ export default function ReviewQueue({ queue: submissions, stats, onVote }) {
       </Card>
 
       <Text variant="muted">
-        {reviewTier.icon} {reviewTier.label} and above must film their scoring lifts. The community votes;
+        {reviewTier.label} and above must film their scoring lifts. The community votes;
         a lift only counts toward a rank once it passes.
       </Text>
 
       <Row>
-        <Chip active={filter === 'all'} onPress={() => setFilter('all')}>🌍 All ({all.length})</Chip>
-        <Chip active={filter === 'following'} onPress={() => setFilter('following')}>👥 Following ({followingCount})</Chip>
+        <Chip active={filter === 'all'} onPress={() => setFilter('all')}>All ({all.length})</Chip>
+        <Chip active={filter === 'following'} onPress={() => setFilter('following')}>Following ({followingCount})</Chip>
       </Row>
 
       {queue.length ? (
@@ -79,7 +80,7 @@ export default function ReviewQueue({ queue: submissions, stats, onVote }) {
           ))}
         </View>
       ) : (
-        <EmptyState icon="✅" title="Queue clear" description="No lifts waiting on your vote. New submissions land here as they come in." />
+        <EmptyState icon="checkmark-done-outline" title="Queue clear" description="No lifts waiting on your vote. New submissions land here as they come in." />
       )}
     </View>
   )

@@ -140,7 +140,7 @@ export default function TemplatesScreen() {
             {editing && <Button variant="ghost" onPress={clearDay}>Make it a rest day</Button>}
           </>
         ) : (
-          <EmptyState icon="💤" title="Rest day" description={`No session planned for ${dayMeta.long}. Recovery is part of training.`}>
+          <EmptyState icon="moon-outline" title="Rest day" description={`No session planned for ${dayMeta.long}. Recovery is part of training.`}>
             <Button onPress={planSession}>Plan a session</Button>
           </EmptyState>
         )}
