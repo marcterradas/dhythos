@@ -7,8 +7,9 @@ Order: Home done → Journal → Explore (Discover · Rankeds in one tab, done a
 Code rules for every component: see CLAUDE.md › Components (no comments, docs in Storybook, typed props, logic in hooks, all text through i18n).
 
 ## 0. Code review (apply the component rules everywhere)
-- [ ] Move every user-facing string into `ui/i18n/en.ts` (+ `es.ts`) via `const t = useT()`. Done: Settings, Home (+ NavBar, AppHeader, ResumeBar, Post, WorkoutSummary, ExerciseTable). Next: Journal, Explore, profile, notifications, login, other base `copy` objects (RankEmblem, AchievementTile, Sheet, Dialog, EmptyState), `format.js` labels (MODE_LABEL, BW, "faster")
+- [ ] Move every user-facing string into `ui/i18n/en.ts` (+ `es.ts`) via `const t = useT()`. Done: Settings, Home (+ NavBar, AppHeader, ResumeBar, Post, WorkoutSummary, ExerciseTable), Journal tab (Log/Progress/Saved + sheets, calendar, JournalEntry). Next: workout, session/[id], routine/[id], workouts/[id], Explore, profile, notifications, login, other base `copy` objects (RankEmblem, AchievementTile, Sheet, Dialog, EmptyState), `format.js` labels (MODE_LABEL, BW, "faster")
 - [ ] Fixtures send display text (`post.when` "2h ago", `badge.label`): API should return a timestamp / badge id, app formats with `Intl.RelativeTimeFormat` + `t()`
+- [ ] Drop display labels from `shared/domain` once no screen reads them (UI translates by id: `sport.*`, `mood.*`, `felt.*`, weekdays via `weekdayName`): `SPORT_TYPES.label`, `MOODS.label`, `WEEKDAYS.label/long`, `SATISFACTION`. Domain errors are codes (`validateEntryForm` done)
 - [ ] Persist the chosen language (in-memory now, resets to device language on reload)
 - [ ] Per screen/organism: move logic out of JSX into a `useX()` hook (or `shared/domain` when it's a business rule); template keeps only render + simple ifs
 - [ ] Remove comments from components (docs move to Storybook; JSDoc only where types can't explain)

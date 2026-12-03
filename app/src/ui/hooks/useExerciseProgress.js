@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { trend } from 'shared/domain/journal'
 import { parseYmd } from 'shared/domain/dates'
+import { getLocale, useT } from '@/ui/i18n'
 
-const shortDate = d => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(parseYmd(d))
+const shortDate = d => new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric' }).format(parseYmd(d))
 
 // Exercise trend chart: selected exercise + picked bar. The lowest week keeps a 15% stub so it stays visible.
 export function useExerciseProgress(series) {
+  const t = useT()
   const [selectedId, setSelectedId] = useState(series[0].id)
   const [picked, setPicked] = useState(null)
   const ex = series.find(e => e.id === selectedId)
@@ -24,7 +26,7 @@ export function useExerciseProgress(series) {
       },
     })),
     name: ex.name,
-    sub: `Top set · last ${pts.length} weeks`,
+    sub: t('progress.topSet', { count: pts.length }),
     value: active.value,
     unit: ` ${ex.unit}`,
     delta: `${diff >= 0 ? '+' : ''}${diff}${ex.unit} (${pct}%)`,

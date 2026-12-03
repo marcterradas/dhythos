@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useToast } from '@/ui/hooks/useToast'
+import { useT } from '@/ui/i18n'
 import { entryFromForm, journalOverview, validateEntryForm } from 'shared/domain/journal'
 import { nextPlanned, plannedOn } from 'shared/domain/plan'
 import { parseYmd } from 'shared/domain/dates'
@@ -45,6 +46,7 @@ export function useJournal() {
   const [startOpen, setStartOpen] = useState(false)
   const [planDate, setPlanDate] = useState(null)
   const [toast, showToast] = useToast()
+  const t = useT()
   const tab = TABS.includes(params.tab) ? params.tab : 'log'
   const view = params.view === 'plan' ? 'plan' : 'routines'
 
@@ -62,11 +64,7 @@ export function useJournal() {
     data,
     tab,
     setTab: id => router.setParams({ tab: id === 'log' ? undefined : id, view: undefined }),
-    tabs: [
-      { id: 'log', label: 'Log' },
-      { id: 'progress', label: 'Progress' },
-      { id: 'saved', label: 'Saved' },
-    ],
+    tabs: TABS.map(id => ({ id, label: t(`journal.${id}`) })),
     view,
     setView: v => router.setParams({ view: v === 'plan' ? 'plan' : undefined }),
     toast,
@@ -79,7 +77,7 @@ export function useJournal() {
       if (Object.keys(errors).length) return { errors }
       await api.createJournalEntry(entryFromForm(form))
       setSheetDate(null)
-      showToast('Entry saved')
+      showToast(t('journal.entrySaved'))
       reload()
     },
 
@@ -93,19 +91,19 @@ export function useJournal() {
     resume: openWorkout,
     discard: async () => {
       await api.discardActiveWorkout()
-      showToast('Workout discarded')
+      showToast(t('journal.workoutDiscarded'))
       reload()
     },
     startRoutine,
 
     duplicateRoutine: async id => {
       await api.duplicateRoutine(id)
-      showToast('Routine duplicated')
+      showToast(t('journal.routineDuplicated'))
       reload()
     },
     deleteRoutine: async id => {
       await api.deleteRoutine(id)
-      showToast('Routine deleted. Past workouts are kept.')
+      showToast(t('journal.routineDeleted'))
       reload()
     },
 
@@ -115,7 +113,7 @@ export function useJournal() {
     savePlan: async (ids, scope) => {
       await api.setPlannedRoutines(planDate.date, ids, scope)
       setPlanDate(null)
-      showToast(scope === 'date' ? 'Plan updated for that day' : 'Weekly plan updated')
+      showToast(t(scope === 'date' ? 'journal.planUpdatedDay' : 'journal.planUpdatedWeek'))
       reload()
     },
   }

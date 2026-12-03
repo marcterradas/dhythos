@@ -1,5 +1,6 @@
 // Display formatting shared by components (UI only, no business rules).
 import { getLocale } from '@/ui/i18n'
+import { WEEKDAYS } from 'shared/domain/catalog'
 
 /** A set as the athlete reads it: "100 × 5", "+15 × 8", "BW × 10", "−20 × 6", "60s", "5000 m"; null if empty. */
 export function setLabel(s, mode) {
@@ -30,6 +31,9 @@ export const signed = (n, unit = '') =>
   `${n >= 0 ? '+' : '−'}${Math.abs(Math.round(n)).toLocaleString(getLocale())}${unit}`
 export const longDate = d =>
   new Intl.DateTimeFormat(getLocale(), { weekday: 'short', month: 'short', day: 'numeric' }).format(d)
+/** Weekday id ('mon'…) → localized name; 2024-01-01 is a Monday. */
+export const weekdayName = (id, weekday = 'long') =>
+  new Intl.DateTimeFormat(getLocale(), { weekday }).format(new Date(2024, 0, 1 + WEEKDAYS.findIndex(w => w.id === id)))
 export const fullDate = d =>
   new Intl.DateTimeFormat(getLocale(), { weekday: 'long', month: 'short', day: 'numeric' }).format(d)
 

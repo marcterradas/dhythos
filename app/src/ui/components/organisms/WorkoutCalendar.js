@@ -5,6 +5,7 @@ import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { useWorkoutCalendar } from '@/ui/hooks/useWorkoutCalendar'
+import { useT } from '@/ui/i18n'
 import { colors, radius, space } from '@/ui/theme'
 
 // Journal calendar (brief §6.1), week or month. Monochrome; shape carries the status:
@@ -13,6 +14,7 @@ import { colors, radius, space } from '@/ui/theme'
 // Props: entries, schedule ({ plan, routines }), today, selected (ymd), onSelect(ymd)
 export default function WorkoutCalendar(props) {
   const cal = useWorkoutCalendar(props)
+  const t = useT()
   return (
     <View style={{ gap: space[3] }}>
       <Row justify="space-between">
@@ -25,7 +27,7 @@ export default function WorkoutCalendar(props) {
         </Row>
         {cal.showToday && (
           <Button variant="secondary" size="sm" onPress={cal.goToday}>
-            Today
+            {t('common.today')}
           </Button>
         )}
       </Row>
@@ -90,10 +92,10 @@ export default function WorkoutCalendar(props) {
       </View>
 
       <Row gap={4} wrap justify="center">
-        <Legend mark={<View style={[st.dot, st.filled]} />}>Completed</Legend>
-        <Legend mark={<View style={[st.dot, st.hollow]} />}>Planned</Legend>
-        <Legend mark={<View style={st.dash} />}>Rest</Legend>
-        <Legend mark={<View style={st.ring} />}>Today</Legend>
+        <Legend mark={<View style={[st.dot, st.filled]} />}>{t('cal.completed')}</Legend>
+        <Legend mark={<View style={[st.dot, st.hollow]} />}>{t('cal.planned')}</Legend>
+        <Legend mark={<View style={st.dash} />}>{t('common.rest')}</Legend>
+        <Legend mark={<View style={st.ring} />}>{t('common.today')}</Legend>
       </Row>
     </View>
   )

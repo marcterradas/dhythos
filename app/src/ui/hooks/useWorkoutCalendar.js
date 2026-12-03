@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { calendar, formatMinutes, shiftAnchor } from 'shared/domain/journal'
 import { addDays, mondayOf, parseYmd, ymd } from 'shared/domain/dates'
 import { colors } from '@/ui/theme'
+import { getLocale, useT } from '@/ui/i18n'
+import { weekdayName } from '@/ui/format'
+import { WEEKDAYS } from 'shared/domain/catalog'
 
-const fmt = (d, o) => new Intl.DateTimeFormat(undefined, o).format(d)
+const fmt = (d, o) => new Intl.DateTimeFormat(getLocale(), o).format(d)
 const rangeLabel = (anchor, view) => {
   if (view === 'month') return fmt(anchor, { month: 'long', year: 'numeric' })
   const mon = mondayOf(anchor)
@@ -12,6 +15,7 @@ const rangeLabel = (anchor, view) => {
 
 // Calendar state (week ⇄ month, anchor) + display-ready cells. Grid math lives in domain/journal calendar().
 export function useWorkoutCalendar({ entries, schedule, today, selected, onSelect }) {
+  const t = useT()
   const [view, setView] = useState('week')
   const [anchor, setAnchor] = useState(today)
   const { weekdays, weeks, summary } = calendar(entries, schedule, anchor, today, view)
@@ -24,9 +28,9 @@ export function useWorkoutCalendar({ entries, schedule, today, selected, onSelec
     const ink = active ? colors.accentInk : null
     const planned = c.planned.length > 0
     const status = [
-      has && `${c.entries.length} completed`,
-      planned && `planned: ${c.planned.map(r => r.title).join(', ')}`,
-      c.rest && 'rest day',
+      has && t('cal.a11yCompleted', { count: c.entries.length }),
+      planned && t('cal.a11yPlanned', { titles: c.planned.map(r => r.title).join(', ') }),
+      c.rest && t('cal.a11yRest'),
     ]
       .filter(Boolean)
       .join(', ')
@@ -39,7 +43,11 @@ export function useWorkoutCalendar({ entries, schedule, today, selected, onSelec
       dots: c.entries.slice(0, 3).map((e, i) => ({ key: e.id || i, color: ink ?? colors.accent })),
       ink,
       onPress: () => onSelect(c.key),
-      a11y: [fmt(parseYmd(c.key), { weekday: 'long', month: 'long', day: 'numeric' }), c.isToday && 'today', status]
+      a11y: [
+        fmt(parseYmd(c.key), { weekday: 'long', month: 'long', day: 'numeric' }),
+        c.isToday && t('log.today'),
+        status,
+      ]
         .filter(Boolean)
         .join(', '),
     }
@@ -48,7 +56,7 @@ export function useWorkoutCalendar({ entries, schedule, today, selected, onSelec
   return {
     views: ['week', 'month'].map(v => ({
       id: v,
-      label: v === 'week' ? 'Week' : 'Month',
+      label: t(`cal.${v}`),
       active: view === v,
       onPress: () => setView(v),
     })),
@@ -59,17 +67,17 @@ export function useWorkoutCalendar({ entries, schedule, today, selected, onSelec
     },
     prev: () => setAnchor(shiftAnchor(anchor, view, -1)),
     next: () => setAnchor(shiftAnchor(anchor, view, 1)),
-    prevLabel: `Previous ${view}`,
-    nextLabel: `Next ${view}`,
+    prevLabel: t(`cal.prev.${view}`),
+    nextLabel: t(`cal.next.${view}`),
     title: rangeLabel(anchor, view),
     summary: [
-      `${summary.sessions} session${summary.sessions === 1 ? '' : 's'}`,
+      t('count.sessions', { count: summary.sessions }),
       formatMinutes(summary.minutes),
       summary.km > 0 && `${summary.km.toFixed(1)} km`,
     ]
       .filter(Boolean)
       .join(' · '),
-    weekdays: weekdays.map(d => ({ key: d, label: d.slice(0, 1) })),
+    weekdays: weekdays.map((d, i) => ({ key: d, label: weekdayName(WEEKDAYS[i].id, 'narrow') })),
     weeks: weeks.map((row, i) => ({ key: i, cells: row.map(cell) })),
   }
 }

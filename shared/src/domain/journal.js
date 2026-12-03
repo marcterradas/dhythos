@@ -20,11 +20,14 @@ export const totals = entries => ({
 })
 
 /** "45 min · 8 km · 4,200 kg" */
-export const entryMeta = e => [
-  e.durationMin && `${e.durationMin} min`,
-  e.distanceKm && `${e.distanceKm} km`,
-  e.volumeKg && `${e.volumeKg.toLocaleString()} kg`,
-].filter(Boolean).join(' · ')
+export const entryMeta = e =>
+  [
+    e.durationMin && `${e.durationMin} min`,
+    e.distanceKm && `${e.distanceKm} km`,
+    e.volumeKg && `${e.volumeKg.toLocaleString()} kg`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
 /** Sessions, hours and km over the last 30 days (today included). */
 export function last30Stats(entries, today) {
@@ -48,7 +51,10 @@ export function dayInfo(date, entries, schedule, todayKey) {
   const upcoming = key >= todayKey && schedule
   const planned = upcoming ? plannedOn(schedule.plan, schedule.routines, key) : []
   return {
-    key, day: date.getDate(), isToday: key === todayKey, isFuture: key > todayKey,
+    key,
+    day: date.getDate(),
+    isToday: key === todayKey,
+    isFuture: key > todayKey,
     entries: done,
     planned: planned.filter(r => !done.some(e => e.templateId === r.id)),
     rest: !!upcoming && !planned.length && !done.length,
@@ -67,9 +73,12 @@ export function calendar(entries, schedule, anchor, today, view = 'month') {
     days = Array.from({ length: 7 }, (_, i) => dayInfo(addDays(monday, i), entries, schedule, todayKey))
     cells = days
   } else {
-    const year = anchor.getFullYear(), m = anchor.getMonth()
+    const year = anchor.getFullYear(),
+      m = anchor.getMonth()
     const offset = (new Date(year, m, 1).getDay() + 6) % 7
-    days = Array.from({ length: new Date(year, m + 1, 0).getDate() }, (_, i) => dayInfo(new Date(year, m, i + 1), entries, schedule, todayKey))
+    days = Array.from({ length: new Date(year, m + 1, 0).getDate() }, (_, i) =>
+      dayInfo(new Date(year, m, i + 1), entries, schedule, todayKey),
+    )
     cells = [...Array.from({ length: offset }, (_, i) => ({ blank: true, key: `b${i}` })), ...days]
     while (cells.length % 7) cells.push({ blank: true, key: `t${cells.length}` })
   }
@@ -82,12 +91,13 @@ export function calendar(entries, schedule, anchor, today, view = 'month') {
 
 /** Shift the calendar anchor by one week or one month. */
 export const shiftAnchor = (anchor, view, delta) =>
-  (view === 'week' ? addDays(anchor, delta * 7) : new Date(anchor.getFullYear(), anchor.getMonth() + delta, 1))
+  view === 'week' ? addDays(anchor, delta * 7) : new Date(anchor.getFullYear(), anchor.getMonth() + delta, 1)
 
 /** First/last/best of a progress series, for the exercise progress chart. */
 export function trend(points) {
   const values = points.map(p => p.value)
-  const min = Math.min(...values), max = Math.max(...values)
+  const min = Math.min(...values),
+    max = Math.max(...values)
   const diff = Math.round((values.at(-1) - values[0]) * 10) / 10
   return { min, max, span: max - min || 1, diff, pct: Math.round((diff / values[0]) * 100) }
 }
@@ -105,19 +115,27 @@ export const externalVolumeKg = exercises =>
   (exercises ?? []).reduce((sum, ex) => sum + (ex.weightKg > 0 ? ex.sets * ex.reps * ex.weightKg : 0), 0)
 
 /** 49 → "49m", 142 → "2h 22m". */
-export const formatMinutes = min => (min >= 60 ? `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m` : `${min}m`)
+export const formatMinutes = min =>
+  min >= 60 ? `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m` : `${min}m`
 
 export const blankEntryForm = date => ({
-  date, sport: 'strength', title: '', durationMin: '45',
-  distanceKm: '', volumeKg: '', mood: 'focused', rpe: 7, notes: '',
+  date,
+  sport: 'strength',
+  title: '',
+  durationMin: '45',
+  distanceKm: '',
+  volumeKg: '',
+  mood: 'focused',
+  rpe: 7,
+  notes: '',
 })
 
-/** field → message; empty object = valid. A future date can be planned, not logged as done. */
+/** field → error code ('required' | 'format' | 'future'); empty object = valid. A future date can be planned, not logged as done. */
 export function validateEntryForm(form, todayKey) {
   const errors = {}
-  if (!form.title.trim()) errors.title = 'Give the session a title.'
-  if (!isYmd(form.date) || isNaN(parseYmd(form.date))) errors.date = 'Use YYYY-MM-DD.'
-  else if (form.date > todayKey) errors.date = "Can't log a session in the future. Plan it in the weekly plan."
+  if (!form.title.trim()) errors.title = 'required'
+  if (!isYmd(form.date) || isNaN(parseYmd(form.date))) errors.date = 'format'
+  else if (form.date > todayKey) errors.date = 'future'
   return errors
 }
 

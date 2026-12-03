@@ -8,6 +8,7 @@ import SectionTitle from '@/ui/components/base/SectionTitle'
 import WorkoutCalendar from '@/ui/components/organisms/WorkoutCalendar'
 import DayPanel from '@/ui/components/organisms/journal/DayPanel'
 import { useLog } from '@/ui/hooks/useLog'
+import { useT } from '@/ui/i18n'
 import { colors, space } from '@/ui/theme'
 
 // Log tab (brief §6.1–6.2), top to bottom: Start/Resume → calendar (week ⇄ month) with the selected day
@@ -15,6 +16,7 @@ import { colors, space } from '@/ui/theme'
 // Props: data, onNewEntry(date?), onStartWorkout(), onPlan(ymd), onStartRoutine(id)
 export default function LogTab({ data, onNewEntry, onStartWorkout, onPlan, onStartRoutine }) {
   const log = useLog(data)
+  const t = useT()
   return (
     <>
       <View style={[st.section, st.first]}>
@@ -42,8 +44,8 @@ export default function LogTab({ data, onNewEntry, onStartWorkout, onPlan, onSta
       </View>
 
       <View style={[st.section, st.last]}>
-        <SectionTitle meta={log.count} action="+ Log session" onAction={() => onNewEntry()}>
-          Sessions
+        <SectionTitle meta={log.count} action={t('log.add')} onAction={() => onNewEntry()}>
+          {t('log.sessions')}
         </SectionTitle>
         {log.filters.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
@@ -55,12 +57,8 @@ export default function LogTab({ data, onNewEntry, onStartWorkout, onPlan, onSta
           </ScrollView>
         )}
         {log.empty && (
-          <EmptyState
-            icon="book-outline"
-            title="No sessions yet"
-            description="Log your first training session to start the journal."
-          >
-            <Button onPress={() => onNewEntry()}>Log session</Button>
+          <EmptyState icon="book-outline" title={t('log.emptyTitle')} description={t('log.emptyText')}>
+            <Button onPress={() => onNewEntry()}>{t('log.logSession')}</Button>
           </EmptyState>
         )}
         {log.sessions.map(x => (

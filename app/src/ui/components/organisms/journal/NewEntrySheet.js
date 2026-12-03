@@ -6,17 +6,24 @@ import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { useNewEntry } from '@/ui/hooks/useNewEntry'
+import { useT } from '@/ui/i18n'
 import { colors, radius, space } from '@/ui/theme'
 
 // Bottom sheet with the new-entry form. Mount it with a fresh `key` per opening to reset the form.
 // Props: visible, date, onClose, onSave(form) → Promise<{ errors? }>
 export default function NewEntrySheet({ visible, date, onClose, onSave }) {
   const f = useNewEntry(date, onSave)
+  const t = useT()
   return (
-    <Sheet visible={visible} onClose={onClose} overline="Journal" title="New entry">
-      <Input label="Date" error={f.dateError} placeholder="YYYY-MM-DD" {...f.field('date')} />
+    <Sheet visible={visible} onClose={onClose} overline={t('nav.journal')} title={t('entry.title')}>
+      <Input
+        label={t('entry.date')}
+        error={f.dateError}
+        placeholder={t('entry.datePlaceholder')}
+        {...f.field('date')}
+      />
 
-      <Field label="Sport">
+      <Field label={t('entry.sport')}>
         <View style={st.chips}>
           {f.sports.map(s => (
             <Chip key={s.id} size="sm" active={s.active} onPress={s.onPress}>
@@ -26,25 +33,30 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
         </View>
       </Field>
 
-      <Input label="Title" error={f.titleError} placeholder="Push day — felt strong" {...f.field('title')} />
+      <Input
+        label={t('entry.titleLabel')}
+        error={f.titleError}
+        placeholder={t('entry.titlePlaceholder')}
+        {...f.field('title')}
+      />
 
       <Row gap={3} align="flex-start">
         <View style={st.col}>
-          <Input label="Duration (min)" keyboardType="numeric" {...f.field('durationMin')} />
+          <Input label={t('entry.duration')} keyboardType="numeric" {...f.field('durationMin')} />
         </View>
         {f.showDistance && (
           <View style={st.col}>
-            <Input label="Distance (km)" keyboardType="decimal-pad" {...f.field('distanceKm')} />
+            <Input label={t('entry.distance')} keyboardType="decimal-pad" {...f.field('distanceKm')} />
           </View>
         )}
         {f.showVolume && (
           <View style={st.col}>
-            <Input label="Volume (kg)" keyboardType="numeric" {...f.field('volumeKg')} />
+            <Input label={t('entry.volume')} keyboardType="numeric" {...f.field('volumeKg')} />
           </View>
         )}
       </Row>
 
-      <Field label="Mood">
+      <Field label={t('entry.mood')}>
         <View style={st.chips}>
           {f.moods.map(m => (
             <Chip key={m.id} size="sm" active={m.active} onPress={m.onPress}>
@@ -62,20 +74,20 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
               onPress={r.onPress}
               hitSlop={8}
               style={[st.rpeSeg, r.on && st.rpeOn]}
-              accessibilityLabel={`RPE ${r.n}`}
+              accessibilityLabel={t('entry.rpeN', { n: r.n })}
             />
           ))}
         </Row>
       </Field>
 
-      <Input label="Notes" multiline placeholder="How did it go?" {...f.field('notes')} />
+      <Input label={t('entry.notes')} multiline placeholder={t('entry.notesPlaceholder')} {...f.field('notes')} />
 
       <View style={st.actions}>
         <Button variant="secondary" fill onPress={onClose}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button fill onPress={f.save} disabled={!f.canSave}>
-          Save entry
+          {t('entry.save')}
         </Button>
       </View>
     </Sheet>

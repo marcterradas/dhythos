@@ -12,21 +12,23 @@ import {
   Toast,
 } from '@/ui/components'
 import { useJournal } from '@/ui/hooks/useJournal'
+import { useT } from '@/ui/i18n'
 
 // Main screen of the app: Log / Progress / Saved tabs + the new-entry and start-workout sheets.
 export default function JournalScreen() {
   const j = useJournal()
+  const t = useT()
   if (!j.data)
     return (
       <Screen>
-        <AppHeader title="Journal" />
+        <AppHeader title={t('nav.journal')} />
       </Screen>
     )
 
   return (
     <View style={{ flex: 1 }}>
       <Screen>
-        <AppHeader title="Journal" />
+        <AppHeader title={t('nav.journal')} />
         <Tabs value={j.tab} onChange={j.setTab} tabs={j.tabs} />
         {j.tab === 'log' && (
           <LogTab

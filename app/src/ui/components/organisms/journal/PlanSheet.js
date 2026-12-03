@@ -7,6 +7,7 @@ import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { usePlanSheet } from '@/ui/hooks/usePlanSheet'
+import { useT } from '@/ui/i18n'
 import { colors, radius, space } from '@/ui/theme'
 
 // Plan one day (brief §6.9): pick routines (several allowed, none = rest), then "only this date" or
@@ -14,15 +15,16 @@ import { colors, radius, space } from '@/ui/theme'
 // Props: visible, date (ymd), scope ('date' | 'series'), plan, routines, todayKey, onClose, onSave(ids, scope)
 export default function PlanSheet(props) {
   const p = usePlanSheet(props)
+  const t = useT()
   return (
     <Sheet
       visible={props.visible}
       onClose={props.onClose}
-      overline="Plan"
+      overline={t('plan.overline')}
       title={p.title}
       footer={<Button onPress={p.save}>{p.saveLabel}</Button>}
     >
-      <Text variant="label">Routines</Text>
+      <Text variant="label">{t('plan.routines')}</Text>
       {p.rows.map(r => (
         <Pressable
           key={r.id}
@@ -45,7 +47,7 @@ export default function PlanSheet(props) {
         </Pressable>
       ))}
       <Text variant="dim">{p.summary}</Text>
-      <Text variant="label">Repeat</Text>
+      <Text variant="label">{t('plan.repeat')}</Text>
       <Row wrap gap={2}>
         {p.scopes.map(s => (
           <Chip key={s.id} size="sm" active={s.active} onPress={s.onPress}>

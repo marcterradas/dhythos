@@ -8,6 +8,7 @@ import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import EmptyState from '@/ui/components/base/EmptyState'
 import { useSavedTab } from '@/ui/hooks/useSavedTab'
+import { useT } from '@/ui/i18n'
 import { colors, fs, radius, space } from '@/ui/theme'
 
 // Saved (brief §6.9): Routines (templates: start, edit, duplicate, delete) and Weekly plan (what repeats each weekday).
@@ -15,14 +16,15 @@ import { colors, fs, radius, space } from '@/ui/theme'
 // Props: data (journal), view ('routines' | 'plan'), onView(v), onStart(id), onDuplicate(id), onDelete(id), onPlan(ymd, scope)
 export default function SavedTab({ data, view, onView, ...actions }) {
   const s = useSavedTab(data, actions)
+  const t = useT()
   return (
     <>
       <View style={st.top}>
         <Chip size="sm" active={view === 'routines'} onPress={() => onView('routines')}>
-          Routines
+          {t('plan.routines')}
         </Chip>
         <Chip size="sm" active={view === 'plan'} onPress={() => onView('plan')}>
-          Weekly plan
+          {t('saved.weekly')}
         </Chip>
       </View>
 
@@ -34,15 +36,15 @@ export default function SavedTab({ data, view, onView, ...actions }) {
               <TextInput
                 value={s.query}
                 onChangeText={s.setQuery}
-                placeholder="Search routines or exercises"
+                placeholder={t('saved.search')}
                 placeholderTextColor={colors.textDim}
                 style={st.input}
                 autoCapitalize="none"
                 autoCorrect={false}
-                accessibilityLabel="Search routines"
+                accessibilityLabel={t('saved.searchLabel')}
               />
             </View>
-            <Button href="/routine/new">+ New</Button>
+            <Button href="/routine/new">{t('saved.new')}</Button>
           </Row>
           {s.filters.length > 0 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
@@ -54,13 +56,9 @@ export default function SavedTab({ data, view, onView, ...actions }) {
             </ScrollView>
           )}
           {s.empty && (
-            <EmptyState
-              icon="bookmark-outline"
-              title="No routines yet"
-              description="Create one, or save a workout from another athlete's profile."
-            />
+            <EmptyState icon="bookmark-outline" title={t('saved.emptyTitle')} description={t('saved.emptyText')} />
           )}
-          {s.noMatch && <Text variant="muted">No routine matches that search.</Text>}
+          {s.noMatch && <Text variant="muted">{t('saved.noMatch')}</Text>}
           {s.routines.map(r => (
             <View key={r.id} style={[st.item, !r.last && st.sep]}>
               <Row gap={3} align="flex-start">
@@ -80,31 +78,34 @@ export default function SavedTab({ data, view, onView, ...actions }) {
                   )}
                   {r.confirming ? (
                     <View style={st.confirm}>
-                      <Text variant="small">
-                        Delete “{r.title}”? It leaves your future plan days. Past workouts stay.
-                      </Text>
+                      <Text variant="small">{t('saved.confirmDelete', { title: r.title })}</Text>
                       <Row gap={2}>
                         <Button variant="danger" size="sm" onPress={r.remove}>
-                          Delete
+                          {t('common.delete')}
                         </Button>
                         <Button variant="secondary" size="sm" onPress={r.keep}>
-                          Keep
+                          {t('common.keep')}
                         </Button>
                       </Row>
                     </View>
                   ) : (
                     <Row gap={2}>
                       <Button size="sm" onPress={r.start}>
-                        Start
+                        {t('common.start')}
                       </Button>
                       <Button variant="secondary" size="sm" href={r.editHref}>
-                        Edit
+                        {t('common.edit')}
                       </Button>
                       <Button variant="secondary" size="sm" onPress={r.duplicate}>
-                        Duplicate
+                        {t('saved.duplicate')}
                       </Button>
                       <View style={st.grow} />
-                      <IconButton icon="trash-outline" tone="dim" label={`Delete ${r.title}`} onPress={r.askDelete} />
+                      <IconButton
+                        icon="trash-outline"
+                        tone="dim"
+                        label={t('saved.deleteLabel', { title: r.title })}
+                        onPress={r.askDelete}
+                      />
                     </Row>
                   )}
                 </View>
@@ -116,7 +117,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
 
       {view === 'plan' && (
         <>
-          <Text variant="muted">Repeats every week. To change a single date, tap it in the Log calendar.</Text>
+          <Text variant="muted">{t('saved.planHint')}</Text>
           <View>
             {s.week.map(d => (
               <View key={d.id} style={st.day}>
@@ -127,7 +128,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
                   {d.titles}
                 </Text>
                 <Button variant="secondary" size="sm" onPress={d.edit}>
-                  Change
+                  {t('saved.change')}
                 </Button>
               </View>
             ))}

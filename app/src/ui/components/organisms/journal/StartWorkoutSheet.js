@@ -6,6 +6,7 @@ import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { useStartWorkout } from '@/ui/hooks/useStartWorkout'
+import { useT } from '@/ui/i18n'
 import { colors, radius, space } from '@/ui/theme'
 
 // Start Workout choice (brief §6.2): Scheduled / Empty / Routine / Repeat.
@@ -15,31 +16,32 @@ import { colors, radius, space } from '@/ui/theme'
 export default function StartWorkoutSheet(props) {
   const { visible, onClose, onResume } = props
   const s = useStartWorkout(props)
+  const t = useT()
 
   if (s.active) {
     return (
-      <Sheet visible={visible} onClose={onClose} overline="In progress" title={s.active.title}>
+      <Sheet visible={visible} onClose={onClose} overline={t('start.inProgress')} title={s.active.title}>
         <Text variant="muted">{s.active.status}</Text>
         {s.confirm ? (
           <View style={st.confirm}>
-            <Text weight="semibold">Discard this workout?</Text>
+            <Text weight="semibold">{t('start.discardQ')}</Text>
             <Text variant="muted">{s.active.lossText}</Text>
             <Row>
               <Button variant="danger" fill onPress={s.discard}>
-                Discard
+                {t('common.discard')}
               </Button>
               <Button variant="secondary" fill onPress={s.keep}>
-                Keep
+                {t('common.keep')}
               </Button>
             </Row>
           </View>
         ) : (
           <Row>
             <Button fill onPress={onResume}>
-              Resume
+              {t('resume.action')}
             </Button>
             <Button variant="secondary" fill onPress={s.askDiscard}>
-              Discard…
+              {t('start.discardMenu')}
             </Button>
           </Row>
         )}
@@ -48,24 +50,24 @@ export default function StartWorkoutSheet(props) {
   }
 
   return (
-    <Sheet visible={visible} onClose={onClose} overline="Journal" title="Start workout">
-      <Group title="Scheduled today">
+    <Sheet visible={visible} onClose={onClose} overline={t('nav.journal')} title={t('log.start')}>
+      <Group title={t('start.scheduled')}>
         {s.today.map(o => (
           <Option key={o.id} {...o} />
         ))}
         {!s.today.length && (
           <View style={st.pad}>
-            <Text variant="muted">Nothing left scheduled for today.</Text>
+            <Text variant="muted">{t('start.nothing')}</Text>
           </View>
         )}
       </Group>
 
       <Group>
-        <Option icon="add" title="Empty workout" sub="Add exercises as you go" onPress={s.startEmpty} />
+        <Option icon="add" title={t('start.empty')} sub={t('start.emptySub')} onPress={s.startEmpty} />
       </Group>
 
       {s.routines.length > 0 && (
-        <Group title="Routines">
+        <Group title={t('plan.routines')}>
           {s.routines.map(o => (
             <Option key={o.id} {...o} />
           ))}
@@ -73,7 +75,7 @@ export default function StartWorkoutSheet(props) {
       )}
 
       {s.recent.length > 0 && (
-        <Group title="Repeat a past workout">
+        <Group title={t('start.repeat')}>
           {s.recent.map(o => (
             <Option key={o.id} {...o} />
           ))}
@@ -93,11 +95,12 @@ function Group({ title, children }) {
 }
 
 function Option({ sport, icon, title, sub, onPress }) {
+  const t = useT()
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Start ${title}`}
+      accessibilityLabel={t('start.startX', { title })}
       style={({ pressed }) => [st.option, pressed && st.pressed]}
     >
       {sport ? (

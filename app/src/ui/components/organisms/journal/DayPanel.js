@@ -6,6 +6,7 @@ import Text from '@/ui/components/base/Text'
 import ExerciseTable from '@/ui/components/base/ExerciseTable'
 import JournalEntry from '@/ui/components/base/JournalEntry'
 import { useDayPanel } from '@/ui/hooks/useDayPanel'
+import { useT } from '@/ui/i18n'
 import { colors, space } from '@/ui/theme'
 
 // The selected calendar day (brief §6.1–6.2): planned and completed with distinct status, rest as
@@ -13,6 +14,7 @@ import { colors, space } from '@/ui/theme'
 // Props: day (domain dayInfo), onLog(ymd), onPlan(ymd), onStart(routineId)
 export default function DayPanel({ day, onLog, onPlan, onStart }) {
   const d = useDayPanel(day)
+  const t = useT()
   return (
     <View style={{ gap: space[2] }}>
       <Text variant="overline">{d.title}</Text>
@@ -29,7 +31,7 @@ export default function DayPanel({ day, onLog, onPlan, onStart }) {
             </View>
             {day.isToday && (
               <Button size="sm" onPress={() => onStart(r.id)}>
-                Start
+                {t('common.start')}
               </Button>
             )}
           </Row>
