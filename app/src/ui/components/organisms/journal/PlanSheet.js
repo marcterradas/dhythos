@@ -30,19 +30,19 @@ export default function PlanSheet(props) {
         <Pressable
           key={r.id}
           onPress={r.toggle}
-          style={[st.row, r.on && st.rowOn]}
+          style={[st.planSheet__item, r.on && st['planSheet__item--selected']]}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: r.on }}
           accessibilityLabel={r.title}
         >
           <SportIcon sport={r.sport} size="sm" />
-          <View style={st.grow}>
+          <View style={st.planSheet__info}>
             <Text weight="semibold" numberOfLines={1}>
               {r.title}
             </Text>
             <Text variant="dim">{r.sub}</Text>
           </View>
-          <View style={[st.check, r.on && st.checkOn]}>
+          <View style={[st.planSheet__check, r.on && st['planSheet__check--selected']]}>
             {r.on && <Icon name="checkmark" size="xs" tone="inverse" />}
           </View>
         </Pressable>
@@ -62,7 +62,7 @@ export default function PlanSheet(props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    row: {
+    planSheet__item: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
@@ -70,9 +70,9 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[2],
       borderRadius: radius.md,
     },
-    rowOn: { backgroundColor: colors.surface },
-    grow: { flex: 1, minWidth: 0 },
-    check: {
+    'planSheet__item--selected': { backgroundColor: colors.surface },
+    planSheet__info: { flex: 1, minWidth: 0 },
+    planSheet__check: {
       width: 24,
       height: 24,
       borderRadius: radius.sm,
@@ -81,6 +81,6 @@ const useSt = makeStyles(colors =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+    'planSheet__check--selected': { backgroundColor: colors.accent, borderColor: colors.accent },
   }),
 )

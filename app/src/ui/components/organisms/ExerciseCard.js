@@ -21,9 +21,9 @@ export default function ExerciseCard(props) {
   const c = useExerciseCard({ ...props, errors: props.errors ?? {} })
   const t = useT()
   return (
-    <View style={[st.section, focus && st.flat]}>
+    <View style={[st.exerciseCard, focus && st['exerciseCard--focus']]}>
       <Row gap={3}>
-        <View style={[st.index, c.done && st.indexDone]}>
+        <View style={[st.exerciseCard__index, c.done && st['exerciseCard__index--done']]}>
           {c.done ? (
             <Icon name="checkmark" size="sm" tone="inverse" />
           ) : (
@@ -32,7 +32,7 @@ export default function ExerciseCard(props) {
             </Text>
           )}
         </View>
-        <View style={st.grow}>
+        <View style={st.exerciseCard__info}>
           {c.editingName ? (
             <TextInput
               autoFocus
@@ -41,7 +41,7 @@ export default function ExerciseCard(props) {
               onChangeText={c.rename}
               onBlur={c.endRename}
               onSubmitEditing={c.endRename}
-              style={st.nameInput}
+              style={st.exerciseCard__nameInput}
               accessibilityLabel={t('card.exerciseName')}
             />
           ) : (
@@ -51,7 +51,7 @@ export default function ExerciseCard(props) {
               </Text>
             </Pressable>
           )}
-          <View style={st.toggles}>
+          <View style={st.exerciseCard__toggles}>
             <Button
               variant="secondary"
               size="sm"
@@ -92,28 +92,28 @@ export default function ExerciseCard(props) {
 
       {c.showBody && (
         <View style={{ gap: space[1] }}>
-          <View style={st.headRow}>
-            <View style={st.cNum}>
+          <View style={st.exerciseCard__head}>
+            <View style={st.exerciseCard__colNum}>
               <Text variant="overline">{t('card.set')}</Text>
             </View>
-            <View style={st.cPrev}>
+            <View style={st.exerciseCard__colPrev}>
               <Text variant="overline">{t('card.previous')}</Text>
             </View>
             {c.columns.map(col => (
-              <View key={col.key} style={col.rpe ? st.cRpe : st.cFlex}>
+              <View key={col.key} style={col.rpe ? st.exerciseCard__colRpe : st.exerciseCard__colValue}>
                 <Text variant="overline" align="center" numberOfLines={1}>
                   {col.label}
                 </Text>
               </View>
             ))}
-            <View style={st.cCheck} />
+            <View style={st.exerciseCard__colCheck} />
           </View>
 
           {c.rows.map(r => (
             <View key={r.key}>
-              <View style={[st.setRow, r.done && st.setDone]}>
+              <View style={[st.exerciseCard__set, r.done && st['exerciseCard__set--done']]}>
                 <Pressable
-                  style={st.cNum}
+                  style={st.exerciseCard__colNum}
                   onPress={r.toggleNote}
                   accessibilityRole="button"
                   accessibilityLabel={t('card.setNote', { n: r.n })}
@@ -121,10 +121,10 @@ export default function ExerciseCard(props) {
                   <Text variant="small" weight="semibold" tone={r.warmup ? 'muted' : 'default'}>
                     {r.n}
                   </Text>
-                  {r.hasNote && <View style={st.noteDot} />}
+                  {r.hasNote && <View style={st.exerciseCard__noteDot} />}
                 </Pressable>
                 <Pressable
-                  style={st.cPrev}
+                  style={st.exerciseCard__colPrev}
                   onPress={r.copyPrev}
                   disabled={!r.hasPrev || r.done}
                   accessibilityRole="button"
@@ -143,12 +143,17 @@ export default function ExerciseCard(props) {
                     placeholderTextColor={colors.textDim}
                     keyboardType={i.keyboard}
                     editable={!r.done}
-                    style={[st.input, i.rpe ? st.cRpe : st.cFlex, r.done && st.inputDone, i.error && st.inputErr]}
+                    style={[
+                      st.exerciseCard__input,
+                      i.rpe ? st.exerciseCard__colRpe : st.exerciseCard__colValue,
+                      r.done && st['exerciseCard__input--done'],
+                      i.error && st['exerciseCard__input--error'],
+                    ]}
                     accessibilityLabel={i.a11y}
                   />
                 ))}
                 <Pressable
-                  style={[st.cCheck, st.check, r.done && st.checkOn]}
+                  style={[st.exerciseCard__colCheck, st.exerciseCard__check, r.done && st['exerciseCard__check--done']]}
                   onPress={r.toggle}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: r.done }}
@@ -158,24 +163,24 @@ export default function ExerciseCard(props) {
                 </Pressable>
               </View>
               {!!r.error && (
-                <View style={st.errText}>
+                <View style={st.exerciseCard__error}>
                   <Text variant="dim" tone="danger">
                     {r.error}
                   </Text>
                 </View>
               )}
               {r.noteOpen && (
-                <View style={st.setMenu}>
+                <View style={st.exerciseCard__setMenu}>
                   <TextInput
                     multiline
                     value={r.note}
                     onChangeText={r.setNote}
                     placeholder={t('card.notePlaceholder')}
                     placeholderTextColor={colors.textDim}
-                    style={st.note}
+                    style={st.exerciseCard__note}
                     accessibilityLabel={t('card.setNote', { n: r.n })}
                   />
-                  <View style={st.setMenuAction}>
+                  <View style={st.exerciseCard__setMenuAction}>
                     <Button variant="ghost" size="sm" onPress={r.toggleWarmup}>
                       {r.warmupLabel}
                     </Button>
@@ -186,7 +191,7 @@ export default function ExerciseCard(props) {
           ))}
 
           {c.confirming ? (
-            <View style={st.confirm}>
+            <View style={st.exerciseCard__confirm}>
               <Text variant="small" fill>
                 {c.confirmText}
               </Text>
@@ -198,7 +203,7 @@ export default function ExerciseCard(props) {
               </Button>
             </View>
           ) : (
-            <View style={st.toggles}>
+            <View style={st.exerciseCard__actions}>
               <Button variant="secondary" size="sm" onPress={onAddSet}>
                 {t('card.addSet')}
               </Button>
@@ -207,7 +212,7 @@ export default function ExerciseCard(props) {
                   {t('card.removeLast')}
                 </Button>
               )}
-              <View style={st.grow} />
+              <View style={st.exerciseCard__spacer} />
               {!first && <IconButton icon="arrow-up" label={t('card.moveUp')} size="sm" onPress={() => onMove(-1)} />}
               {!last && <IconButton icon="arrow-down" label={t('card.moveDown')} size="sm" onPress={() => onMove(1)} />}
               <IconButton
@@ -234,16 +239,30 @@ export default function ExerciseCard(props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    flat: { borderBottomWidth: 0 },
-    grow: { flex: 1, minWidth: 0 },
-    toggles: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2], marginTop: space[2] },
-    section: {
+    exerciseCard: {
       gap: space[3],
       paddingVertical: space[5],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    index: {
+    'exerciseCard--focus': { borderBottomWidth: 0 },
+    exerciseCard__info: { flex: 1, minWidth: 0 },
+    exerciseCard__spacer: { flex: 1, minWidth: 0 },
+    exerciseCard__toggles: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: space[2],
+      marginTop: space[2],
+    },
+    exerciseCard__actions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: space[2],
+      marginTop: space[2],
+    },
+    exerciseCard__index: {
       width: 28,
       height: 28,
       borderRadius: 14,
@@ -251,8 +270,8 @@ const useSt = makeStyles(colors =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    indexDone: { backgroundColor: colors.accent },
-    nameInput: {
+    'exerciseCard__index--done': { backgroundColor: colors.accent },
+    exerciseCard__nameInput: {
       color: colors.text,
       fontSize: fs.lg,
       fontWeight: fw.semibold,
@@ -261,8 +280,8 @@ const useSt = makeStyles(colors =>
       borderBottomColor: colors.accent,
     },
 
-    headRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[2] },
-    setRow: {
+    exerciseCard__head: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[2] },
+    exerciseCard__set: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[2],
@@ -271,14 +290,14 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.md,
       minHeight: 48,
     },
-    setDone: { backgroundColor: colors.surface },
-    cNum: { width: 28, alignItems: 'center', justifyContent: 'center' },
-    cPrev: { width: 88, justifyContent: 'center' },
-    cFlex: { flex: 1, minWidth: 0 },
-    cRpe: { width: 48 },
-    cCheck: { width: 40 },
+    'exerciseCard__set--done': { backgroundColor: colors.surface },
+    exerciseCard__colNum: { width: 28, alignItems: 'center', justifyContent: 'center' },
+    exerciseCard__colPrev: { width: 88, justifyContent: 'center' },
+    exerciseCard__colValue: { flex: 1, minWidth: 0 },
+    exerciseCard__colRpe: { width: 48 },
+    exerciseCard__colCheck: { width: 40 },
 
-    noteDot: {
+    exerciseCard__noteDot: {
       position: 'absolute',
       top: 0,
       right: 4,
@@ -287,7 +306,7 @@ const useSt = makeStyles(colors =>
       borderRadius: 2,
       backgroundColor: colors.accent,
     },
-    input: {
+    exerciseCard__input: {
       height: 40,
       borderRadius: radius.sm,
       backgroundColor: colors.surface2,
@@ -299,21 +318,21 @@ const useSt = makeStyles(colors =>
       borderWidth: 1,
       borderColor: 'transparent',
     },
-    inputDone: { backgroundColor: 'transparent', color: colors.textMuted },
-    inputErr: { borderColor: colors.danger },
-    errText: { marginLeft: 28 + space[4], marginTop: 2 },
-    check: {
+    'exerciseCard__input--done': { backgroundColor: 'transparent', color: colors.textMuted },
+    'exerciseCard__input--error': { borderColor: colors.danger },
+    exerciseCard__error: { marginLeft: 28 + space[4], marginTop: 2 },
+    exerciseCard__check: {
       height: 40,
       borderRadius: radius.sm,
       backgroundColor: colors.surface2,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    checkOn: { backgroundColor: colors.accent },
+    'exerciseCard__check--done': { backgroundColor: colors.accent },
 
-    setMenu: { marginTop: space[1], marginLeft: 28 + space[4], gap: space[1] },
-    setMenuAction: { alignSelf: 'flex-start' },
-    note: {
+    exerciseCard__setMenu: { marginTop: space[1], marginLeft: 28 + space[4], gap: space[1] },
+    exerciseCard__setMenuAction: { alignSelf: 'flex-start' },
+    exerciseCard__note: {
       backgroundColor: colors.surface,
       borderRadius: radius.sm,
       color: colors.text,
@@ -323,7 +342,7 @@ const useSt = makeStyles(colors =>
       minHeight: 48,
       textAlignVertical: 'top',
     },
-    confirm: {
+    exerciseCard__confirm: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[2],

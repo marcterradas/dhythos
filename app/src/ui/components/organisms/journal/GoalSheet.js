@@ -20,7 +20,7 @@ export default function GoalSheet({ goal, onClose, onSave, onDelete }) {
       <Text variant="dim">{g.hint}</Text>
       <Input {...g.target} autoFocus />
 
-      <View style={st.actions}>
+      <View style={st.goalSheet__actions}>
         <Button variant="secondary" fill onPress={onClose}>
           {t('common.cancel')}
         </Button>
@@ -37,7 +37,7 @@ export default function GoalSheet({ goal, onClose, onSave, onDelete }) {
         </Row>
       )}
       {g.confirmDelete && (
-        <View style={st.confirm}>
+        <View style={st.goalSheet__confirm}>
           <Text weight="semibold">{t('goal.deleteQ')}</Text>
           <Text variant="muted">{t('goal.deleteText')}</Text>
           <Row>
@@ -56,7 +56,7 @@ export default function GoalSheet({ goal, onClose, onSave, onDelete }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
-    confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    goalSheet__actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
+    goalSheet__confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
   }),
 )

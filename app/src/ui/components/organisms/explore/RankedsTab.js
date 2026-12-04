@@ -17,13 +17,13 @@ export default function RankedsTab({ data }) {
   const r = useRankeds(data.rankeds)
   return (
     <>
-      <View style={st.section}>
+      <View style={st.rankedsTab__section}>
         {r.hasRanks ? (
           <>
             <Row gap={4} align="flex-end" justify="center">
               {r.top.map(t => (
                 <Link key={t.id} href={t.href} asChild>
-                  <Pressable style={st.topItem} accessibilityRole="link" accessibilityLabel={t.a11y}>
+                  <Pressable style={st.rankedsTab__topRank} accessibilityRole="link" accessibilityLabel={t.a11y}>
                     <RankEmblem tier={t.tier} size={t.size} />
                     <Text weight="semibold" align="center">
                       {t.tierLabel}
@@ -50,18 +50,18 @@ export default function RankedsTab({ data }) {
         )}
       </View>
 
-      <View style={st.section}>
+      <View style={st.rankedsTab__section}>
         <SectionTitle>{r.disciplinesTitle}</SectionTitle>
         {r.disciplines.map(d => (
           <View key={d.id}>
             <Pressable
               onPress={d.toggle}
-              style={st.row}
+              style={st.rankedsTab__item}
               accessibilityRole="button"
               accessibilityState={{ expanded: d.open }}
             >
               <SportIcon sport={d.sport} />
-              <View style={st.grow}>
+              <View style={st.rankedsTab__info}>
                 <Text weight="semibold">{d.label}</Text>
                 <Text variant="dim">{d.sub}</Text>
               </View>
@@ -71,9 +71,9 @@ export default function RankedsTab({ data }) {
             {d.open &&
               d.events.map(e => (
                 <Link key={e.id} href={e.href} asChild>
-                  <Pressable style={st.event} accessibilityRole="link">
+                  <Pressable style={st.rankedsTab__event} accessibilityRole="link">
                     <RankEmblem tier={e.tier} size="xs" />
-                    <View style={st.grow}>
+                    <View style={st.rankedsTab__info}>
                       <Text weight="medium">{e.label}</Text>
                       <Text variant="dim">{e.sub}</Text>
                     </View>
@@ -85,12 +85,12 @@ export default function RankedsTab({ data }) {
         ))}
       </View>
 
-      <View style={st.section}>
+      <View style={st.rankedsTab__section}>
         <SectionTitle>{r.marksTitle}</SectionTitle>
         {r.marks.map(m => (
           <Link key={m.id} href={m.href} asChild>
-            <Pressable style={st.row} accessibilityRole="link">
-              <View style={st.grow}>
+            <Pressable style={st.rankedsTab__item} accessibilityRole="link">
+              <View style={st.rankedsTab__info}>
                 <Text weight="medium">{m.title}</Text>
                 <Text variant="dim">{m.date}</Text>
               </View>
@@ -100,7 +100,7 @@ export default function RankedsTab({ data }) {
         ))}
       </View>
 
-      <View style={st.section}>
+      <View style={st.rankedsTab__section}>
         <SectionTitle>{r.boardsTitle}</SectionTitle>
         <Leaderboard entries={data.board} competitor={data.rankeds.competitor} initialEventId={r.boardEvent} />
       </View>
@@ -110,16 +110,22 @@ export default function RankedsTab({ data }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    section: {
+    rankedsTab__section: {
       gap: space[3],
       paddingVertical: space[4],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    topItem: { alignItems: 'center', gap: 2, width: 104 },
-    grow: { flex: 1, minWidth: 0, gap: 2 },
-    row: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2] },
-    event: {
+    rankedsTab__topRank: { alignItems: 'center', gap: 2, width: 104 },
+    rankedsTab__info: { flex: 1, minWidth: 0, gap: 2 },
+    rankedsTab__item: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 56,
+      paddingVertical: space[2],
+    },
+    rankedsTab__event: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],

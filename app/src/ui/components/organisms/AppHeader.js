@@ -16,7 +16,7 @@ export default function AppHeader({ title }) {
   const wide = useWide()
   const t = useT()
   return (
-    <View style={st.bar}>
+    <View style={st.appHeader}>
       {wide ? (
         <Text variant="h2">{title}</Text>
       ) : (
@@ -36,7 +36,7 @@ export default function AppHeader({ title }) {
             size="lg"
             onPress={() => router.navigate('/notifications')}
           />
-          <View style={st.dot} pointerEvents="none" />
+          <View style={st.appHeader__dot} pointerEvents="none" />
         </View>
       )}
     </View>
@@ -45,14 +45,14 @@ export default function AppHeader({ title }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    bar: {
+    appHeader: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: space[2],
       minHeight: touch,
     },
-    dot: {
+    appHeader__dot: {
       position: 'absolute',
       top: 10,
       right: 11,

@@ -10,9 +10,9 @@ export default function StatRow({ stats }: Props) {
   const items = useStatRow(stats)
   if (!items.length) return null
   return (
-    <View style={st.row}>
+    <View style={st.statRow}>
       {items.map(([l, v], i) => (
-        <View key={l} style={[st.stat, i > 0 && st.divider]}>
+        <View key={l} style={[st.statRow__stat, i > 0 && st['statRow__stat--divided']]}>
           <Text variant="dim">{l}</Text>
           <Text variant="h3">{v}</Text>
         </View>
@@ -23,8 +23,12 @@ export default function StatRow({ stats }: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    row: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[3] },
-    stat: { gap: 2, paddingRight: space[4] },
-    divider: { paddingLeft: space[4], borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.borderStrong },
+    statRow: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[3] },
+    statRow__stat: { gap: 2, paddingRight: space[4] },
+    'statRow__stat--divided': {
+      paddingLeft: space[4],
+      borderLeftWidth: StyleSheet.hairlineWidth,
+      borderLeftColor: colors.borderStrong,
+    },
   }),
 )

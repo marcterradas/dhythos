@@ -6,25 +6,25 @@ export default function Input({ label, error, multiline, ...props }: Props) {
   const colors = useColors()
   const st = useSt()
   return (
-    <View style={st.wrap}>
-      {!!label && <Text style={st.label}>{label}</Text>}
+    <View style={st.input}>
+      {!!label && <Text style={st.input__label}>{label}</Text>}
       <TextInput
         placeholderTextColor={colors.textDim}
         accessibilityLabel={label}
         multiline={multiline}
-        style={[st.field, multiline && st.multiline, !!error && st.fieldError]}
+        style={[st.input__field, multiline && st['input__field--multiline'], !!error && st['input__field--error']]}
         {...props}
       />
-      {!!error && <Text style={st.error}>{error}</Text>}
+      {!!error && <Text style={st.input__error}>{error}</Text>}
     </View>
   )
 }
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    wrap: { gap: space[1] },
-    label: { color: colors.textMuted, fontSize: fs.sm, fontWeight: fw.medium },
-    field: {
+    input: { gap: space[1] },
+    input__label: { color: colors.textMuted, fontSize: fs.sm, fontWeight: fw.medium },
+    input__field: {
       backgroundColor: colors.surface2,
       borderWidth: 1,
       borderColor: colors.border,
@@ -34,8 +34,8 @@ const useSt = makeStyles(colors =>
       color: colors.text,
       fontSize: fs.md,
     },
-    multiline: { minHeight: 72, textAlignVertical: 'top' },
-    fieldError: { borderColor: colors.danger },
-    error: { color: colors.danger, fontSize: fs.xs },
+    'input__field--multiline': { minHeight: 72, textAlignVertical: 'top' },
+    'input__field--error': { borderColor: colors.danger },
+    input__error: { color: colors.danger, fontSize: fs.xs },
   }),
 )

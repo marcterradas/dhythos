@@ -11,7 +11,7 @@ import { radius, space, makeStyles } from '@/ui/theme'
 export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
   const st = useSt()
   return (
-    <View style={st.wrap}>
+    <View style={st.rankShelf}>
       <Row justify="space-between">
         <Text variant="overline">{shelf.title}</Text>
         <Button size="sm" variant="secondary" href={href}>
@@ -23,7 +23,7 @@ export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
         {shelf.ranks.map(r => (
           <Link key={r.id} href={r.href} asChild>
             <Pressable
-              style={st.item}
+              style={st.rankShelf__rank}
               accessibilityRole="link"
               accessibilityLabel={`${r.event}: ${r.tierLabel}, ${r.value}`}
             >
@@ -43,8 +43,8 @@ export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    wrap: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-    item: {
+    rankShelf: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    rankShelf__rank: {
       flexGrow: 1,
       flexBasis: 96,
       alignItems: 'center',

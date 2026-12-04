@@ -161,7 +161,7 @@ export default function ProfileScreen() {
           <RankShelf shelf={shelf} />
 
           {/* Achievement highlights, so awards read without switching tabs */}
-          <Pressable style={st.highlights} onPress={() => setTab('awards')} accessibilityRole="button">
+          <Pressable style={st.profile__highlights} onPress={() => setTab('awards')} accessibilityRole="button">
             <Row align="baseline" justify="space-between">
               <Text variant="overline">{t('profile.achievements')}</Text>
               <Text variant="dim" tone="accent">
@@ -170,14 +170,14 @@ export default function ProfileScreen() {
             </Row>
             <Row gap={1} wrap>
               {highlights.map(a => (
-                <View key={a.id} style={st.hlChip}>
+                <View key={a.id} style={st.profile__highlight}>
                   <Text variant="dim" weight="semibold" tone="accent">
                     {a.earnedLabel}
                   </Text>
                 </View>
               ))}
               {!!nextUp && (
-                <View style={[st.hlChip, { backgroundColor: colors.surface }]}>
+                <View style={[st.profile__highlight, st['profile__highlight--next']]}>
                   <Text variant="dim" weight="semibold">
                     {t('profile.nextChip', { name: nextUp.label, pct: Math.round(nextUp.progress * 100) })}
                   </Text>
@@ -186,7 +186,7 @@ export default function ProfileScreen() {
             </Row>
           </Pressable>
 
-          <View style={st.stats}>
+          <View style={st.profile__stats}>
             <Stat value={user.stats.workouts} label={t('profile.workouts')} />
             <Stat value={user.stats.followers} label={t('profile.followers')} />
             <Stat value={user.stats.following} label={t('profile.following')} />
@@ -214,9 +214,9 @@ export default function ProfileScreen() {
                 {t('profile.body')}
               </Text>
               <Card padding="md">
-                <View style={st.bodyGrid}>
+                <View style={st.profile__body}>
                   {body.map(([v, u, l, isText]) => (
-                    <View key={l} style={st.bodyItem}>
+                    <View key={l} style={st.profile__bodyItem}>
                       <Text variant={isText ? 'body' : 'h2'} weight="bold">
                         {v}
                         {!!u && (
@@ -248,13 +248,13 @@ export default function ProfileScreen() {
 
             {!!nextUp && (
               <Card padding="md">
-                <View style={st.next}>
+                <View style={st.profile__next}>
                   <Icon name={nextUp.icon} size="xl" tone="accent" />
                   <View style={{ flex: 1, gap: space[2] }}>
                     <Text variant="small" weight="semibold">
                       {t('profile.nextUp', { name: nextUp.label })}
                     </Text>
-                    <View style={st.lp}>
+                    <View style={st.profile__progress}>
                       <View
                         style={{ height: '100%', width: `${nextUp.progress * 100}%`, backgroundColor: colors.accent }}
                       />
@@ -284,7 +284,7 @@ export default function ProfileScreen() {
                   {achShown
                     .filter(a => a.group === g)
                     .map(a => (
-                      <View key={a.id} style={st.tile}>
+                      <View key={a.id} style={st.profile__tile}>
                         <AchievementTile a={a} />
                       </View>
                     ))}
@@ -297,12 +297,12 @@ export default function ProfileScreen() {
 
       {/* Edit profile sheet */}
       <Modal visible={!!form} transparent animationType="slide" onRequestClose={() => setForm(null)}>
-        <Pressable style={st.backdrop} onPress={() => setForm(null)}>
+        <Pressable style={st.profile__backdrop} onPress={() => setForm(null)}>
           {/* inner Pressable swallows taps so only the backdrop closes the sheet */}
-          <Pressable style={st.panel} onPress={() => {}}>
+          <Pressable style={st.profile__sheet} onPress={() => {}}>
             {!!form && (
               <ScrollView contentContainerStyle={{ gap: space[3] }} keyboardShouldPersistTaps="handled">
-                <View style={st.handleBar} />
+                <View style={st.profile__handle} />
                 <Row gap={3} justify="space-between" align="flex-start">
                   <View>
                     <Text variant="overline" weight="medium">
@@ -380,7 +380,7 @@ export default function ProfileScreen() {
                   />
                 </Row>
 
-                <View style={st.field}>
+                <View style={st.profile__field}>
                   <Text variant="label">{t('profile.mainSport')}</Text>
                   <Row wrap>
                     {SPORT_TYPES.map(sp => (
@@ -396,7 +396,7 @@ export default function ProfileScreen() {
                   </Row>
                 </View>
 
-                <View style={st.field}>
+                <View style={st.profile__field}>
                   <Text variant="label">{t('profile.sex')}</Text>
                   <Row wrap>
                     {SEXES.map(sx => (
@@ -407,13 +407,13 @@ export default function ProfileScreen() {
                   </Row>
                 </View>
 
-                <View style={st.hint}>
+                <View style={st.profile__hint}>
                   <Text variant="muted">
                     {t('profile.bmiPreview', { value: oneDecimal(formBmi), class: bmiText(formBmi) })}
                   </Text>
                 </View>
 
-                <View style={st.actions}>
+                <View style={st.profile__actions}>
                   <Button variant="secondary" onPress={() => setForm(null)} fill>
                     {t('common.cancel')}
                   </Button>
@@ -436,7 +436,7 @@ export default function ProfileScreen() {
 function Field(props) {
   const st = useSt()
   return (
-    <View style={st.field}>
+    <View style={st.profile__field}>
       <Input {...props} />
     </View>
   )
@@ -444,7 +444,7 @@ function Field(props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    stats: {
+    profile__stats: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-around',
@@ -454,10 +454,10 @@ const useSt = makeStyles(colors =>
       borderTopColor: colors.border,
     },
 
-    lp: { height: 4, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
+    profile__progress: { height: 4, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
     // ponytail: tier pips hidden below ~400px would need useWindowDimensions; they just wrap instead
 
-    highlights: {
+    profile__highlights: {
       gap: space[2],
       padding: space[3],
       backgroundColor: colors.surface2,
@@ -465,22 +465,23 @@ const useSt = makeStyles(colors =>
       borderColor: colors.border,
       borderRadius: radius.md,
     },
-    hlChip: {
+    profile__highlight: {
       paddingVertical: 2,
       paddingHorizontal: 8,
       borderRadius: radius.pill,
       overflow: 'hidden',
       backgroundColor: colors.accentSoft,
     },
+    'profile__highlight--next': { backgroundColor: colors.surface },
 
-    bodyGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: 0 },
-    bodyItem: { width: '33.33%', gap: 2, paddingRight: space[2] },
+    profile__body: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: 0 },
+    profile__bodyItem: { width: '33.33%', gap: 2, paddingRight: space[2] },
 
-    tile: { flexBasis: 100, flexGrow: 1, maxWidth: '33%' },
-    next: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+    profile__tile: { flexBasis: 100, flexGrow: 1, maxWidth: '33%' },
+    profile__next: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
 
-    backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
-    panel: {
+    profile__backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
+    profile__sheet: {
       width: '100%',
       maxWidth: 576,
       maxHeight: '88%',
@@ -493,7 +494,7 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[5],
       paddingBottom: space[6],
     },
-    handleBar: {
+    profile__handle: {
       alignSelf: 'center',
       width: 40,
       height: 4,
@@ -501,14 +502,14 @@ const useSt = makeStyles(colors =>
       backgroundColor: colors.borderStrong,
       marginBottom: space[2],
     },
-    field: { gap: space[1], flex: 1, minWidth: 112 },
-    hint: {
+    profile__field: { gap: space[1], flex: 1, minWidth: 112 },
+    profile__hint: {
       backgroundColor: colors.surface,
       paddingVertical: space[2],
       paddingHorizontal: space[3],
       borderRadius: radius.md,
       overflow: 'hidden',
     },
-    actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
+    profile__actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
   }),
 )

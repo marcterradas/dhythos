@@ -18,7 +18,7 @@ export default function HomeScreen() {
     )
 
   const aside = suggestions.length > 0 && (
-    <View style={st.railBlock}>
+    <View style={st.home__suggestions}>
       <SectionTitle action={t('common.seeAll')} href="/explore">
         {t('home.suggested')}
       </SectionTitle>
@@ -29,7 +29,7 @@ export default function HomeScreen() {
               <Avatar src={u.avatar} size="sm" />
             </Pressable>
           </Link>
-          <View style={st.who}>
+          <View style={st.home__suggestionInfo}>
             <Text variant="small" weight="medium" numberOfLines={1}>
               {u.name}
             </Text>
@@ -51,7 +51,7 @@ export default function HomeScreen() {
       {posts.map(p => (
         <Post key={p.id} post={p} me={me} />
       ))}
-      <View style={st.end}>
+      <View style={st.home__end}>
         <Text weight="semibold">{t(posts.length ? 'home.caughtUp' : 'home.emptyFeed')}</Text>
         <Button variant="secondary" size="sm" href="/explore">
           {t(posts.length ? 'home.discoverMore' : 'home.findAthletes')}
@@ -63,9 +63,9 @@ export default function HomeScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    end: { alignItems: 'center', gap: space[3], paddingVertical: space[8] },
-    who: { flex: 1, minWidth: 0 },
-    railBlock: {
+    home__end: { alignItems: 'center', gap: space[3], paddingVertical: space[8] },
+    home__suggestionInfo: { flex: 1, minWidth: 0 },
+    home__suggestions: {
       gap: space[4],
       padding: space[4],
       borderRadius: radius.md,

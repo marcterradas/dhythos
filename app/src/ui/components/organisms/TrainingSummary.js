@@ -65,7 +65,7 @@ export default function TrainingSummary({ entries }) {
 
   return (
     <View style={{ gap: space[5] }}>
-      <View style={st.block}>
+      <View style={st.trainingSummary__section}>
         <Row gap={3} align="baseline" justify="space-between">
           <Text variant="overline" tone="muted">
             {t('summary.lastWeeks', { count: WEEKS })}
@@ -73,18 +73,22 @@ export default function TrainingSummary({ entries }) {
           <Text variant="dim">{t('summary.activeDays', { count: activeDays })}</Text>
         </Row>
         <Row align="flex-start">
-          <View style={st.col}>
+          <View style={st.trainingSummary__dayLabels}>
             {dayLabels.map((l, i) => (
-              <View key={i} style={st.day}>
+              <View key={i} style={st.trainingSummary__dayLabel}>
                 <Text variant="dim">{l}</Text>
               </View>
             ))}
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.grid}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={st.trainingSummary__grid}
+          >
             {grid.map((week, w) => (
-              <View key={w} style={st.col}>
+              <View key={w} style={st.trainingSummary__week}>
                 {week.map(d => (
-                  <View key={d.key} style={[st.cell, { backgroundColor: LEVEL_BG[d.level] }]} />
+                  <View key={d.key} style={[st.trainingSummary__cell, { backgroundColor: LEVEL_BG[d.level] }]} />
                 ))}
               </View>
             ))}
@@ -93,25 +97,25 @@ export default function TrainingSummary({ entries }) {
         <Row gap={1}>
           <Text variant="dim">{t('common.rest')}</Text>
           {LEVEL_BG.map((bg, l) => (
-            <View key={l} style={[st.cell, { backgroundColor: bg }]} />
+            <View key={l} style={[st.trainingSummary__cell, { backgroundColor: bg }]} />
           ))}
           <Text variant="dim">{t('summary.maxLevel')}</Text>
         </Row>
       </View>
 
-      <View style={st.block}>
+      <View style={st.trainingSummary__section}>
         <Text variant="overline" tone="muted">
           {t('summary.split')}
         </Text>
-        <View style={st.bar}>
+        <View style={st.trainingSummary__splitBar}>
           {split.map(sp => (
             <View key={sp.id} style={{ width: `${sp.pct}%`, backgroundColor: sportColor(sp.id, colors) }} />
           ))}
         </View>
-        <View style={st.splitLegend}>
+        <View style={st.trainingSummary__legend}>
           {split.map(sp => (
-            <View key={sp.id} style={st.item}>
-              <View style={[st.dot, { backgroundColor: sportColor(sp.id, colors) }]} />
+            <View key={sp.id} style={st.trainingSummary__legendItem}>
+              <View style={[st.trainingSummary__legendDot, { backgroundColor: sportColor(sp.id, colors) }]} />
               <Text variant="dim" tone="muted" fill>
                 {t(`sport.${sp.id}`)}
               </Text>
@@ -127,13 +131,27 @@ export default function TrainingSummary({ entries }) {
 }
 
 const st = StyleSheet.create({
-  block: { gap: space[3] },
-  col: { gap: 3 },
-  grid: { gap: 3 },
-  day: { height: 16, justifyContent: 'center' },
-  cell: { width: 12, height: 12, borderRadius: 3 },
-  bar: { flexDirection: 'row', gap: 2, height: 10, borderRadius: radius.pill, overflow: 'hidden' },
-  splitLegend: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[2], columnGap: space[3] },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space[2], minWidth: 130, flexGrow: 1, flexBasis: 130 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  trainingSummary__section: { gap: space[3] },
+  trainingSummary__week: { gap: 3 },
+  trainingSummary__dayLabels: { gap: 3 },
+  trainingSummary__grid: { gap: 3 },
+  trainingSummary__dayLabel: { height: 16, justifyContent: 'center' },
+  trainingSummary__cell: { width: 12, height: 12, borderRadius: 3 },
+  trainingSummary__splitBar: {
+    flexDirection: 'row',
+    gap: 2,
+    height: 10,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
+  trainingSummary__legend: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[2], columnGap: space[3] },
+  trainingSummary__legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
+    minWidth: 130,
+    flexGrow: 1,
+    flexBasis: 130,
+  },
+  trainingSummary__legendDot: { width: 8, height: 8, borderRadius: 4 },
 })

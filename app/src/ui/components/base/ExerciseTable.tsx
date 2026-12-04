@@ -21,23 +21,23 @@ export default function ExerciseTable({ exercises, kg = false }: Props) {
   const { rows, t } = useExerciseTable(exercises)
   if (!rows.length) return null
   return (
-    <View style={st.table}>
+    <View style={st.exerciseTable}>
       <Row gap={2}>
-        <View style={st.name}>
+        <View style={st.exerciseTable__name}>
           <Text variant="overline">{t('table.exercise')}</Text>
         </View>
-        <View style={st.num}>
+        <View style={st.exerciseTable__count}>
           <Text variant="overline" align="right">
             {t('table.sets')}
           </Text>
         </View>
-        <View style={st.num}>
+        <View style={st.exerciseTable__count}>
           <Text variant="overline" align="right">
             {t('table.reps')}
           </Text>
         </View>
         {kg && (
-          <View style={st.kg}>
+          <View style={st.exerciseTable__load}>
             <Text variant="overline" align="right">
               {t('table.kg')}
             </Text>
@@ -46,7 +46,7 @@ export default function ExerciseTable({ exercises, kg = false }: Props) {
       </Row>
       {rows.map(ex => (
         <Row key={ex.name} gap={2}>
-          <View style={st.name}>
+          <View style={st.exerciseTable__name}>
             <Row gap={2}>
               <Text variant="small" numberOfLines={1}>
                 {ex.name}
@@ -58,18 +58,18 @@ export default function ExerciseTable({ exercises, kg = false }: Props) {
               )}
             </Row>
           </View>
-          <View style={st.num}>
+          <View style={st.exerciseTable__count}>
             <Text variant="small" align="right">
               {ex.sets}
             </Text>
           </View>
-          <View style={st.num}>
+          <View style={st.exerciseTable__count}>
             <Text variant="small" align="right">
               {ex.reps}
             </Text>
           </View>
           {kg && (
-            <View style={st.kg}>
+            <View style={st.exerciseTable__load}>
               <Text variant="small" align="right" tone={ex.loadTone}>
                 {ex.load}
               </Text>
@@ -83,14 +83,14 @@ export default function ExerciseTable({ exercises, kg = false }: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    table: {
+    exerciseTable: {
       gap: space[2],
       paddingTop: space[3],
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
     },
-    name: { flex: 1, minWidth: 0 },
-    num: { width: 48 },
-    kg: { width: 52 },
+    exerciseTable__name: { flex: 1, minWidth: 0 },
+    exerciseTable__count: { width: 48 },
+    exerciseTable__load: { width: 52 },
   }),
 )

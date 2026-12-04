@@ -13,12 +13,12 @@ export default function Sheet({ visible, onClose, title, overline, children, foo
   const t = useT()
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={st.backdrop} onPress={onClose}>
-        <Pressable style={st.panel} onPress={noop} accessibilityLabel={title}>
-          <ScrollView contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
-            <View style={st.handle} />
+      <Pressable style={st.sheet} onPress={onClose}>
+        <Pressable style={st.sheet__panel} onPress={noop} accessibilityLabel={title}>
+          <ScrollView contentContainerStyle={st.sheet__body} keyboardShouldPersistTaps="handled">
+            <View style={st.sheet__handle} />
             <Row justify="space-between" align="flex-start">
-              <View style={st.title}>
+              <View style={st.sheet__title}>
                 {!!overline && <Text variant="overline">{overline}</Text>}
                 <Text variant="h2">{title}</Text>
               </View>
@@ -26,7 +26,7 @@ export default function Sheet({ visible, onClose, title, overline, children, foo
             </Row>
             {children}
           </ScrollView>
-          {!!footer && <View style={st.footer}>{footer}</View>}
+          {!!footer && <View style={st.sheet__footer}>{footer}</View>}
         </Pressable>
       </Pressable>
     </Modal>
@@ -35,8 +35,8 @@ export default function Sheet({ visible, onClose, title, overline, children, foo
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
-    panel: {
+    sheet: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
+    sheet__panel: {
       width: '100%',
       maxWidth: 576,
       maxHeight: '88%',
@@ -49,10 +49,10 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[5],
       paddingBottom: space[6],
     },
-    body: { gap: space[3] },
-    title: { flex: 1, gap: space[1] },
-    footer: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-    handle: {
+    sheet__body: { gap: space[3] },
+    sheet__title: { flex: 1, gap: space[1] },
+    sheet__footer: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+    sheet__handle: {
       width: 40,
       height: 4,
       backgroundColor: colors.borderStrong,

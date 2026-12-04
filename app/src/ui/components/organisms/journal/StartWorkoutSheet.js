@@ -25,7 +25,7 @@ export default function StartWorkoutSheet(props) {
       <Sheet visible={visible} onClose={onClose} overline={t('start.inProgress')} title={s.active.title}>
         <Text variant="muted">{s.active.status}</Text>
         {s.confirm ? (
-          <View style={st.confirm}>
+          <View style={st.startWorkoutSheet__confirm}>
             <Text weight="semibold">{t('start.discardQ')}</Text>
             <Text variant="muted">{s.active.lossText}</Text>
             <Row>
@@ -66,7 +66,7 @@ export default function StartWorkoutSheet(props) {
           <Option key={o.id} {...o} />
         ))}
         {!s.today.length && (
-          <View style={st.pad}>
+          <View style={st.startWorkoutSheet__empty}>
             <Text variant="muted">{t(s.searching ? 'start.noMatch' : 'start.nothing')}</Text>
           </View>
         )}
@@ -98,7 +98,7 @@ export default function StartWorkoutSheet(props) {
 function Group({ title, children }) {
   const st = useSt()
   return (
-    <View style={st.group}>
+    <View style={st.startWorkoutSheet__group}>
       {!!title && <Text variant="overline">{title}</Text>}
       {children}
     </View>
@@ -113,16 +113,16 @@ function Option({ sport, icon, title, sub, onPress }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t('start.startX', { title })}
-      style={({ pressed }) => [st.option, pressed && st.pressed]}
+      style={({ pressed }) => [st.startWorkoutSheet__option, pressed && st['startWorkoutSheet__option--pressed']]}
     >
       {sport ? (
         <SportIcon sport={sport} size="sm" />
       ) : (
-        <View style={st.glyph}>
+        <View style={st.startWorkoutSheet__glyph}>
           <Icon name={icon} size="sm" tone="muted" />
         </View>
       )}
-      <View style={st.grow}>
+      <View style={st.startWorkoutSheet__info}>
         <Text weight="semibold" numberOfLines={1}>
           {title}
         </Text>
@@ -137,11 +137,17 @@ function Option({ sport, icon, title, sub, onPress }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    grow: { flex: 1, minWidth: 0 },
-    pressed: { opacity: 0.7 },
-    group: { gap: space[1], paddingTop: space[2] },
-    option: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2] },
-    glyph: {
+    startWorkoutSheet__info: { flex: 1, minWidth: 0 },
+    'startWorkoutSheet__option--pressed': { opacity: 0.7 },
+    startWorkoutSheet__group: { gap: space[1], paddingTop: space[2] },
+    startWorkoutSheet__option: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 56,
+      paddingVertical: space[2],
+    },
+    startWorkoutSheet__glyph: {
       width: 28,
       height: 28,
       borderRadius: radius.md,
@@ -149,7 +155,12 @@ const useSt = makeStyles(colors =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    pad: { paddingVertical: space[2] },
-    confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    startWorkoutSheet__empty: { paddingVertical: space[2] },
+    startWorkoutSheet__confirm: {
+      gap: space[2],
+      padding: space[4],
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
   }),
 )

@@ -25,7 +25,7 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
       />
 
       <Field label={t('entry.sport')}>
-        <View style={st.chips}>
+        <View style={st.newEntrySheet__chips}>
           {f.sports.map(s => (
             <Chip key={s.id} size="sm" active={s.active} onPress={s.onPress}>
               {s.label}
@@ -42,23 +42,23 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
       />
 
       <Row gap={3} align="flex-start">
-        <View style={st.col}>
+        <View style={st.newEntrySheet__field}>
           <Input label={t('entry.duration')} keyboardType="numeric" {...f.field('durationMin')} />
         </View>
         {f.showDistance && (
-          <View style={st.col}>
+          <View style={st.newEntrySheet__field}>
             <Input label={t('entry.distance')} keyboardType="decimal-pad" {...f.field('distanceKm')} />
           </View>
         )}
         {f.showVolume && (
-          <View style={st.col}>
+          <View style={st.newEntrySheet__field}>
             <Input label={t('entry.volume')} keyboardType="numeric" {...f.field('volumeKg')} />
           </View>
         )}
       </Row>
 
       <Field label={t('entry.mood')}>
-        <View style={st.chips}>
+        <View style={st.newEntrySheet__chips}>
           {f.moods.map(m => (
             <Chip key={m.id} size="sm" active={m.active} onPress={m.onPress}>
               {m.label}
@@ -74,7 +74,7 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
               key={r.n}
               onPress={r.onPress}
               hitSlop={8}
-              style={[st.rpeSeg, r.on && st.rpeOn]}
+              style={[st.newEntrySheet__rpeSegment, r.on && st['newEntrySheet__rpeSegment--on']]}
               accessibilityLabel={t('entry.rpeN', { n: r.n })}
             />
           ))}
@@ -83,7 +83,7 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
 
       <Input label={t('entry.notes')} multiline placeholder={t('entry.notesPlaceholder')} {...f.field('notes')} />
 
-      <View style={st.actions}>
+      <View style={st.newEntrySheet__actions}>
         <Button variant="secondary" fill onPress={onClose}>
           {t('common.cancel')}
         </Button>
@@ -107,10 +107,10 @@ function Field({ label, children }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    col: { flex: 1, minWidth: 0 },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-    actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
-    rpeOn: { backgroundColor: colors.accent },
-    rpeSeg: { flex: 1, height: 12, borderRadius: radius.pill, backgroundColor: colors.surface2 },
+    newEntrySheet__field: { flex: 1, minWidth: 0 },
+    newEntrySheet__chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+    newEntrySheet__actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
+    'newEntrySheet__rpeSegment--on': { backgroundColor: colors.accent },
+    newEntrySheet__rpeSegment: { flex: 1, height: 12, borderRadius: radius.pill, backgroundColor: colors.surface2 },
   }),
 )

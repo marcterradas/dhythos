@@ -14,7 +14,7 @@ function useSportIcon({ sport, size = 'md' }: Props) {
   const st = useSt()
   const s = SIZES[size]
   return {
-    box: [st.box, { width: s.box, height: s.box }],
+    box: [st.sportIcon, { width: s.box, height: s.box }],
     icon: s.icon,
     glyph: (sportOf(sport)?.icon as IconName) || 'fitness-outline',
   }
@@ -31,6 +31,11 @@ export default function SportIcon(props: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    box: { borderRadius: radius.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+    sportIcon: {
+      borderRadius: radius.md,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
   }),
 )

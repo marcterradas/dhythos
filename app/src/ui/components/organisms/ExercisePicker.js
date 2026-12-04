@@ -91,14 +91,14 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
         </Button>
       }
     >
-      <View style={st.search}>
+      <View style={st.exercisePicker__search}>
         <Icon name="search-outline" size="md" tone="dim" />
         <TextInput
           value={p.query}
           onChangeText={p.setQuery}
           placeholder={t('picker.search')}
           placeholderTextColor={colors.textDim}
-          style={st.input}
+          style={st.exercisePicker__input}
           autoCorrect={false}
           autoCapitalize="none"
           accessibilityLabel={t('picker.search')}
@@ -137,21 +137,21 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
         <Pressable
           key={r.id}
           onPress={() => p.toggle(r.id)}
-          style={[st.row, r.selected && st.rowOn]}
+          style={[st.exercisePicker__item, r.selected && st['exercisePicker__item--selected']]}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: r.selected }}
           accessibilityLabel={`${r.name}, ${r.sub}`}
         >
           {r.image ? (
-            <Image source={r.image} style={st.thumb} />
+            <Image source={r.image} style={st.exercisePicker__thumb} />
           ) : (
-            <View style={st.thumb}>
+            <View style={st.exercisePicker__thumb}>
               <Text weight="bold" tone="muted">
                 {r.name.slice(0, 1)}
               </Text>
             </View>
           )}
-          <View style={st.flex}>
+          <View style={st.exercisePicker__info}>
             <Text weight="semibold" numberOfLines={1}>
               {r.name}
             </Text>
@@ -182,7 +182,7 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
             size="sm"
             onPress={() => p.openInfo(r.id)}
           />
-          <View style={[st.check, r.selected && st.checkOn]}>
+          <View style={[st.exercisePicker__check, r.selected && st['exercisePicker__check--selected']]}>
             {r.selected && <Icon name="checkmark" size="xs" tone="inverse" />}
           </View>
         </Pressable>
@@ -192,7 +192,7 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
         <EmptyState icon="search-outline" title={t('picker.emptyTitle')} description={t('picker.emptyText')} />
       )}
 
-      <View style={st.create}>
+      <View style={st.exercisePicker__create}>
         <Button variant="secondary" size="sm" onPress={p.startCreate}>
           {p.createLabel}
         </Button>
@@ -205,8 +205,8 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    flex: { flex: 1, minWidth: 0 },
-    search: {
+    exercisePicker__info: { flex: 1, minWidth: 0 },
+    exercisePicker__search: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[2],
@@ -215,8 +215,8 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[3],
       minHeight: 44,
     },
-    input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
-    row: {
+    exercisePicker__input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
+    exercisePicker__item: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[2],
@@ -225,8 +225,8 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.md,
       minHeight: 56,
     },
-    rowOn: { backgroundColor: colors.surface },
-    thumb: {
+    'exercisePicker__item--selected': { backgroundColor: colors.surface },
+    exercisePicker__thumb: {
       width: 40,
       height: 40,
       borderRadius: radius.sm,
@@ -234,7 +234,7 @@ const useSt = makeStyles(colors =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    check: {
+    exercisePicker__check: {
       width: 22,
       height: 22,
       borderRadius: radius.sm,
@@ -243,7 +243,7 @@ const useSt = makeStyles(colors =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-    create: { alignSelf: 'center', marginVertical: space[4] },
+    'exercisePicker__check--selected': { backgroundColor: colors.accent, borderColor: colors.accent },
+    exercisePicker__create: { alignSelf: 'center', marginVertical: space[4] },
   }),
 )

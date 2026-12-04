@@ -8,7 +8,7 @@ import type { EmptyStateProps as Props } from '@/ui/components/types'
 export default function EmptyState({ icon, title, description, children }: Props) {
   const t = useT()
   return (
-    <View style={st.box}>
+    <View style={st.emptyState}>
       {!!icon && <Icon name={icon} size="xxl" tone="dim" />}
       <Text variant="h3">{title ?? t('empty.title')}</Text>
       {!!description && (
@@ -22,5 +22,5 @@ export default function EmptyState({ icon, title, description, children }: Props
 }
 
 const st = StyleSheet.create({
-  box: { alignItems: 'center', gap: space[2], padding: space[8] },
+  emptyState: { alignItems: 'center', gap: space[2], padding: space[8] },
 })

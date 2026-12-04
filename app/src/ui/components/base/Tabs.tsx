@@ -16,13 +16,13 @@ export default function Tabs<T extends string>(props: Props<T>) {
   const st = useSt()
   const tabs = useTabs(props)
   return (
-    <View accessibilityRole="tablist" style={st.bar}>
+    <View accessibilityRole="tablist" style={st.tabs}>
       {tabs.map(t => (
         <Pressable
           key={t.id}
           accessibilityRole="tab"
           accessibilityState={{ selected: t.selected }}
-          style={[st.tab, t.selected && st.on]}
+          style={[st.tabs__tab, t.selected && st['tabs__tab--selected']]}
           onPress={t.onPress}
         >
           <Text variant="small" weight="semibold" tone={t.tone}>
@@ -36,8 +36,8 @@ export default function Tabs<T extends string>(props: Props<T>) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    bar: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-    tab: {
+    tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+    tabs__tab: {
       flex: 1,
       alignItems: 'center',
       paddingVertical: space[3],
@@ -46,6 +46,6 @@ const useSt = makeStyles(colors =>
       borderBottomColor: 'transparent',
       marginBottom: -StyleSheet.hairlineWidth,
     },
-    on: { borderBottomColor: colors.accent },
+    'tabs__tab--selected': { borderBottomColor: colors.accent },
   }),
 )

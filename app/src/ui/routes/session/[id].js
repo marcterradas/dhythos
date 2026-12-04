@@ -42,13 +42,13 @@ export default function SessionScreen() {
       <Screen>
         <Row gap={1}>
           <IconButton icon="back" label={t('common.back')} onPress={d.back} />
-          <View style={st.grow} />
+          <View style={st.session__spacer} />
           <IconButton icon="share-outline" label={t('session.share')} onPress={d.share} />
           <IconButton icon="create-outline" label={t('session.editNotes')} onPress={d.startEdit} />
           <IconButton icon="trash-outline" label={t('session.delete')} onPress={d.askDelete} />
         </Row>
 
-        <View style={st.section}>
+        <View style={st.session__section}>
           <Text variant="h1">{v.title}</Text>
           <Text variant="dim">{v.sub}</Text>
           <StatRow stats={v.stats} />
@@ -66,7 +66,7 @@ export default function SessionScreen() {
         </View>
 
         {d.confirmDelete && (
-          <View style={st.confirm}>
+          <View style={st.session__confirm}>
             <Text weight="semibold">{t('session.deleteQ')}</Text>
             <Text variant="muted">{t('session.deleteText')}</Text>
             <Row>
@@ -81,9 +81,9 @@ export default function SessionScreen() {
         )}
 
         {v.exercises.length > 0 && (
-          <View style={st.section}>
+          <View style={st.session__section}>
             {v.exercises.map(x => (
-              <View key={x.name} style={st.exercise}>
+              <View key={x.name} style={st.session__exercise}>
                 <Text weight="semibold">{x.name}</Text>
                 <Text variant="small" tone="muted">
                   {x.sets}
@@ -94,7 +94,7 @@ export default function SessionScreen() {
         )}
 
         {v.hasPrivate && (
-          <View style={st.section}>
+          <View style={st.session__section}>
             <Text variant="overline">{t('session.private')}</Text>
             {!!v.felt && <Text variant="small">{v.felt}</Text>}
             {!!v.note && <Text tone="muted">{v.note}</Text>}
@@ -128,29 +128,29 @@ export default function SessionScreen() {
               multiline
             />
             {d.setRows.map(x => (
-              <View key={x.key} style={st.editEx}>
+              <View key={x.key} style={st.session__editExercise}>
                 <Text weight="semibold">{x.name}</Text>
                 <Row gap={2}>
-                  <View style={st.cNum} />
+                  <View style={st.session__setNumber} />
                   {x.columns.map(c => (
-                    <View key={c.key} style={st.cell}>
+                    <View key={c.key} style={st.session__setCell}>
                       <Text variant="overline" align="center">
                         {c.label}
                       </Text>
                     </View>
                   ))}
-                  <View style={st.cDel} />
+                  <View style={st.session__setRemove} />
                 </Row>
                 {x.sets.map(s => (
                   <View key={s.key}>
                     <Row gap={2}>
-                      <View style={st.cNum}>
+                      <View style={st.session__setNumber}>
                         <Text variant="small" weight="semibold" align="center">
                           {s.n}
                         </Text>
                       </View>
                       {s.inputs.map(i => (
-                        <View key={i.key} style={st.cell}>
+                        <View key={i.key} style={st.session__setCell}>
                           <Input
                             value={i.value}
                             onChangeText={i.onChange}
@@ -180,18 +180,18 @@ export default function SessionScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    grow: { flex: 1 },
-    exercise: { gap: 2 },
-    editEx: { gap: space[2] },
-    cNum: { width: 24 },
-    cell: { flex: 1, minWidth: 0 },
-    cDel: { width: 32 },
-    section: {
+    session__spacer: { flex: 1 },
+    session__exercise: { gap: 2 },
+    session__editExercise: { gap: space[2] },
+    session__setNumber: { width: 24 },
+    session__setCell: { flex: 1, minWidth: 0 },
+    session__setRemove: { width: 32 },
+    session__section: {
       gap: space[3],
       paddingVertical: space[5],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    session__confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
   }),
 )

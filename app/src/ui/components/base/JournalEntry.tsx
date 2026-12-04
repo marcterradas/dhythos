@@ -13,11 +13,14 @@ export default function JournalEntry({ entry, last = false }: Props) {
   const e = useJournalEntry(entry)
   return (
     <Link href={e.href} asChild>
-      <Pressable style={StyleSheet.flatten([st.item, !last && st.sep])} accessibilityRole="link">
+      <Pressable
+        style={StyleSheet.flatten([st.journalEntry, !last && st['journalEntry--separated']])}
+        accessibilityRole="link"
+      >
         <Row gap={3} align="flex-start">
           <SportIcon sport={entry.sport} size="sm" />
-          <View style={st.body}>
-            <View style={st.head}>
+          <View style={st.journalEntry__body}>
+            <View style={st.journalEntry__head}>
               <Text weight="semibold" numberOfLines={1}>
                 {entry.title}
               </Text>
@@ -38,9 +41,9 @@ export default function JournalEntry({ entry, last = false }: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    body: { flex: 1, minWidth: 0, gap: space[3] },
-    head: { gap: 2, minHeight: 28, justifyContent: 'center' },
-    item: { gap: space[3], paddingVertical: space[4] },
-    sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
+    journalEntry__body: { flex: 1, minWidth: 0, gap: space[3] },
+    journalEntry__head: { gap: 2, minHeight: 28, justifyContent: 'center' },
+    journalEntry: { gap: space[3], paddingVertical: space[4] },
+    'journalEntry--separated': { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
   }),
 )

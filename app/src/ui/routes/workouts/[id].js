@@ -36,8 +36,8 @@ export default function PublicRoutineScreen() {
   }
 
   return (
-    <View style={st.screen}>
-      <Screen style={st.body}>
+    <View style={st.workoutDetail}>
+      <Screen style={st.workoutDetail__body}>
         <Row gap={2}>
           <IconButton icon="back" label={t('common.back')} onPress={r.back} />
           <Text variant="overline">{t('public.workout')}</Text>
@@ -45,7 +45,7 @@ export default function PublicRoutineScreen() {
 
         <Row gap={3} align="flex-start">
           <SportIcon sport={r.sport} size="md" />
-          <View style={st.grow}>
+          <View style={st.workoutDetail__info}>
             <Text variant="h2">{r.title}</Text>
             <Row gap={2}>
               <Avatar src={r.creator.avatar} size="xs" />
@@ -58,21 +58,21 @@ export default function PublicRoutineScreen() {
         <Text variant="dim">{r.meta}</Text>
         <Text variant="muted">{r.description}</Text>
 
-        <View style={st.section}>
+        <View style={st.workoutDetail__section}>
           <Text variant="label">{t('public.equipment')}</Text>
           <Text>{r.equipment}</Text>
         </View>
 
-        <View style={st.section}>
+        <View style={st.workoutDetail__section}>
           <Text variant="label">{t('routine.exercises')}</Text>
           {r.lines.map(l => (
-            <View key={l.key} style={st.line}>
-              <View style={st.n}>
+            <View key={l.key} style={st.workoutDetail__exercise}>
+              <View style={st.workoutDetail__number}>
                 <Text variant="small" weight="bold" tone="dim" align="center">
                   {l.n}
                 </Text>
               </View>
-              <View style={st.grow}>
+              <View style={st.workoutDetail__info}>
                 <Text weight="semibold">{l.name}</Text>
                 <Text variant="dim">{l.target}</Text>
               </View>
@@ -81,7 +81,7 @@ export default function PublicRoutineScreen() {
           ))}
         </View>
 
-        <View style={st.section}>
+        <View style={st.workoutDetail__section}>
           {r.saved ? (
             <>
               <Text variant="muted">{r.savedText}</Text>
@@ -97,7 +97,7 @@ export default function PublicRoutineScreen() {
           )}
         </View>
 
-        <View style={st.section}>
+        <View style={st.workoutDetail__section}>
           <Text variant="label">{t('public.rate')}</Text>
           <Row gap={1}>
             {r.stars.map(s => (
@@ -114,16 +114,16 @@ export default function PublicRoutineScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.bg },
-    body: { gap: space[4], paddingBottom: space[10] },
-    grow: { flex: 1, minWidth: 0, gap: space[1] },
-    section: {
+    workoutDetail: { flex: 1, backgroundColor: colors.bg },
+    workoutDetail__body: { gap: space[4], paddingBottom: space[10] },
+    workoutDetail__info: { flex: 1, minWidth: 0, gap: space[1] },
+    workoutDetail__section: {
       gap: space[3],
       paddingTop: space[4],
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.borderStrong,
     },
-    line: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 44 },
-    n: { width: 20 },
+    workoutDetail__exercise: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 44 },
+    workoutDetail__number: { width: 20 },
   }),
 )

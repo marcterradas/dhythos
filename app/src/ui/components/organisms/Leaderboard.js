@@ -15,7 +15,7 @@ export default function Leaderboard(props) {
   const st = useSt()
   const b = useLeaderboard(props)
   return (
-    <View style={st.wrap}>
+    <View style={st.leaderboard}>
       <ChipRow items={b.scopes} />
       {!!b.territories.length && <ChipRow items={b.territories} />}
       {!b.fixed && <ChipRow items={b.disciplines} />}
@@ -40,7 +40,7 @@ export default function Leaderboard(props) {
       {!!b.scopeNote && <Text variant="dim">{b.scopeNote}</Text>}
 
       {b.empty && (
-        <View style={st.empty}>
+        <View style={st.leaderboard__empty}>
           <Text variant="muted">{b.emptyText}</Text>
         </View>
       )}
@@ -55,7 +55,7 @@ export default function Leaderboard(props) {
         </Button>
       )}
       {!!b.me && (
-        <View style={st.mine}>
+        <View style={st.leaderboard__mine}>
           <Text variant="overline">{b.meTitle}</Text>
           <BoardRow r={b.me} />
         </View>
@@ -69,7 +69,7 @@ export default function Leaderboard(props) {
 function ChipRow({ items }) {
   const st = useSt()
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.leaderboard__chips}>
       {items.map(i => (
         <Chip key={i.id} size="sm" active={i.active} onPress={i.onPress}>
           {i.label}
@@ -84,14 +84,18 @@ function BoardRow({ r }) {
   const st = useSt()
   return (
     <Link href={r.href} asChild>
-      <Pressable style={r.me ? st.rowMe : st.row} accessibilityRole="link" accessibilityLabel={r.a11y}>
-        <View style={st.pos}>
+      <Pressable
+        style={[st.leaderboard__entry, r.me && st['leaderboard__entry--me']]}
+        accessibilityRole="link"
+        accessibilityLabel={r.a11y}
+      >
+        <View style={st.leaderboard__pos}>
           <Text weight="bold" tone="dim" align="center">
             {r.position}
           </Text>
         </View>
         <Avatar src={r.avatar} size="sm" />
-        <View style={st.grow}>
+        <View style={st.leaderboard__info}>
           <Text weight="semibold" numberOfLines={1}>
             {r.name}
           </Text>
@@ -100,7 +104,7 @@ function BoardRow({ r }) {
           </Text>
         </View>
         <RankEmblem tier={r.tier} size="xs" />
-        <View style={st.value}>
+        <View style={st.leaderboard__value}>
           <Text weight="semibold" align="right">
             {r.value}
           </Text>
@@ -110,26 +114,25 @@ function BoardRow({ r }) {
   )
 }
 
-const row = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: space[3],
-  minHeight: 56,
-  paddingVertical: space[2],
-  paddingHorizontal: space[2],
-  borderRadius: radius.md,
-}
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    wrap: { gap: space[3] },
-    chips: { gap: space[2] },
-    row,
-    rowMe: { ...row, backgroundColor: colors.accentSoft },
-    pos: { width: 24 },
-    grow: { flex: 1, minWidth: 0, gap: 2 },
-    value: { minWidth: 64 },
-    empty: { paddingVertical: space[4] },
-    mine: {
+    leaderboard: { gap: space[3] },
+    leaderboard__chips: { gap: space[2] },
+    leaderboard__entry: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      minHeight: 56,
+      paddingVertical: space[2],
+      paddingHorizontal: space[2],
+      borderRadius: radius.md,
+    },
+    'leaderboard__entry--me': { backgroundColor: colors.accentSoft },
+    leaderboard__pos: { width: 24 },
+    leaderboard__info: { flex: 1, minWidth: 0, gap: 2 },
+    leaderboard__value: { minWidth: 64 },
+    leaderboard__empty: { paddingVertical: space[4] },
+    leaderboard__mine: {
       gap: space[1],
       paddingTop: space[2],
       borderTopWidth: StyleSheet.hairlineWidth,

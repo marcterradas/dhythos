@@ -20,19 +20,21 @@ export default function AchievementTile({ a }: Props) {
   const st = useSt()
   const t = useAchievementTile(a)
   return (
-    <View style={[st.ach, !a.earned && st.locked, a.done && st.done]}>
+    <View
+      style={[st.achievementTile, !a.earned && st['achievementTile--locked'], a.done && st['achievementTile--done']]}
+    >
       <Icon name={t.icon} size="xl" tone={t.iconTone} />
       <Text variant="dim" tone="default" weight="semibold" align="center" numberOfLines={2}>
         {a.label}
       </Text>
-      <View style={st.pips}>
+      <View style={st.achievementTile__pips}>
         {t.pips.map((on, i) => (
-          <View key={i} style={[st.pip, on && st.pipOn]} />
+          <View key={i} style={[st.achievementTile__pip, on && st['achievementTile__pip--on']]} />
         ))}
       </View>
       {!a.done && (
-        <View style={st.track}>
-          <View style={[st.bar, { width: t.barWidth }]} />
+        <View style={st.achievementTile__track}>
+          <View style={[st.achievementTile__bar, { width: t.barWidth }]} />
         </View>
       )}
       <Text variant="dim">{t.meta}</Text>
@@ -42,7 +44,7 @@ export default function AchievementTile({ a }: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    ach: {
+    achievementTile: {
       alignItems: 'center',
       gap: space[1],
       padding: space[3],
@@ -51,10 +53,10 @@ const useSt = makeStyles(colors =>
       borderColor: colors.border,
       borderRadius: radius.md,
     },
-    locked: { opacity: 0.55 },
-    done: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-    pips: { flexDirection: 'row', gap: 3 },
-    pip: {
+    'achievementTile--locked': { opacity: 0.55 },
+    'achievementTile--done': { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    achievementTile__pips: { flexDirection: 'row', gap: 3 },
+    achievementTile__pip: {
       width: 6,
       height: 6,
       borderRadius: 3,
@@ -62,8 +64,14 @@ const useSt = makeStyles(colors =>
       borderWidth: 1,
       borderColor: colors.border,
     },
-    pipOn: { backgroundColor: colors.accent, borderColor: 'transparent' },
-    track: { width: '100%', height: 3, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
-    bar: { height: '100%', backgroundColor: colors.accent },
+    'achievementTile__pip--on': { backgroundColor: colors.accent, borderColor: 'transparent' },
+    achievementTile__track: {
+      width: '100%',
+      height: 3,
+      borderRadius: 999,
+      backgroundColor: colors.surface2,
+      overflow: 'hidden',
+    },
+    achievementTile__bar: { height: '100%', backgroundColor: colors.accent },
   }),
 )

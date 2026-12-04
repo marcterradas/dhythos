@@ -12,7 +12,7 @@ export default function WorkoutCharts({ charts: { volume, compare, best } }) {
   const t = useT()
   return (
     <>
-      <View style={st.section}>
+      <View style={st.workoutCharts__section}>
         <SectionTitle meta={t('charts.volumeMeta')}>{t('charts.volume')}</SectionTitle>
         {volume.bars.map(b => (
           <BarRow key={b.label} {...b} />
@@ -25,7 +25,7 @@ export default function WorkoutCharts({ charts: { volume, compare, best } }) {
         <Text variant="dim">{t('charts.volumeNote')}</Text>
       </View>
 
-      <View style={st.section}>
+      <View style={st.workoutCharts__section}>
         <SectionTitle meta={t('stat.volume')}>{t('charts.vsPrev')}</SectionTitle>
         {compare.rows.map(r => (
           <BarRow key={r.label} {...r} />
@@ -34,7 +34,7 @@ export default function WorkoutCharts({ charts: { volume, compare, best } }) {
         <Text variant="dim">{compare.caption}</Text>
       </View>
 
-      <View style={[st.section, st.last]}>
+      <View style={[st.workoutCharts__section, st['workoutCharts__section--last']]}>
         <SectionTitle meta={t('charts.estimated')}>{t('charts.ofBest')}</SectionTitle>
         {best.map(b => (
           <BarRow key={b.label} label={b.label} value={b.value} pct={b.pct} tag={b.tag} caption={b.detail} />
@@ -48,12 +48,12 @@ export default function WorkoutCharts({ charts: { volume, compare, best } }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    section: {
+    workoutCharts__section: {
       gap: space[2],
       paddingVertical: space[5],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    last: { borderBottomWidth: 0 },
+    'workoutCharts__section--last': { borderBottomWidth: 0 },
   }),
 )

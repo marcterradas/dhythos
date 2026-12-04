@@ -15,7 +15,7 @@ export default function Toast({ message, action, href }: Props) {
           <>
             {' '}
             ·{' '}
-            <Link href={href} style={st.action}>
+            <Link href={href} style={st.toast__action}>
               {action} ›
             </Link>
           </>
@@ -36,6 +36,6 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[5],
       borderRadius: radius.pill,
     },
-    action: { color: colors.accentInk, fontWeight: fw.bold },
+    toast__action: { color: colors.accentInk, fontWeight: fw.bold },
   }),
 )

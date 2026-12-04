@@ -36,7 +36,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <Screen edges={['top', 'bottom']} style={st.auth}>
+    <Screen edges={['top', 'bottom']} style={st.login}>
       <View style={{ alignItems: 'center', gap: space[2], paddingVertical: space[6] }}>
         <Wordmark size="lg" />
         <Text variant="dim">{t('login.tagline')}</Text>
@@ -47,7 +47,7 @@ export default function LoginScreen() {
       </View>
 
       {sent ? (
-        <View style={st.notice}>
+        <View style={st.login__notice}>
           <Text variant="small" accessibilityRole="alert">
             {t('login.sent', { email: form.email })}
           </Text>
@@ -89,7 +89,7 @@ export default function LoginScreen() {
             />
           )}
           {mode === 'login' && (
-            <View style={st.forgot}>
+            <View style={st.login__forgot}>
               <Button variant="ghost" size="sm" onPress={() => switchMode('forgot')}>
                 {t('login.forgotLink')}
               </Button>
@@ -104,9 +104,9 @@ export default function LoginScreen() {
       {mode !== 'forgot' && (
         <>
           <Row gap={3}>
-            <View style={st.line} />
+            <View style={st.login__divider} />
             <Text variant="dim">{t('login.orContinue')}</Text>
-            <View style={st.line} />
+            <View style={st.login__divider} />
           </Row>
           <Row gap={3}>
             <Button variant="secondary" size="lg" icon="google" fill onPress={() => router.replace('/')}>
@@ -131,8 +131,8 @@ export default function LoginScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    auth: { maxWidth: 384, gap: space[5], paddingVertical: space[8], flexGrow: 1, justifyContent: 'center' },
-    notice: {
+    login: { maxWidth: 384, gap: space[5], paddingVertical: space[8], flexGrow: 1, justifyContent: 'center' },
+    login__notice: {
       backgroundColor: colors.accentSoft,
       borderWidth: 1,
       borderColor: colors.accent,
@@ -140,7 +140,7 @@ const useSt = makeStyles(colors =>
       padding: space[4],
       overflow: 'hidden',
     },
-    forgot: { alignSelf: 'flex-end', marginTop: -space[2] },
-    line: { flex: 1, height: 1, backgroundColor: colors.border },
+    login__forgot: { alignSelf: 'flex-end', marginTop: -space[2] },
+    login__divider: { flex: 1, height: 1, backgroundColor: colors.border },
   }),
 )

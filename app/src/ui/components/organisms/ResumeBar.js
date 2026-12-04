@@ -17,10 +17,10 @@ export default function ResumeBar({ session, onPress }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t('resume.label', { title: session.title })}
-      style={({ pressed }) => [st.bar, pressed && st.pressed]}
+      style={({ pressed }) => [st.resumeBar, pressed && st['resumeBar--pressed']]}
     >
-      <View style={st.live} />
-      <View style={st.grow}>
+      <View style={st.resumeBar__dot} />
+      <View style={st.resumeBar__info}>
         <Text variant="small" weight="semibold" numberOfLines={1}>
           {session.title}
         </Text>
@@ -48,9 +48,9 @@ function useResumeStatus(session) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    grow: { flex: 1, minWidth: 0 },
-    pressed: { opacity: 0.8 },
-    bar: {
+    resumeBar__info: { flex: 1, minWidth: 0 },
+    'resumeBar--pressed': { opacity: 0.8 },
+    resumeBar: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
@@ -62,6 +62,6 @@ const useSt = makeStyles(colors =>
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.borderStrong,
     },
-    live: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.text },
+    resumeBar__dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.text },
   }),
 )

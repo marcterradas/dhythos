@@ -25,8 +25,8 @@ export default function RoutineScreen() {
   }
 
   return (
-    <View style={st.screen}>
-      <Screen style={st.body}>
+    <View style={st.routine}>
+      <Screen style={st.routine__body}>
         <Row gap={2}>
           <IconButton icon="back" label={t('common.cancel')} onPress={r.cancel} />
           <Text variant="h2" fill>
@@ -44,7 +44,7 @@ export default function RoutineScreen() {
           placeholder={t('routine.namePlaceholder')}
           {...r.field('title')}
         />
-        <View style={st.group}>
+        <View style={st.routine__group}>
           <Text variant="label">{t('entry.sport')}</Text>
           <Row wrap gap={2}>
             {r.sports.map(s => (
@@ -62,11 +62,11 @@ export default function RoutineScreen() {
         />
         <Input label={t('routine.notes')} multiline placeholder={t('routine.notesPlaceholder')} {...r.field('notes')} />
 
-        <View style={st.group}>
+        <View style={st.routine__group}>
           <Text variant="label">{t('routine.exercises')}</Text>
           {r.noExercises && <Text variant="muted">{r.errors.exercises ?? t('routine.noExercises')}</Text>}
           {r.lines.map(l => (
-            <View key={l.key} style={st.line}>
+            <View key={l.key} style={st.routine__exercise}>
               <Row gap={2}>
                 <Text weight="semibold" fill numberOfLines={1}>
                   {l.name}
@@ -87,7 +87,7 @@ export default function RoutineScreen() {
                   >
                     −
                   </Button>
-                  <View style={st.sets}>
+                  <View style={st.routine__sets}>
                     <Text weight="semibold" align="center">
                       {l.sets}
                     </Text>
@@ -106,7 +106,7 @@ export default function RoutineScreen() {
                   onChangeText={l.setReps}
                   placeholder={t('routine.targetPlaceholder')}
                   placeholderTextColor={colors.textDim}
-                  style={st.reps}
+                  style={st.routine__reps}
                   accessibilityLabel={t('routine.targetA11y', { name: l.name })}
                 />
                 <Button variant="secondary" size="sm" onPress={l.cycleRest}>
@@ -131,7 +131,7 @@ export default function RoutineScreen() {
           </Button>
         )}
         {r.confirmDelete && (
-          <View style={st.confirm}>
+          <View style={st.routine__confirm}>
             <Text weight="semibold">{t('routine.deleteQ')}</Text>
             <Text variant="muted">{t('routine.deleteText')}</Text>
             <Row>
@@ -152,17 +152,17 @@ export default function RoutineScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.bg },
-    body: { gap: space[4], paddingBottom: space[10] },
-    group: { gap: space[2] },
-    line: {
+    routine: { flex: 1, backgroundColor: colors.bg },
+    routine__body: { gap: space[4], paddingBottom: space[10] },
+    routine__group: { gap: space[2] },
+    routine__exercise: {
       gap: space[2],
       paddingVertical: space[3],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    sets: { minWidth: 56 },
-    reps: {
+    routine__sets: { minWidth: 56 },
+    routine__reps: {
       flex: 1,
       minWidth: 120,
       height: 36,
@@ -173,6 +173,6 @@ const useSt = makeStyles(colors =>
       fontSize: fs.sm,
       fontWeight: fw.semibold,
     },
-    confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    routine__confirm: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
   }),
 )

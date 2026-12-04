@@ -38,7 +38,7 @@ export default function RankedEventScreen() {
   const o = e.overview
   const s = e.standards
   return (
-    <Screen style={st.body}>
+    <Screen style={st.rankedEvent}>
       <Row gap={2}>
         <IconButton icon="back" label={e.backLabel} onPress={e.back} />
         <Text variant="overline">{e.breadcrumb}</Text>
@@ -55,7 +55,7 @@ export default function RankedEventScreen() {
         <>
           <Row gap={4}>
             <RankEmblem tier={o.tier} size="xl" />
-            <View style={st.grow}>
+            <View style={st.rankedEvent__info}>
               <Text variant="h2">{o.tierLabel}</Text>
               {!!o.context && <Text variant="dim">{o.context}</Text>}
               {!!o.best && <Text variant="muted">{o.best}</Text>}
@@ -64,16 +64,20 @@ export default function RankedEventScreen() {
             </View>
           </Row>
           {o.empty && (
-            <View style={st.card}>
+            <View style={st.rankedEvent__empty}>
               <Text variant="muted">{o.emptyText}</Text>
               <Button href={o.journalHref}>{o.journalLabel}</Button>
             </View>
           )}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.rail}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.rankedEvent__rail}>
             {o.rail.map(t => (
               <View
                 key={t.id}
-                style={[st.step, t.current && st.stepOn, t.locked && st.faded]}
+                style={[
+                  st.rankedEvent__tier,
+                  t.current && st['rankedEvent__tier--current'],
+                  t.locked && st['rankedEvent__tier--locked'],
+                ]}
                 accessibilityLabel={t.a11y}
               >
                 <RankEmblem tier={t.id} size="md" />
@@ -114,7 +118,7 @@ export default function RankedEventScreen() {
           <Text variant="dim">{s.source}</Text>
           <View>
             {s.rows.map(r => (
-              <View key={r.id} style={st.line}>
+              <View key={r.id} style={st.rankedEvent__standard}>
                 <RankEmblem tier={r.id} size="xs" />
                 <Text weight="semibold" fill>
                   {r.label}
@@ -135,8 +139,8 @@ export default function RankedEventScreen() {
           {e.noHistory && <EmptyState icon="trophy-outline" title={e.noHistoryTitle} description={e.noHistoryText} />}
           {e.history.map(h => (
             <Link key={h.id} href={h.href} asChild>
-              <Pressable style={st.link} accessibilityRole="link">
-                <View style={st.grow}>
+              <Pressable style={st.rankedEvent__historyItem} accessibilityRole="link">
+                <View style={st.rankedEvent__info}>
                   <Text weight="semibold">{h.title}</Text>
                   <Text variant="dim">{h.sub}</Text>
                 </View>
@@ -154,11 +158,11 @@ export default function RankedEventScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    body: { gap: space[4], paddingBottom: space[10] },
-    grow: { flex: 1, minWidth: 0, gap: space[1] },
-    card: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
-    rail: { gap: space[2] },
-    step: {
+    rankedEvent: { gap: space[4], paddingBottom: space[10] },
+    rankedEvent__info: { flex: 1, minWidth: 0, gap: space[1] },
+    rankedEvent__empty: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    rankedEvent__rail: { gap: space[2] },
+    rankedEvent__tier: {
       width: 112,
       alignItems: 'center',
       gap: space[1],
@@ -167,9 +171,9 @@ const useSt = makeStyles(colors =>
       borderWidth: 1,
       borderColor: colors.border,
     },
-    stepOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-    faded: { opacity: 0.55 },
-    line: {
+    'rankedEvent__tier--current': { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    'rankedEvent__tier--locked': { opacity: 0.55 },
+    rankedEvent__standard: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
@@ -178,7 +182,7 @@ const useSt = makeStyles(colors =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    link: {
+    rankedEvent__historyItem: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],

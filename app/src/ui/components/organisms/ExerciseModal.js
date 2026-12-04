@@ -10,7 +10,7 @@ import { useT } from '@/ui/i18n'
 
 // Open whenever `exercise` is set; onClose clears it in the parent.
 export default function ExerciseModal({ exercise, onClose }) {
-  const styles = useStyles()
+  const st = useSt()
   const e = exercise
   const t = useT()
   return (
@@ -23,12 +23,12 @@ export default function ExerciseModal({ exercise, onClose }) {
       {!!e && (
         <>
           {!!e.image && (
-            <View style={styles.video}>
-              <Image source={e.image} style={styles.frame} resizeMode="contain" />
-              <View style={styles.play}>
+            <View style={st.exerciseModal__video}>
+              <Image source={e.image} style={st.exerciseModal__frame} resizeMode="contain" />
+              <View style={st.exerciseModal__play}>
                 <Icon name="play" tone="muted" />
               </View>
-              <View style={styles.soon}>
+              <View style={st.exerciseModal__soon}>
                 <Text variant="dim" tone="muted">
                   {t('exModal.videoSoon')}
                 </Text>
@@ -46,7 +46,7 @@ export default function ExerciseModal({ exercise, onClose }) {
           <View style={{ gap: space[2] }}>
             {e.steps.map((s, i) => (
               <Row key={i} align="flex-start">
-                <View style={styles.step}>
+                <View style={st.exerciseModal__stepNum}>
                   <Text variant="small" weight="bold" tone="accent">
                     {i + 1}.
                   </Text>
@@ -66,9 +66,9 @@ export default function ExerciseModal({ exercise, onClose }) {
   )
 }
 
-const useStyles = makeStyles(colors =>
+const useSt = makeStyles(colors =>
   StyleSheet.create({
-    video: {
+    exerciseModal__video: {
       height: 200,
       borderRadius: radius.md,
       borderWidth: 1,
@@ -78,9 +78,9 @@ const useStyles = makeStyles(colors =>
       justifyContent: 'center',
       overflow: 'hidden',
     },
-    step: { minWidth: 18 },
-    frame: { width: 180, height: 180 },
-    play: {
+    exerciseModal__stepNum: { minWidth: 18 },
+    exerciseModal__frame: { width: 180, height: 180 },
+    exerciseModal__play: {
       position: 'absolute',
       width: 48,
       height: 48,
@@ -91,7 +91,7 @@ const useStyles = makeStyles(colors =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    soon: {
+    exerciseModal__soon: {
       position: 'absolute',
       bottom: space[2],
       paddingVertical: 2,

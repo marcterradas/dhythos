@@ -12,16 +12,16 @@ export default function Dialog({ open, onClose, title, sub, children }: Props) {
   const t = useT()
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.backdrop} onPress={onClose}>
-        <Pressable style={st.panel} onPress={noop}>
-          <View style={st.head}>
-            <View style={st.title}>
+      <Pressable style={st.dialog} onPress={onClose}>
+        <Pressable style={st.dialog__panel} onPress={noop}>
+          <View style={st.dialog__head}>
+            <View style={st.dialog__title}>
               <Text variant="h3">{title}</Text>
               {!!sub && <Text variant="dim">{sub}</Text>}
             </View>
             <IconButton icon="close" label={t('common.close')} size="sm" onPress={onClose} />
           </View>
-          <ScrollView contentContainerStyle={st.body}>{children}</ScrollView>
+          <ScrollView contentContainerStyle={st.dialog__body}>{children}</ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
@@ -30,14 +30,14 @@ export default function Dialog({ open, onClose, title, sub, children }: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    backdrop: {
+    dialog: {
       flex: 1,
       backgroundColor: colors.scrim,
       alignItems: 'center',
       justifyContent: 'center',
       padding: space[4],
     },
-    panel: {
+    dialog__panel: {
       width: '100%',
       maxWidth: 560,
       maxHeight: '85%',
@@ -47,8 +47,8 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.lg,
       overflow: 'hidden',
     },
-    title: { flex: 1, gap: 2 },
-    head: {
+    dialog__title: { flex: 1, gap: 2 },
+    dialog__head: {
       flexDirection: 'row',
       alignItems: 'flex-start',
       gap: space[3],
@@ -56,6 +56,6 @@ const useSt = makeStyles(colors =>
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    body: { padding: space[4], gap: space[3] },
+    dialog__body: { padding: space[4], gap: space[3] },
   }),
 )

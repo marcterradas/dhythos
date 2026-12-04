@@ -19,8 +19,8 @@ function useBadge({ tone = 'neutral', variant = 'soft' }: Props) {
   const c = TONES[tone] ?? colors.textMuted
   const solid = variant === 'solid'
   return {
-    box: [st.box, { backgroundColor: solid ? c : c + '22' }],
-    label: [st.label, { color: solid ? colors.accentInk : c }, solid && st.labelSolid],
+    box: [st.badge, { backgroundColor: solid ? c : c + '22' }],
+    label: [st.badge__label, { color: solid ? colors.accentInk : c }, solid && st['badge__label--solid']],
   }
 }
 
@@ -35,7 +35,7 @@ export default function Badge(props: Props) {
 }
 
 const st = StyleSheet.create({
-  box: {
+  badge: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
@@ -44,6 +44,6 @@ const st = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: radius.sm,
   },
-  label: { fontSize: fs.xs, fontWeight: fw.semibold },
-  labelSolid: { fontWeight: fw.bold, letterSpacing: 0.5 },
+  badge__label: { fontSize: fs.xs, fontWeight: fw.semibold },
+  'badge__label--solid': { fontWeight: fw.bold, letterSpacing: 0.5 },
 })

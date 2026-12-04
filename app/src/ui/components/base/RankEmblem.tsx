@@ -48,9 +48,9 @@ function useRankEmblem({ tier = 'unranked', size: sizeKey = 'sm', pending = fals
   return {
     s,
     face,
-    wrap: [st.wrap, pending && st.pending],
-    box: [st.box, { width: size, height: size }],
-    turned: (s.rotate || s.star) && st.turned,
+    wrap: [st.rankEmblem, pending && st['rankEmblem--pending']],
+    box: [st.rankEmblem__shape, { width: size, height: size }],
+    turned: (s.rotate || s.star) && st['rankEmblem__face--turned'],
     ring: {
       position: 'absolute',
       width: size * 0.68,
@@ -86,8 +86,8 @@ export default function RankEmblem(props: Props) {
 }
 
 const st = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: space[1] },
-  pending: { opacity: 0.75 },
-  box: { alignItems: 'center', justifyContent: 'center' },
-  turned: { transform: [{ rotate: '45deg' }] },
+  rankEmblem: { alignItems: 'center', gap: space[1] },
+  'rankEmblem--pending': { opacity: 0.75 },
+  rankEmblem__shape: { alignItems: 'center', justifyContent: 'center' },
+  'rankEmblem__face--turned': { transform: [{ rotate: '45deg' }] },
 })

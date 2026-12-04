@@ -24,10 +24,10 @@ function useProgressRing({ value, size = 'md' }: Props) {
     transform: [{ rotate: `${rot}deg` }],
   })
   return {
-    box: [st.box, { width: d, height: d }],
-    track: [StyleSheet.absoluteFill, st.track, { borderRadius: half, borderWidth: stroke }],
-    rightHalf: [st.half, { left: half, width: half, height: d }],
-    leftHalf: [st.half, { left: 0, width: half, height: d }],
+    box: [st.progressRing, { width: d, height: d }],
+    track: [StyleSheet.absoluteFill, st.progressRing__track, { borderRadius: half, borderWidth: stroke }],
+    rightHalf: [st.progressRing__half, { left: half, width: half, height: d }],
+    leftHalf: [st.progressRing__half, { left: 0, width: half, height: d }],
     rightArc: arc(-135 + 360 * Math.min(p, 0.5), -half),
     leftArc: arc(45 + 360 * Math.max(0, p - 0.5), 0),
   }
@@ -46,16 +46,16 @@ export default function ProgressRing(props: Props) {
       <View style={r.leftHalf}>
         <View style={r.leftArc} />
       </View>
-      <View style={st.center}>{props.children}</View>
+      <View style={st.progressRing__center}>{props.children}</View>
     </View>
   )
 }
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    box: { alignItems: 'center', justifyContent: 'center' },
-    track: { borderColor: colors.surface2 },
-    half: { position: 'absolute', top: 0, overflow: 'hidden' },
-    center: { alignItems: 'center' },
+    progressRing: { alignItems: 'center', justifyContent: 'center' },
+    progressRing__track: { borderColor: colors.surface2 },
+    progressRing__half: { position: 'absolute', top: 0, overflow: 'hidden' },
+    progressRing__center: { alignItems: 'center' },
   }),
 )

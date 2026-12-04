@@ -23,7 +23,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
   const t = useT()
   return (
     <>
-      <View style={st.top}>
+      <View style={st.savedTab__views}>
         <Chip size="sm" active={view === 'routines'} onPress={() => onView('routines')}>
           {t('plan.routines')}
         </Chip>
@@ -35,14 +35,14 @@ export default function SavedTab({ data, view, onView, ...actions }) {
       {view === 'routines' && (
         <>
           <Row gap={2}>
-            <View style={st.search}>
+            <View style={st.savedTab__search}>
               <Icon name="search-outline" size="md" tone="dim" />
               <TextInput
                 value={s.query}
                 onChangeText={s.setQuery}
                 placeholder={t('saved.search')}
                 placeholderTextColor={colors.textDim}
-                style={st.input}
+                style={st.savedTab__input}
                 autoCapitalize="none"
                 autoCorrect={false}
                 accessibilityLabel={t('saved.searchLabel')}
@@ -64,11 +64,11 @@ export default function SavedTab({ data, view, onView, ...actions }) {
           )}
           {s.noMatch && <Text variant="muted">{t('saved.noMatch')}</Text>}
           {s.routines.map(r => (
-            <View key={r.id} style={[st.item, !r.last && st.sep]}>
+            <View key={r.id} style={[st.savedTab__routine, !r.last && st['savedTab__routine--separated']]}>
               <Row gap={3} align="flex-start">
                 <SportIcon sport={r.sport} size="sm" />
-                <View style={st.body}>
-                  <View style={st.head}>
+                <View style={st.savedTab__body}>
+                  <View style={st.savedTab__head}>
                     <Text weight="semibold" numberOfLines={1}>
                       {r.title}
                     </Text>
@@ -81,7 +81,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
                     </Text>
                   )}
                   {r.confirming ? (
-                    <View style={st.confirm}>
+                    <View style={st.savedTab__confirm}>
                       <Text variant="small">{t('saved.confirmDelete', { title: r.title })}</Text>
                       <Row gap={2}>
                         <Button variant="danger" size="sm" onPress={r.remove}>
@@ -103,7 +103,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
                       <Button variant="secondary" size="sm" onPress={r.duplicate}>
                         {t('saved.duplicate')}
                       </Button>
-                      <View style={st.grow} />
+                      <View style={st.savedTab__spacer} />
                       <IconButton
                         icon="trash-outline"
                         tone="dim"
@@ -121,7 +121,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
 
       {view === 'plan' && (
         <>
-          <View style={st.goal}>
+          <View style={st.savedTab__goal}>
             {s.weekGoal.label ? (
               <BarRow label={s.weekGoal.label} value={s.weekGoal.value} pct={s.weekGoal.pct} tag={s.weekGoal.tag} />
             ) : (
@@ -139,8 +139,8 @@ export default function SavedTab({ data, view, onView, ...actions }) {
           <Text variant="muted">{t('saved.planHint')}</Text>
           <View>
             {s.week.map(d => (
-              <View key={d.id} style={st.day}>
-                <View style={st.weekday}>
+              <View key={d.id} style={st.savedTab__day}>
+                <View style={st.savedTab__weekday}>
                   <Text weight="semibold">{d.label}</Text>
                 </View>
                 <Text variant="small" tone={d.rest ? 'dim' : 'default'} fill numberOfLines={2}>
@@ -160,8 +160,8 @@ export default function SavedTab({ data, view, onView, ...actions }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    top: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[4] },
-    search: {
+    savedTab__views: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[4] },
+    savedTab__search: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[2],
@@ -171,14 +171,17 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[3],
       minHeight: 44,
     },
-    input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
-    item: { paddingVertical: space[4] },
-    sep: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong },
-    body: { flex: 1, minWidth: 0, gap: space[3] },
-    head: { gap: 2, minHeight: 28, justifyContent: 'center' },
-    grow: { flex: 1, minWidth: 0 },
-    confirm: { gap: space[2], padding: space[3], borderRadius: radius.md, backgroundColor: colors.surface },
-    day: {
+    savedTab__input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
+    savedTab__routine: { paddingVertical: space[4] },
+    'savedTab__routine--separated': {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    savedTab__body: { flex: 1, minWidth: 0, gap: space[3] },
+    savedTab__head: { gap: 2, minHeight: 28, justifyContent: 'center' },
+    savedTab__spacer: { flex: 1, minWidth: 0 },
+    savedTab__confirm: { gap: space[2], padding: space[3], borderRadius: radius.md, backgroundColor: colors.surface },
+    savedTab__day: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
@@ -186,7 +189,7 @@ const useSt = makeStyles(colors =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.border,
     },
-    weekday: { width: 96 },
-    goal: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    savedTab__weekday: { width: 96 },
+    savedTab__goal: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
   }),
 )

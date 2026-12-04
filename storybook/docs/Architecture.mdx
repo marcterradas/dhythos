@@ -110,6 +110,19 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - A colour needed in JSX or a hook: `const colors = useColors()`. Text/Icon tones: `useTones()`. Never import a palette directly in a component, or it won't switch.
 - Styles without colours stay a plain `StyleSheet.create`.
 
+## Styles: BEM
+
+Style keys follow **BEM** (Block, Element, Modifier), adapted to `StyleSheet` (no class names, so the key is the "class"):
+
+- **Block**: the component or screen, lowerCamelCase: `card`, `resumeBar`, `profile`. One block per file, its root view uses it.
+- **Element**: a part of the block, `block__element`: `resumeBar__dot`, `profile__header`. Flat, never `block__a__b`: a part of a part is still `block__b`. Name it by role (`__info`, `__actions`), not by look (`__grow`, `__row`).
+- **Modifier**: a variant or state, `block--modifier` or `block__element--modifier`: `card--accent`, `chip--active`, `chip__label--active`. Always applied on top of its base: `[st.chip, active && st['chip--active']]`.
+- Prop-driven variants are modifiers looked up by name: `` st[`card--${variant}`] ``, never a separate `VARIANTS`/`PADDINGS` sheet.
+- One sheet per file, named `st`. If any key needs a colour the whole sheet goes through `makeStyles` (see Colours).
+- Elements with `__` read as plain properties (`st.resumeBar__dot`); modifiers need brackets (`st['chip--active']`).
+- Not everything is a key: values computed at render (a bar's `width: '42%'`, a size from a token table) stay inline in the style array.
+- A component's block never styles another component: layout around a child lives in an element of the caller (`journal__actions`), the child keeps its own block.
+
 ## Where to put new code
 
 - **A business rule (validation, ranking, plan, dates)**: `shared/src/domain`, pure, with a self-check or test

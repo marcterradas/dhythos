@@ -31,7 +31,7 @@ export default function Post({ post, me, detail = false }) {
             <Avatar src={post.user.avatar} size="md" />
           </Pressable>
         </Link>
-        <View style={st.who}>
+        <View style={st.post__author}>
           <Text numberOfLines={1}>
             <UserLink user={post.user}>{post.user.name}</UserLink>
           </Text>
@@ -42,7 +42,7 @@ export default function Post({ post, me, detail = false }) {
       </Row>
 
       {p.hasBody && (
-        <View style={st.body}>
+        <View style={st.post__body}>
           {!!post.title && detail && <Text variant="h3">{post.title}</Text>}
           {!!post.title && !detail && (
             <Link href={p.postHref} asChild>
@@ -63,7 +63,7 @@ export default function Post({ post, me, detail = false }) {
       <WorkoutSummary post={post} />
 
       {p.media.length > 0 && (
-        <View style={st.media} onLayout={p.onMediaLayout}>
+        <View style={st.post__media} onLayout={p.onMediaLayout}>
           {p.mediaW > 0 && (
             <ScrollView
               ref={trackRef}
@@ -82,7 +82,7 @@ export default function Post({ post, me, detail = false }) {
                     accessibilityLabel={post.title || t('post.media')}
                   />
                   {m.video && (
-                    <View style={st.videoTag}>
+                    <View style={st.post__videoTag}>
                       <Ionicons name="videocam" size={14} color="#fff" />
                       <Text variant="dim" weight="medium" tone="default">
                         {t('post.videoPreview')}
@@ -95,7 +95,7 @@ export default function Post({ post, me, detail = false }) {
           )}
           {!!p.prev && (
             <Pressable
-              style={[st.arrow, { left: space[3] }]}
+              style={[st.post__arrow, { left: space[3] }]}
               onPress={p.prev}
               accessibilityLabel={t('common.previous')}
             >
@@ -103,23 +103,27 @@ export default function Post({ post, me, detail = false }) {
             </Pressable>
           )}
           {!!p.next && (
-            <Pressable style={[st.arrow, { right: space[3] }]} onPress={p.next} accessibilityLabel={t('common.next')}>
+            <Pressable
+              style={[st.post__arrow, { right: space[3] }]}
+              onPress={p.next}
+              accessibilityLabel={t('common.next')}
+            >
               <Ionicons name="chevron-forward" size={18} color="#fff" />
             </Pressable>
           )}
           {p.multi && (
             <>
-              <View style={st.counter}>
+              <View style={st.post__counter}>
                 <Text variant="dim" weight="medium" tone="default">
                   {p.counter}
                 </Text>
               </View>
-              <View style={st.dots}>
+              <View style={st.post__dots}>
                 {p.media.map((_, i) => (
                   <Pressable
                     key={i}
                     onPress={() => p.goToMedia(i)}
-                    style={[st.dot, i === p.activeMedia && st.dotActive]}
+                    style={[st.post__dot, i === p.activeMedia && st['post__dot--active']]}
                     accessibilityLabel={t('post.mediaN', { n: i + 1 })}
                   />
                 ))}
@@ -130,18 +134,18 @@ export default function Post({ post, me, detail = false }) {
       )}
 
       {p.canReport && (
-        <View style={st.report}>
+        <View style={st.post__report}>
           <Button variant="ghost" size="sm" onPress={p.report} disabled={p.reported}>
             {p.reportLabel}
           </Button>
         </View>
       )}
 
-      <View style={st.actions}>
+      <View style={st.post__actions}>
         {p.actions.map(a => (
           <Pressable
             key={a.key}
-            style={({ pressed }) => [st.btn, pressed && { opacity: 0.6 }]}
+            style={({ pressed }) => [st.post__action, pressed && { opacity: 0.6 }]}
             onPress={a.onPress}
             accessibilityRole="button"
             accessibilityLabel={a.label}
@@ -158,7 +162,7 @@ export default function Post({ post, me, detail = false }) {
       </View>
 
       {p.showComments && (
-        <View style={st.comments}>
+        <View style={st.post__comments}>
           {p.comments.map((c, i) => (
             <Row key={i} align="flex-start" gap={2}>
               <Avatar src={c.avatar} size="xs" />
@@ -171,14 +175,14 @@ export default function Post({ post, me, detail = false }) {
             </Row>
           ))}
           {!!p.moreLabel && (
-            <View style={st.more}>
+            <View style={st.post__more}>
               <Button variant="ghost" size="sm" onPress={p.showAllComments}>
                 {p.moreLabel}
               </Button>
             </View>
           )}
           {p.commenting && (
-            <View style={st.commentRow}>
+            <View style={st.post__commentForm}>
               <Avatar src={me.avatar} size="xs" />
               <TextInput
                 autoFocus
@@ -190,7 +194,7 @@ export default function Post({ post, me, detail = false }) {
                 returnKeyType="send"
                 maxLength={500}
                 accessibilityLabel={t('post.comment')}
-                style={st.commentInput}
+                style={st.post__commentInput}
               />
               <Button size="sm" onPress={p.addComment} disabled={!p.canPost}>
                 {t('post.publish')}
@@ -207,7 +211,7 @@ const overlay = { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.55)' }
 // Timeline item, not a boxed card: hairline separator between posts.
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    report: { alignSelf: 'flex-start' },
+    post__report: { alignSelf: 'flex-start' },
     post: {
       paddingVertical: space[4],
       gap: space[3],
@@ -215,18 +219,18 @@ const useSt = makeStyles(colors =>
       borderBottomColor: colors.borderStrong,
     },
 
-    who: { flex: 1, minWidth: 0, gap: 2 },
+    post__author: { flex: 1, minWidth: 0, gap: 2 },
 
-    body: { gap: space[1] },
+    post__body: { gap: space[1] },
 
-    media: {
+    post__media: {
       borderRadius: radius.md,
       overflow: 'hidden',
       backgroundColor: colors.surface,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
     },
-    videoTag: {
+    post__videoTag: {
       ...overlay,
       flexDirection: 'row',
       alignItems: 'center',
@@ -237,7 +241,7 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: 8,
       borderRadius: radius.sm,
     },
-    arrow: {
+    post__arrow: {
       ...overlay,
       top: '50%',
       marginTop: -16,
@@ -247,7 +251,7 @@ const useSt = makeStyles(colors =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    counter: {
+    post__counter: {
       ...overlay,
       top: space[3],
       right: space[3],
@@ -256,7 +260,7 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.sm,
       overflow: 'hidden',
     },
-    dots: {
+    post__dots: {
       position: 'absolute',
       bottom: space[3],
       left: 0,
@@ -266,17 +270,17 @@ const useSt = makeStyles(colors =>
       justifyContent: 'center',
       gap: 5,
     },
-    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.38)' },
-    dotActive: { width: 18, backgroundColor: '#fff' },
+    post__dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.38)' },
+    'post__dot--active': { width: 18, backgroundColor: '#fff' },
 
-    actions: {
+    post__actions: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: space[2],
       marginHorizontal: -space[2],
     },
-    btn: {
+    post__action: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
@@ -286,10 +290,10 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.md,
     },
 
-    comments: { gap: space[2] },
-    more: { alignSelf: 'flex-start' },
-    commentRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[1] },
-    commentInput: {
+    post__comments: { gap: space[2] },
+    post__more: { alignSelf: 'flex-start' },
+    post__commentForm: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[1] },
+    post__commentInput: {
       flex: 1,
       backgroundColor: colors.surface2,
       borderWidth: 1,

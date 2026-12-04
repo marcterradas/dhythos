@@ -36,9 +36,9 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
     <View style={{ gap: space[5] }}>
       <StatRow stats={f.stats} />
 
-      <View style={st.list}>
+      <View style={st.finishReview__list}>
         {f.rows.map(r => (
-          <View key={r.name} style={st.row}>
+          <View key={r.name} style={st.finishReview__item}>
             <Text variant="small" fill numberOfLines={1}>
               {r.name}
             </Text>
@@ -95,8 +95,8 @@ export default function FinishReview({ summary, saving, onSave, onBack, onDiscar
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    list: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-    row: {
+    finishReview__list: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+    finishReview__item: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[2],

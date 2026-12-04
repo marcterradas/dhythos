@@ -33,10 +33,10 @@ function useButton({ href, variant = 'primary', size = 'md', disabled, fill }: P
   const v = useVariants()[variant]
   const s = SIZES[size]
   const look = ({ pressed, hovered }: State): StyleProp<ViewStyle> => [
-    st.base,
+    st.button,
     { borderColor: v.border, backgroundColor: hovered && variant !== 'primary' ? colors.surfaceHover : v.bg },
     { minHeight: s.h, paddingHorizontal: s.px, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 },
-    fill && st.fill,
+    fill && st['button--fill'],
   ]
   return {
     role: href ? ('link' as const) : ('button' as const),
@@ -72,7 +72,7 @@ export default function Button(props: Props) {
 }
 
 const st = StyleSheet.create({
-  base: {
+  button: {
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -80,5 +80,5 @@ const st = StyleSheet.create({
     gap: space[2],
     borderWidth: 1,
   },
-  fill: { flex: 1 },
+  'button--fill': { flex: 1 },
 })

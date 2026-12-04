@@ -22,10 +22,10 @@ export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, 
       <Text variant="overline">{d.title}</Text>
 
       {d.planned.map(r => (
-        <View key={r.id} style={st.planned}>
+        <View key={r.id} style={st.dayPanel__plan}>
           <Row gap={3}>
             <SportIcon sport={r.sport} size="sm" />
-            <View style={st.grow}>
+            <View style={st.dayPanel__info}>
               <Text weight="semibold" numberOfLines={1}>
                 {r.title}
               </Text>
@@ -42,7 +42,7 @@ export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, 
       ))}
 
       {d.missed.map(r => (
-        <View key={r.id} style={st.planned}>
+        <View key={r.id} style={st.dayPanel__plan}>
           <Text variant="dim">{d.missedLabel}</Text>
           <Row gap={3}>
             <SportIcon sport={r.sport} size="sm" />
@@ -66,7 +66,7 @@ export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, 
       ))}
 
       {!!d.emptyText && (
-        <View style={st.empty}>
+        <View style={st.dayPanel__empty}>
           <Text variant="muted">{d.emptyText}</Text>
         </View>
       )}
@@ -94,9 +94,9 @@ export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, 
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    grow: { flex: 1, minWidth: 0 },
-    empty: { paddingVertical: space[2] },
-    planned: {
+    dayPanel__info: { flex: 1, minWidth: 0 },
+    dayPanel__empty: { paddingVertical: space[2] },
+    dayPanel__plan: {
       gap: space[2],
       paddingVertical: space[3],
       borderBottomWidth: StyleSheet.hairlineWidth,

@@ -44,7 +44,7 @@ export default function RankCalculator({ visible, onClose, event, defaults }) {
         </Text>
       )}
       {!!c.result && (
-        <View style={st.result}>
+        <View style={st.rankCalculator__result}>
           <Row gap={3}>
             <RankEmblem tier={c.result.tier} size="md" />
             <Text variant="h3">{c.result.tierLabel}</Text>
@@ -64,6 +64,11 @@ export default function RankCalculator({ visible, onClose, event, defaults }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    result: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    rankCalculator__result: {
+      gap: space[2],
+      padding: space[4],
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
   }),
 )

@@ -39,9 +39,9 @@ export default function SettingsScreen() {
       </Row>
 
       <View>
-        <Pressable style={st.row} onPress={() => router.push('/profile')}>
+        <Pressable style={st.settings__row} onPress={() => router.push('/profile')}>
           <Avatar src={me?.avatar} size="md" />
-          <View style={st.main}>
+          <View style={st.settings__label}>
             <Text>{me?.name ?? ' '}</Text>
             <Text variant="muted" tone="dim">
               {me ? `@${me.username}` : ' '}
@@ -57,33 +57,33 @@ export default function SettingsScreen() {
           return (
             <Pressable
               key={key}
-              style={[st.row, st.sep]}
+              style={[st.settings__row, st['settings__row--sep']]}
               onPress={() => set(key, !on)}
               accessibilityRole="switch"
               accessibilityState={{ checked: on }}
             >
-              <View style={st.main}>
+              <View style={st.settings__label}>
                 <Text>{t(`settings.${key}`)}</Text>
               </View>
-              <View style={[st.toggle, on && st.toggleOn]}>
-                <View style={[st.thumb, on && st.thumbOn]} />
+              <View style={[st.settings__toggle, on && st['settings__toggle--on']]}>
+                <View style={[st.settings__thumb, on && st['settings__thumb--on']]} />
               </View>
             </Pressable>
           )
         })}
 
         {segments.map(seg => (
-          <View key={seg.label} style={[st.row, st.sep]}>
-            <View style={st.main}>
+          <View key={seg.label} style={[st.settings__row, st['settings__row--sep']]}>
+            <View style={st.settings__label}>
               <Text>{t(seg.label)}</Text>
             </View>
-            <View style={st.seg} accessibilityRole="radiogroup" accessibilityLabel={t(seg.label)}>
+            <View style={st.settings__segments} accessibilityRole="radiogroup" accessibilityLabel={t(seg.label)}>
               {seg.options.map(o => {
                 const on = seg.value === o
                 return (
                   <Pressable
                     key={o}
-                    style={[st.segOpt, on && st.segOptOn]}
+                    style={[st.settings__option, on && st['settings__option--on']]}
                     onPress={() => seg.pick(o)}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
@@ -99,8 +99,8 @@ export default function SettingsScreen() {
         ))}
 
         {LINKS.map(l => (
-          <Pressable key={l} style={[st.row, st.sep]}>
-            <View style={st.main}>
+          <Pressable key={l} style={[st.settings__row, st['settings__row--sep']]}>
+            <View style={st.settings__label}>
               <Text>{t(l)}</Text>
             </View>
             <Text variant="h3" weight="regular" tone="dim">
@@ -109,7 +109,7 @@ export default function SettingsScreen() {
           </Pressable>
         ))}
 
-        <Pressable style={[st.row, st.sep]} onPress={() => router.replace('/login')}>
+        <Pressable style={[st.settings__row, st['settings__row--sep']]} onPress={() => router.replace('/login')}>
           <Text tone="danger">{t('settings.logout')}</Text>
         </Pressable>
       </View>
@@ -123,11 +123,11 @@ export default function SettingsScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
-    sep: { borderTopWidth: 1, borderTopColor: colors.border },
-    main: { flex: 1, minWidth: 0, gap: 2 },
+    settings__row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
+    'settings__row--sep': { borderTopWidth: 1, borderTopColor: colors.border },
+    settings__label: { flex: 1, minWidth: 0, gap: 2 },
 
-    toggle: {
+    settings__toggle: {
       width: 42,
       height: 24,
       borderRadius: radius.pill,
@@ -136,12 +136,12 @@ const useSt = makeStyles(colors =>
       borderColor: colors.border,
       padding: 2,
     },
-    toggleOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-    thumb: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.textMuted },
-    thumbOn: { backgroundColor: colors.accentInk, transform: [{ translateX: 18 }] },
+    'settings__toggle--on': { backgroundColor: colors.accent, borderColor: colors.accent },
+    settings__thumb: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.textMuted },
+    'settings__thumb--on': { backgroundColor: colors.accentInk, transform: [{ translateX: 18 }] },
 
-    seg: { flexDirection: 'row', gap: space[1] },
-    segOpt: { paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill },
-    segOptOn: { backgroundColor: colors.accentSoft },
+    settings__segments: { flexDirection: 'row', gap: space[1] },
+    settings__option: { paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill },
+    'settings__option--on': { backgroundColor: colors.accentSoft },
   }),
 )

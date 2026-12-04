@@ -23,11 +23,11 @@ export default function ExerciseProgress({ series, goals, onGoal }) {
       </ScrollView>
 
       <Row gap={3} justify="space-between" align="flex-start">
-        <View style={st.grow}>
+        <View style={st.exerciseProgress__title}>
           <Text weight="semibold">{c.name}</Text>
           <Text variant="dim">{c.sub}</Text>
         </View>
-        <View style={st.right}>
+        <View style={st.exerciseProgress__stats}>
           <Text variant="h2">
             {c.value}
             <Text variant="dim">{c.unit}</Text>
@@ -43,48 +43,54 @@ export default function ExerciseProgress({ series, goals, onGoal }) {
         </View>
       </Row>
 
-      <View style={st.plot}>
-        <View style={st.yAxis}>
+      <View style={st.exerciseProgress__plot}>
+        <View style={st.exerciseProgress__yAxis}>
           {c.ticks.map(k => (
-            <View key={k.key} style={[st.tickLabel, { bottom: k.bottom }]}>
+            <View key={k.key} style={[st.exerciseProgress__tickLabel, { bottom: k.bottom }]}>
               <Text variant="dim" align="right">
                 {k.label}
               </Text>
             </View>
           ))}
         </View>
-        <View style={st.grow}>
-          <View style={st.chart}>
+        <View style={st.exerciseProgress__graph}>
+          <View style={st.exerciseProgress__chart}>
             {c.ticks.map(k => (
-              <View key={k.key} style={[st.grid, { bottom: k.bottom }]} pointerEvents="none" />
+              <View key={k.key} style={[st.exerciseProgress__gridLine, { bottom: k.bottom }]} pointerEvents="none" />
             ))}
             {c.bars.map(b => (
               <Pressable
                 key={b.key}
-                style={st.col}
+                style={st.exerciseProgress__column}
                 onPress={b.onPress}
                 accessibilityRole="button"
                 accessibilityLabel={b.label}
               >
-                <View style={[st.bar, { height: b.height }, b.active && st.barActive]} />
+                <View
+                  style={[
+                    st.exerciseProgress__bar,
+                    { height: b.height },
+                    b.active && st['exerciseProgress__bar--active'],
+                  ]}
+                />
               </Pressable>
             ))}
             <View
-              style={[st.currentLine, { bottom: c.current.bottom }]}
+              style={[st.exerciseProgress__currentLine, { bottom: c.current.bottom }]}
               pointerEvents="none"
               accessibilityLabel={c.current.label}
             >
-              <View style={st.currentDot} />
+              <View style={st.exerciseProgress__currentDot} />
             </View>
             {!!c.goal && (
-              <View style={[st.goalLine, { bottom: c.goal.bottom }]} pointerEvents="none">
-                <View style={st.goalLabel}>
+              <View style={[st.exerciseProgress__goalLine, { bottom: c.goal.bottom }]} pointerEvents="none">
+                <View style={st.exerciseProgress__goalLabel}>
                   <Text variant="dim">{c.goal.label}</Text>
                 </View>
               </View>
             )}
           </View>
-          <View style={st.axis}>
+          <View style={st.exerciseProgress__xAxis}>
             <Text variant="dim">{c.from}</Text>
             <Text variant="dim">{c.to}</Text>
           </View>
@@ -106,18 +112,18 @@ export default function ExerciseProgress({ series, goals, onGoal }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    plot: { flexDirection: 'row', gap: space[2], paddingTop: space[3] },
-    yAxis: { width: 32, height: 160 },
-    tickLabel: { position: 'absolute', right: 0, transform: [{ translateY: 8 }] },
-    chart: { height: 160, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
-    grid: {
+    exerciseProgress__plot: { flexDirection: 'row', gap: space[2], paddingTop: space[3] },
+    exerciseProgress__yAxis: { width: 32, height: 160 },
+    exerciseProgress__tickLabel: { position: 'absolute', right: 0, transform: [{ translateY: 8 }] },
+    exerciseProgress__chart: { height: 160, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+    exerciseProgress__gridLine: {
       position: 'absolute',
       left: 0,
       right: 0,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
     },
-    currentLine: {
+    exerciseProgress__currentLine: {
       position: 'absolute',
       left: 0,
       right: 0,
@@ -126,7 +132,7 @@ const useSt = makeStyles(colors =>
       borderStyle: 'dotted',
       borderColor: colors.accent,
     },
-    currentDot: {
+    exerciseProgress__currentDot: {
       position: 'absolute',
       right: -4,
       top: -4,
@@ -135,16 +141,16 @@ const useSt = makeStyles(colors =>
       borderRadius: 4,
       backgroundColor: colors.accent,
     },
-    col: { flex: 1, height: '100%', justifyContent: 'flex-end' },
-    bar: {
+    exerciseProgress__column: { flex: 1, height: '100%', justifyContent: 'flex-end' },
+    exerciseProgress__bar: {
       backgroundColor: colors.accentSoft,
       borderTopLeftRadius: radius.sm / 2,
       borderTopRightRadius: radius.sm / 2,
       borderTopWidth: 2,
       borderTopColor: colors.accent,
     },
-    barActive: { backgroundColor: colors.accent },
-    goalLine: {
+    'exerciseProgress__bar--active': { backgroundColor: colors.accent },
+    exerciseProgress__goalLine: {
       position: 'absolute',
       left: 0,
       right: 0,
@@ -153,9 +159,21 @@ const useSt = makeStyles(colors =>
       borderStyle: 'dashed',
       borderColor: colors.text,
     },
-    goalLabel: { position: 'absolute', right: 0, bottom: 2, backgroundColor: colors.bg, paddingHorizontal: 4 },
-    axis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
-    grow: { flex: 1 },
-    right: { alignItems: 'flex-end', gap: 2 },
+    exerciseProgress__goalLabel: {
+      position: 'absolute',
+      right: 0,
+      bottom: 2,
+      backgroundColor: colors.bg,
+      paddingHorizontal: 4,
+    },
+    exerciseProgress__xAxis: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 4,
+    },
+    exerciseProgress__title: { flex: 1 },
+    exerciseProgress__graph: { flex: 1 },
+    exerciseProgress__stats: { alignItems: 'flex-end', gap: 2 },
   }),
 )

@@ -41,15 +41,19 @@ export default function NotificationsScreen() {
       {notifications.length ? (
         <View>
           {notifications.map((n, i) => (
-            <Pressable key={n.id} style={[st.item, i > 0 && st.sep]} onPress={() => markRead(n.id)}>
+            <Pressable
+              key={n.id}
+              style={[st.notifications__item, i > 0 && st['notifications__item--sep']]}
+              onPress={() => markRead(n.id)}
+            >
               {n.avatar ? (
                 <Avatar src={n.avatar} size="md" />
               ) : (
-                <View style={st.glyph}>
+                <View style={st.notifications__glyph}>
                   <Icon name="trophy-outline" size="md" tone="muted" />
                 </View>
               )}
-              <View style={st.main}>
+              <View style={st.notifications__content}>
                 <Text variant="muted" tone={n.read ? undefined : 'default'}>
                   {!!n.user && (
                     <Text variant="muted" weight="semibold" tone="default">
@@ -65,7 +69,7 @@ export default function NotificationsScreen() {
                 )}
                 <Text variant="dim">{n.time}</Text>
               </View>
-              {!n.read && <View style={st.dot} accessibilityLabel={t('notif.unread')} />}
+              {!n.read && <View style={st.notifications__unread} accessibilityLabel={t('notif.unread')} />}
             </Pressable>
           ))}
         </View>
@@ -78,9 +82,9 @@ export default function NotificationsScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    item: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingVertical: space[4] },
-    sep: { borderTopWidth: 1, borderTopColor: colors.border },
-    glyph: {
+    notifications__item: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingVertical: space[4] },
+    'notifications__item--sep': { borderTopWidth: 1, borderTopColor: colors.border },
+    notifications__glyph: {
       width: 40,
       height: 40,
       borderRadius: 20,
@@ -88,7 +92,13 @@ const useSt = makeStyles(colors =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    main: { flex: 1, minWidth: 0, gap: 2 },
-    dot: { alignSelf: 'center', width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
+    notifications__content: { flex: 1, minWidth: 0, gap: 2 },
+    notifications__unread: {
+      alignSelf: 'center',
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.accent,
+    },
   }),
 )

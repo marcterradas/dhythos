@@ -24,7 +24,7 @@ export default function DiscoverTab({ data, onTab }) {
   const d = useDiscover(data, onTab)
   return (
     <>
-      <View style={st.search}>
+      <View style={st.discoverTab__search}>
         <Icon name="search-outline" size="md" tone="dim" />
         <TextInput
           value={d.query}
@@ -32,7 +32,7 @@ export default function DiscoverTab({ data, onTab }) {
           placeholder={d.searchPlaceholder}
           placeholderTextColor={colors.textDim}
           accessibilityLabel={d.searchLabel}
-          style={st.input}
+          style={st.discoverTab__input}
           autoCapitalize="none"
           autoCorrect={false}
         />
@@ -49,13 +49,13 @@ export default function DiscoverTab({ data, onTab }) {
 
       {d.idle && (
         <>
-          <View style={st.section}>
+          <View style={st.discoverTab__section}>
             <SectionTitle action={d.rankedsAction} onAction={d.toRankeds}>
               {d.topTitle}
             </SectionTitle>
             {d.top.map(u => (
-              <View key={u.id} style={[st.lead, u.me && st.me]}>
-                <View style={st.pos}>
+              <View key={u.id} style={[st.discoverTab__leader, u.me && st['discoverTab__leader--me']]}>
+                <View style={st.discoverTab__pos}>
                   <Text weight="bold" tone="dim" align="center">
                     {u.pos}
                   </Text>
@@ -73,7 +73,7 @@ export default function DiscoverTab({ data, onTab }) {
             </Text>
           </View>
 
-          <View style={st.section}>
+          <View style={st.discoverTab__section}>
             <SectionTitle>{d.trendingTitle}</SectionTitle>
             <Row wrap>
               {d.trending.map(tr => (
@@ -90,7 +90,7 @@ export default function DiscoverTab({ data, onTab }) {
       {d.nothing && <EmptyState icon="search-outline" title={d.nothingTitle} description={d.nothingText} />}
 
       {d.sections.map(s => (
-        <View key={s.id} style={st.section}>
+        <View key={s.id} style={st.discoverTab__section}>
           <SectionTitle action={s.seeAll ? d.seeAll : null} onAction={s.seeAll}>
             {s.label}
           </SectionTitle>
@@ -100,17 +100,17 @@ export default function DiscoverTab({ data, onTab }) {
               key={r.key}
               onPress={r.onPress}
               disabled={!r.onPress}
-              style={({ pressed }) => [st.row, pressed && st.pressed]}
+              style={({ pressed }) => [st.discoverTab__result, pressed && st['discoverTab__result--pressed']]}
             >
-              {!!r.image && <Image source={r.image} style={st.thumb} />}
+              {!!r.image && <Image source={r.image} style={st.discoverTab__thumb} />}
               {!r.image && !!r.avatar && <Avatar src={r.avatar} size="md" />}
               {!r.image && !r.avatar && !!r.sport && <SportIcon sport={r.sport} size="md" />}
               {!r.image && !r.avatar && !r.sport && (
-                <View style={st.glyph}>
+                <View style={st.discoverTab__glyph}>
                   <Icon name={r.icon ?? 'barbell-outline'} tone="muted" />
                 </View>
               )}
-              <View style={st.grow}>
+              <View style={st.discoverTab__info}>
                 <Text weight="semibold" numberOfLines={1}>
                   {r.title}
                 </Text>
@@ -140,7 +140,7 @@ export default function DiscoverTab({ data, onTab }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    search: {
+    discoverTab__search: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[2],
@@ -149,14 +149,14 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[3],
       minHeight: 44,
     },
-    input: { flex: 1, paddingVertical: space[3], color: colors.text, fontSize: fs.md },
-    section: {
+    discoverTab__input: { flex: 1, paddingVertical: space[3], color: colors.text, fontSize: fs.md },
+    discoverTab__section: {
       gap: space[3],
       paddingVertical: space[4],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    lead: {
+    discoverTab__leader: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
@@ -164,13 +164,19 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[2],
       borderRadius: radius.md,
     },
-    me: { backgroundColor: colors.accentSoft },
-    pos: { width: 20 },
-    grow: { flex: 1, minWidth: 0, gap: 2 },
-    row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], minHeight: 56 },
-    pressed: { opacity: 0.7 },
-    thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surface2 },
-    glyph: {
+    'discoverTab__leader--me': { backgroundColor: colors.accentSoft },
+    discoverTab__pos: { width: 20 },
+    discoverTab__info: { flex: 1, minWidth: 0, gap: 2 },
+    discoverTab__result: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      paddingVertical: space[2],
+      minHeight: 56,
+    },
+    'discoverTab__result--pressed': { opacity: 0.7 },
+    discoverTab__thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surface2 },
+    discoverTab__glyph: {
       width: 40,
       height: 40,
       borderRadius: radius.md,

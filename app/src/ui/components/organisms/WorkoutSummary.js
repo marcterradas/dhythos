@@ -17,9 +17,9 @@ export default function WorkoutSummary({ post }) {
       <StatRow stats={w.stats} />
       <ExerciseTable exercises={w.exercises} kg />
       {w.splits.length > 0 && (
-        <View style={st.table}>
+        <View style={st.workoutSummary__splits}>
           <Row gap={2}>
-            <View style={st.km}>
+            <View style={st.workoutSummary__km}>
               <Text variant="overline">{t('table.km')}</Text>
             </View>
             <Text variant="overline" fill>
@@ -28,16 +28,16 @@ export default function WorkoutSummary({ post }) {
           </Row>
           {w.splits.map(x => (
             <Row key={x.key} gap={2}>
-              <View style={st.km}>
+              <View style={st.workoutSummary__km}>
                 <Text variant="small">{x.km}</Text>
               </View>
-              <View style={st.pace}>
+              <View style={st.workoutSummary__pace}>
                 <Text variant="small" tone={x.tone}>
                   {x.pace}
                 </Text>
               </View>
-              <View style={st.track}>
-                <View style={[st.bar, { backgroundColor: x.barColor, width: x.width }]} />
+              <View style={st.workoutSummary__track}>
+                <View style={[st.workoutSummary__bar, { backgroundColor: x.barColor, width: x.width }]} />
               </View>
             </Row>
           ))}
@@ -49,15 +49,21 @@ export default function WorkoutSummary({ post }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    table: {
+    workoutSummary__splits: {
       gap: space[2],
       paddingTop: space[3],
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
     },
-    track: { flex: 1, height: 6, backgroundColor: colors.surface2, borderRadius: radius.pill, overflow: 'hidden' },
-    bar: { height: '100%', borderRadius: radius.pill },
-    km: { width: 40 },
-    pace: { width: 48 },
+    workoutSummary__track: {
+      flex: 1,
+      height: 6,
+      backgroundColor: colors.surface2,
+      borderRadius: radius.pill,
+      overflow: 'hidden',
+    },
+    workoutSummary__bar: { height: '100%', borderRadius: radius.pill },
+    workoutSummary__km: { width: 40 },
+    workoutSummary__pace: { width: 48 },
   }),
 )

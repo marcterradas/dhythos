@@ -35,14 +35,14 @@ export default function WorkoutCalendar(props) {
 
       <Row justify="space-between">
         <IconButton icon="chevron-back" label={cal.prevLabel} onPress={cal.prev} />
-        <View style={st.head}>
+        <View style={st.workoutCalendar__title}>
           <Text weight="semibold">{cal.title}</Text>
           <Text variant="dim">{cal.summary}</Text>
         </View>
         <IconButton icon="chevron-forward" label={cal.nextLabel} onPress={cal.next} />
       </Row>
 
-      <View style={st.row}>
+      <View style={st.workoutCalendar__weekdays}>
         {cal.weekdays.map(d => (
           <Text key={d.key} variant="dim" align="center" fill>
             {d.label}
@@ -52,14 +52,14 @@ export default function WorkoutCalendar(props) {
 
       <View style={{ gap: space[1] }}>
         {cal.weeks.map(w => (
-          <View key={w.key} style={st.row}>
+          <View key={w.key} style={st.workoutCalendar__week}>
             {w.cells.map(c =>
               c.blank ? (
-                <View key={c.key} style={st.cellWrap} />
+                <View key={c.key} style={st.workoutCalendar__day} />
               ) : (
                 <Pressable
                   key={c.key}
-                  style={st.cellWrap}
+                  style={st.workoutCalendar__day}
                   onPress={c.onPress}
                   accessibilityRole="button"
                   accessibilityState={{ selected: c.active }}
@@ -67,22 +67,30 @@ export default function WorkoutCalendar(props) {
                 >
                   <View
                     style={[
-                      st.cell,
-                      c.has && st.has,
-                      c.planned && st.planned,
-                      c.isToday && st.today,
-                      c.active && st.active,
+                      st.workoutCalendar__cell,
+                      c.has && st['workoutCalendar__cell--done'],
+                      c.planned && st['workoutCalendar__cell--planned'],
+                      c.isToday && st['workoutCalendar__cell--today'],
+                      c.active && st['workoutCalendar__cell--selected'],
                     ]}
                   >
                     <Text variant="small" weight="semibold" tone={c.tone}>
                       {c.day}
                     </Text>
-                    <View style={st.marks}>
+                    <View style={st.workoutCalendar__marks}>
                       {c.dots.map(d => (
-                        <View key={d.key} style={[st.dot, { backgroundColor: d.color }]} />
+                        <View key={d.key} style={[st.workoutCalendar__dot, { backgroundColor: d.color }]} />
                       ))}
-                      {c.planned && <View style={[st.dot, st.hollow, c.ink && { borderColor: c.ink }]} />}
-                      {c.rest && <View style={[st.dash, c.ink && { backgroundColor: c.ink }]} />}
+                      {c.planned && (
+                        <View
+                          style={[
+                            st.workoutCalendar__dot,
+                            st['workoutCalendar__dot--planned'],
+                            c.ink && { borderColor: c.ink },
+                          ]}
+                        />
+                      )}
+                      {c.rest && <View style={[st.workoutCalendar__restMark, c.ink && { backgroundColor: c.ink }]} />}
                     </View>
                   </View>
                 </Pressable>
@@ -93,10 +101,14 @@ export default function WorkoutCalendar(props) {
       </View>
 
       <Row gap={4} wrap justify="center">
-        <Legend mark={<View style={[st.dot, st.filled]} />}>{t('cal.completed')}</Legend>
-        <Legend mark={<View style={[st.dot, st.hollow]} />}>{t('cal.planned')}</Legend>
-        <Legend mark={<View style={st.dash} />}>{t('common.rest')}</Legend>
-        <Legend mark={<View style={st.ring} />}>{t('common.today')}</Legend>
+        <Legend mark={<View style={[st.workoutCalendar__dot, st['workoutCalendar__dot--done']]} />}>
+          {t('cal.completed')}
+        </Legend>
+        <Legend mark={<View style={[st.workoutCalendar__dot, st['workoutCalendar__dot--planned']]} />}>
+          {t('cal.planned')}
+        </Legend>
+        <Legend mark={<View style={st.workoutCalendar__restMark} />}>{t('common.rest')}</Legend>
+        <Legend mark={<View style={st.workoutCalendar__todayMark} />}>{t('common.today')}</Legend>
       </Row>
     </View>
   )
@@ -113,11 +125,12 @@ function Legend({ mark, children }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    head: { alignItems: 'center', gap: 2 },
-    filled: { backgroundColor: colors.accent },
-    row: { flexDirection: 'row', gap: space[1] },
-    cellWrap: { flex: 1, aspectRatio: 1, maxHeight: 56 },
-    cell: {
+    workoutCalendar__title: { alignItems: 'center', gap: 2 },
+    'workoutCalendar__dot--done': { backgroundColor: colors.accent },
+    workoutCalendar__week: { flexDirection: 'row', gap: space[1] },
+    workoutCalendar__weekdays: { flexDirection: 'row', gap: space[1] },
+    workoutCalendar__day: { flex: 1, aspectRatio: 1, maxHeight: 56 },
+    workoutCalendar__cell: {
       flex: 1,
       borderRadius: radius.md,
       alignItems: 'center',
@@ -126,14 +139,20 @@ const useSt = makeStyles(colors =>
       borderWidth: 1.5,
       borderColor: 'transparent',
     },
-    has: { backgroundColor: colors.surface2 },
-    planned: { borderColor: colors.borderStrong, borderStyle: 'dashed' },
-    today: { borderColor: colors.accent, borderStyle: 'solid' },
-    active: { backgroundColor: colors.accent },
-    marks: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 5 },
-    dot: { width: 5, height: 5, borderRadius: 3 },
-    hollow: { borderWidth: 1, borderColor: colors.textMuted },
-    dash: { width: 6, height: 1.5, borderRadius: 1, backgroundColor: colors.textDim },
-    ring: { width: 10, height: 10, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.accent },
+    'workoutCalendar__cell--done': { backgroundColor: colors.surface2 },
+    'workoutCalendar__cell--planned': { borderColor: colors.borderStrong, borderStyle: 'dashed' },
+    'workoutCalendar__cell--today': { borderColor: colors.accent, borderStyle: 'solid' },
+    'workoutCalendar__cell--selected': { backgroundColor: colors.accent },
+    workoutCalendar__marks: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 5 },
+    workoutCalendar__dot: { width: 5, height: 5, borderRadius: 3 },
+    'workoutCalendar__dot--planned': { borderWidth: 1, borderColor: colors.textMuted },
+    workoutCalendar__restMark: { width: 6, height: 1.5, borderRadius: 1, backgroundColor: colors.textDim },
+    workoutCalendar__todayMark: {
+      width: 10,
+      height: 10,
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      borderColor: colors.accent,
+    },
   }),
 )

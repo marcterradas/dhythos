@@ -13,7 +13,7 @@ export default function LogTab({ data, selected, onSelect, dayPanel, onStartWork
   const log = useLog(data)
   return (
     <>
-      <View style={[st.section, st.first]}>
+      <View style={[st.logTab__section, st['logTab__section--first']]}>
         <Button size="lg" onPress={onStartWorkout}>
           {log.startLabel}
         </Button>
@@ -24,7 +24,7 @@ export default function LogTab({ data, selected, onSelect, dayPanel, onStartWork
         )}
       </View>
 
-      <View style={[st.section, st.last]}>
+      <View style={[st.logTab__section, st['logTab__section--last']]}>
         <WorkoutCalendar
           entries={data.entries}
           schedule={data.schedule}
@@ -32,7 +32,7 @@ export default function LogTab({ data, selected, onSelect, dayPanel, onStartWork
           selected={selected}
           onSelect={onSelect}
         />
-        {!!dayPanel && <View style={st.day}>{dayPanel}</View>}
+        {!!dayPanel && <View style={st.logTab__day}>{dayPanel}</View>}
       </View>
     </>
   )
@@ -40,14 +40,14 @@ export default function LogTab({ data, selected, onSelect, dayPanel, onStartWork
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    section: {
+    logTab__section: {
       gap: space[3],
       paddingVertical: space[5],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    day: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-    first: { paddingTop: space[4] },
-    last: { borderBottomWidth: 0, paddingBottom: 0 },
+    logTab__day: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+    'logTab__section--first': { paddingTop: space[4] },
+    'logTab__section--last': { borderBottomWidth: 0, paddingBottom: 0 },
   }),
 )

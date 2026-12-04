@@ -133,7 +133,7 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
           </Row>
         )}
 
-        <View style={st.stats}>
+        <View style={st.userProfile__stats}>
           <Stat value={person.workouts ?? person.stats?.workouts ?? '—'} label={t('profile.workouts')} />
           <Stat value={person.streak ?? person.stats?.streakDays ?? '—'} label={t('profile.streak')} />
         </View>
@@ -161,7 +161,10 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
 
             <View>
               {w.exercises.map((ex, j) => (
-                <View key={ex.id} style={[st.ex, j === w.exercises.length - 1 && { borderBottomWidth: 0 }]}>
+                <View
+                  key={ex.id}
+                  style={[st.userProfile__exercise, j === w.exercises.length - 1 && st['userProfile__exercise--last']]}
+                >
                   <Text variant="small" fill numberOfLines={1}>
                     {ex.name}
                   </Text>
@@ -173,10 +176,15 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
             </View>
 
             {picking === i && (
-              <View style={st.days}>
+              <View style={st.userProfile__days}>
                 <Text variant="overline">{t('athlete.copyTo')}</Text>
                 {WEEKDAYS.map(d => (
-                  <Pressable key={d.id} style={st.dayBtn} onPress={() => copyTo(w, d.id)} accessibilityRole="button">
+                  <Pressable
+                    key={d.id}
+                    style={st.userProfile__day}
+                    onPress={() => copyTo(w, d.id)}
+                    accessibilityRole="button"
+                  >
                     <Text variant="dim" weight="semibold" tone="muted">
                       {weekdayName(d.id, 'short')}
                     </Text>
@@ -210,7 +218,7 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    stats: {
+    userProfile__stats: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-around',
@@ -219,7 +227,7 @@ const useSt = makeStyles(colors =>
       borderTopWidth: 1,
       borderTopColor: colors.border,
     },
-    ex: {
+    userProfile__exercise: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -228,7 +236,8 @@ const useSt = makeStyles(colors =>
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    days: {
+    'userProfile__exercise--last': { borderBottomWidth: 0 },
+    userProfile__days: {
       flexDirection: 'row',
       alignItems: 'center',
       flexWrap: 'wrap',
@@ -237,7 +246,7 @@ const useSt = makeStyles(colors =>
       borderTopWidth: 1,
       borderTopColor: colors.border,
     },
-    dayBtn: {
+    userProfile__day: {
       paddingVertical: 3,
       paddingHorizontal: space[3],
       borderWidth: 1,

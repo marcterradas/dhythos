@@ -9,8 +9,8 @@ function useChip({ active, size = 'md' }: Props) {
   const s = SIZES[size]
   return {
     slop: (touch - s.h) / 2,
-    box: [st.chip, { minHeight: s.h, paddingHorizontal: s.px }, active && st.on],
-    label: [st.label, { fontSize: s.f }, active && st.labelOn],
+    box: [st.chip, { minHeight: s.h, paddingHorizontal: s.px }, active && st['chip--active']],
+    label: [st.chip__label, { fontSize: s.f }, active && st['chip__label--active']],
   }
 }
 
@@ -38,8 +38,8 @@ const useSt = makeStyles(colors =>
       borderWidth: 1,
       borderColor: colors.border,
     },
-    on: { backgroundColor: colors.accent, borderColor: colors.accent },
-    label: { color: colors.textMuted, fontWeight: fw.semibold },
-    labelOn: { color: colors.accentInk },
+    'chip--active': { backgroundColor: colors.accent, borderColor: colors.accent },
+    chip__label: { color: colors.textMuted, fontWeight: fw.semibold },
+    'chip__label--active': { color: colors.accentInk },
   }),
 )

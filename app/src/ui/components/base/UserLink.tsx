@@ -11,7 +11,7 @@ export default function UserLink({ user, children }: Props) {
   const handle = handleOf(user)
   if (!handle) return <Text weight="semibold">{children}</Text>
   return (
-    <Link href={`/u/${handle}`} style={st.link}>
+    <Link href={`/u/${handle}`} style={st.userLink}>
       {children ?? `@${handle}`}
     </Link>
   )
@@ -19,6 +19,6 @@ export default function UserLink({ user, children }: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    link: { color: colors.text, fontWeight: fw.semibold },
+    userLink: { color: colors.text, fontWeight: fw.semibold },
   }),
 )

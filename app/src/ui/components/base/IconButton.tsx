@@ -16,9 +16,9 @@ function useIconButton({ size = 'md', variant = 'plain', disabled }: Props) {
     icon: s.icon,
     slop: (touch - s.box) / 2,
     style: ({ pressed }: { pressed: boolean }) => [
-      st.base,
+      st.iconButton,
       { width: s.box, height: s.box, borderRadius: s.box / 2, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
-      variant === 'filled' && st.filled,
+      variant === 'filled' && st['iconButton--filled'],
     ],
   }
 }
@@ -42,7 +42,7 @@ export default function IconButton(props: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    base: { alignItems: 'center', justifyContent: 'center' },
-    filled: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
+    iconButton: { alignItems: 'center', justifyContent: 'center' },
+    'iconButton--filled': { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
   }),
 )
