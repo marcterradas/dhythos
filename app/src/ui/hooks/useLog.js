@@ -7,6 +7,7 @@ export function useLog({ todayKey, active, next }) {
   const t = useT()
   return {
     startLabel: t(active ? 'log.resume' : 'log.start'),
+    libraryLabel: t('journal.library'),
     today: parseYmd(todayKey),
     next:
       next &&

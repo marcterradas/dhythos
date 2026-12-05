@@ -9,9 +9,9 @@ import { useT } from '@/ui/i18n'
 
 const norm = s => String(s ?? '').toLowerCase()
 
-// Saved tab: routine library (search, sport filter, actions with delete confirm) and the weekly plan (one row per weekday)
+// Saved sheet: routine library (search, sport filter, actions with delete confirm) and the weekly plan (one row per weekday)
 // with the weekly goal on top: workouts this week vs target, whatever the day (no streak to break).
-export function useSavedTab(
+export function useSavedSheet(
   { routines, plan, todayKey, entries, goals },
   { onStart, onDuplicate, onDelete, onPlan, onGoal },
 ) {

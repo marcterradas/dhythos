@@ -53,5 +53,5 @@ export { default as RankedsTab } from '@/ui/components/organisms/explore/Rankeds
 export { default as RankCalculator } from '@/ui/components/organisms/explore/RankCalculator'
 export { default as NewEntrySheet } from '@/ui/components/organisms/journal/NewEntrySheet'
 export { default as ProgressSection } from '@/ui/components/organisms/journal/ProgressSection'
-export { default as SavedTab } from '@/ui/components/organisms/journal/SavedTab'
+export { default as SavedSheet } from '@/ui/components/organisms/journal/SavedSheet'
 export { default as StartWorkoutSheet } from '@/ui/components/organisms/journal/StartWorkoutSheet'

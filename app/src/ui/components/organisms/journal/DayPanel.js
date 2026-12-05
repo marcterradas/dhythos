@@ -37,7 +37,7 @@ export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, 
               </Button>
             )}
           </Row>
-          {r.showTable && <ExerciseTable exercises={r.exercises} />}
+          <ExerciseTable exercises={r.exercises} />
         </View>
       ))}
 

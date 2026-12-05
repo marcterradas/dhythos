@@ -8,22 +8,23 @@ import Row from '@/ui/components/base/Row'
 import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import EmptyState from '@/ui/components/base/EmptyState'
-import { useSavedTab } from '@/ui/hooks/useSavedTab'
+import Sheet from '@/ui/components/base/Sheet'
+import { useSavedSheet } from '@/ui/hooks/useSavedSheet'
 import { useT } from '@/ui/i18n'
 import { fs, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 
-// Saved (brief §6.9): Routines (templates: start, edit, duplicate, delete) and Weekly plan (what repeats each weekday).
-// Deleting a routine only removes it from future plan days; logged workouts are snapshots and never change.
-// Props: data (journal), view ('routines' | 'plan'), onView(v), onStart(id), onDuplicate(id), onDelete(id), onPlan(ymd, scope),
-// onGoal(goal | {})
-export default function SavedTab({ data, view, onView, ...actions }) {
+// Saved (brief §6.9), as a sheet over the Journal: Routines (templates: start, edit, duplicate, delete) and Weekly plan
+// (what repeats each weekday). Deleting a routine only removes it from future plan days; logged workouts never change.
+// Props: data (journal), view ('routines' | 'plan' | null = closed), onView(v), onClose, onStart(id), onDuplicate(id),
+// onDelete(id), onPlan(ymd, scope), onGoal(goal | {})
+export default function SavedSheet({ data, view, onView, onClose, ...actions }) {
   const colors = useColors()
   const st = useSt()
-  const s = useSavedTab(data, actions)
+  const s = useSavedSheet(data, actions)
   const t = useT()
   return (
-    <>
-      <View style={st.savedTab__views}>
+    <Sheet visible={!!view} onClose={onClose} title={t('journal.library')}>
+      <View style={st.savedSheet__views}>
         <Chip size="sm" active={view === 'routines'} onPress={() => onView('routines')}>
           {t('plan.routines')}
         </Chip>
@@ -35,14 +36,14 @@ export default function SavedTab({ data, view, onView, ...actions }) {
       {view === 'routines' && (
         <>
           <Row gap={2}>
-            <View style={st.savedTab__search}>
+            <View style={st.savedSheet__search}>
               <Icon name="search-outline" size="md" tone="dim" />
               <TextInput
                 value={s.query}
                 onChangeText={s.setQuery}
                 placeholder={t('saved.search')}
                 placeholderTextColor={colors.textDim}
-                style={st.savedTab__input}
+                style={st.savedSheet__input}
                 autoCapitalize="none"
                 autoCorrect={false}
                 accessibilityLabel={t('saved.searchLabel')}
@@ -64,11 +65,11 @@ export default function SavedTab({ data, view, onView, ...actions }) {
           )}
           {s.noMatch && <Text variant="muted">{t('saved.noMatch')}</Text>}
           {s.routines.map(r => (
-            <View key={r.id} style={[st.savedTab__routine, !r.last && st['savedTab__routine--separated']]}>
+            <View key={r.id} style={[st.savedSheet__routine, !r.last && st['savedSheet__routine--separated']]}>
               <Row gap={3} align="flex-start">
                 <SportIcon sport={r.sport} size="sm" />
-                <View style={st.savedTab__body}>
-                  <View style={st.savedTab__head}>
+                <View style={st.savedSheet__body}>
+                  <View style={st.savedSheet__head}>
                     <Text weight="semibold" numberOfLines={1}>
                       {r.title}
                     </Text>
@@ -81,7 +82,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
                     </Text>
                   )}
                   {r.confirming ? (
-                    <View style={st.savedTab__confirm}>
+                    <View style={st.savedSheet__confirm}>
                       <Text variant="small">{t('saved.confirmDelete', { title: r.title })}</Text>
                       <Row gap={2}>
                         <Button variant="danger" size="sm" onPress={r.remove}>
@@ -103,7 +104,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
                       <Button variant="secondary" size="sm" onPress={r.duplicate}>
                         {t('saved.duplicate')}
                       </Button>
-                      <View style={st.savedTab__spacer} />
+                      <View style={st.savedSheet__spacer} />
                       <IconButton
                         icon="trash-outline"
                         tone="dim"
@@ -121,7 +122,7 @@ export default function SavedTab({ data, view, onView, ...actions }) {
 
       {view === 'plan' && (
         <>
-          <View style={st.savedTab__goal}>
+          <View style={st.savedSheet__goal}>
             {s.weekGoal.label ? (
               <BarRow label={s.weekGoal.label} value={s.weekGoal.value} pct={s.weekGoal.pct} tag={s.weekGoal.tag} />
             ) : (
@@ -139,8 +140,8 @@ export default function SavedTab({ data, view, onView, ...actions }) {
           <Text variant="muted">{t('saved.planHint')}</Text>
           <View>
             {s.week.map(d => (
-              <View key={d.id} style={st.savedTab__day}>
-                <View style={st.savedTab__weekday}>
+              <View key={d.id} style={st.savedSheet__day}>
+                <View style={st.savedSheet__weekday}>
                   <Text weight="semibold">{d.label}</Text>
                 </View>
                 <Text variant="small" tone={d.rest ? 'dim' : 'default'} fill numberOfLines={2}>
@@ -154,14 +155,14 @@ export default function SavedTab({ data, view, onView, ...actions }) {
           </View>
         </>
       )}
-    </>
+    </Sheet>
   )
 }
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    savedTab__views: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[4] },
-    savedTab__search: {
+    savedSheet__views: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+    savedSheet__search: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[2],
@@ -171,17 +172,17 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[3],
       minHeight: rem(2.75),
     },
-    savedTab__input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
-    savedTab__routine: { paddingVertical: space[4] },
-    'savedTab__routine--separated': {
+    savedSheet__input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
+    savedSheet__routine: { paddingVertical: space[4] },
+    'savedSheet__routine--separated': {
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    savedTab__body: { flex: 1, minWidth: 0, gap: space[3] },
-    savedTab__head: { gap: rem(0.125), minHeight: rem(1.75), justifyContent: 'center' },
-    savedTab__spacer: { flex: 1, minWidth: 0 },
-    savedTab__confirm: { gap: space[2], padding: space[3], borderRadius: radius.md, backgroundColor: colors.surface },
-    savedTab__day: {
+    savedSheet__body: { flex: 1, minWidth: 0, gap: space[3] },
+    savedSheet__head: { gap: rem(0.125), minHeight: rem(1.75), justifyContent: 'center' },
+    savedSheet__spacer: { flex: 1, minWidth: 0 },
+    savedSheet__confirm: { gap: space[2], padding: space[3], borderRadius: radius.md, backgroundColor: colors.surface },
+    savedSheet__day: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
@@ -189,7 +190,7 @@ const useSt = makeStyles(colors =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.border,
     },
-    savedTab__weekday: { width: rem(6) },
-    savedTab__goal: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    savedSheet__weekday: { width: rem(6) },
+    savedSheet__goal: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
   }),
 )

@@ -98,7 +98,7 @@ export default function UserScreen() {
         )}
       </Screen>
 
-      <Toast message={toast} action={t('athlete.viewPlan')} href="/journal?tab=saved&view=plan" />
+      <Toast message={toast} action={t('athlete.viewPlan')} href="/journal?saved=plan" />
     </View>
   )
 }

@@ -5,7 +5,7 @@ import { DayStates, EntryRules, PlanTimeline } from './live'
 
 # Journal
 
-The Journal is the core of the app: the athlete's private training diary. Everything else (posts, records, Rankeds) grows out of what is logged here. It has two tabs, **Log** (with progress under the calendar) and **Saved**, and three quick panels that slide up from the bottom: start a workout, log a session by hand, and plan a day.
+The Journal is the core of the app: the athlete's private training diary. Everything else (posts, records, Rankeds) grows out of what is logged here. It is a single view (no tabs): start a workout, the calendar with the selected day, and the progress of that day's exercises. Panels slide up from the bottom for everything else: start a workout, log a session by hand, plan a day, and **Routines & plan** (the routine library and the weekly plan).
 
 What happens during a workout (logging sets, finishing, the workout page, editing routines) is explained in **Logic › Workout**.
 
@@ -15,11 +15,11 @@ What happens during a workout (logging sets, finishing, the workout page, editin
 - **The past is never rewritten.** A logged workout is a snapshot. Editing or deleting a routine, or changing the weekly plan, never changes what was already logged.
 - **Missing a plan isn't failing.** A planned day in the past that wasn't trained simply disappears from the calendar. The app doesn't show missed workouts as red marks. Selecting that day still lets you move the routine to today or skip it.
 
-## Log tab
+## The Journal view
 
 From top to bottom:
 
-1. **Start workout**, or **Resume workout** if one is already running. Under it, a hint about what's next: "Next: Push · today" or the date of the next planned routine within two weeks.
+1. **Start workout**, or **Resume workout** if one is already running. Under it, a hint about what's next: "Next: Push · today" or the date of the next planned routine within two weeks. Then **Routines & plan**, which opens the routine library and the weekly plan in a panel.
 2. **The calendar** with the selected day underneath.
 3. **Exercise progress** for the selected day (see below).
 
@@ -39,10 +39,10 @@ How the app decides what a day shows, with today being Wednesday 7 January, a we
 
 ### The selected day
 
-Tapping a day shows what's on it, and the actions depend on the date:
+Tapping a day shows what's on it: every planned routine lists its exercises (sets and target), so you see the day's workout without opening anything. **Change plan** opens the planning panel to swap the workout for that day or every week. The actions depend on the date:
 
 - **A past day:** you can log a session you did that day ("+ Log a session for this day"). You can't plan the past. A routine planned that day and not done shows under "Planned, not done", with **Move to today** (it leaves that day and joins today's plan) or **Skip** (it just leaves that day). Both change only those two dates; the weekly plan stays.
-- **Today:** you can log a finished session, change the plan, and start any planned routine straight away. The first planned routine also shows its exercises, so you know what's coming.
+- **Today:** you can log a finished session, change the plan, and start any planned routine straight away.
 - **A future day:** you can only plan it. A session can't be logged in the future.
 - **Make it a rest day:** today or a future day with something planned can be cleared in one tap. Only that date changes; the weekly plan stays.
 
@@ -63,15 +63,15 @@ Under the calendar, in the same view, so a workout day and its progress sit toge
 There is no separate goals list. A goal is a target you can see against your own numbers:
 
 - **Weight goal:** "Bench Press 110 kg". **Set goal** on an exercise's chart draws it as a green line across the chart, labelled with the target. It counts the heaviest completed set from the day the goal was set, so an old lift from before doesn't tick it off. One goal per exercise: setting it again changes it. **Edit goal** changes the target or deletes it (after confirming; workouts never change).
-- **Weekly goal:** how many workouts a week, shown in Saved › Weekly plan (see below).
+- **Weekly goal:** how many workouts a week, shown in Routines & plan › Weekly plan (see below).
 
 Wrong input shows a message on the field: a target that isn't a number above 0, or sessions that aren't a whole number.
 
 Ranks are not here on purpose: they live in Explore › Rankeds.
 
-## Saved tab
+## Routines & plan
 
-Two views: **Routines** and **Weekly plan**.
+A panel opened from the button under Start, with two views: **Routines** and **Weekly plan**. Other screens can open it straight on either view. Planning a weekday, editing the weekly goal or starting a routine from here closes the panel first and opens the next one, so only one panel is ever on screen.
 
 ### Routines
 

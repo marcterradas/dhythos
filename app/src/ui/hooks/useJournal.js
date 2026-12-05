@@ -33,10 +33,8 @@ async function loadJournal() {
   }
 }
 
-const TABS = ['log', 'saved']
-
 // Journal screen: data, tab + sheets, and every user action (validate with domain → api → reload).
-// Tab and Saved subview live in the URL (?tab=saved&view=plan) so other screens can link straight to them.
+// The Saved sheet and its view live in the URL (?saved=routines | ?saved=plan) so other screens can link straight to them.
 // Start never overwrites a running workout: the API hands it back and the sheet offers Resume / Discard.
 export function useJournal() {
   const params = useLocalSearchParams()
@@ -48,13 +46,19 @@ export function useJournal() {
   const [goalEdit, setGoalEdit] = useState(null) // null = closed, {} = new weekly goal, { type: 'load', exercise } = new weight goal, a goal = editing it
   const [toast, showToast] = useToast()
   const t = useT()
-  const tab = TABS.includes(params.tab) ? params.tab : 'log'
-  const view = params.view === 'plan' ? 'plan' : 'routines'
+  const saved = params.saved === 'plan' ? 'plan' : params.saved ? 'routines' : null
 
   const openWorkout = () => {
     setStartOpen(false)
     router.push('/workout')
   }
+  // ponytail: one sheet at a time (stacked Modals misbehave), so actions from the Saved sheet close it first.
+  const fromSaved =
+    fn =>
+    (...args) => {
+      router.setParams({ saved: undefined })
+      return fn(...args)
+    }
   const startRoutine = async id => {
     if (data.active) return setStartOpen(true)
     await api.startWorkout({ kind: 'routine', id }, t('session.workout'))
@@ -63,11 +67,8 @@ export function useJournal() {
 
   return {
     data,
-    tab,
-    setTab: id => router.setParams({ tab: id === 'log' ? undefined : id, view: undefined }),
-    tabs: TABS.map(id => ({ id, label: t(`journal.${id}`) })),
-    view,
-    setView: v => router.setParams({ view: v === 'plan' ? 'plan' : undefined }),
+    saved,
+    setSaved: v => router.setParams({ saved: v ?? undefined }),
     toast,
 
     sheetDate,
@@ -129,6 +130,7 @@ export function useJournal() {
 
     planDate,
     openPlan: (date, scope = 'date') => setPlanDate({ date, scope }),
+    openPlanFromSaved: fromSaved((date, scope = 'date') => setPlanDate({ date, scope })),
     closePlan: () => setPlanDate(null),
     savePlan: async (ids, scope) => {
       await api.setPlannedRoutines(planDate.date, ids, scope)
@@ -139,6 +141,8 @@ export function useJournal() {
 
     goalEdit,
     openGoal: (goal = {}) => setGoalEdit(goal),
+    openGoalFromSaved: fromSaved((goal = {}) => setGoalEdit(goal)),
+    startFromSaved: fromSaved(id => startRoutine(id)),
     closeGoal: () => setGoalEdit(null),
     saveGoal: async form => {
       const input = goalFromForm(form)

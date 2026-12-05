@@ -18,7 +18,7 @@ export default function RoutineScreen() {
     return (
       <Screen>
         <EmptyState icon="search-outline" title={t('routine.notFound')} description={t('routine.notFoundText')}>
-          <Button href="/journal?tab=saved">{t('routine.goRoutines')}</Button>
+          <Button href="/journal?saved=routines">{t('routine.goRoutines')}</Button>
         </EmptyState>
       </Screen>
     )

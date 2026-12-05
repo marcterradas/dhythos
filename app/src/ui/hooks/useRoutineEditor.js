@@ -23,7 +23,7 @@ const toForm = r => ({
   exercises: r.exercises.map(x => ({ ...x, restSec: x.restSec ?? 90 })),
 })
 const fromForm = f => ({ ...f, durationMin: Number(f.durationMin) || 0 })
-const done = () => (router.canGoBack() ? router.back() : router.replace('/journal?tab=saved'))
+const done = () => (router.canGoBack() ? router.back() : router.replace('/journal?saved=routines'))
 
 // Create / edit a routine (brief §6.9): name, sport, duration, notes, ordered exercises with sets, target and rest.
 // Saving changes only the template: logged workouts and a running copy are untouched.

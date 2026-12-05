@@ -7,16 +7,15 @@ import {
   NewEntrySheet,
   PlanSheet,
   ProgressSection,
-  SavedTab,
+  SavedSheet,
   Screen,
   StartWorkoutSheet,
-  Tabs,
   Toast,
 } from '@/ui/components'
 import { useJournal } from '@/ui/hooks/useJournal'
 import { useT } from '@/ui/i18n'
 
-// Main screen of the app: Log (calendar + progress) / Saved tabs + the new-entry and start-workout sheets.
+// Main screen of the app, one view: Start → calendar + day → progress. Routines & weekly plan open in a sheet + the new-entry and start-workout sheets.
 export default function JournalScreen() {
   const j = useJournal()
   const t = useT()
@@ -42,30 +41,28 @@ export default function JournalScreen() {
     <View style={{ flex: 1 }}>
       <Screen>
         <AppHeader title={t('nav.journal')} />
-        <Tabs value={j.tab} onChange={j.setTab} tabs={j.tabs} />
-        {j.tab === 'log' && (
-          <LogTab
-            data={j.data}
-            selected={j.selected}
-            onSelect={j.setSelected}
-            dayPanel={dayPanel}
-            progress={<ProgressSection data={j.data} day={j.day} onGoal={j.openGoal} />}
-            onStartWorkout={j.openStart}
-          />
-        )}
-        {j.tab === 'saved' && (
-          <SavedTab
-            data={j.data}
-            view={j.view}
-            onView={j.setView}
-            onStart={j.startRoutine}
-            onDuplicate={j.duplicateRoutine}
-            onDelete={j.deleteRoutine}
-            onPlan={j.openPlan}
-            onGoal={j.openGoal}
-          />
-        )}
+        <LogTab
+          data={j.data}
+          selected={j.selected}
+          onSelect={j.setSelected}
+          dayPanel={dayPanel}
+          progress={<ProgressSection data={j.data} day={j.day} onGoal={j.openGoal} />}
+          onStartWorkout={j.openStart}
+          onLibrary={() => j.setSaved('routines')}
+        />
       </Screen>
+
+      <SavedSheet
+        data={j.data}
+        view={j.saved}
+        onView={j.setSaved}
+        onClose={() => j.setSaved(null)}
+        onStart={j.startFromSaved}
+        onDuplicate={j.duplicateRoutine}
+        onDelete={j.deleteRoutine}
+        onPlan={j.openPlanFromSaved}
+        onGoal={j.openGoalFromSaved}
+      />
 
       {!!j.sheetDate && (
         <NewEntrySheet key={j.sheetDate} visible date={j.sheetDate} onClose={j.closeEntry} onSave={j.addEntry} />

@@ -10,13 +10,12 @@ export function useDayPanel(day) {
   const empty = !planned.length && !entries.length && !missed.length
   return {
     title: isToday ? t('common.today') : fullDate(parseYmd(day.key)),
-    planned: planned.map((r, i) => ({
+    planned: planned.map(r => ({
       ...r,
       meta: t('day.plannedMeta', {
         exercises: t('count.exercises', { count: r.exercises.length }),
         time: formatMinutes(r.durationMin),
       }),
-      showTable: isToday && i === 0,
     })),
     entries: entries.map((e, i) => ({ entry: e, last: i === entries.length - 1 })),
     emptyText: !empty ? null : t(rest ? 'day.restText' : 'day.noWorkout'),

@@ -1,6 +1,5 @@
 export const journal = {
-  'journal.log': 'Log',
-  'journal.saved': 'Saved',
+  'journal.library': 'Routines & plan',
   'journal.entrySaved': 'Entry saved',
   'journal.workoutDiscarded': 'Workout discarded',
   'journal.routineDuplicated': 'Routine duplicated',

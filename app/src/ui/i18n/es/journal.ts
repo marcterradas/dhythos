@@ -1,8 +1,7 @@
 import type { Dict } from '@/ui/i18n'
 
 export const journal: Dict = {
-  'journal.log': 'Registro',
-  'journal.saved': 'Guardados',
+  'journal.library': 'Rutinas y plan',
   'journal.entrySaved': 'Entrada guardada',
   'journal.workoutDiscarded': 'Entreno descartado',
   'journal.routineDuplicated': 'Rutina duplicada',

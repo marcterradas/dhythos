@@ -8,8 +8,8 @@ import { space, makeStyles } from '@/ui/theme'
 // Log tab (brief §6.1–6.2, §6.10), top to bottom: Start/Resume → calendar (week ⇄ month) with the selected day
 // (planned + done) → progress of that day's exercises. Hairline sections, no boxed cards.
 // Props: data, selected (ymd), onSelect(ymd), dayPanel (the selected day, rendered under the calendar),
-// progress (rendered last), onStartWorkout()
-export default function LogTab({ data, selected, onSelect, dayPanel, progress, onStartWorkout }) {
+// progress (rendered last), onStartWorkout(), onLibrary() (opens routines & weekly plan)
+export default function LogTab({ data, selected, onSelect, dayPanel, progress, onStartWorkout, onLibrary }) {
   const st = useSt()
   const log = useLog(data)
   return (
@@ -23,6 +23,9 @@ export default function LogTab({ data, selected, onSelect, dayPanel, progress, o
             {log.next}
           </Text>
         )}
+        <Button variant="secondary" icon="bookmark-outline" onPress={onLibrary}>
+          {log.libraryLabel}
+        </Button>
       </View>
 
       <View style={st.logTab__section}>
