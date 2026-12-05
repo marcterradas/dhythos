@@ -4,14 +4,15 @@ import { router } from 'expo-router'
 import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
 import {
-  addSet,
   clock,
   copyPrevious,
+  currentExercise,
+  exerciseDone,
   elapsedMs,
   finishSummary,
   newExercise,
+  previousSets,
   progress,
-  replaceExercise,
   restLeft,
   shiftRest,
   toggleRestPause,
@@ -32,23 +33,21 @@ async function loadWorkout() {
   return { session, history, exercises, recent: recentExercises(history) }
 }
 
-const exDone = e => e.sets.length > 0 && e.sets.every(s => s.completed)
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/journal'))
 
 // Active workout (brief §6.4–6.7). The session is the API's draft: every edit is saved straight away (§6.5),
 // so leaving, coming back or reloading (web) resumes it. Timers are timestamps, not counters.
-// mode: 'plan' = whole list, 'focus' = one exercise at a time, 'review' = finish. `saved` = the entry once finished.
+// mode: 'plan' = whole list, 'review' = finish. `saved` = the entry once finished.
 export function useWorkout() {
   const t = useT()
   const { data, reload } = useLoad(loadWorkout)
   const [session, setSession] = useState(null)
   const [mode, setMode] = useState('plan')
-  const [current, setCurrent] = useState(0)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(null)
   const [routineId, setRoutineId] = useState(null) // routine created from the saved workout
-  const [picking, setPicking] = useState(false) // false | 'add' | id of the exercise being replaced
+  const [picking, setPicking] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [loaded, setLoaded] = useState(null)
 
@@ -73,7 +72,8 @@ export function useWorkout() {
   const updateEx = (id, fn) => update({ ...session, exercises: exercises.map(e => (e.id === id ? fn(e) : e)) })
   const setRest = r => update({ ...session, rest: r })
   const restMs = restLeft(rest, now)
-  const ex = exercises[current]
+  const at = currentExercise(session)
+  const reach = at === -1 ? exercises.length - 1 : at // last exercise that can be logged
   const paused = rest?.leftMs != null
 
   const toggle = (e, si) => {
@@ -82,74 +82,31 @@ export function useWorkout() {
     setErrors(x => ({ ...x, [e.sets[si].id]: r.errors }))
     if (!Object.keys(r.errors).length) update(r.session)
   }
-  const move = (i, delta) => {
-    const list = [...exercises]
-    ;[list[i], list[i + delta]] = [list[i + delta], list[i]]
-    update({ ...session, exercises: list })
-  }
-  const removeEx = id => {
-    const left = exercises.filter(e => e.id !== id)
-    update({ ...session, exercises: left })
-    if (current >= left.length) setCurrent(Math.max(0, left.length - 1))
-    if (!left.length) setMode('plan')
-  }
-  const card = (e, i, focus) => ({
+  const card = (e, i) => ({
     exercise: e,
     index: i,
-    focus,
+    current: i === at,
+    locked: i > reach,
     errors,
-    first: i === 0,
-    last: i === exercises.length - 1,
     onUpdate: next => updateEx(e.id, () => next),
     onToggleSet: si => toggle(e, si),
-    onAddSet: () => updateEx(e.id, x => addSet(x, Date.now())),
-    onRemoveSet: si => updateEx(e.id, x => ({ ...x, sets: x.sets.filter((_, j) => j !== si) })),
     onCopyPrevious: si => updateEx(e.id, x => copyPrevious(x, si)),
-    onMove: d => move(i, d),
-    onRemove: () => removeEx(e.id),
-    onReplace: () => setPicking(e.id),
   })
 
   return {
     mode,
     title: session.title,
-    setTitle: title => update({ ...session, title }),
-    status: t('resume.status', { clock: clock(elapsedMs(session, now)), done: p.done, count: p.total }),
+    clock: clock(elapsedMs(session, now)),
+    sets: `${p.done}/${p.total}`,
+    exercisesDone: `${exercises.filter(exerciseDone).length}/${exercises.length}`,
     pct: p.pct,
     leave,
     toReview: () => setMode('review'),
     toPlan: () => setMode('plan'),
 
-    cards: exercises.map((e, i) => card(e, i, false)),
+    cards: exercises.map(card),
     noExercises: !exercises.length,
-    startFocus: () => {
-      setCurrent(
-        Math.max(
-          0,
-          exercises.findIndex(e => !exDone(e)),
-        ),
-      )
-      setMode('focus')
-    },
-    openPicker: () => setPicking('add'),
-
-    focus: ex && {
-      card: card(ex, current, true),
-      label: t('workout.exerciseOf', { n: current + 1, count: exercises.length }),
-      dots: exercises.map((e, i) => ({
-        key: e.id,
-        name: e.name,
-        done: exDone(e),
-        active: i === current,
-        onPress: () => setCurrent(i),
-      })),
-      atFirst: current === 0,
-      atLast: current >= exercises.length - 1,
-      prev: () => setCurrent(c => Math.max(0, c - 1)),
-      next: () => setCurrent(c => Math.min(exercises.length - 1, c + 1)),
-      nextLabel:
-        exDone(ex) && current < exercises.length - 1 ? t('workout.next', { name: exercises[current + 1].name }) : null,
-    },
+    openPicker: () => setPicking(true),
 
     review: {
       summary: finishSummary(session, data.history, now),
@@ -185,22 +142,23 @@ export function useWorkout() {
 
     picker: {
       visible: !!picking,
-      single: picking !== 'add',
       onClose: () => setPicking(false),
       exercises: data.exercises,
       recent: data.recent,
       onAdd: list => {
         const stamp = Date.now()
         setPicking(false)
-        if (picking !== 'add') {
-          const [pick] = list
-          return updateEx(picking, x => replaceExercise(x, pick.name, pick.mode, data.history, stamp))
-        }
         update({
           ...session,
           exercises: [
             ...exercises,
-            ...list.map((e, i) => newExercise(e.name, `x${stamp}-${i}`, data.history, { mode: e.mode })),
+            ...list.map((e, i) =>
+              newExercise(e.name, `x${stamp}-${i}`, data.history, {
+                mode: e.mode,
+                // ponytail: sets can't be added mid-workout, so take last session's count (or 3). Upgrade: ask in the picker.
+                count: previousSets(data.history, e.name).length || 3,
+              }),
+            ),
           ],
         })
       },

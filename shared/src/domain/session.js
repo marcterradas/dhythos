@@ -159,6 +159,12 @@ export function newExercise(
 
 // ---- Progress, timers --------------------------------------------------------------------
 
+export const exerciseDone = e => e.sets.length > 0 && e.sets.every(s => s.completed)
+
+// Exercises are done in order: only the first unfinished one (and the finished ones before it) can be logged.
+// -1 when every exercise is done.
+export const currentExercise = session => session.exercises.findIndex(e => !exerciseDone(e))
+
 export function progress(session) {
   const sets = session.exercises.flatMap(e => e.sets)
   const done = sets.filter(s => s.completed).length

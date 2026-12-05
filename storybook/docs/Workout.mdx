@@ -28,7 +28,7 @@ Not every exercise is measured the same way, so each one has a type that decides
 
 The app guesses the type from the exercise (anything called "plank" is timed, "pull-up" is added weight, cardio sports are always distance). You can switch it by tapping it, **but only until the first set is ticked**: changing the type after that would change the meaning of numbers already logged.
 
-"Effort" is the RPE scale: how hard the set felt from 1 (very easy) to 10 (maximum).
+"Effort" is the RPE scale: how hard the set felt from 1 (very easy) to 10 (maximum). **For now the workout log doesn't ask for it**: the columns are only the numbers above.
 
 ## Ticking a set
 
@@ -43,27 +43,26 @@ When a set is ticked:
 
 Other things you can do with sets:
 
-- **+ Add set** copies the weight and reps of the last set, ready to adjust. It isn't ticked.
-- **Remove last** removes the last set, but only if it isn't ticked.
 - **Tap "Previous"** to copy last time's numbers into the set. It never ticks it for you.
 - **Tap the set number** to write a note for that set ("felt heavy", "grip slipped") or to mark it as a **warm-up**. Warm-ups show "W" instead of a number, the working sets are numbered 1, 2, 3… Warm-ups are kept in the log but never count for volume or records.
-- **−2.5 / +2.5** (exercises with kilograms) change the weight of every set not yet ticked by 2.5 kg, never below 0. Ticked sets stay as they are.
-- Removing an exercise that already has ticked sets asks for confirmation first.
 
 ## The rest timer
 
 There is one rest timer for the whole workout, floating at the bottom of the screen.
 
-- It counts down from the exercise's rest time. Each exercise cycles its rest through 1:00, 1:30, 2:00, 3:00 or off (the routine's rest, otherwise 2:00, and off for cardio).
+- It counts down from the exercise's rest time. The rest comes from the routine (otherwise 2:00, and off for cardio).
 - **−15s / +15s** adjust it, **Pause / Resume** freezes it, **Skip** ends it early.
 - At zero it says "Rest over, go" and the button becomes **Done**.
 
-## Two ways to train
+## The workout screen
 
-- **Whole list:** every exercise on one scrolling page, to see the whole session at a glance.
-- **One exercise at a time:** a focused view with one exercise, dots to jump between them, and "Next: *exercise*" once the current one is complete. It opens on the first exercise that isn't finished yet.
+- **One list:** every exercise on one scrolling page, to see the whole session at a glance.
+- **Current set:** the next set to log is framed, inside the first exercise that isn't finished, so you always see where you are.
+- **Always visible:** elapsed time, sets done and exercises done sit large under the workout name, with a progress bar below.
 
-Exercises can be reordered, renamed, added from the library, **replaced** or removed at any time. Replacing keeps the number of sets, the target and the rest time, but clears the numbers (they belonged to another exercise). If sets were already ticked, the app asks first.
+**The plan is fixed while you train.** The workout name, the exercises, their order, how they're measured, their rest and their number of sets don't change mid-workout: you only log numbers, notes and warm-ups. Change the routine itself to change the plan. Only a workout started empty can pick exercises, and only while it has none: each gets as many sets as last time (3 if it's new).
+
+**Exercises go in order.** You can't log an exercise until every one before it is finished; the ones ahead are dimmed. Finished exercises stay open, so a mistake can still be fixed.
 
 Leaving the screen never stops the workout. Only **Finish** or **Discard** end it.
 

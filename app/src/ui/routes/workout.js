@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   Button,
@@ -14,9 +14,9 @@ import {
 } from '@/ui/components'
 import { useWorkout } from '@/ui/hooks/useWorkout'
 import { useT } from '@/ui/i18n'
-import { fs, fw, layoutMax, radius, space, makeStyles, rem } from '@/ui/theme'
+import { layoutMax, radius, space, makeStyles, rem } from '@/ui/theme'
 
-// Active workout screen: top bar (name, clock, sets, Finish) → plan list | one-at-a-time focus | finish review,
+// Active workout screen: top bar (name, Finish, time · sets · exercises stats) → exercise list | finish review,
 // floating rest timer, exercise picker. All state and rules: useWorkout + domain/session.
 export default function WorkoutScreen() {
   const st = useSt()
@@ -44,17 +44,27 @@ export default function WorkoutScreen() {
           <View style={st.workout__toolbar}>
             <IconButton icon="back" label={t('workout.leave')} onPress={w.leave} />
             <View style={st.workout__info}>
-              <TextInput
-                value={w.title}
-                onChangeText={w.setTitle}
-                style={st.workout__title}
-                accessibilityLabel={t('workout.name')}
-              />
-              <Text variant="dim">{w.status}</Text>
+              <Text variant="h3" numberOfLines={1}>
+                {w.title}
+              </Text>
             </View>
             <Button size="sm" variant="secondary" onPress={w.toReview}>
               {t('workout.finish')}
             </Button>
+          </View>
+          <View style={st.workout__stats}>
+            <View style={st.workout__stat}>
+              <Text variant="overline">{t('stat.time')}</Text>
+              <Text variant="h2">{w.clock}</Text>
+            </View>
+            <View style={st.workout__stat}>
+              <Text variant="overline">{t('stat.sets')}</Text>
+              <Text variant="h2">{w.sets}</Text>
+            </View>
+            <View style={st.workout__stat}>
+              <Text variant="overline">{t('stat.exercises')}</Text>
+              <Text variant="h2">{w.exercisesDone}</Text>
+            </View>
           </View>
           <View
             style={st.workout__progress}
@@ -69,11 +79,6 @@ export default function WorkoutScreen() {
       <Screen edges={review ? ['top'] : []} style={[st.workout__body, !!w.rest && st['workout__body--rest']]}>
         {w.mode === 'plan' && (
           <>
-            {!w.noExercises && (
-              <Button size="lg" onPress={w.startFocus}>
-                {t('workout.oneAtATime')}
-              </Button>
-            )}
             <View>
               {w.cards.map(c => (
                 <ExerciseCard key={c.exercise.id} {...c} />
@@ -86,53 +91,9 @@ export default function WorkoutScreen() {
                 />
               )}
             </View>
-            <Button variant="secondary" onPress={w.openPicker}>
-              {t('workout.addExercises')}
-            </Button>
-          </>
-        )}
-
-        {w.mode === 'focus' && !!w.focus && (
-          <>
-            <Row justify="space-between">
-              <IconButton icon="list" label={t('workout.allExercises')} onPress={w.toPlan} />
-              <View style={st.workout__focusHeader}>
-                <Text variant="overline">{w.focus.label}</Text>
-                <Row gap={2}>
-                  {w.focus.dots.map(d => (
-                    <Pressable
-                      key={d.key}
-                      accessibilityLabel={d.name}
-                      hitSlop={rem(0.5)}
-                      onPress={d.onPress}
-                      style={[
-                        st.workout__dot,
-                        d.done && st['workout__dot--done'],
-                        d.active && st['workout__dot--active'],
-                      ]}
-                    />
-                  ))}
-                </Row>
-              </View>
-              <Row gap={0}>
-                <IconButton
-                  icon="chevron-back"
-                  label={t('workout.prevExercise')}
-                  onPress={w.focus.prev}
-                  disabled={w.focus.atFirst}
-                />
-                <IconButton
-                  icon="chevron-forward"
-                  label={t('workout.nextExercise')}
-                  onPress={w.focus.next}
-                  disabled={w.focus.atLast}
-                />
-              </Row>
-            </Row>
-            <ExerciseCard key={w.focus.card.exercise.id} {...w.focus.card} />
-            {!!w.focus.nextLabel && (
-              <Button variant="secondary" onPress={w.focus.next}>
-                {w.focus.nextLabel}
+            {w.noExercises && (
+              <Button variant="secondary" onPress={w.openPicker}>
+                {t('workout.addExercises')}
               </Button>
             )}
           </>
@@ -231,7 +192,16 @@ const useSt = makeStyles(colors =>
     workout__info: { flex: 1, minWidth: 0 },
     workout__body: { gap: space[4], paddingBottom: space[10] },
     'workout__body--rest': { paddingBottom: rem(10) },
-    workout__focusHeader: { alignItems: 'center', gap: space[2] },
+    workout__stats: {
+      flexDirection: 'row',
+      gap: space[4],
+      width: '100%',
+      maxWidth: layoutMax,
+      alignSelf: 'center',
+      paddingHorizontal: space[4],
+      paddingBottom: space[3],
+    },
+    workout__stat: { flex: 1, minWidth: 0, alignItems: 'center' },
     workout__savedActions: { gap: space[2], alignSelf: 'stretch', marginTop: space[4] },
     workout__header: {
       backgroundColor: colors.bg,
@@ -248,18 +218,8 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[4],
       paddingVertical: space[2],
     },
-    workout__title: { color: colors.text, fontSize: fs.lg, fontWeight: fw.semibold, paddingVertical: 0 },
-    workout__progress: { height: rem(0.125), backgroundColor: colors.surface2 },
+    workout__progress: { height: rem(0.25), backgroundColor: colors.surface2 },
     workout__progressFill: { height: '100%', backgroundColor: colors.accent },
-
-    workout__dot: {
-      width: rem(0.375),
-      height: rem(0.375),
-      borderRadius: rem(0.1875),
-      backgroundColor: colors.surface2,
-    },
-    'workout__dot--done': { backgroundColor: colors.textMuted },
-    'workout__dot--active': { width: rem(1.125), backgroundColor: colors.accent },
 
     workout__restDock: { position: 'absolute', left: space[4], right: space[4], alignItems: 'center' },
     workout__rest: {
