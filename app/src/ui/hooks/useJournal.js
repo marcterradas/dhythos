@@ -33,7 +33,7 @@ async function loadJournal() {
   }
 }
 
-const TABS = ['log', 'progress', 'saved']
+const TABS = ['log', 'saved']
 
 // Journal screen: data, tab + sheets, and every user action (validate with domain → api → reload).
 // Tab and Saved subview live in the URL (?tab=saved&view=plan) so other screens can link straight to them.
@@ -66,7 +66,6 @@ export function useJournal() {
     tab,
     setTab: id => router.setParams({ tab: id === 'log' ? undefined : id, view: undefined }),
     tabs: TABS.map(id => ({ id, label: t(`journal.${id}`) })),
-    browseRoutines: () => router.setParams({ tab: 'saved', view: undefined }),
     view,
     setView: v => router.setParams({ view: v === 'plan' ? 'plan' : undefined }),
     toast,

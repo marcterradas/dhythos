@@ -229,6 +229,13 @@ export type SectionTitleProps = {
   href?: Href
 }
 
+export type SelectOption = { id: string; label: string; active?: boolean; onPress: () => void }
+export type SelectProps = {
+  /** Sheet title and screen-reader name, e.g. "Period". The button shows the active option. */
+  label: string
+  options: SelectOption[]
+}
+
 export type SheetProps = {
   visible: boolean
   onClose: () => void

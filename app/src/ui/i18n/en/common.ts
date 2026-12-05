@@ -56,7 +56,6 @@ export const common = {
   'count.exercises': { one: '{count} exercise', other: '{count} exercises' },
   'count.sessions': { one: '{count} session', other: '{count} sessions' },
   'count.minutes': '{count} min',
-  'count.hours': '{count} h',
   'sport.strength': 'Strength',
   'sport.running': 'Running',
   'sport.cycling': 'Cycling',

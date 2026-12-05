@@ -6,7 +6,7 @@ import {
   LogTab,
   NewEntrySheet,
   PlanSheet,
-  ProgressTab,
+  ProgressSection,
   SavedTab,
   Screen,
   StartWorkoutSheet,
@@ -16,7 +16,7 @@ import {
 import { useJournal } from '@/ui/hooks/useJournal'
 import { useT } from '@/ui/i18n'
 
-// Main screen of the app: Log / Progress / Saved tabs + the new-entry and start-workout sheets.
+// Main screen of the app: Log (calendar + progress) / Saved tabs + the new-entry and start-workout sheets.
 export default function JournalScreen() {
   const j = useJournal()
   const t = useT()
@@ -49,11 +49,9 @@ export default function JournalScreen() {
             selected={j.selected}
             onSelect={j.setSelected}
             dayPanel={dayPanel}
+            progress={<ProgressSection data={j.data} day={j.day} onGoal={j.openGoal} />}
             onStartWorkout={j.openStart}
           />
-        )}
-        {j.tab === 'progress' && (
-          <ProgressTab data={j.data} onGoal={j.openGoal} onStart={j.openStart} onBrowse={j.browseRoutines} />
         )}
         {j.tab === 'saved' && (
           <SavedTab

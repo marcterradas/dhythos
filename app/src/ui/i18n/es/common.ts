@@ -51,7 +51,6 @@ export const common: Dict = {
   'count.exercises': { one: '{count} ejercicio', other: '{count} ejercicios' },
   'count.sessions': { one: '{count} sesión', other: '{count} sesiones' },
   'count.minutes': '{count} min',
-  'count.hours': '{count} h',
   'sport.strength': 'Fuerza',
   'sport.running': 'Carrera',
   'sport.cycling': 'Ciclismo',

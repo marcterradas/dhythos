@@ -5,7 +5,7 @@ import { DayStates, EntryRules, PlanTimeline } from './live'
 
 # Journal
 
-The Journal is the core of the app: the athlete's private training diary. Everything else (posts, records, Rankeds) grows out of what is logged here. It has three tabs, **Log**, **Progress** and **Saved**, and three quick panels that slide up from the bottom: start a workout, log a session by hand, and plan a day.
+The Journal is the core of the app: the athlete's private training diary. Everything else (posts, records, Rankeds) grows out of what is logged here. It has two tabs, **Log** (with progress under the calendar) and **Saved**, and three quick panels that slide up from the bottom: start a workout, log a session by hand, and plan a day.
 
 What happens during a workout (logging sets, finishing, the workout page, editing routines) is explained in **Logic › Workout**.
 
@@ -21,6 +21,7 @@ From top to bottom:
 
 1. **Start workout**, or **Resume workout** if one is already running. Under it, a hint about what's next: "Next: Push · today" or the date of the next planned routine within two weeks.
 2. **The calendar** with the selected day underneath.
+3. **Exercise progress** for the selected day (see below).
 
 ### The calendar
 
@@ -49,20 +50,19 @@ An empty day says "Rest day. Recovery is part of training." when it's a rest day
 
 Each session of the selected day shows its date, sport, mood and whether it was logged by hand, plus time, distance, volume, effort (out of 10), how it felt and number of sets. Anything that wasn't recorded is left out, never shown as zero.
 
-## Progress tab
+## Exercise progress
 
-Everything here is worked out from the logged sessions themselves, so editing or deleting a workout changes the numbers straight away.
+Under the calendar, in the same view, so a workout day and its progress sit together. Everything here is worked out from the logged sessions themselves, so editing or deleting a workout changes the numbers straight away.
 
-- **Filters:** a period (30 days, 3 months, 1 year, all time) and a sport (all, or one of the sports you've logged).
-- **Totals:** sessions, time, distance and lifted volume for the period. Distance and volume only show when there are some. Each total is compared with the period of the same length just before it, in amount and percent. When there was nothing before, it says "First recorded" instead of an impossible percentage. All time has nothing to compare with.
-- **Nothing in the period:** an invitation to start a workout or browse routines, instead of empty zeros.
-- **Exercise progress:** one chart per weight exercise, the most trained first, with a bar per session. The bar is the **heaviest set actually lifted** that session (warm-ups don't count). Round reference lines (80, 90, 100, 110 kg…) give the scale: the app picks the smallest round step (1, 2.5, 5, 10, 20, 25, 50 or 100 kg) that fits every bar and the goal in at most five lines, starting one step below the lowest bar so none is empty. A dotted line ending in a dot marks the **current weight**, the heaviest set of the latest session (the big number in the header). The goal is the dashed line. Tapping a bar shows its date, that set, and the **estimated single rep** beside it (the weight itself for a single, an estimate for 2 to 10 reps), labelled as an estimate so it is never mistaken for a real lift. **Open workout** goes to that session. It only shows for all sports or strength.
+- **Filters:** two compact selects showing the current choice: a period (30 days, 3 months, 1 year, all time) and a sport (all sports, or one of the sports you've logged). Tapping one opens the full list, with the current choice marked.
+- **Nothing in the period:** a short line saying so, instead of empty zeros (Start workout is right at the top).
+- **Exercise progress:** one line chart per weight exercise, with a point per session. A select at the top of the chart picks the exercise and shows its name. **The chart follows the selected day:** the exercises of that day (planned, missed or logged) come first in the select, and the chart opens on the first of them that has data, so on push day you land on your first push exercise. Picking another day resets it; the rest follow, most trained first. Each point is the **heaviest set actually lifted** that session (warm-ups don't count). Labelled reference lines give the scale, **one per kilo** whenever it fits, so going from 100 to 102 kg is two clear steps. The lines sit a fixed distance apart and the chart grows taller with the range, up to a limit (about 20 lines); past it the step rises to 2.5, 5, 10 kg… and a faint line still marks every kilo in between (left out only for very wide ranges). The scale starts one step below the lowest point so none sits on the floor, and stretches to include the goal. The big number in the header is the selected point (the latest session unless you tap another), with its change over the period. With many sessions (more than 20) only the selected point gets a dot, so the line stays readable. The goal is the only green mark: a solid line, so it can't be mistaken for the progress line. On a day without weight exercises the chart opens on the first exercise that has a goal. A legend under the chart names the marks: the progress line, the selected point and the goal. Tapping a point shows its date, that set, and the **estimated single rep** beside it (the weight itself for a single, an estimate for 2 to 10 reps), labelled as an estimate so it is never mistaken for a real lift. **Open workout** goes to that session. It only shows for all sports or strength.
 
 ### Goals live on the chart
 
 There is no separate goals list. A goal is a target you can see against your own numbers:
 
-- **Weight goal:** "Bench Press 110 kg". **Set goal** on an exercise's chart draws it as a dashed line across the bars, and the header says how far you are ("10 kg to goal") or "Goal reached". It counts the heaviest completed set from the day the goal was set, so an old lift from before doesn't tick it off. One goal per exercise: setting it again changes it. **Edit goal** changes the target or deletes it (after confirming; workouts never change).
+- **Weight goal:** "Bench Press 110 kg". **Set goal** on an exercise's chart draws it as a green line across the chart, labelled with the target. It counts the heaviest completed set from the day the goal was set, so an old lift from before doesn't tick it off. One goal per exercise: setting it again changes it. **Edit goal** changes the target or deletes it (after confirming; workouts never change).
 - **Weekly goal:** how many workouts a week, shown in Saved › Weekly plan (see below).
 
 Wrong input shows a message on the field: a target that isn't a number above 0, or sessions that aren't a whole number.

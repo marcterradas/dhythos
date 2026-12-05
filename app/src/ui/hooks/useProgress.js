@@ -1,33 +1,44 @@
 import { useState } from 'react'
 import { sportsIn } from 'shared/domain/journal'
-import { change, exerciseSeries, periodStats, PERIODS } from 'shared/domain/progress'
+import { exerciseSeries, periodStats, PERIODS } from 'shared/domain/progress'
 import { parseYmd } from 'shared/domain/dates'
-import { getLocale, useT } from '@/ui/i18n'
+import { useT } from '@/ui/i18n'
 
-const number = (n, digits = 1) => n.toLocaleString(getLocale(), { maximumFractionDigits: digits })
+const norm = s => String(s).toLowerCase().trim()
+
+/** Exercise names of a calendar day: planned routines (missed included), then what was logged (lower-case, no repeats). */
+export const dayExercises = day => [
+  ...new Set(
+    [...day.planned, ...(day.missed ?? []), ...day.entries].flatMap(x => x.exercises ?? []).map(x => norm(x.name)),
+  ),
+]
+{
+  const day = {
+    planned: [{ exercises: [{ name: 'Bench Press' }] }],
+    entries: [{ exercises: [{ name: 'bench press' }, { name: 'Dips' }] }, {}],
+  }
+  if (dayExercises(day).join() !== 'bench press,dips') throw new Error('useProgress: dayExercises')
+}
 
 /**
- * Progress tab (brief §6.10): period + sport filters over the real Journal, totals vs the period before,
- * and the per-exercise trend (its weight goal is drawn on the chart, see useExerciseProgress).
+ * Progress section of the Journal (brief §6.10): period + sport filters over the real Journal and the per-exercise
+ * trend. The selected calendar day's exercises come first, so a push day opens on its first push exercise.
  */
-export function useProgress({ entries, todayKey }, { onStart, onBrowse }) {
+export function useProgress({ entries, todayKey }, day) {
   const t = useT()
   const [period, setPeriod] = useState('30d')
   const [sport, setSport] = useState(null)
   const today = parseYmd(todayKey)
   const filter = { period, sport }
-  const { current: c, previous: p } = periodStats(entries, filter, today)
-  const hours = m => t('count.hours', { count: number(m / 60) })
-
-  const delta = (now, before, fmt) => {
-    const ch = change(now, before)
-    if (!ch) return null
-    if (ch.pct == null) return now ? t('progress.first') : null
-    return `${ch.diff >= 0 ? '+' : '−'}${fmt(Math.abs(ch.diff))} (${ch.pct >= 0 ? '+' : ''}${ch.pct}%)`
-  }
-  const stat = (label, now, before, fmt) => ({ label, value: fmt(now), delta: p && delta(now, before, fmt) })
+  const { current: c } = periodStats(entries, filter, today)
+  const focus = dayExercises(day)
+  const rank = e => (focus.includes(norm(e.name)) ? focus.indexOf(norm(e.name)) : focus.length)
+  const series = exerciseSeries(entries, filter, today).sort((a, b) => rank(a) - rank(b))
 
   return {
+    title: t('progress.exercise'),
+    periodLabel: t('progress.periodLabel'),
+    sportLabel: t('progress.sportLabel'),
     periods: Object.keys(PERIODS).map(id => ({
       id,
       label: t(`progress.period.${id}`),
@@ -35,7 +46,7 @@ export function useProgress({ entries, todayKey }, { onStart, onBrowse }) {
       onPress: () => setPeriod(id),
     })),
     sports: [
-      { id: 'all', label: t('common.all'), active: !sport, onPress: () => setSport(null) },
+      { id: 'all', label: t('progress.allSports'), active: !sport, onPress: () => setSport(null) },
       ...sportsIn(entries).map(id => ({
         id,
         label: t(`sport.${id}`),
@@ -43,20 +54,9 @@ export function useProgress({ entries, todayKey }, { onStart, onBrowse }) {
         onPress: () => setSport(id),
       })),
     ],
-    empty: !c.sessions,
-    emptyTitle: t('progress.emptyTitle'),
-    emptyText: t('progress.emptyText'),
-    startLabel: t('log.start'),
-    browseLabel: t('progress.browse'),
-    onStart,
-    onBrowse,
-    compareNote: p && t(`progress.vs.${period}`),
-    stats: [
-      stat(t('stat.sessions'), c.sessions, p?.sessions, n => number(n, 0)),
-      stat(t('stat.time'), c.minutes, p?.minutes, hours),
-      (c.km > 0 || p?.km > 0) && stat(t('stat.distance'), c.km, p?.km, n => `${number(n)} km`),
-      (c.volumeKg > 0 || p?.volumeKg > 0) && stat(t('stat.volume'), c.volumeKg, p?.volumeKg, n => `${number(n, 0)} kg`),
-    ].filter(Boolean),
-    series: exerciseSeries(entries, filter, today),
+    emptyText: !c.sessions && t('progress.emptyTitle'),
+    series,
+    /** Opens on the day's first exercise when it has data. */
+    initialId: series.find(e => focus.includes(norm(e.name)))?.id,
   }
 }
