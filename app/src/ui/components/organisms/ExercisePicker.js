@@ -12,7 +12,7 @@ import ExerciseModal from '@/ui/components/organisms/ExerciseModal'
 import { PICKER_TABS, useExercisePicker } from '@/ui/hooks/useExercisePicker'
 import { useT } from '@/ui/i18n'
 import { SPORT_TYPES } from 'shared/domain/catalog'
-import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
+import { fs, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 
 // Exercise library picker (brief §6.6): search, All/Recent/Favorites/Custom, filters, multi-select, create/edit custom.
 // Props: visible, onClose, exercises, recent (names from history), single (pick one, to replace), onAdd(exercises),
@@ -213,7 +213,7 @@ const useSt = makeStyles(colors =>
       backgroundColor: colors.surface2,
       borderRadius: radius.md,
       paddingHorizontal: space[3],
-      minHeight: 44,
+      minHeight: rem(2.75),
     },
     exercisePicker__input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
     exercisePicker__item: {
@@ -223,20 +223,20 @@ const useSt = makeStyles(colors =>
       paddingVertical: space[2],
       paddingHorizontal: space[2],
       borderRadius: radius.md,
-      minHeight: 56,
+      minHeight: rem(3.5),
     },
     'exercisePicker__item--selected': { backgroundColor: colors.surface },
     exercisePicker__thumb: {
-      width: 40,
-      height: 40,
+      width: rem(2.5),
+      height: rem(2.5),
       borderRadius: radius.sm,
       backgroundColor: colors.surface2,
       alignItems: 'center',
       justifyContent: 'center',
     },
     exercisePicker__check: {
-      width: 22,
-      height: 22,
+      width: rem(1.375),
+      height: rem(1.375),
       borderRadius: radius.sm,
       borderWidth: 1.5,
       borderColor: colors.borderStrong,

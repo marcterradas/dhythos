@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import Icon from '@/ui/components/base/Icon'
 import Text from '@/ui/components/base/Text'
 import { clock, elapsedMs, progress } from 'shared/domain/session'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // "Workout in progress" strip shown in every tab (brief §6.5). Elapsed comes from startedAt, so it is
@@ -54,7 +54,7 @@ const useSt = makeStyles(colors =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 52,
+      minHeight: rem(3.25),
       paddingHorizontal: space[4],
       paddingVertical: space[2],
       backgroundColor: colors.surface2,
@@ -62,6 +62,6 @@ const useSt = makeStyles(colors =>
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.borderStrong,
     },
-    resumeBar__dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.text },
+    resumeBar__dot: { width: rem(0.5), height: rem(0.5), borderRadius: rem(0.25), backgroundColor: colors.text },
   }),
 )

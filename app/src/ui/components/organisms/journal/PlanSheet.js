@@ -8,7 +8,7 @@ import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { usePlanSheet } from '@/ui/hooks/usePlanSheet'
 import { useT } from '@/ui/i18n'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Plan one day (brief §6.9): pick routines (several allowed, none = rest), then "only this date" or
 // "every <weekday> from now". Past workouts never change. Mount with a fresh `key` per opening.
@@ -66,15 +66,15 @@ const useSt = makeStyles(colors =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 56,
+      minHeight: rem(3.5),
       paddingHorizontal: space[2],
       borderRadius: radius.md,
     },
     'planSheet__item--selected': { backgroundColor: colors.surface },
     planSheet__info: { flex: 1, minWidth: 0 },
     planSheet__check: {
-      width: 24,
-      height: 24,
+      width: rem(1.5),
+      height: rem(1.5),
       borderRadius: radius.sm,
       borderWidth: 1.5,
       borderColor: colors.borderStrong,

@@ -4,7 +4,7 @@ import Button from '@/ui/components/base/Button'
 import RankEmblem from '@/ui/components/base/RankEmblem'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Profile rank shelf (brief §7.11): up to three event ranks, best first; no overall rank, no points.
 // Props: shelf (rankShelf()), href (Rankeds link).
@@ -46,9 +46,9 @@ const useSt = makeStyles(colors =>
     rankShelf: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
     rankShelf__rank: {
       flexGrow: 1,
-      flexBasis: 96,
+      flexBasis: rem(6),
       alignItems: 'center',
-      gap: 2,
+      gap: rem(0.125),
       padding: space[2],
       borderRadius: radius.md,
       borderWidth: 1,

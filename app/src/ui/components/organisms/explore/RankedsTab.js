@@ -8,7 +8,7 @@ import Text from '@/ui/components/base/Text'
 import SectionTitle from '@/ui/components/base/SectionTitle'
 import Leaderboard from '@/ui/components/organisms/Leaderboard'
 import { useRankeds } from '@/ui/hooks/useRankeds'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Rankeds segment of Explore (brief §7.3): top-three official ranks, next threshold, disciplines → events, My Marks.
 // Props: data (useExplore: rankeds, board)
@@ -116,20 +116,20 @@ const useSt = makeStyles(colors =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    rankedsTab__topRank: { alignItems: 'center', gap: 2, width: 104 },
-    rankedsTab__info: { flex: 1, minWidth: 0, gap: 2 },
+    rankedsTab__topRank: { alignItems: 'center', gap: rem(0.125), width: rem(6.5) },
+    rankedsTab__info: { flex: 1, minWidth: 0, gap: rem(0.125) },
     rankedsTab__item: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 56,
+      minHeight: rem(3.5),
       paddingVertical: space[2],
     },
     rankedsTab__event: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 48,
+      minHeight: rem(3),
       paddingVertical: space[2],
       paddingLeft: space[4],
       marginLeft: space[5],

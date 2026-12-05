@@ -7,7 +7,7 @@ import RankEmblem from '@/ui/components/base/RankEmblem'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { useLeaderboard } from '@/ui/hooks/useLeaderboard'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Rankeds leaderboard (brief §7.9): one event/division/category at a time, scopes, filters, shared ranks.
 // Props: entries (BoardEntry[]), competitor, eventId (fixed: hides discipline/event pickers) or initialEventId.
@@ -122,15 +122,15 @@ const useSt = makeStyles(colors =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 56,
+      minHeight: rem(3.5),
       paddingVertical: space[2],
       paddingHorizontal: space[2],
       borderRadius: radius.md,
     },
     'leaderboard__entry--me': { backgroundColor: colors.accentSoft },
-    leaderboard__pos: { width: 24 },
-    leaderboard__info: { flex: 1, minWidth: 0, gap: 2 },
-    leaderboard__value: { minWidth: 64 },
+    leaderboard__pos: { width: rem(1.5) },
+    leaderboard__info: { flex: 1, minWidth: 0, gap: rem(0.125) },
+    leaderboard__value: { minWidth: rem(4) },
     leaderboard__empty: { paddingVertical: space[4] },
     leaderboard__mine: {
       gap: space[1],

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import { View } from 'react-native'
 import Toast from '@/ui/components/base/Toast'
+import { rem } from '@/ui/theme'
 
 const meta = {
   component: Toast,
@@ -14,7 +15,7 @@ const meta = {
   },
   decorators: [
     Story => (
-      <View style={{ height: 120 }}>
+      <View style={{ height: rem(7.5) }}>
         <Story />
       </View>
     ),

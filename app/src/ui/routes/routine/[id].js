@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router'
 import { Button, Chip, EmptyState, ExercisePicker, IconButton, Input, Row, Screen, Text } from '@/ui/components'
 import { useRoutineEditor } from '@/ui/hooks/useRoutineEditor'
 import { useT } from '@/ui/i18n'
-import { fs, fw, radius, space, makeStyles, useColors } from '@/ui/theme'
+import { fs, fw, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 
 // Routine editor (brief §6.9). `/routine/new` creates; `/routine/<id>` edits. Template only: history never changes.
 export default function RoutineScreen() {
@@ -161,11 +161,11 @@ const useSt = makeStyles(colors =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },
-    routine__sets: { minWidth: 56 },
+    routine__sets: { minWidth: rem(3.5) },
     routine__reps: {
       flex: 1,
-      minWidth: 120,
-      height: 36,
+      minWidth: rem(7.5),
+      height: rem(2.25),
       backgroundColor: colors.surface2,
       color: colors.text,
       borderRadius: radius.sm,

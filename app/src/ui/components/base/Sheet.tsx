@@ -2,7 +2,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 import type { SheetProps as Props } from '@/ui/components/types'
 
@@ -38,7 +38,7 @@ const useSt = makeStyles(colors =>
     sheet: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
     sheet__panel: {
       width: '100%',
-      maxWidth: 576,
+      maxWidth: rem(36),
       maxHeight: '88%',
       backgroundColor: colors.bgElevated,
       borderTopWidth: 1,
@@ -53,8 +53,8 @@ const useSt = makeStyles(colors =>
     sheet__title: { flex: 1, gap: space[1] },
     sheet__footer: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
     sheet__handle: {
-      width: 40,
-      height: 4,
+      width: rem(2.5),
+      height: rem(0.25),
       backgroundColor: colors.borderStrong,
       borderRadius: radius.pill,
       alignSelf: 'center',

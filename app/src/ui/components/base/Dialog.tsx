@@ -1,5 +1,5 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 import IconButton from '@/ui/components/base/IconButton'
 import Text from '@/ui/components/base/Text'
 import { useT } from '@/ui/i18n'
@@ -39,7 +39,7 @@ const useSt = makeStyles(colors =>
     },
     dialog__panel: {
       width: '100%',
-      maxWidth: 560,
+      maxWidth: rem(35),
       maxHeight: '85%',
       backgroundColor: colors.bgElevated,
       borderWidth: 1,
@@ -47,7 +47,7 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.lg,
       overflow: 'hidden',
     },
-    dialog__title: { flex: 1, gap: 2 },
+    dialog__title: { flex: 1, gap: rem(0.125) },
     dialog__head: {
       flexDirection: 'row',
       alignItems: 'flex-start',

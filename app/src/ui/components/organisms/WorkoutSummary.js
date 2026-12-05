@@ -4,7 +4,7 @@ import Text from '@/ui/components/base/Text'
 import ExerciseTable from '@/ui/components/base/ExerciseTable'
 import StatRow from '@/ui/components/base/StatRow'
 import { useWorkoutSummary } from '@/ui/hooks/useWorkoutSummary'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // The workout is the post: always fully visible, never collapsed. Media comes after, smaller.
@@ -57,13 +57,13 @@ const useSt = makeStyles(colors =>
     },
     workoutSummary__track: {
       flex: 1,
-      height: 6,
+      height: rem(0.375),
       backgroundColor: colors.surface2,
       borderRadius: radius.pill,
       overflow: 'hidden',
     },
     workoutSummary__bar: { height: '100%', borderRadius: radius.pill },
-    workoutSummary__km: { width: 40 },
-    workoutSummary__pace: { width: 48 },
+    workoutSummary__km: { width: rem(2.5) },
+    workoutSummary__pace: { width: rem(3) },
   }),
 )

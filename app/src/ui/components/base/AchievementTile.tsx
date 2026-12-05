@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native'
-import { radius, space, type Tone, makeStyles } from '@/ui/theme'
+import { radius, space, type Tone, makeStyles, rem } from '@/ui/theme'
 import Text from '@/ui/components/base/Text'
 import Icon from '@/ui/components/base/Icon'
 import { useT } from '@/ui/i18n'
@@ -55,11 +55,11 @@ const useSt = makeStyles(colors =>
     },
     'achievementTile--locked': { opacity: 0.55 },
     'achievementTile--done': { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-    achievementTile__pips: { flexDirection: 'row', gap: 3 },
+    achievementTile__pips: { flexDirection: 'row', gap: rem(0.1875) },
     achievementTile__pip: {
-      width: 6,
-      height: 6,
-      borderRadius: 3,
+      width: rem(0.375),
+      height: rem(0.375),
+      borderRadius: rem(0.1875),
       backgroundColor: colors.surface2,
       borderWidth: 1,
       borderColor: colors.border,
@@ -67,8 +67,8 @@ const useSt = makeStyles(colors =>
     'achievementTile__pip--on': { backgroundColor: colors.accent, borderColor: 'transparent' },
     achievementTile__track: {
       width: '100%',
-      height: 3,
-      borderRadius: 999,
+      height: rem(0.1875),
+      borderRadius: radius.pill,
       backgroundColor: colors.surface2,
       overflow: 'hidden',
     },

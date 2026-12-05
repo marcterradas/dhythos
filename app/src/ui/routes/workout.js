@@ -14,7 +14,7 @@ import {
 } from '@/ui/components'
 import { useWorkout } from '@/ui/hooks/useWorkout'
 import { useT } from '@/ui/i18n'
-import { fs, fw, layoutMax, radius, space, makeStyles } from '@/ui/theme'
+import { fs, fw, layoutMax, radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Active workout screen: top bar (name, clock, sets, Finish) → plan list | one-at-a-time focus | finish review,
 // floating rest timer, exercise picker. All state and rules: useWorkout + domain/session.
@@ -103,7 +103,7 @@ export default function WorkoutScreen() {
                     <Pressable
                       key={d.key}
                       accessibilityLabel={d.name}
-                      hitSlop={8}
+                      hitSlop={rem(0.5)}
                       onPress={d.onPress}
                       style={[
                         st.workout__dot,
@@ -230,7 +230,7 @@ const useSt = makeStyles(colors =>
     workout: { flex: 1, backgroundColor: colors.bg },
     workout__info: { flex: 1, minWidth: 0 },
     workout__body: { gap: space[4], paddingBottom: space[10] },
-    'workout__body--rest': { paddingBottom: 160 },
+    'workout__body--rest': { paddingBottom: rem(10) },
     workout__focusHeader: { alignItems: 'center', gap: space[2] },
     workout__savedActions: { gap: space[2], alignSelf: 'stretch', marginTop: space[4] },
     workout__header: {
@@ -249,17 +249,22 @@ const useSt = makeStyles(colors =>
       paddingVertical: space[2],
     },
     workout__title: { color: colors.text, fontSize: fs.lg, fontWeight: fw.semibold, paddingVertical: 0 },
-    workout__progress: { height: 2, backgroundColor: colors.surface2 },
+    workout__progress: { height: rem(0.125), backgroundColor: colors.surface2 },
     workout__progressFill: { height: '100%', backgroundColor: colors.accent },
 
-    workout__dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.surface2 },
+    workout__dot: {
+      width: rem(0.375),
+      height: rem(0.375),
+      borderRadius: rem(0.1875),
+      backgroundColor: colors.surface2,
+    },
     'workout__dot--done': { backgroundColor: colors.textMuted },
-    'workout__dot--active': { width: 18, backgroundColor: colors.accent },
+    'workout__dot--active': { width: rem(1.125), backgroundColor: colors.accent },
 
     workout__restDock: { position: 'absolute', left: space[4], right: space[4], alignItems: 'center' },
     workout__rest: {
       width: '100%',
-      maxWidth: 576,
+      maxWidth: rem(36),
       flexDirection: 'row',
       flexWrap: 'wrap',
       alignItems: 'center',

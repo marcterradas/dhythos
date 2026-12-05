@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SPORT_TYPES, WEEKDAYS } from 'shared/domain/catalog'
 import { ymd } from 'shared/domain/dates'
-import { makeStyles, radius, space, sportColor, useColors } from '@/ui/theme'
+import { makeStyles, radius, space, sportColor, useColors, rem } from '@/ui/theme'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { weekdayName } from '@/ui/format'
@@ -132,15 +132,15 @@ export default function TrainingSummary({ entries }) {
 
 const st = StyleSheet.create({
   trainingSummary__section: { gap: space[3] },
-  trainingSummary__week: { gap: 3 },
-  trainingSummary__dayLabels: { gap: 3 },
-  trainingSummary__grid: { gap: 3 },
-  trainingSummary__dayLabel: { height: 16, justifyContent: 'center' },
-  trainingSummary__cell: { width: 12, height: 12, borderRadius: 3 },
+  trainingSummary__week: { gap: rem(0.1875) },
+  trainingSummary__dayLabels: { gap: rem(0.1875) },
+  trainingSummary__grid: { gap: rem(0.1875) },
+  trainingSummary__dayLabel: { height: rem(1), justifyContent: 'center' },
+  trainingSummary__cell: { width: rem(0.75), height: rem(0.75), borderRadius: rem(0.1875) },
   trainingSummary__splitBar: {
     flexDirection: 'row',
-    gap: 2,
-    height: 10,
+    gap: rem(0.125),
+    height: rem(0.625),
     borderRadius: radius.pill,
     overflow: 'hidden',
   },
@@ -149,9 +149,9 @@ const st = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[2],
-    minWidth: 130,
+    minWidth: rem(8.125),
     flexGrow: 1,
-    flexBasis: 130,
+    flexBasis: rem(8.125),
   },
-  trainingSummary__legendDot: { width: 8, height: 8, borderRadius: 4 },
+  trainingSummary__legendDot: { width: rem(0.5), height: rem(0.5), borderRadius: rem(0.25) },
 })

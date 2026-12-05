@@ -6,7 +6,7 @@ import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { useWorkoutCalendar } from '@/ui/hooks/useWorkoutCalendar'
 import { useT } from '@/ui/i18n'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Journal calendar (brief §6.1), week or month. Monochrome; shape carries the status:
 // completed = grey fill + filled dot per session, planned = dashed outline + hollow dot, rest = dash,
@@ -125,17 +125,17 @@ function Legend({ mark, children }) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    workoutCalendar__title: { alignItems: 'center', gap: 2 },
+    workoutCalendar__title: { alignItems: 'center', gap: rem(0.125) },
     'workoutCalendar__dot--done': { backgroundColor: colors.accent },
     workoutCalendar__week: { flexDirection: 'row', gap: space[1] },
     workoutCalendar__weekdays: { flexDirection: 'row', gap: space[1] },
-    workoutCalendar__day: { flex: 1, aspectRatio: 1, maxHeight: 56 },
+    workoutCalendar__day: { flex: 1, aspectRatio: 1, maxHeight: rem(3.5) },
     workoutCalendar__cell: {
       flex: 1,
       borderRadius: radius.md,
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 3,
+      gap: rem(0.1875),
       borderWidth: 1.5,
       borderColor: 'transparent',
     },
@@ -143,13 +143,18 @@ const useSt = makeStyles(colors =>
     'workoutCalendar__cell--planned': { borderColor: colors.borderStrong, borderStyle: 'dashed' },
     'workoutCalendar__cell--today': { borderColor: colors.accent, borderStyle: 'solid' },
     'workoutCalendar__cell--selected': { backgroundColor: colors.accent },
-    workoutCalendar__marks: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 5 },
-    workoutCalendar__dot: { width: 5, height: 5, borderRadius: 3 },
+    workoutCalendar__marks: { flexDirection: 'row', alignItems: 'center', gap: rem(0.125), height: rem(0.3125) },
+    workoutCalendar__dot: { width: rem(0.3125), height: rem(0.3125), borderRadius: rem(0.1875) },
     'workoutCalendar__dot--planned': { borderWidth: 1, borderColor: colors.textMuted },
-    workoutCalendar__restMark: { width: 6, height: 1.5, borderRadius: 1, backgroundColor: colors.textDim },
+    workoutCalendar__restMark: {
+      width: rem(0.375),
+      height: rem(0.09375),
+      borderRadius: rem(0.0625),
+      backgroundColor: colors.textDim,
+    },
     workoutCalendar__todayMark: {
-      width: 10,
-      height: 10,
+      width: rem(0.625),
+      height: rem(0.625),
       borderRadius: radius.sm,
       borderWidth: 1.5,
       borderColor: colors.accent,

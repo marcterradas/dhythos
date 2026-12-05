@@ -15,7 +15,7 @@ import {
 } from '@/ui/components'
 import { usePublicRoutine } from '@/ui/hooks/usePublicRoutine'
 import { useT } from '@/ui/i18n'
-import { space, makeStyles } from '@/ui/theme'
+import { space, makeStyles, rem } from '@/ui/theme'
 
 // Published routine (Explore › Workouts, brief §5.3): who made it, the sequence, Save to Journal, star rating.
 export default function PublicRoutineScreen() {
@@ -123,7 +123,7 @@ const useSt = makeStyles(colors =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.borderStrong,
     },
-    workoutDetail__exercise: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 44 },
-    workoutDetail__number: { width: 20 },
+    workoutDetail__exercise: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: rem(2.75) },
+    workoutDetail__number: { width: rem(1.25) },
   }),
 )

@@ -2,6 +2,7 @@ import { View } from 'react-native'
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import Chip from '@/ui/components/base/Chip'
 import Row from '@/ui/components/base/Row'
+import { rem } from '@/ui/theme'
 
 const meta = {
   component: Row,
@@ -23,7 +24,7 @@ export const Wrapping: Story = {
   args: { wrap: true },
   decorators: [
     Story => (
-      <View style={{ maxWidth: 240 }}>
+      <View style={{ maxWidth: rem(15) }}>
         <Story />
       </View>
     ),

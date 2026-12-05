@@ -15,7 +15,7 @@ import {
 import { useWorkoutDetail } from '@/ui/hooks/useWorkoutDetail'
 import { useT } from '@/ui/i18n'
 import { useLocalSearchParams } from 'expo-router'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Completed workout (brief §6.8): header, sets, private reflection, the three charts; owner can edit (title, feeling,
 // note, logged sets) or delete.
@@ -181,11 +181,11 @@ export default function SessionScreen() {
 const useSt = makeStyles(colors =>
   StyleSheet.create({
     session__spacer: { flex: 1 },
-    session__exercise: { gap: 2 },
+    session__exercise: { gap: rem(0.125) },
     session__editExercise: { gap: space[2] },
-    session__setNumber: { width: 24 },
+    session__setNumber: { width: rem(1.5) },
     session__setCell: { flex: 1, minWidth: 0 },
-    session__setRemove: { width: 32 },
+    session__setRemove: { width: rem(2) },
     session__section: {
       gap: space[3],
       paddingVertical: space[5],

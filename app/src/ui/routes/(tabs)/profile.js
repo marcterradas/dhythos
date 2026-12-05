@@ -27,7 +27,7 @@ import { SEXES, bmi, bmiClass, ageFrom } from 'shared/domain/body'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { SPORT_TYPES } from 'shared/domain/catalog'
 import { achievementStats, achievementsFrom } from 'shared/domain/achievements'
-import { radius, space, makeStyles, useColors } from '@/ui/theme'
+import { radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 import { getLocale, useT } from '@/ui/i18n'
 
 const EDITABLE = [
@@ -454,7 +454,12 @@ const useSt = makeStyles(colors =>
       borderTopColor: colors.border,
     },
 
-    profile__progress: { height: 4, borderRadius: 999, backgroundColor: colors.surface2, overflow: 'hidden' },
+    profile__progress: {
+      height: rem(0.25),
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface2,
+      overflow: 'hidden',
+    },
     // ponytail: tier pips hidden below ~400px would need useWindowDimensions; they just wrap instead
 
     profile__highlights: {
@@ -466,8 +471,8 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.md,
     },
     profile__highlight: {
-      paddingVertical: 2,
-      paddingHorizontal: 8,
+      paddingVertical: rem(0.125),
+      paddingHorizontal: rem(0.5),
       borderRadius: radius.pill,
       overflow: 'hidden',
       backgroundColor: colors.accentSoft,
@@ -475,15 +480,15 @@ const useSt = makeStyles(colors =>
     'profile__highlight--next': { backgroundColor: colors.surface },
 
     profile__body: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: 0 },
-    profile__bodyItem: { width: '33.33%', gap: 2, paddingRight: space[2] },
+    profile__bodyItem: { width: '33.33%', gap: rem(0.125), paddingRight: space[2] },
 
-    profile__tile: { flexBasis: 100, flexGrow: 1, maxWidth: '33%' },
+    profile__tile: { flexBasis: rem(6.25), flexGrow: 1, maxWidth: '33%' },
     profile__next: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
 
     profile__backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end', alignItems: 'center' },
     profile__sheet: {
       width: '100%',
-      maxWidth: 576,
+      maxWidth: rem(36),
       maxHeight: '88%',
       backgroundColor: colors.bgElevated,
       borderTopWidth: 1,
@@ -496,13 +501,13 @@ const useSt = makeStyles(colors =>
     },
     profile__handle: {
       alignSelf: 'center',
-      width: 40,
-      height: 4,
+      width: rem(2.5),
+      height: rem(0.25),
       borderRadius: radius.pill,
       backgroundColor: colors.borderStrong,
       marginBottom: space[2],
     },
-    profile__field: { gap: space[1], flex: 1, minWidth: 112 },
+    profile__field: { gap: space[1], flex: 1, minWidth: rem(7) },
     profile__hint: {
       backgroundColor: colors.surface,
       paddingVertical: space[2],

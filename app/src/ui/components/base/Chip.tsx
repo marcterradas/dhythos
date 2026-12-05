@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text } from 'react-native'
-import { fs, fw, radius, touch, makeStyles } from '@/ui/theme'
+import { fs, fw, radius, touch, makeStyles, rem } from '@/ui/theme'
 import type { ChipProps as Props } from '@/ui/components/types'
 
-const SIZES = { sm: { h: 28, px: 10, f: fs.xs }, md: { h: 36, px: 14, f: fs.sm } }
+const SIZES = { sm: { h: rem(1.75), px: rem(0.625), f: fs.xs }, md: { h: rem(2.25), px: rem(0.875), f: fs.sm } }
 
 function useChip({ active, size = 'md' }: Props) {
   const st = useSt()

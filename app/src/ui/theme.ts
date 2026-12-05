@@ -4,9 +4,9 @@ import { useColorScheme } from 'react-native'
 // Dark: black + cream, neutral greys (no tint), monochrome accent. Light: paper + ink, same roles inverted.
 // ponytail: accent = cream; to add a brand colour later, change accent/accentSoft/accentInk only.
 // Tokens in three layers (same shape as the portfolio's tokens.css):
-// 1. primitives: raw palette, base size, ratio, spacer. 2. derived: modular type scale + spacing from the primitives.
+// 1. primitives: raw palette, base size, ratio. 2. derived: modular type scale + rem() for every size.
 // 3. semantic: what components use (`colors.text`, `fs.md`, `space[4]`). Re-theme by changing layer 3 only.
-// Mobile first: 16px body, nothing under 13px, touch targets ≥ 44px.
+// Mobile first: body = rem(1), nothing under fs.xs, touch targets ≥ `touch`. Sizes are relative: rem(), never raw numbers.
 
 // 1. Primitives
 const palette = {
@@ -43,10 +43,14 @@ const palette = {
 }
 const baseSize = 16
 const ratio = 1.125
-const spacer = 16
 
 // 2. Derived: step n of the modular scale = baseSize · ratio^n.
 const step = (n: number) => Math.round(baseSize * ratio ** n)
+/**
+ * Relative size, like CSS `rem`: `rem(1)` = baseSize. Every width, height, gap, padding, margin and radius goes
+ * through it (or a token built on it), never a raw number. React Native has no `rem` unit, so it returns dp.
+ */
+export const rem = (n: number) => baseSize * n
 
 // 3. Semantic: one set per theme, same keys. Components read them via useColors() / makeStyles().
 const dark = {
@@ -188,15 +192,15 @@ export const fs = { xs: step(-2), sm: step(-1), md: step(0), lg: step(1), xl: st
 export const fw = { regular: '400', medium: '500', semibold: '600', bold: '700', black: '800' } as const
 const SPACE_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12] as const
 export type SpaceKey = (typeof SPACE_STEPS)[number]
-export const space = Object.fromEntries(SPACE_STEPS.map(n => [n, (spacer / 4) * n])) as Record<SpaceKey, number>
+export const space = Object.fromEntries(SPACE_STEPS.map(n => [n, rem(n / 4)])) as Record<SpaceKey, number>
 // Minimum height of anything tappable (Apple HIG / Material: 44–48).
-export const touch = 44
+export const touch = rem(2.75)
 // Brief §2.3: subtle 8–14px radii; pill only for avatars, dots and progress tracks.
-export const radius = { sm: 6, md: 10, lg: 14, xl: 20, pill: 999 }
+export const radius = { sm: rem(0.375), md: rem(0.625), lg: rem(0.875), xl: rem(1.25), pill: 999 }
 
 // Content column max width on web/tablet.
-export const layoutMax = 720
-// Breakpoints (px): `wide` = sidebar nav instead of bottom bar, `rail` = Home right rail.
-export const bp = { wide: 1024, rail: 1200 }
+export const layoutMax = rem(45)
+// Breakpoints: `wide` = sidebar nav instead of bottom bar, `rail` = Home right rail.
+export const bp = { wide: rem(64), rail: rem(75) }
 
 export const sportColor = (id: string, c: Colors) => sport[id as keyof typeof sport] || c.accent

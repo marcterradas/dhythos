@@ -11,7 +11,7 @@ import Text from '@/ui/components/base/Text'
 import UserLink from '@/ui/components/base/UserLink'
 import WorkoutSummary from '@/ui/components/organisms/WorkoutSummary'
 import { usePost } from '@/ui/hooks/usePost'
-import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
+import { fs, radius, space, touch, makeStyles, useColors, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // The only post format (Strava-style): who/when → title + text → workout data → media (secondary, 16:9 strip) → actions → comments.
@@ -35,7 +35,7 @@ export default function Post({ post, me, detail = false }) {
           <Text numberOfLines={1}>
             <UserLink user={post.user}>{post.user.name}</UserLink>
           </Text>
-          <Text variant="dim" numberOfLines={1}>
+          <Text variant="muted" numberOfLines={1}>
             {p.byline}
           </Text>
         </View>
@@ -83,7 +83,7 @@ export default function Post({ post, me, detail = false }) {
                   />
                   {m.video && (
                     <View style={st.post__videoTag}>
-                      <Ionicons name="videocam" size={14} color="#fff" />
+                      <Ionicons name="videocam" size={rem(0.875)} color="#fff" />
                       <Text variant="dim" weight="medium" tone="default">
                         {t('post.videoPreview')}
                       </Text>
@@ -99,7 +99,7 @@ export default function Post({ post, me, detail = false }) {
               onPress={p.prev}
               accessibilityLabel={t('common.previous')}
             >
-              <Ionicons name="chevron-back" size={18} color="#fff" />
+              <Ionicons name="chevron-back" size={rem(1.375)} color="#fff" />
             </Pressable>
           )}
           {!!p.next && (
@@ -108,7 +108,7 @@ export default function Post({ post, me, detail = false }) {
               onPress={p.next}
               accessibilityLabel={t('common.next')}
             >
-              <Ionicons name="chevron-forward" size={18} color="#fff" />
+              <Ionicons name="chevron-forward" size={rem(1.375)} color="#fff" />
             </Pressable>
           )}
           {p.multi && (
@@ -151,9 +151,9 @@ export default function Post({ post, me, detail = false }) {
             accessibilityLabel={a.label}
             accessibilityState={a.state}
           >
-            <Icon name={a.name} tone={a.tone} />
+            <Icon name={a.name} tone={a.tone} size="xl" />
             {a.showCount && (
-              <Text variant="dim" weight="medium" tone={a.tone}>
+              <Text variant="label" tone={a.tone}>
                 {a.count}
               </Text>
             )}
@@ -196,7 +196,7 @@ export default function Post({ post, me, detail = false }) {
                 accessibilityLabel={t('post.comment')}
                 style={st.post__commentInput}
               />
-              <Button size="sm" onPress={p.addComment} disabled={!p.canPost}>
+              <Button onPress={p.addComment} disabled={!p.canPost}>
                 {t('post.publish')}
               </Button>
             </View>
@@ -219,7 +219,7 @@ const useSt = makeStyles(colors =>
       borderBottomColor: colors.borderStrong,
     },
 
-    post__author: { flex: 1, minWidth: 0, gap: 2 },
+    post__author: { flex: 1, minWidth: 0, gap: rem(0.125) },
 
     post__body: { gap: space[1] },
 
@@ -237,17 +237,17 @@ const useSt = makeStyles(colors =>
       gap: space[1],
       left: space[3],
       bottom: space[3],
-      paddingVertical: 3,
-      paddingHorizontal: 8,
+      paddingVertical: rem(0.1875),
+      paddingHorizontal: rem(0.5),
       borderRadius: radius.sm,
     },
     post__arrow: {
       ...overlay,
       top: '50%',
-      marginTop: -16,
-      width: 32,
-      height: 32,
-      borderRadius: 16,
+      marginTop: -touch / 2,
+      width: touch,
+      height: touch,
+      borderRadius: radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -255,8 +255,8 @@ const useSt = makeStyles(colors =>
       ...overlay,
       top: space[3],
       right: space[3],
-      paddingVertical: 2,
-      paddingHorizontal: 8,
+      paddingVertical: rem(0.125),
+      paddingHorizontal: rem(0.5),
       borderRadius: radius.sm,
       overflow: 'hidden',
     },
@@ -268,10 +268,15 @@ const useSt = makeStyles(colors =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 5,
+      gap: rem(0.3125),
     },
-    post__dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.38)' },
-    'post__dot--active': { width: 18, backgroundColor: '#fff' },
+    post__dot: {
+      width: rem(0.375),
+      height: rem(0.375),
+      borderRadius: rem(0.1875),
+      backgroundColor: 'rgba(255,255,255,0.38)',
+    },
+    'post__dot--active': { width: rem(1.125), backgroundColor: '#fff' },
 
     post__actions: {
       flexDirection: 'row',
@@ -283,9 +288,9 @@ const useSt = makeStyles(colors =>
     post__action: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
-      minHeight: 44,
-      minWidth: 44,
+      gap: space[2],
+      minHeight: rem(3),
+      minWidth: rem(3),
       paddingHorizontal: space[2],
       borderRadius: radius.md,
     },
@@ -302,7 +307,7 @@ const useSt = makeStyles(colors =>
       paddingVertical: space[2],
       paddingHorizontal: space[3],
       color: colors.text,
-      fontSize: fs.sm,
+      fontSize: fs.md,
     },
   }),
 )

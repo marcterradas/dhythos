@@ -1,8 +1,8 @@
 import { Image, StyleSheet, View } from 'react-native'
-import { makeStyles } from '@/ui/theme'
+import { makeStyles, rem } from '@/ui/theme'
 import type { AvatarProps as Props } from '@/ui/components/types'
 
-const SIZES = { xs: 24, sm: 32, md: 40, lg: 64, xl: 96 }
+const SIZES = { xs: rem(1.5), sm: rem(2), md: rem(2.5), lg: rem(4), xl: rem(6) }
 const useRings = makeStyles(colors => ({ none: null, accent: colors.accent, story: colors.mood }))
 
 function useAvatar({ size = 'md', ring = 'none' }: Props) {
@@ -27,7 +27,7 @@ export default function Avatar(props: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    avatar__ring: { borderWidth: 2, padding: 2, alignSelf: 'flex-start' },
+    avatar__ring: { borderWidth: 2, padding: rem(0.125), alignSelf: 'flex-start' },
     avatar__image: { backgroundColor: colors.surface2 },
   }),
 )

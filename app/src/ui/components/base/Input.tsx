@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native'
-import { fs, fw, radius, space, makeStyles, useColors } from '@/ui/theme'
+import { fs, fw, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 import type { InputProps as Props } from '@/ui/components/types'
 
 export default function Input({ label, error, multiline, ...props }: Props) {
@@ -29,12 +29,12 @@ const useSt = makeStyles(colors =>
       borderWidth: 1,
       borderColor: colors.border,
       borderRadius: radius.md,
-      paddingVertical: 12,
-      paddingHorizontal: 14,
+      paddingVertical: rem(0.75),
+      paddingHorizontal: rem(0.875),
       color: colors.text,
       fontSize: fs.md,
     },
-    'input__field--multiline': { minHeight: 72, textAlignVertical: 'top' },
+    'input__field--multiline': { minHeight: rem(4.5), textAlignVertical: 'top' },
     'input__field--error': { borderColor: colors.danger },
     input__error: { color: colors.danger, fontSize: fs.xs },
   }),

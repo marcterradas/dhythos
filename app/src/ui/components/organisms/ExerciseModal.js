@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native'
 import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 import Badge from '@/ui/components/base/Badge'
 import Icon from '@/ui/components/base/Icon'
 import Row from '@/ui/components/base/Row'
@@ -69,7 +69,7 @@ export default function ExerciseModal({ exercise, onClose }) {
 const useSt = makeStyles(colors =>
   StyleSheet.create({
     exerciseModal__video: {
-      height: 200,
+      height: rem(12.5),
       borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
@@ -78,13 +78,13 @@ const useSt = makeStyles(colors =>
       justifyContent: 'center',
       overflow: 'hidden',
     },
-    exerciseModal__stepNum: { minWidth: 18 },
-    exerciseModal__frame: { width: 180, height: 180 },
+    exerciseModal__stepNum: { minWidth: rem(1.125) },
+    exerciseModal__frame: { width: rem(11.25), height: rem(11.25) },
     exerciseModal__play: {
       position: 'absolute',
-      width: 48,
-      height: 48,
-      borderRadius: 24,
+      width: rem(3),
+      height: rem(3),
+      borderRadius: rem(1.5),
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: 'rgba(0,0,0,0.55)',
@@ -94,8 +94,8 @@ const useSt = makeStyles(colors =>
     exerciseModal__soon: {
       position: 'absolute',
       bottom: space[2],
-      paddingVertical: 2,
-      paddingHorizontal: 8,
+      paddingVertical: rem(0.125),
+      paddingHorizontal: rem(0.5),
       borderRadius: radius.pill,
       overflow: 'hidden',
       backgroundColor: colors.scrim,

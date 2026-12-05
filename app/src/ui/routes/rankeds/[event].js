@@ -16,7 +16,7 @@ import {
   Text,
 } from '@/ui/components'
 import { useRankedEvent } from '@/ui/hooks/useRankedEvent'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Rankeds event page (brief §7.5): Overview (rank, next threshold, tier rail) · Leaderboard · Standards (+ calculator) · My history.
 export default function RankedEventScreen() {
@@ -163,7 +163,7 @@ const useSt = makeStyles(colors =>
     rankedEvent__empty: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
     rankedEvent__rail: { gap: space[2] },
     rankedEvent__tier: {
-      width: 112,
+      width: rem(7),
       alignItems: 'center',
       gap: space[1],
       padding: space[3],
@@ -177,7 +177,7 @@ const useSt = makeStyles(colors =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 56,
+      minHeight: rem(3.5),
       paddingVertical: space[2],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
@@ -186,7 +186,7 @@ const useSt = makeStyles(colors =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 56,
+      minHeight: rem(3.5),
       paddingVertical: space[2],
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,

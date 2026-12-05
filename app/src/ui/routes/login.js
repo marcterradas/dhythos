@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Button, Input, Row, Screen, Text, Wordmark } from '@/ui/components'
 import { validateAuth } from 'shared/domain/authRules'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 export default function LoginScreen() {
@@ -131,7 +131,7 @@ export default function LoginScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    login: { maxWidth: 384, gap: space[5], paddingVertical: space[8], flexGrow: 1, justifyContent: 'center' },
+    login: { maxWidth: rem(24), gap: space[5], paddingVertical: space[8], flexGrow: 1, justifyContent: 'center' },
     login__notice: {
       backgroundColor: colors.accentSoft,
       borderWidth: 1,
@@ -141,6 +141,6 @@ const useSt = makeStyles(colors =>
       overflow: 'hidden',
     },
     login__forgot: { alignSelf: 'flex-end', marginTop: -space[2] },
-    login__divider: { flex: 1, height: 1, backgroundColor: colors.border },
+    login__divider: { flex: 1, height: rem(0.0625), backgroundColor: colors.border },
   }),
 )

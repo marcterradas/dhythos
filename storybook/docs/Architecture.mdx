@@ -110,6 +110,12 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - A colour needed in JSX or a hook: `const colors = useColors()`. Text/Icon tones: `useTones()`. Never import a palette directly in a component, or it won't switch.
 - Styles without colours stay a plain `StyleSheet.create`.
 
+## Sizes: `rem()`
+
+- Every size is relative to one base (`baseSize` in `ui/theme.ts`, 16), like CSS `rem`. React Native has no `rem` unit, so `rem(n)` returns `n × baseSize` in dp: `rem(1)` = 16, `rem(0.5)` = 8, `rem(2.75)` = 44.
+- Font sizes come from the modular scale (`fs`). Widths, heights, gaps, paddings, margins, offsets and radii use a token built on `rem` (`space`, `touch`, `radius`, `layoutMax`, `bp`) or `rem()` directly, never a raw number. Change `baseSize` and the whole app scales.
+- Exceptions that stay raw: `0`, border widths (hairlines, `1`/`1.5`/`2`), and `radius.pill` (999, "fully round").
+
 ## Styles: BEM
 
 Style keys follow **BEM** (Block, Element, Modifier), adapted to `StyleSheet` (no class names, so the key is the "class"):

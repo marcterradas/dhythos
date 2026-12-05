@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native'
 import Badge from '@/ui/components/base/Badge'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 import type { BarRowProps as Props } from '@/ui/components/types'
 
 const width = (p: number) => `${p * 100}%` as const
@@ -49,8 +49,13 @@ export default function BarRow(props: Props) {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    barRow: { gap: 4, paddingVertical: space[1] },
-    barRow__track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+    barRow: { gap: rem(0.25), paddingVertical: space[1] },
+    barRow__track: {
+      height: rem(0.375),
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface2,
+      overflow: 'hidden',
+    },
     barRow__fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.accent },
     'barRow__fill--secondary': { backgroundColor: colors.textDim },
   }),

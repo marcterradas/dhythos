@@ -4,7 +4,7 @@ import { Avatar, EmptyState, Icon, IconButton, Row, Screen, Text } from '@/ui/co
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useWide } from '@/ui/hooks/useWide'
 import { api } from '@/api'
-import { space, makeStyles } from '@/ui/theme'
+import { space, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 export default function NotificationsScreen() {
@@ -85,19 +85,19 @@ const useSt = makeStyles(colors =>
     notifications__item: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3], paddingVertical: space[4] },
     'notifications__item--sep': { borderTopWidth: 1, borderTopColor: colors.border },
     notifications__glyph: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
+      width: rem(2.5),
+      height: rem(2.5),
+      borderRadius: rem(1.25),
       backgroundColor: colors.surface2,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    notifications__content: { flex: 1, minWidth: 0, gap: 2 },
+    notifications__content: { flex: 1, minWidth: 0, gap: rem(0.125) },
     notifications__unread: {
       alignSelf: 'center',
-      width: 6,
-      height: 6,
-      borderRadius: 3,
+      width: rem(0.375),
+      height: rem(0.375),
+      borderRadius: rem(0.1875),
       backgroundColor: colors.accent,
     },
   }),

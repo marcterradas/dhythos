@@ -8,7 +8,7 @@ import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { useStartWorkout } from '@/ui/hooks/useStartWorkout'
 import { useT } from '@/ui/i18n'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Start Workout choice (brief §6.2): Scheduled / Empty / Routine / Repeat.
 // With a workout already running it only offers Resume or Discard (confirmed): never a silent overwrite.
@@ -144,12 +144,12 @@ const useSt = makeStyles(colors =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 56,
+      minHeight: rem(3.5),
       paddingVertical: space[2],
     },
     startWorkoutSheet__glyph: {
-      width: 28,
-      height: 28,
+      width: rem(1.75),
+      height: rem(1.75),
       borderRadius: radius.md,
       backgroundColor: colors.surface2,
       alignItems: 'center',

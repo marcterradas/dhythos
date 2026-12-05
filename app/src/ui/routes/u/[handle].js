@@ -23,7 +23,7 @@ import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { topAchievements } from 'shared/domain/achievements'
 import { WEEKDAYS } from 'shared/domain/catalog'
 import { nextDateOf, plannedIds } from 'shared/domain/plan'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { weekdayName } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
@@ -247,7 +247,7 @@ const useSt = makeStyles(colors =>
       borderTopColor: colors.border,
     },
     userProfile__day: {
-      paddingVertical: 3,
+      paddingVertical: rem(0.1875),
       paddingHorizontal: space[3],
       borderWidth: 1,
       borderColor: colors.border,

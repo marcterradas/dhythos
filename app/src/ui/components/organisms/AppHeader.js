@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { space, touch, makeStyles } from '@/ui/theme'
+import { space, touch, makeStyles, rem } from '@/ui/theme'
 import { useWide } from '@/ui/hooks/useWide'
 import { useT } from '@/ui/i18n'
 import IconButton from '@/ui/components/base/IconButton'
@@ -54,11 +54,11 @@ const useSt = makeStyles(colors =>
     },
     appHeader__dot: {
       position: 'absolute',
-      top: 10,
-      right: 11,
-      width: 8,
-      height: 8,
-      borderRadius: 4,
+      top: rem(0.625),
+      right: rem(0.6875),
+      width: rem(0.5),
+      height: rem(0.5),
+      borderRadius: rem(0.25),
       backgroundColor: colors.mood,
       borderWidth: 1.5,
       borderColor: colors.bg,

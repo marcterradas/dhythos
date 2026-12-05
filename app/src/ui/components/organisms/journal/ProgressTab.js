@@ -8,7 +8,7 @@ import SectionTitle from '@/ui/components/base/SectionTitle'
 import ExerciseProgress from '@/ui/components/organisms/ExerciseProgress'
 import { useProgress } from '@/ui/hooks/useProgress'
 import { useT } from '@/ui/i18n'
-import { space, makeStyles } from '@/ui/theme'
+import { space, makeStyles, rem } from '@/ui/theme'
 
 // Progress tab: filters → totals vs the period before → exercise trend with its weight goal on the chart.
 // The weekly goal lives in Saved › Weekly plan. Ranks live in Rankeds, not here.
@@ -83,6 +83,6 @@ const useSt = makeStyles(colors =>
     'progressTab__section--filters': { gap: space[2], paddingVertical: space[4] },
     progressTab__chips: { gap: space[2] },
     progressTab__stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[4], columnGap: space[6] },
-    progressTab__stat: { gap: 2, minWidth: 120 },
+    progressTab__stat: { gap: rem(0.125), minWidth: rem(7.5) },
   }),
 )

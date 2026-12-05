@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 import Text from '@/ui/components/base/Text'
 import type { StatProps as Props } from '@/ui/components/types'
+import { rem } from '@/ui/theme'
 
 const ALIGN = { center: 'center', start: 'flex-start' } as const
 
@@ -14,5 +15,5 @@ export default function Stat({ value, label, align = 'center' }: Props) {
 }
 
 const st = StyleSheet.create({
-  stat: { gap: 2 },
+  stat: { gap: rem(0.125) },
 })

@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native'
 import { sportOf } from 'shared/domain/catalog'
-import { radius, makeStyles } from '@/ui/theme'
+import { radius, makeStyles, rem } from '@/ui/theme'
 import Icon from '@/ui/components/base/Icon'
 import type { SportIconProps as Props, IconName, IconSize } from '@/ui/components/types'
 
 const SIZES = {
-  sm: { box: 28, icon: 'xs' },
-  md: { box: 40, icon: 'md' },
-  lg: { box: 48, icon: 'xl' },
+  sm: { box: rem(1.75), icon: 'xs' },
+  md: { box: rem(2.5), icon: 'md' },
+  lg: { box: rem(3), icon: 'xl' },
 } satisfies Record<string, { box: number; icon: IconSize }>
 
 function useSportIcon({ sport, size = 'md' }: Props) {

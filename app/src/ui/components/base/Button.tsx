@@ -7,7 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { Link } from 'expo-router'
-import { fs, fw, radius, space, touch, makeStyles, useColors } from '@/ui/theme'
+import { fs, fw, radius, space, touch, makeStyles, useColors, rem } from '@/ui/theme'
 import Icon from '@/ui/components/base/Icon'
 import type { ButtonProps as Props } from '@/ui/components/types'
 
@@ -21,9 +21,9 @@ const useVariants = makeStyles(
     }) as const,
 )
 const SIZES = {
-  sm: { h: 36, px: space[3], f: fs.sm },
+  sm: { h: rem(2.25), px: space[3], f: fs.sm },
   md: { h: touch, px: space[4], f: fs.md },
-  lg: { h: 52, px: space[5], f: fs.lg },
+  lg: { h: rem(3.25), px: space[5], f: fs.lg },
 }
 
 type State = Partial<PressableStateCallbackType> & { hovered?: boolean }

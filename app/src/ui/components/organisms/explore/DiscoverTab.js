@@ -13,7 +13,7 @@ import SectionTitle from '@/ui/components/base/SectionTitle'
 import ExerciseModal from '@/ui/components/organisms/ExerciseModal'
 import { useDiscover } from '@/ui/hooks/useDiscover'
 import { EXERCISE_MEDIA_CREDIT } from 'shared/domain/catalog'
-import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
+import { fs, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 
 // Discover segment of Explore (brief §5.3–5.4): search across every kind, kind chips, and when idle
 // the Rankeds teaser, trending tags and curated lists. Hairline sections, no boxed cards.
@@ -147,7 +147,7 @@ const useSt = makeStyles(colors =>
       backgroundColor: colors.surface2,
       borderRadius: radius.md,
       paddingHorizontal: space[3],
-      minHeight: 44,
+      minHeight: rem(2.75),
     },
     discoverTab__input: { flex: 1, paddingVertical: space[3], color: colors.text, fontSize: fs.md },
     discoverTab__section: {
@@ -165,20 +165,25 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.md,
     },
     'discoverTab__leader--me': { backgroundColor: colors.accentSoft },
-    discoverTab__pos: { width: 20 },
-    discoverTab__info: { flex: 1, minWidth: 0, gap: 2 },
+    discoverTab__pos: { width: rem(1.25) },
+    discoverTab__info: { flex: 1, minWidth: 0, gap: rem(0.125) },
     discoverTab__result: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
       paddingVertical: space[2],
-      minHeight: 56,
+      minHeight: rem(3.5),
     },
     'discoverTab__result--pressed': { opacity: 0.7 },
-    discoverTab__thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surface2 },
+    discoverTab__thumb: {
+      width: rem(3.5),
+      height: rem(3.5),
+      borderRadius: radius.md,
+      backgroundColor: colors.surface2,
+    },
     discoverTab__glyph: {
-      width: 40,
-      height: 40,
+      width: rem(2.5),
+      height: rem(2.5),
       borderRadius: radius.md,
       backgroundColor: colors.surface2,
       alignItems: 'center',

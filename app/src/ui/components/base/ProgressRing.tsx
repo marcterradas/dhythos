@@ -1,8 +1,8 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native'
-import { makeStyles, useColors } from '@/ui/theme'
+import { makeStyles, useColors, rem } from '@/ui/theme'
 import type { ProgressRingProps as Props } from '@/ui/components/types'
 
-const SIZES = { sm: { d: 48, stroke: 5 }, md: { d: 96, stroke: 8 } }
+const SIZES = { sm: { d: rem(3), stroke: rem(0.3125) }, md: { d: rem(6), stroke: rem(0.5) } }
 
 function useProgressRing({ value, size = 'md' }: Props) {
   const colors = useColors()

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native'
 import Badge from '@/ui/components/base/Badge'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { space, type Tone, makeStyles } from '@/ui/theme'
+import { space, type Tone, makeStyles, rem } from '@/ui/theme'
 import type { ExerciseTableProps as Props, ExerciseRow } from '@/ui/components/types'
 import { useT } from '@/ui/i18n'
 
@@ -48,7 +48,7 @@ export default function ExerciseTable({ exercises, kg = false }: Props) {
         <Row key={ex.name} gap={2}>
           <View style={st.exerciseTable__name}>
             <Row gap={2}>
-              <Text variant="small" numberOfLines={1}>
+              <Text variant="body" numberOfLines={1}>
                 {ex.name}
               </Text>
               {ex.pr && (
@@ -59,18 +59,18 @@ export default function ExerciseTable({ exercises, kg = false }: Props) {
             </Row>
           </View>
           <View style={st.exerciseTable__count}>
-            <Text variant="small" align="right">
+            <Text variant="body" align="right">
               {ex.sets}
             </Text>
           </View>
           <View style={st.exerciseTable__count}>
-            <Text variant="small" align="right">
+            <Text variant="body" align="right">
               {ex.reps}
             </Text>
           </View>
           {kg && (
             <View style={st.exerciseTable__load}>
-              <Text variant="small" align="right" tone={ex.loadTone}>
+              <Text variant="body" align="right" tone={ex.loadTone}>
                 {ex.load}
               </Text>
             </View>
@@ -90,7 +90,7 @@ const useSt = makeStyles(colors =>
       borderTopColor: colors.border,
     },
     exerciseTable__name: { flex: 1, minWidth: 0 },
-    exerciseTable__count: { width: 48 },
-    exerciseTable__load: { width: 52 },
+    exerciseTable__count: { width: rem(3) },
+    exerciseTable__load: { width: rem(3.25) },
   }),
 )

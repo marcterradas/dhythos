@@ -1,12 +1,12 @@
 import { Pressable, StyleSheet } from 'react-native'
-import { touch, makeStyles } from '@/ui/theme'
+import { touch, makeStyles, rem } from '@/ui/theme'
 import Icon from '@/ui/components/base/Icon'
 import type { IconButtonProps as Props, IconSize } from '@/ui/components/types'
 
 const SIZES = {
-  sm: { box: 32, icon: 'md' },
-  md: { box: 36, icon: 'lg' },
-  lg: { box: 44, icon: 'xl' },
+  sm: { box: rem(2), icon: 'md' },
+  md: { box: rem(2.25), icon: 'lg' },
+  lg: { box: rem(2.75), icon: 'xl' },
 } satisfies Record<string, { box: number; icon: IconSize }>
 
 function useIconButton({ size = 'md', variant = 'plain', disabled }: Props) {

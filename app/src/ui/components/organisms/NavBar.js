@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import Text from '@/ui/components/base/Text'
 import Wordmark from '@/ui/components/base/Wordmark'
 import ResumeBar from '@/ui/components/organisms/ResumeBar'
-import { radius, space, makeStyles, useColors } from '@/ui/theme'
+import { radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // [route, label key, icon]. Home first; Journal second in the bottom bar.
@@ -90,7 +90,7 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
         accessibilityRole="link"
         style={({ pressed }) => [st.navBar__sideTab, pressed && { opacity: 0.7 }]}
       >
-        <Ionicons name="settings-outline" size={22} color={colors.textDim} />
+        <Ionicons name="settings-outline" size={rem(1.375)} color={colors.textDim} />
         <Text tone="dim" weight="medium">
           {t('nav.settings')}
         </Text>
@@ -109,10 +109,10 @@ const useSt = makeStyles(colors =>
       paddingTop: space[2],
     },
     navBar__resume: { paddingHorizontal: space[3], paddingBottom: space[2], backgroundColor: colors.bg },
-    navBar__tab: { flex: 1, alignItems: 'center', gap: 2, minHeight: 44, justifyContent: 'center' },
+    navBar__tab: { flex: 1, alignItems: 'center', gap: rem(0.125), minHeight: rem(2.75), justifyContent: 'center' },
 
     navBar__sidebar: {
-      width: 232,
+      width: rem(14.5),
       paddingHorizontal: space[4],
       paddingBottom: space[6],
       gap: space[6],
@@ -128,7 +128,7 @@ const useSt = makeStyles(colors =>
       paddingVertical: space[3],
       paddingHorizontal: space[3],
       borderRadius: radius.md,
-      minHeight: 44,
+      minHeight: rem(2.75),
     },
     'navBar__sideTab--active': { backgroundColor: colors.surface },
   }),

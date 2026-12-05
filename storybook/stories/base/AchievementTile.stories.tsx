@@ -1,12 +1,13 @@
 import { View } from 'react-native'
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import AchievementTile from '@/ui/components/base/AchievementTile'
+import { rem } from '@/ui/theme'
 
 const meta = {
   component: AchievementTile,
   decorators: [
     Story => (
-      <View style={{ width: 140 }}>
+      <View style={{ width: rem(8.75) }}>
         <Story />
       </View>
     ),

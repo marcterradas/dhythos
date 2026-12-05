@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { fs, fw, radius, sport, makeStyles, useColors } from '@/ui/theme'
+import { fs, fw, radius, sport, makeStyles, useColors, rem } from '@/ui/theme'
 import Icon from '@/ui/components/base/Icon'
 import type { BadgeProps as Props } from '@/ui/components/types'
 
@@ -39,9 +39,9 @@ const st = StyleSheet.create({
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 2,
-    paddingHorizontal: 8,
+    gap: rem(0.25),
+    paddingVertical: rem(0.125),
+    paddingHorizontal: rem(0.5),
     borderRadius: radius.sm,
   },
   badge__label: { fontSize: fs.xs, fontWeight: fw.semibold },

@@ -4,7 +4,7 @@ import Icon from '@/ui/components/base/Icon'
 import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { fs, fw, radius, space, makeStyles, useColors } from '@/ui/theme'
+import { fs, fw, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 import { useExerciseCard } from '@/ui/hooks/useExerciseCard'
 import { useT } from '@/ui/i18n'
 
@@ -263,9 +263,9 @@ const useSt = makeStyles(colors =>
       marginTop: space[2],
     },
     exerciseCard__index: {
-      width: 28,
-      height: 28,
-      borderRadius: 14,
+      width: rem(1.75),
+      height: rem(1.75),
+      borderRadius: rem(0.875),
       backgroundColor: colors.surface2,
       alignItems: 'center',
       justifyContent: 'center',
@@ -275,7 +275,7 @@ const useSt = makeStyles(colors =>
       color: colors.text,
       fontSize: fs.lg,
       fontWeight: fw.semibold,
-      paddingVertical: 2,
+      paddingVertical: rem(0.125),
       borderBottomWidth: 1,
       borderBottomColor: colors.accent,
     },
@@ -288,26 +288,26 @@ const useSt = makeStyles(colors =>
       paddingVertical: space[1],
       paddingHorizontal: space[2],
       borderRadius: radius.md,
-      minHeight: 48,
+      minHeight: rem(3),
     },
     'exerciseCard__set--done': { backgroundColor: colors.surface },
-    exerciseCard__colNum: { width: 28, alignItems: 'center', justifyContent: 'center' },
-    exerciseCard__colPrev: { width: 88, justifyContent: 'center' },
+    exerciseCard__colNum: { width: rem(1.75), alignItems: 'center', justifyContent: 'center' },
+    exerciseCard__colPrev: { width: rem(5.5), justifyContent: 'center' },
     exerciseCard__colValue: { flex: 1, minWidth: 0 },
-    exerciseCard__colRpe: { width: 48 },
-    exerciseCard__colCheck: { width: 40 },
+    exerciseCard__colRpe: { width: rem(3) },
+    exerciseCard__colCheck: { width: rem(2.5) },
 
     exerciseCard__noteDot: {
       position: 'absolute',
       top: 0,
-      right: 4,
-      width: 4,
-      height: 4,
-      borderRadius: 2,
+      right: rem(0.25),
+      width: rem(0.25),
+      height: rem(0.25),
+      borderRadius: rem(0.125),
       backgroundColor: colors.accent,
     },
     exerciseCard__input: {
-      height: 40,
+      height: rem(2.5),
       borderRadius: radius.sm,
       backgroundColor: colors.surface2,
       color: colors.text,
@@ -320,9 +320,9 @@ const useSt = makeStyles(colors =>
     },
     'exerciseCard__input--done': { backgroundColor: 'transparent', color: colors.textMuted },
     'exerciseCard__input--error': { borderColor: colors.danger },
-    exerciseCard__error: { marginLeft: 28 + space[4], marginTop: 2 },
+    exerciseCard__error: { marginLeft: rem(1.75) + space[4], marginTop: rem(0.125) },
     exerciseCard__check: {
-      height: 40,
+      height: rem(2.5),
       borderRadius: radius.sm,
       backgroundColor: colors.surface2,
       alignItems: 'center',
@@ -330,7 +330,7 @@ const useSt = makeStyles(colors =>
     },
     'exerciseCard__check--done': { backgroundColor: colors.accent },
 
-    exerciseCard__setMenu: { marginTop: space[1], marginLeft: 28 + space[4], gap: space[1] },
+    exerciseCard__setMenu: { marginTop: space[1], marginLeft: rem(1.75) + space[4], gap: space[1] },
     exerciseCard__setMenuAction: { alignSelf: 'flex-start' },
     exerciseCard__note: {
       backgroundColor: colors.surface,
@@ -339,7 +339,7 @@ const useSt = makeStyles(colors =>
       paddingVertical: space[2],
       paddingHorizontal: space[3],
       fontSize: fs.sm,
-      minHeight: 48,
+      minHeight: rem(3),
       textAlignVertical: 'top',
     },
     exerciseCard__confirm: {

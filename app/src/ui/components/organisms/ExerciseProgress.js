@@ -4,7 +4,7 @@ import Chip from '@/ui/components/base/Chip'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { useExerciseProgress } from '@/ui/hooks/useExerciseProgress'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Heaviest set per session, per exercise, with the exercise's weight goal as a dashed line.
 // Props: series (domain/progress exerciseSeries), goals, onGoal(goal | { type: 'load', exercise })
@@ -113,9 +113,9 @@ export default function ExerciseProgress({ series, goals, onGoal }) {
 const useSt = makeStyles(colors =>
   StyleSheet.create({
     exerciseProgress__plot: { flexDirection: 'row', gap: space[2], paddingTop: space[3] },
-    exerciseProgress__yAxis: { width: 32, height: 160 },
-    exerciseProgress__tickLabel: { position: 'absolute', right: 0, transform: [{ translateY: 8 }] },
-    exerciseProgress__chart: { height: 160, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+    exerciseProgress__yAxis: { width: rem(2), height: rem(10) },
+    exerciseProgress__tickLabel: { position: 'absolute', right: 0, transform: [{ translateY: rem(0.5) }] },
+    exerciseProgress__chart: { height: rem(10), flexDirection: 'row', alignItems: 'flex-end', gap: rem(0.1875) },
     exerciseProgress__gridLine: {
       position: 'absolute',
       left: 0,
@@ -134,11 +134,11 @@ const useSt = makeStyles(colors =>
     },
     exerciseProgress__currentDot: {
       position: 'absolute',
-      right: -4,
-      top: -4,
-      width: 7,
-      height: 7,
-      borderRadius: 4,
+      right: rem(-0.25),
+      top: rem(-0.25),
+      width: rem(0.4375),
+      height: rem(0.4375),
+      borderRadius: rem(0.25),
       backgroundColor: colors.accent,
     },
     exerciseProgress__column: { flex: 1, height: '100%', justifyContent: 'flex-end' },
@@ -162,18 +162,18 @@ const useSt = makeStyles(colors =>
     exerciseProgress__goalLabel: {
       position: 'absolute',
       right: 0,
-      bottom: 2,
+      bottom: rem(0.125),
       backgroundColor: colors.bg,
-      paddingHorizontal: 4,
+      paddingHorizontal: rem(0.25),
     },
     exerciseProgress__xAxis: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginTop: 4,
+      marginTop: rem(0.25),
     },
     exerciseProgress__title: { flex: 1 },
     exerciseProgress__graph: { flex: 1 },
-    exerciseProgress__stats: { alignItems: 'flex-end', gap: 2 },
+    exerciseProgress__stats: { alignItems: 'flex-end', gap: rem(0.125) },
   }),
 )

@@ -10,7 +10,7 @@ import Text from '@/ui/components/base/Text'
 import EmptyState from '@/ui/components/base/EmptyState'
 import { useSavedTab } from '@/ui/hooks/useSavedTab'
 import { useT } from '@/ui/i18n'
-import { fs, radius, space, makeStyles, useColors } from '@/ui/theme'
+import { fs, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 
 // Saved (brief §6.9): Routines (templates: start, edit, duplicate, delete) and Weekly plan (what repeats each weekday).
 // Deleting a routine only removes it from future plan days; logged workouts are snapshots and never change.
@@ -169,7 +169,7 @@ const useSt = makeStyles(colors =>
       backgroundColor: colors.surface2,
       borderRadius: radius.md,
       paddingHorizontal: space[3],
-      minHeight: 44,
+      minHeight: rem(2.75),
     },
     savedTab__input: { flex: 1, color: colors.text, fontSize: fs.md, paddingVertical: space[2] },
     savedTab__routine: { paddingVertical: space[4] },
@@ -178,18 +178,18 @@ const useSt = makeStyles(colors =>
       borderBottomColor: colors.borderStrong,
     },
     savedTab__body: { flex: 1, minWidth: 0, gap: space[3] },
-    savedTab__head: { gap: 2, minHeight: 28, justifyContent: 'center' },
+    savedTab__head: { gap: rem(0.125), minHeight: rem(1.75), justifyContent: 'center' },
     savedTab__spacer: { flex: 1, minWidth: 0 },
     savedTab__confirm: { gap: space[2], padding: space[3], borderRadius: radius.md, backgroundColor: colors.surface },
     savedTab__day: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[3],
-      minHeight: 56,
+      minHeight: rem(3.5),
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.border,
     },
-    savedTab__weekday: { width: 96 },
+    savedTab__weekday: { width: rem(6) },
     savedTab__goal: { gap: space[2], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
   }),
 )

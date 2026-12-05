@@ -5,7 +5,7 @@ import { Avatar, IconButton, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { LANGS, setLang, useLang, useT } from '@/ui/i18n'
-import { radius, space, makeStyles, setTheme, THEMES, useThemePref } from '@/ui/theme'
+import { radius, space, makeStyles, setTheme, THEMES, useThemePref, rem } from '@/ui/theme'
 
 const TOGGLES = ['push', 'publicProfile']
 const LINKS = ['settings.help', 'settings.terms']
@@ -125,20 +125,25 @@ const useSt = makeStyles(colors =>
   StyleSheet.create({
     settings__row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] },
     'settings__row--sep': { borderTopWidth: 1, borderTopColor: colors.border },
-    settings__label: { flex: 1, minWidth: 0, gap: 2 },
+    settings__label: { flex: 1, minWidth: 0, gap: rem(0.125) },
 
     settings__toggle: {
-      width: 42,
-      height: 24,
+      width: rem(2.625),
+      height: rem(1.5),
       borderRadius: radius.pill,
       backgroundColor: colors.surface2,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 2,
+      padding: rem(0.125),
     },
     'settings__toggle--on': { backgroundColor: colors.accent, borderColor: colors.accent },
-    settings__thumb: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.textMuted },
-    'settings__thumb--on': { backgroundColor: colors.accentInk, transform: [{ translateX: 18 }] },
+    settings__thumb: {
+      width: rem(1.125),
+      height: rem(1.125),
+      borderRadius: rem(0.5625),
+      backgroundColor: colors.textMuted,
+    },
+    'settings__thumb--on': { backgroundColor: colors.accentInk, transform: [{ translateX: rem(1.125) }] },
 
     settings__segments: { flexDirection: 'row', gap: space[1] },
     settings__option: { paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill },

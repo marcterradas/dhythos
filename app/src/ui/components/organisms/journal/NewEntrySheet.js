@@ -7,7 +7,7 @@ import Text from '@/ui/components/base/Text'
 import Sheet from '@/ui/components/base/Sheet'
 import { useNewEntry } from '@/ui/hooks/useNewEntry'
 import { useT } from '@/ui/i18n'
-import { radius, space, makeStyles } from '@/ui/theme'
+import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Bottom sheet with the new-entry form. Mount it with a fresh `key` per opening to reset the form.
 // Props: visible, date, onClose, onSave(form) → Promise<{ errors? }>
@@ -73,7 +73,7 @@ export default function NewEntrySheet({ visible, date, onClose, onSave }) {
             <Pressable
               key={r.n}
               onPress={r.onPress}
-              hitSlop={8}
+              hitSlop={rem(0.5)}
               style={[st.newEntrySheet__rpeSegment, r.on && st['newEntrySheet__rpeSegment--on']]}
               accessibilityLabel={t('entry.rpeN', { n: r.n })}
             />
@@ -111,6 +111,11 @@ const useSt = makeStyles(colors =>
     newEntrySheet__chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
     newEntrySheet__actions: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
     'newEntrySheet__rpeSegment--on': { backgroundColor: colors.accent },
-    newEntrySheet__rpeSegment: { flex: 1, height: 12, borderRadius: radius.pill, backgroundColor: colors.surface2 },
+    newEntrySheet__rpeSegment: {
+      flex: 1,
+      height: rem(0.75),
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface2,
+    },
   }),
 )
