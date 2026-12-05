@@ -200,7 +200,7 @@ export type ExerciseRow = {
 }
 export type ExerciseTableProps = {
   exercises?: ExerciseRow[]
-  /** Adds the load column (BW when there is none): logged sessions, not plans. */
+  /** Adds the load to each row (bodyweight when there is none): logged sessions, not plans. */
   kg?: boolean
 }
 

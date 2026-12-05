@@ -1,5 +1,30 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import JournalEntry from '@/ui/components/base/JournalEntry'
+import type { MeasureMode, SessionSet } from 'shared/types'
+
+const set = (type: SessionSet['type'], reps: number, externalLoadKg: number | null = null): SessionSet => ({
+  id: `${type}${reps}${externalLoadKg}`,
+  type,
+  reps,
+  externalLoadKg,
+  assistanceKg: null,
+  rpe: null,
+  durationSec: null,
+  distanceM: null,
+  target: null,
+  completed: true,
+  completedAt: null,
+  note: '',
+})
+const exercise = (name: string, mode: MeasureMode, sets: SessionSet[]) => ({
+  id: name,
+  name,
+  mode,
+  note: '',
+  restSec: 90,
+  previous: [],
+  sets,
+})
 
 const meta = {
   component: JournalEntry,
@@ -7,7 +32,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'One logged session, same anatomy as a feed post: who/what → numbers → private note. A timeline item, not a card. Tap opens the workout detail.',
+          'One logged session: title + meta line, a table with one row per exercise (Exercise · Sets · Reps · Kg · Rest; long names wrap to two lines) and an "Open workout" button to the detail. A timeline item, not a card.',
       },
     },
   },
@@ -22,6 +47,10 @@ const meta = {
       rpe: 8,
       mood: 'energized',
       notes: 'Bench felt light, add 2.5 kg next week.',
+      exercises: [
+        exercise('Bench Press', 'loaded', [set('warmup', 10, 40), set('working', 8, 80), set('working', 6, 85)]),
+        exercise('Dips', 'bodyweight', [set('working', 12), set('working', 10)]),
+      ],
     },
   },
 } satisfies Meta<typeof JournalEntry>

@@ -5,7 +5,10 @@ const meta = {
   component: ExerciseTable,
   parameters: {
     docs: {
-      description: { component: 'Exercise / Sets / Reps [/ Kg] table, every row visible. Renders nothing when empty.' },
+      description: {
+        component:
+          'One line per exercise: name on the left (truncates), "sets × reps [· kg]" on the right. Same format for one exercise or many; never wraps. Renders nothing when empty.',
+      },
     },
   },
   args: {
@@ -21,3 +24,4 @@ type Story = StoryObj<typeof meta>
 
 export const Plan: Story = {}
 export const LoggedWithLoad: Story = { args: { kg: true } }
+export const SingleCardio: Story = { args: { exercises: [{ name: 'Coastal route Z2', sets: 1, reps: '60-90 min' }] } }

@@ -1,28 +1,31 @@
 import { StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/base/Button'
-import Text from '@/ui/components/base/Text'
 import WorkoutCalendar from '@/ui/components/organisms/WorkoutCalendar'
 import { useLog } from '@/ui/hooks/useLog'
 import { space, makeStyles } from '@/ui/theme'
 
-// Log tab (brief §6.1–6.2, §6.10), top to bottom: Start/Resume → calendar (week ⇄ month) with the selected day
+// Log tab (brief §6.1–6.2, §6.10), top to bottom: Start/Resume (today's routine by name) → calendar (week ⇄ month) with the selected day
 // (planned + done) → progress of that day's exercises. Hairline sections, no boxed cards.
 // Props: data, selected (ymd), onSelect(ymd), dayPanel (the selected day, rendered under the calendar),
-// progress (rendered last), onStartWorkout(), onLibrary() (opens routines & weekly plan)
-export default function LogTab({ data, selected, onSelect, dayPanel, progress, onStartWorkout, onLibrary }) {
+// progress (rendered last), onStartWorkout() (start sheet), onStartRoutine(id), onLibrary() (routines & weekly plan)
+export default function LogTab({
+  data,
+  selected,
+  onSelect,
+  dayPanel,
+  progress,
+  onStartWorkout,
+  onStartRoutine,
+  onLibrary,
+}) {
   const st = useSt()
-  const log = useLog(data)
+  const log = useLog(data, { onStartWorkout, onStartRoutine })
   return (
     <>
       <View style={[st.logTab__section, st['logTab__section--first']]}>
-        <Button size="lg" onPress={onStartWorkout}>
+        <Button size="lg" onPress={log.onStart}>
           {log.startLabel}
         </Button>
-        {!!log.next && (
-          <Text variant="dim" align="center">
-            {log.next}
-          </Text>
-        )}
         <Button variant="secondary" icon="bookmark-outline" onPress={onLibrary}>
           {log.libraryLabel}
         </Button>

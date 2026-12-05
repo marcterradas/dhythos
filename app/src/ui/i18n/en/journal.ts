@@ -8,7 +8,7 @@ export const journal = {
   'journal.planUpdatedWeek': 'Weekly plan updated',
   'log.start': 'Start workout',
   'log.resume': 'Resume workout',
-  'log.next': 'Next: {title} · {when}',
+  'log.startRoutine': 'Start {title}',
   'log.today': 'today',
   'day.plannedMeta': 'Planned · {exercises} · {time}',
   'day.restText': 'Rest day. Recovery is part of training.',

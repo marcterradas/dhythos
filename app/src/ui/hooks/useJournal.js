@@ -5,7 +5,7 @@ import { useLoad } from '@/ui/hooks/useLoad'
 import { useToast } from '@/ui/hooks/useToast'
 import { useT } from '@/ui/i18n'
 import { dayInfo, entryFromForm, journalOverview, validateEntryForm } from 'shared/domain/journal'
-import { nextPlanned, plannedOn } from 'shared/domain/plan'
+import { plannedOn } from 'shared/domain/plan'
 import { parseYmd } from 'shared/domain/dates'
 import { goalFromForm, validateGoal } from 'shared/domain/goals'
 
@@ -18,7 +18,6 @@ async function loadJournal() {
     api.getActiveWorkout(),
   ])
   const overview = journalOverview(entries, new Date())
-  const today = parseYmd(overview.todayKey)
   const doneToday = entries.filter(e => e.date === overview.todayKey).map(e => e.templateId)
   return {
     ...overview,
@@ -26,7 +25,6 @@ async function loadJournal() {
     plan,
     schedule: { plan, routines },
     todayRoutines: plannedOn(plan, routines, overview.todayKey).filter(r => !doneToday.includes(r.id)),
-    next: nextPlanned(plan, routines, entries, today),
     goals,
     active,
     recent: entries.filter(e => e.exercises?.length).slice(0, 3),

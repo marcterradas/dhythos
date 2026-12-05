@@ -31,7 +31,6 @@ export default function JournalScreen() {
       day={j.day}
       onLog={j.openEntry}
       onPlan={j.openPlan}
-      onStart={j.startRoutine}
       onRest={j.setRest}
       onMove={j.moveMissed}
       onSkip={j.skipMissed}
@@ -48,6 +47,7 @@ export default function JournalScreen() {
           dayPanel={dayPanel}
           progress={<ProgressSection data={j.data} day={j.day} onGoal={j.openGoal} />}
           onStartWorkout={j.openStart}
+          onStartRoutine={j.startRoutine}
           onLibrary={() => j.setSaved('routines')}
         />
       </Screen>

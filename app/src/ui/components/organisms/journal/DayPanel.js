@@ -6,17 +6,15 @@ import Text from '@/ui/components/base/Text'
 import ExerciseTable from '@/ui/components/base/ExerciseTable'
 import JournalEntry from '@/ui/components/base/JournalEntry'
 import { useDayPanel } from '@/ui/hooks/useDayPanel'
-import { useT } from '@/ui/i18n'
 import { space, makeStyles } from '@/ui/theme'
 
 // The selected calendar day (brief §6.1–6.2): planned and completed with distinct status, rest as
 // an intentional state, and the action that fits the date: past/today can be logged, the future only planned.
-// Props: day (domain dayInfo), onLog(ymd), onPlan(ymd), onStart(routineId), onRest(ymd),
+// Props: day (domain dayInfo), onLog(ymd), onPlan(ymd), onRest(ymd),
 // onMove(routineId, ymd) / onSkip(routineId, ymd) for a missed planned routine.
-export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, onSkip }) {
+export default function DayPanel({ day, onLog, onPlan, onRest, onMove, onSkip }) {
   const st = useSt()
   const d = useDayPanel(day)
-  const t = useT()
   return (
     <View style={{ gap: space[2] }}>
       <Text variant="overline">{d.title}</Text>
@@ -31,11 +29,6 @@ export default function DayPanel({ day, onLog, onPlan, onStart, onRest, onMove, 
               </Text>
               <Text variant="dim">{r.meta}</Text>
             </View>
-            {day.isToday && (
-              <Button size="sm" onPress={() => onStart(r.id)}>
-                {t('common.start')}
-              </Button>
-            )}
           </Row>
           <ExerciseTable exercises={r.exercises} />
         </View>

@@ -10,7 +10,7 @@ export const journal: Dict = {
   'journal.planUpdatedWeek': 'Plan semanal actualizado',
   'log.start': 'Empezar entreno',
   'log.resume': 'Reanudar entreno',
-  'log.next': 'Siguiente: {title} · {when}',
+  'log.startRoutine': 'Empezar {title}',
   'log.today': 'hoy',
   'day.plannedMeta': 'Planificado · {exercises} · {time}',
   'day.restText': 'Día de descanso. Recuperar también es entrenar.',
