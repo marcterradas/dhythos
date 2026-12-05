@@ -5,7 +5,6 @@ import {
   EmptyState,
   ExerciseCard,
   ExercisePicker,
-  FinishReview,
   IconButton,
   Row,
   Screen,
@@ -16,7 +15,7 @@ import { useWorkout } from '@/ui/hooks/useWorkout'
 import { useT } from '@/ui/i18n'
 import { layoutMax, radius, space, makeStyles, rem } from '@/ui/theme'
 
-// Active workout screen: top bar (name, Finish, time · sets · exercises stats) → exercise list | finish review,
+// Active workout screen: top bar (name, Finish, time · sets · exercises stats) → exercise list (Finish saves at once),
 // floating rest timer, exercise picker. All state and rules: useWorkout + domain/session.
 export default function WorkoutScreen() {
   const st = useSt()
@@ -36,97 +35,78 @@ export default function WorkoutScreen() {
     )
   }
 
-  const review = w.mode === 'review'
   return (
     <View style={st.workout}>
-      {!review && (
-        <SafeAreaView edges={['top']} style={st.workout__header}>
-          <View style={st.workout__toolbar}>
-            <IconButton icon="back" label={t('workout.leave')} onPress={w.leave} />
-            <View style={st.workout__info}>
-              <Text variant="h3" numberOfLines={1}>
-                {w.title}
-              </Text>
-            </View>
-            <Button size="sm" variant="secondary" onPress={w.toReview}>
-              {t('workout.finish')}
+      <SafeAreaView edges={['top']} style={st.workout__header}>
+        <View style={st.workout__toolbar}>
+          <IconButton icon="back" label={t('workout.leave')} onPress={w.leave} />
+          <View style={st.workout__info}>
+            <Text variant="h3" numberOfLines={1}>
+              {w.title}
+            </Text>
+          </View>
+          <Button size="sm" variant="secondary" onPress={w.finish}>
+            {w.finishLabel}
+          </Button>
+        </View>
+        <View style={st.workout__stats}>
+          <View style={st.workout__stat}>
+            <Text variant="overline">{t('stat.time')}</Text>
+            <Text variant="h2">{w.clock}</Text>
+          </View>
+          <View style={st.workout__stat}>
+            <Text variant="overline">{t('stat.sets')}</Text>
+            <Text variant="h2">{w.sets}</Text>
+          </View>
+          <View style={st.workout__stat}>
+            <Text variant="overline">{t('stat.exercises')}</Text>
+            <Text variant="h2">{w.exercisesDone}</Text>
+          </View>
+        </View>
+        <View
+          style={st.workout__progress}
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: 100, now: w.pct }}
+        >
+          <View style={[st.workout__progressFill, { width: `${w.pct}%` }]} />
+        </View>
+      </SafeAreaView>
+
+      <Screen edges={[]} style={[st.workout__body, !!w.rest && st['workout__body--rest']]}>
+        {w.nothingDone && (
+          <View style={st.workout__notice}>
+            <Text variant="label">{t('finish.noSets')}</Text>
+            <Text variant="small">{t('finish.noSetsText')}</Text>
+            <Button size="sm" variant="danger" onPress={w.discard}>
+              {t('common.discard')}
             </Button>
           </View>
-          <View style={st.workout__stats}>
-            <View style={st.workout__stat}>
-              <Text variant="overline">{t('stat.time')}</Text>
-              <Text variant="h2">{w.clock}</Text>
-            </View>
-            <View style={st.workout__stat}>
-              <Text variant="overline">{t('stat.sets')}</Text>
-              <Text variant="h2">{w.sets}</Text>
-            </View>
-            <View style={st.workout__stat}>
-              <Text variant="overline">{t('stat.exercises')}</Text>
-              <Text variant="h2">{w.exercisesDone}</Text>
-            </View>
-          </View>
-          <View
-            style={st.workout__progress}
-            accessibilityRole="progressbar"
-            accessibilityValue={{ min: 0, max: 100, now: w.pct }}
-          >
-            <View style={[st.workout__progressFill, { width: `${w.pct}%` }]} />
-          </View>
-        </SafeAreaView>
-      )}
-
-      <Screen edges={review ? ['top'] : []} style={[st.workout__body, !!w.rest && st['workout__body--rest']]}>
-        {w.mode === 'plan' && (
-          <>
-            <View>
-              {w.cards.map(c => (
-                <ExerciseCard key={c.exercise.id} {...c} />
-              ))}
-              {w.noExercises && (
-                <EmptyState
-                  icon="barbell-outline"
-                  title={t('workout.noExercises')}
-                  description={t('workout.noExercisesText')}
-                />
-              )}
-            </View>
-            {w.noExercises && (
-              <Button variant="secondary" onPress={w.openPicker}>
-                {t('workout.addExercises')}
-              </Button>
-            )}
-          </>
         )}
-
-        {review && (
-          <>
-            <Row gap={2}>
-              <IconButton icon="back" label={t('workout.backToWorkout')} onPress={w.toPlan} />
-              <View style={st.workout__info}>
-                <Text variant="h2" numberOfLines={1}>
-                  {w.title}
-                </Text>
-                <Text variant="dim">{t('workout.reviewSub')}</Text>
-              </View>
-            </Row>
-            <FinishReview
-              summary={w.review.summary}
-              saving={w.review.saving}
-              onSave={w.review.save}
-              onBack={w.toPlan}
-              onDiscard={w.review.discard}
+        {!!w.saveError && (
+          <Text variant="small" tone="danger">
+            {w.saveError}
+          </Text>
+        )}
+        <View>
+          {w.cards.map(c => (
+            <ExerciseCard key={c.exercise.id} {...c} />
+          ))}
+          {w.noExercises && (
+            <EmptyState
+              icon="barbell-outline"
+              title={t('workout.noExercises')}
+              description={t('workout.noExercisesText')}
             />
-            {!!w.review.error && (
-              <Text variant="small" tone="danger">
-                {w.review.error}
-              </Text>
-            )}
-          </>
+          )}
+        </View>
+        {w.noExercises && (
+          <Button variant="secondary" onPress={w.openPicker}>
+            {t('workout.addExercises')}
+          </Button>
         )}
       </Screen>
 
-      {!!w.rest && !review && (
+      {!!w.rest && (
         <View style={[st.workout__restDock, { bottom: insets.bottom + space[3] }]} pointerEvents="box-none">
           <View style={st.workout__rest}>
             <View style={st.workout__info}>
@@ -202,6 +182,13 @@ const useSt = makeStyles(colors =>
       paddingBottom: space[3],
     },
     workout__stat: { flex: 1, minWidth: 0, alignItems: 'center' },
+    workout__notice: {
+      gap: space[2],
+      alignItems: 'flex-start',
+      padding: space[3],
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
     workout__savedActions: { gap: space[2], alignSelf: 'stretch', marginTop: space[4] },
     workout__header: {
       backgroundColor: colors.bg,

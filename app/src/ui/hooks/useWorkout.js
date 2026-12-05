@@ -9,7 +9,6 @@ import {
   currentExercise,
   exerciseDone,
   elapsedMs,
-  finishSummary,
   newExercise,
   previousSets,
   progress,
@@ -37,12 +36,11 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/journ
 
 // Active workout (brief §6.4–6.7). The session is the API's draft: every edit is saved straight away (§6.5),
 // so leaving, coming back or reloading (web) resumes it. Timers are timestamps, not counters.
-// mode: 'plan' = whole list, 'review' = finish. `saved` = the entry once finished.
+// `saved` = the entry once finished.
 export function useWorkout() {
   const t = useT()
   const { data, reload } = useLoad(loadWorkout)
   const [session, setSession] = useState(null)
-  const [mode, setMode] = useState('plan')
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(null)
@@ -77,7 +75,6 @@ export function useWorkout() {
   const paused = rest?.leftMs != null
 
   const toggle = (e, si) => {
-    // eslint-disable-next-line react-hooks/purity -- runs on press (event handler), not during render
     const r = toggleSet(session, e.id, si, Date.now())
     setErrors(x => ({ ...x, [e.sets[si].id]: r.errors }))
     if (!Object.keys(r.errors).length) update(r.session)
@@ -94,39 +91,36 @@ export function useWorkout() {
   })
 
   return {
-    mode,
     title: session.title,
     clock: clock(elapsedMs(session, now)),
     sets: `${p.done}/${p.total}`,
     exercisesDone: `${exercises.filter(exerciseDone).length}/${exercises.length}`,
     pct: p.pct,
     leave,
-    toReview: () => setMode('review'),
-    toPlan: () => setMode('plan'),
 
     cards: exercises.map(card),
     noExercises: !exercises.length,
     openPicker: () => setPicking(true),
 
-    review: {
-      summary: finishSummary(session, data.history, now),
-      saving,
-      error: errors.save ? t('workout.saveError') : null,
-      save: async feedback => {
-        if (saving) return
-        setSaving(true)
-        try {
-          setSaved(await api.finishWorkout({ ...feedback, untitled: t('session.workout') }))
-        } catch (e) {
-          setErrors({ save: e.message })
-        } finally {
-          setSaving(false)
-        }
-      },
-      discard: async () => {
-        await api.discardActiveWorkout()
-        router.replace('/journal')
-      },
+    // Finish saves straight away (no review form). Nothing ticked = nothing to save: offer discard instead.
+    finishLabel: t(saving ? 'finish.saving' : 'workout.finish'),
+    finish: async () => {
+      if (saving) return
+      if (!p.done) return setErrors(x => ({ ...x, save: 'empty' }))
+      setSaving(true)
+      try {
+        setSaved(await api.finishWorkout({ satisfaction: null, reflection: '', untitled: t('session.workout') }))
+      } catch (e) {
+        setErrors(x => ({ ...x, save: e.message }))
+      } finally {
+        setSaving(false)
+      }
+    },
+    nothingDone: errors.save === 'empty' && !p.done,
+    saveError: errors.save && errors.save !== 'empty' ? t('workout.saveError') : null,
+    discard: async () => {
+      await api.discardActiveWorkout()
+      router.replace('/journal')
     },
 
     rest: rest && {

@@ -5,7 +5,7 @@ import { FinishExample, SetRules } from './live'
 
 # Workout
 
-Everything after **Start workout** in the Journal: logging sets live at the gym, finishing and reviewing the workout, the page of a finished workout, editing routines, and routines published by other athletes.
+Everything after **Start workout** in the Journal: logging sets live at the gym, finishing the workout, the page of a finished workout, editing routines, and routines published by other athletes.
 
 ## The idea: a live workout that can't get lost
 
@@ -68,20 +68,18 @@ Leaving the screen never stops the workout. Only **Finish** or **Discard** end i
 
 ## Finishing
 
-**Finish** opens a review before anything is saved:
+**Finish** saves the workout straight away, with no form in between:
 
-- **Only ticked sets are kept.** Sets left unticked are dropped, and an exercise with no ticked sets disappears. If some planned sets were skipped, the review says how many, and the button changes to "Save completed sets".
-- A workout with no ticked sets at all can't be saved: the only options are to go back or discard it.
+- **Only ticked sets are kept.** Sets left unticked are dropped, and an exercise with no ticked sets disappears.
+- A workout with no ticked sets at all can't be saved: tapping Finish says so and offers to **discard** it instead.
 - **Volume** is weight × reps of the ticked sets, for exercises done with weight. Bodyweight, assisted, timed and cardio exercises don't add to it, because there is no external weight to count.
 - **New records:** for each exercise the app estimates the heaviest single rep you could lift, from the weight and reps you did (the Epley formula). If it beats every earlier session, it's a personal record. An exercise done for the first time is a "first", never a record: with nothing to beat, a record would be meaningless.
-- **Compared with last time:** if the workout came from a routine, the review compares its volume with the last time you did that same routine.
-- Optionally, how the training felt (Very poor to Excellent) and a **private note** only you will ever see.
 
 A real example: a Push workout where two bench sets and one overhead press set were ticked and the third bench set was skipped, compared with the previous Push session:
 
 <FinishExample />
 
-After saving, the app confirms with the time, number of exercises and volume, and offers to view the workout, share a summary, or go back to the Journal. **The private note is never included when sharing.** **Save as routine** turns the workout into a new routine: same exercises, as many sets as you ticked, and the reps you did most often as the target. The private note is never copied. Once saved, the button opens the new routine to edit it. Saving twice can never create two copies of the same workout.
+After saving, the app shows a **Workout saved** message with the time, number of exercises and volume, and offers to view the workout, share a summary, or go back to the Journal. **The private note is never included when sharing.** **Save as routine** turns the workout into a new routine: same exercises, as many sets as you ticked, and the reps you did most often as the target. The private note is never copied. Once saved, the button opens the new routine to edit it. Saving twice can never create two copies of the same workout.
 
 ## The exercise library
 
@@ -107,7 +105,7 @@ When adding exercises:
 - **Compared with the previous session:** for each weighted exercise, this session's volume against last time, in kilograms and percent. "Last time" means the last session of the same routine, or if the workout wasn't from a routine, the last time you did each exercise.
 - **Of your best:** each exercise's best effort today as a percentage of your best ever. For weights that's the estimated best single rep. For timed exercises it's the longest hold. A new record reads 100%. A first time reads "First record" instead of a misleading 0% or 100%.
 
-The finish review, these charts and the strength achievements share one estimate of the best single rep: the weight itself for a single, the Epley estimate for 2 to 10 reps, and nothing for longer sets, where the formula stops being reliable.
+Records on finish, these charts and the strength achievements share one estimate of the best single rep: the weight itself for a single, the Epley estimate for 2 to 10 reps, and nothing for longer sets, where the formula stops being reliable.
 
 ## Editing a routine
 
