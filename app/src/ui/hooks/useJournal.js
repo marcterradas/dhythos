@@ -141,6 +141,7 @@ export function useJournal() {
     openGoal: (goal = {}) => setGoalEdit(goal),
     openGoalFromSaved: fromSaved((goal = {}) => setGoalEdit(goal)),
     startFromSaved: fromSaved(id => startRoutine(id)),
+    openRoutineFromSaved: fromSaved(id => router.push(`/routine/${id}`)),
     closeGoal: () => setGoalEdit(null),
     saveGoal: async form => {
       const input = goalFromForm(form)

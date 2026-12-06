@@ -56,6 +56,7 @@ export default function JournalScreen() {
         onDelete={j.deleteRoutine}
         onPlan={j.openPlanFromSaved}
         onGoal={j.openGoalFromSaved}
+        onOpenRoutine={j.openRoutineFromSaved}
       />
 
       {!!j.sheetDate && (

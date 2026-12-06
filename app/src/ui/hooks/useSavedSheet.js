@@ -13,7 +13,7 @@ const norm = s => String(s ?? '').toLowerCase()
 // with the weekly goal on top: workouts this week vs target, whatever the day (no streak to break).
 export function useSavedSheet(
   { routines, plan, todayKey, entries, goals },
-  { onStart, onDuplicate, onDelete, onPlan, onGoal },
+  { onStart, onDuplicate, onDelete, onPlan, onGoal, onOpenRoutine },
 ) {
   const t = useT()
   const [query, setQuery] = useState('')
@@ -30,6 +30,7 @@ export function useSavedSheet(
   const weekly = weeklyGoal(goals)
   const wp = weekly && goalProgress(weekly, entries, today)
   return {
+    newRoutine: () => onOpenRoutine('new'),
     weekGoal: weekly
       ? {
           label: t('goal.title.weekly', { count: weekly.target }),
@@ -67,7 +68,7 @@ export function useSavedSheet(
         .filter(Boolean)
         .join(' · '),
       fromLabel: r.from ? t('saved.imported', { name: r.from.name }) : null,
-      editHref: `/routine/${r.id}`,
+      edit: () => onOpenRoutine(r.id),
       start: () => onStart(r.id),
       duplicate: () => onDuplicate(r.id),
       confirming: confirmId === r.id,

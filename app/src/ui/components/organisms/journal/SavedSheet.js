@@ -16,7 +16,7 @@ import { fs, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 // Saved (brief §6.9), as a sheet over the Journal: Routines (templates: start, edit, duplicate, delete) and Weekly plan
 // (what repeats each weekday). Deleting a routine only removes it from future plan days; logged workouts never change.
 // Props: data (journal), view ('routines' | 'plan' | null = closed), onView(v), onClose, onStart(id), onDuplicate(id),
-// onDelete(id), onPlan(ymd, scope), onGoal(goal | {})
+// onDelete(id), onPlan(ymd, scope), onGoal(goal | {}), onOpenRoutine(id | 'new')
 export default function SavedSheet({ data, view, onView, onClose, ...actions }) {
   const colors = useColors()
   const st = useSt()
@@ -49,7 +49,7 @@ export default function SavedSheet({ data, view, onView, onClose, ...actions }) 
                 accessibilityLabel={t('saved.searchLabel')}
               />
             </View>
-            <Button href="/routine/new">{t('saved.new')}</Button>
+            <Button onPress={s.newRoutine}>{t('saved.new')}</Button>
           </Row>
           {s.filters.length > 0 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
@@ -98,7 +98,7 @@ export default function SavedSheet({ data, view, onView, onClose, ...actions }) 
                       <Button size="sm" onPress={r.start}>
                         {t('common.start')}
                       </Button>
-                      <Button variant="secondary" size="sm" href={r.editHref}>
+                      <Button variant="secondary" size="sm" onPress={r.edit}>
                         {t('common.edit')}
                       </Button>
                       <Button variant="secondary" size="sm" onPress={r.duplicate}>
