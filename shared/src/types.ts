@@ -326,7 +326,6 @@ export interface Conversation {
   name: string
   avatar: string
   unread: number
-  online: boolean
   messages: Message[]
 }
 

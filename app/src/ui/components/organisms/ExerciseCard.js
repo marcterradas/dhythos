@@ -8,7 +8,7 @@ import { fs, fw, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 import { useExerciseCard } from '@/ui/hooks/useExerciseCard'
 import { useT } from '@/ui/i18n'
 
-// One exercise of the active workout: header + set table (SET · PREVIOUS · <mode columns> · ✓). Brief §6.4.
+// One exercise of the active workout: header + set table (SET · <mode columns> · ✓). Brief §6.4.
 // The plan is fixed during the workout; only values, notes and warm-up flags change. `locked` = not reachable yet.
 export default function ExerciseCard(props) {
   const colors = useColors()
@@ -51,9 +51,6 @@ export default function ExerciseCard(props) {
             <View style={st.exerciseCard__colNum}>
               <Text variant="overline">{t('card.set')}</Text>
             </View>
-            <View style={st.exerciseCard__colPrev}>
-              <Text variant="overline">{t('card.previous')}</Text>
-            </View>
             {c.columns.map(col => (
               <View key={col.key} style={st.exerciseCard__colValue}>
                 <Text variant="overline" align="center" numberOfLines={1}>
@@ -83,17 +80,6 @@ export default function ExerciseCard(props) {
                     {r.n}
                   </Text>
                   {r.hasNote && <View style={st.exerciseCard__noteDot} />}
-                </Pressable>
-                <Pressable
-                  style={st.exerciseCard__colPrev}
-                  onPress={r.copyPrev}
-                  disabled={!r.hasPrev || !r.editable}
-                  accessibilityRole="button"
-                  accessibilityLabel={r.prevA11y}
-                >
-                  <Text variant="dim" tone={r.hasPrev ? 'muted' : 'dim'} numberOfLines={1}>
-                    {r.prev}
-                  </Text>
                 </Pressable>
                 {r.inputs.map(i => (
                   <TextInput
@@ -190,7 +176,6 @@ const useSt = makeStyles(colors =>
     'exerciseCard__set--done': { backgroundColor: colors.surface },
     'exerciseCard__set--current': { borderWidth: 1, borderColor: colors.accent },
     exerciseCard__colNum: { width: rem(1.75), alignItems: 'center', justifyContent: 'center' },
-    exerciseCard__colPrev: { width: rem(5.5), justifyContent: 'center' },
     exerciseCard__colValue: { flex: 1, minWidth: 0 },
     exerciseCard__colCheck: { width: rem(2.5) },
 

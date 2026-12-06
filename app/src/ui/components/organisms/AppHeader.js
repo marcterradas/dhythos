@@ -7,7 +7,7 @@ import IconButton from '@/ui/components/base/IconButton'
 import Text from '@/ui/components/base/Text'
 import Wordmark from '@/ui/components/base/Wordmark'
 
-// Compact top bar. Phone: wordmark + notifications (not in the bottom bar).
+// Compact top bar. Phone: wordmark + messages + notifications (not in the bottom bar).
 // Wide: the sidebar carries brand and notifications, so just the page `title`.
 // ponytail: always-on unread dot (upgrade: real unread count, also in the sidebar).
 // ponytail: navigates with expo-router directly; for Storybook mock expo-router (or add onPress props then).
@@ -29,14 +29,22 @@ export default function AppHeader({ title }) {
         </Pressable>
       )}
       {!wide && (
-        <View>
+        <View style={st.appHeader__actions}>
           <IconButton
-            icon="notifications-outline"
-            label={t('nav.notifications')}
+            icon="chatbubbles-outline"
+            label={t('nav.messages')}
             size="lg"
-            onPress={() => router.navigate('/notifications')}
+            onPress={() => router.navigate('/messages')}
           />
-          <View style={st.appHeader__dot} pointerEvents="none" />
+          <View>
+            <IconButton
+              icon="notifications-outline"
+              label={t('nav.notifications')}
+              size="lg"
+              onPress={() => router.navigate('/notifications')}
+            />
+            <View style={st.appHeader__dot} pointerEvents="none" />
+          </View>
         </View>
       )}
     </View>
@@ -52,6 +60,7 @@ const useSt = makeStyles(colors =>
       gap: space[2],
       minHeight: touch,
     },
+    appHeader__actions: { flexDirection: 'row' },
     appHeader__dot: {
       position: 'absolute',
       top: rem(0.625),

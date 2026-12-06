@@ -10,12 +10,7 @@ export default function HomeScreen() {
   const st = useSt()
   const { loading, me, posts, suggestions } = useHome()
   const t = useT()
-  if (loading)
-    return (
-      <Screen>
-        <AppHeader title={t('nav.home')} />
-      </Screen>
-    )
+  if (loading) return <Screen header={<AppHeader title={t('nav.home')} />} />
 
   const aside = suggestions.length > 0 && (
     <View style={st.home__suggestions}>
@@ -46,8 +41,7 @@ export default function HomeScreen() {
   )
 
   return (
-    <Screen aside={aside} style={{ gap: 0 }}>
-      <AppHeader title={t('nav.home')} />
+    <Screen aside={aside} style={{ gap: 0 }} header={<AppHeader title={t('nav.home')} />}>
       {posts.map(p => (
         <Post key={p.id} post={p} me={me} />
       ))}

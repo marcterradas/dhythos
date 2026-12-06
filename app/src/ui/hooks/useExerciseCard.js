@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MODES, setNumbers, toggleWarmup } from 'shared/domain/session'
-import { colLabel, setLabel } from '@/ui/format'
+import { colLabel } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
 const show = v => (v == null ? '' : String(v))
@@ -8,7 +8,7 @@ const show = v => (v == null ? '' : String(v))
 // One exercise of the active workout: collapse, set notes/warm-up, display-ready rows.
 // The plan itself (name, mode, rest, sets) is fixed during the workout: only the logged numbers change.
 // `locked`: an exercise after the current one can't be logged yet (exercises go in order).
-export function useExerciseCard({ exercise, current, locked, errors, onUpdate, onCopyPrevious, onToggleSet }) {
+export function useExerciseCard({ exercise, current, locked, errors, onUpdate, onToggleSet }) {
   const t = useT()
   const [collapsed, setCollapsed] = useState(false)
   const [openNote, setOpenNote] = useState(null)
@@ -31,7 +31,6 @@ export function useExerciseCard({ exercise, current, locked, errors, onUpdate, o
 
     columns: fields.map(f => ({ key: f, label: colLabel(f, mode) })),
     rows: sets.map((set, si) => {
-      const prev = setLabel(exercise.previous[si], mode)
       const err = errors[set.id] ?? {}
       return {
         key: set.id,
@@ -47,15 +46,11 @@ export function useExerciseCard({ exercise, current, locked, errors, onUpdate, o
         noteOpen: openNote === si,
         note: set.note,
         setNote: note => editSet(si, { note }),
-        prev: prev ?? '—',
-        hasPrev: !!prev,
-        prevA11y: prev ? t('card.copyPrev', { set: prev }) : t('card.noPrev'),
-        copyPrev: () => onCopyPrevious(si),
         inputs: fields.map(f => ({
           key: f,
           value: show(set[f]),
           onChange: v => editSet(si, { [f]: v }),
-          placeholder: f === 'reps' && set.target ? set.target : '',
+          placeholder: show(exercise.previous[si]?.[f]) || (f === 'reps' && set.target ? set.target : ''),
           keyboard: f === 'reps' ? 'number-pad' : 'decimal-pad',
           error: !!err[f],
           a11y: t('card.inputA11y', { n: si + 1, field: t(`col.${f}`) }),

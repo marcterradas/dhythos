@@ -8,6 +8,7 @@ import { rankeds } from '@/ui/i18n/es/rankeds'
 import { profile } from '@/ui/i18n/es/profile'
 import { auth } from '@/ui/i18n/es/auth'
 import { notifications } from '@/ui/i18n/es/notifications'
+import { chat } from '@/ui/i18n/es/chat'
 
 export const es: Dict = {
   ...common,
@@ -19,8 +20,9 @@ export const es: Dict = {
   ...profile,
   ...auth,
   ...notifications,
+  ...chat,
 }
 
-const parts = [common, home, journal, workout, explore, rankeds, profile, auth, notifications]
+const parts = [common, home, journal, workout, explore, rankeds, profile, auth, notifications, chat]
 if (Object.keys(es).length !== parts.reduce((n, p) => n + Object.keys(p).length, 0))
   throw new Error('i18n/es: a key is defined in two domain files')

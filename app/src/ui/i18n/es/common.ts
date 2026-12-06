@@ -22,6 +22,7 @@ export const common: Dict = {
   'nav.journal': 'Diario',
   'nav.home': 'Inicio',
   'nav.explore': 'Explorar',
+  'nav.messages': 'Mensajes',
   'nav.notifications': 'Notificaciones',
   'nav.profile': 'Perfil',
   'nav.settings': 'Ajustes',

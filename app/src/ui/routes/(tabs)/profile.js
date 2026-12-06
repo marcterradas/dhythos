@@ -62,12 +62,7 @@ export default function ProfileScreen() {
   const [form, setForm] = useState(null) // null = edit sheet closed
   const [toast, setToast] = useState('')
 
-  if (!data)
-    return (
-      <Screen>
-        <AppHeader />
-      </Screen>
-    )
+  if (!data) return <Screen header={<AppHeader />} />
   const { user, entries, posts: userPosts, shelf } = data
 
   const achievements = achievementsFrom(achievementStats({ user, entries, bestTier: shelf.bestTier }))
@@ -132,9 +127,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen style={{ gap: space[5] }}>
-        <AppHeader />
-
+      <Screen style={{ gap: space[5] }} header={<AppHeader />}>
         <Card padding="lg">
           <Row justify="space-between" align="flex-start">
             <Avatar src={user.avatar} size="xl" ring="accent" />

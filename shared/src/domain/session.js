@@ -253,12 +253,6 @@ export function replaceExercise(ex, name, mode, history, now) {
   })
 }
 
-/** Copy the Previous column into a set (explicit action, never marks it complete). */
-export const copyPrevious = (ex, si) => ({
-  ...ex,
-  sets: ex.sets.map((s, i) => (i === si && ex.previous[si] ? { ...s, ...ex.previous[si] } : s)),
-})
-
 // ---- Finish (brief §6.7) -----------------------------------------------------------------
 
 /** External-load volume: Σ kg × reps of completed loaded / weighted sets. Timed, bodyweight, assisted add nothing. */

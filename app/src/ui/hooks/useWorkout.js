@@ -5,7 +5,6 @@ import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
 import {
   clock,
-  copyPrevious,
   currentExercise,
   exerciseDone,
   elapsedMs,
@@ -87,7 +86,6 @@ export function useWorkout() {
     errors,
     onUpdate: next => updateEx(e.id, () => next),
     onToggleSet: si => toggle(e, si),
-    onCopyPrevious: si => updateEx(e.id, x => copyPrevious(x, si)),
   })
 
   return {

@@ -24,6 +24,7 @@ export const common = {
   'nav.journal': 'Journal',
   'nav.home': 'Home',
   'nav.explore': 'Explore',
+  'nav.messages': 'Messages',
   'nav.notifications': 'Notifications',
   'nav.profile': 'Profile',
   'nav.settings': 'Settings',

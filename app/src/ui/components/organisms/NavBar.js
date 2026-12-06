@@ -8,11 +8,12 @@ import { radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // [route, label key, icon]. Home first; Journal second in the bottom bar.
-// Notifications: mobile top bar; on desktop at the foot of the sidebar, above Settings.
+// Messages + Notifications: mobile top bar; on desktop at the foot of the sidebar, above Settings.
 const ITEMS = [
   ['index', 'nav.home', 'home'],
   ['journal', 'nav.journal', 'book'],
   ['explore', 'nav.explore', 'compass'],
+  ['messages', 'nav.messages', 'chatbubbles'],
   ['notifications', 'nav.notifications', 'notifications'],
   ['profile', 'nav.profile', 'person'],
 ]

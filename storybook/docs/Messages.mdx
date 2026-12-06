@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Logic/Messages" />
+
+# Messages
+
+A basic chat to talk with friends.
+
+## Where it lives
+
+- On a phone, the chat icon sits in the top bar next to the bell. The bottom bar keeps its four tabs.
+- On a wide screen, Messages is a tab in the sidebar.
+
+## What the user can do
+
+- See their conversations: name, last message (prefixed "You:" when they sent it), time, and how many messages are unread.
+- Open a conversation. Opening it marks it as read.
+- Write and send a message. It appears at the bottom of the thread straight away.
+- On a phone the list and the open conversation take the whole screen in turn, with a back button. On a wide screen they sit side by side and the first conversation is open by default.
+
+## Rules
+
+- A message is trimmed text. It can't be empty and has at most 1000 characters. The send button stays off while the box is empty, and the server checks the same rule again.
+
+## Limits of the prototype
+
+- No live updates: new messages from friends only show up when the screen is opened again.
+- No new conversations, group chats, photos or read receipts yet.

@@ -19,12 +19,7 @@ import { useT } from '@/ui/i18n'
 export default function JournalScreen() {
   const j = useJournal()
   const t = useT()
-  if (!j.data)
-    return (
-      <Screen>
-        <AppHeader title={t('nav.journal')} />
-      </Screen>
-    )
+  if (!j.data) return <Screen header={<AppHeader title={t('nav.journal')} />} />
 
   const dayPanel = (
     <DayPanel
@@ -38,8 +33,7 @@ export default function JournalScreen() {
   )
   return (
     <View style={{ flex: 1 }}>
-      <Screen>
-        <AppHeader title={t('nav.journal')} />
+      <Screen header={<AppHeader title={t('nav.journal')} />}>
         <LogTab
           data={j.data}
           selected={j.selected}

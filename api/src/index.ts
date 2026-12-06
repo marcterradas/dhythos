@@ -24,6 +24,7 @@ import { ymd } from 'shared/domain/dates'
 import { completedOnly, editLoggedSets, entryFromSession, startSession } from 'shared/domain/session'
 import { exerciseGoal, validateGoal, weeklyGoal } from 'shared/domain/goals'
 import { validateCustomExercise } from 'shared/domain/exercises'
+import { validateMessage } from 'shared/domain/messages'
 import { newId, respond } from './respond'
 import { currentUser, friends, goals } from './data/user'
 import { journalEntries } from './data/workouts'
@@ -433,7 +434,9 @@ export function markConversationRead(id: number) {
   return respond()
 }
 export function sendMessage(conversationId: number, text: string) {
-  const message: Message = { id: newId('m'), text, isMe: true, time: nowTime() }
-  conversations.find(x => x.id === conversationId)?.messages.push(message)
+  const c = conversations.find(x => x.id === conversationId)
+  if (!c || validateMessage(text)) return Promise.reject(new Error('Invalid message'))
+  const message: Message = { id: newId('m'), text: text.trim(), isMe: true, time: nowTime() }
+  c.messages.push(message)
   return respond(message)
 }
