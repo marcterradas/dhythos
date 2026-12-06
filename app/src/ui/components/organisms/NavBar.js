@@ -59,7 +59,9 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
     )
   }
 
-  const resume = session && <ResumeBar session={session} onPress={() => router.push('/workout')} />
+  const resume = session && active !== 'workout' && (
+    <ResumeBar session={session} onPress={() => router.push('/workout')} />
+  )
 
   if (!wide) {
     return (

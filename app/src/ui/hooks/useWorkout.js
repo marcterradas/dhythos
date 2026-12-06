@@ -53,6 +53,7 @@ export function useWorkout() {
   if (data && data !== loaded) {
     setLoaded(data)
     setSession(data.session)
+    setSaved(null) // the tab stays mounted: a refocus starts fresh, not on the last "saved" view
   }
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)

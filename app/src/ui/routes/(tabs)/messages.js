@@ -1,6 +1,6 @@
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { Avatar, Badge, EmptyState, IconButton, Input, Row, Screen, Text } from '@/ui/components'
+import { AppHeader, Avatar, Badge, EmptyState, IconButton, Input, Row, Screen, Text } from '@/ui/components'
 import { useMessages } from '@/ui/hooks/useMessages'
 import { space, radius, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
@@ -92,12 +92,11 @@ export default function MessagesScreen() {
     </KeyboardAvoidingView>
   )
 
-  const showList = m.wide || !m.open
   return (
-    <Screen scroll={false} style={st.messages}>
-      {showList && (
+    <Screen scroll={false} style={st.messages} header={<AppHeader title={t('nav.messages')} />}>
+      {!m.wide && !m.open && (
         <Row gap={3}>
-          {!m.wide && <IconButton icon="back" label={t('common.back')} onPress={() => router.back()} />}
+          <IconButton icon="back" label={t('common.back')} onPress={() => router.back()} />
           <Text variant="h2" fill>
             {t('nav.messages')}
           </Text>

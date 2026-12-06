@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import {
+  AppHeader,
   Button,
   EmptyState,
   ExerciseCard,
@@ -12,6 +13,7 @@ import {
   Text,
 } from '@/ui/components'
 import { useWorkout } from '@/ui/hooks/useWorkout'
+import { useWide } from '@/ui/hooks/useWide'
 import { useT } from '@/ui/i18n'
 import { layoutMax, radius, space, makeStyles, rem } from '@/ui/theme'
 
@@ -19,8 +21,8 @@ import { layoutMax, radius, space, makeStyles, rem } from '@/ui/theme'
 // floating rest timer, exercise picker. All state and rules: useWorkout + domain/session.
 export default function WorkoutScreen() {
   const st = useSt()
-  const insets = useSafeAreaInsets()
   const w = useWorkout()
+  const wide = useWide()
   const t = useT()
 
   if (w.loading) return <Screen />
@@ -38,6 +40,11 @@ export default function WorkoutScreen() {
   return (
     <View style={st.workout}>
       <SafeAreaView edges={['top']} style={st.workout__header}>
+        {!wide && (
+          <View style={st.workout__appHeader}>
+            <AppHeader />
+          </View>
+        )}
         <View style={st.workout__toolbar}>
           <IconButton icon="back" label={t('workout.leave')} onPress={w.leave} />
           <View style={st.workout__info}>
@@ -107,7 +114,7 @@ export default function WorkoutScreen() {
       </Screen>
 
       {!!w.rest && (
-        <View style={[st.workout__restDock, { bottom: insets.bottom + space[3] }]} pointerEvents="box-none">
+        <View style={[st.workout__restDock, { bottom: space[3] }]} pointerEvents="box-none">
           <View style={st.workout__rest}>
             <View style={st.workout__info}>
               <Text variant="dim">{w.rest.label}</Text>
@@ -192,6 +199,13 @@ const useSt = makeStyles(colors =>
     workout__savedActions: { gap: space[2], alignSelf: 'stretch', marginTop: space[4] },
     workout__header: {
       backgroundColor: colors.bg,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.borderStrong,
+    },
+    workout__appHeader: {
+      paddingHorizontal: space[4],
+      paddingVertical: space[1],
+      backgroundColor: colors.bgElevated,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.borderStrong,
     },

@@ -6,7 +6,7 @@ import { useColors } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // Tab routes. Our own NavBar draws them: left sidebar on wide screens, bottom bar on phones (brief §3).
-// Other routes (settings, workout, u/[handle]...) are stack screens on top.
+// workout: tab with no NavBar item so the nav stays visible. Other routes (settings, u/[handle]...) are stack screens on top.
 export default function TabLayout() {
   const colors = useColors()
   const wide = useWide()
@@ -14,6 +14,7 @@ export default function TabLayout() {
   const t = useT()
   return (
     <Tabs
+      backBehavior="history"
       tabBar={props => <NavBar {...props} wide={wide} session={session} />}
       screenOptions={{
         headerShown: false,
@@ -27,6 +28,7 @@ export default function TabLayout() {
       <Tabs.Screen name="messages" options={{ title: t('nav.messages') }} />
       <Tabs.Screen name="notifications" options={{ title: t('nav.notifications') }} />
       <Tabs.Screen name="profile" options={{ title: t('nav.profile') }} />
+      <Tabs.Screen name="workout" />
     </Tabs>
   )
 }
