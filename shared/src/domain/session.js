@@ -68,6 +68,7 @@ export const blankSet = (id, p = {}) => ({
   type: 'working',
   target: null,
   completed: false,
+  startedAt: null,
   completedAt: null,
   note: '',
   externalLoadKg: null,
@@ -129,6 +130,7 @@ export function startSession(plan, history, now) {
     templateId: plan.templateId ?? null,
     startedAt: now,
     rest: null,
+    restEndedAt: null,
     exercises: (plan.lines ?? []).map((l, i) =>
       newExercise(l.name, `${now}-${i}`, history, {
         mode: l.mode ?? modeFor(l.name, sport),
@@ -192,6 +194,60 @@ export const shiftRest = (rest, sec, now) => {
 export const toggleRestPause = (rest, now) =>
   rest.leftMs != null ? { endsAt: now + rest.leftMs, leftMs: null } : { endsAt: null, leftMs: restLeft(rest, now) }
 
+/** Close the rest timer. A rest that ran out ended when the timer hit zero, not when it was dismissed. */
+export const endRest = (session, now) => ({
+  ...session,
+  rest: null,
+  restEndedAt: session.rest?.endsAt ? Math.min(now, session.rest.endsAt) : now,
+})
+
+/** When the last set was ticked (the workout start before the first one). */
+const lastDoneAt = session =>
+  Math.max(session.startedAt, ...session.exercises.flatMap(e => e.sets.map(s => s.completedAt ?? 0)))
+
+/**
+ * When the athlete started the next set: the end of the rest after the last completed set, or that set's
+ * completion when there was no rest (first set: the workout start). null = the rest timer is still running.
+ */
+export function setStart(session, now) {
+  const prev = lastDoneAt(session)
+  const { rest, restEndedAt } = session
+  if (rest) return rest.leftMs == null && rest.endsAt <= now ? Math.max(prev, rest.endsAt) : null
+  return Math.max(prev, restEndedAt ?? prev)
+}
+
+// ponytail: fixed guess when nothing was measured yet. Upgrade: per-exercise typical set time from history.
+const DEFAULT_SET_MS = 30000
+
+/**
+ * Start of a set ticked while the rest timer was still running: rest and work can't be told apart, so the set is
+ * assumed to have taken as long as the last measured set (same exercise first, else any; 30 s if none),
+ * never more than the whole gap since the previous set.
+ */
+export function estimatedStart(session, ex, now) {
+  const measured = sets => sets.filter(s => s.completed && s.startedAt != null && !s.startEstimated).at(-1)
+  const ref = measured(ex.sets) ?? measured(session.exercises.flatMap(e => e.sets))
+  const prev = lastDoneAt(session)
+  return Math.max(prev, now - (ref ? ref.completedAt - ref.startedAt : DEFAULT_SET_MS))
+}
+
+/**
+ * Per set, in ms: `work` = time spent on the set, `restBefore` = rest since the previous set of the exercise.
+ * null = not done.
+ */
+export const setTimes = sets =>
+  sets.map((s, i) => {
+    const before = sets[i - 1]
+    const start = s.startedAt ?? s.completedAt
+    return {
+      work: s.completed && s.startedAt != null ? s.completedAt - s.startedAt : null,
+      restBefore:
+        s.completed && before?.completed && start != null && before.completedAt != null && start >= before.completedAt
+          ? start - before.completedAt
+          : null,
+    }
+  })
+
 /**
  * Complete / un-complete a set. Returns { session, errors }: completing an invalid set changes nothing.
  * Completing starts the exercise's rest timer (replacing any running one).
@@ -203,8 +259,20 @@ export function toggleSet(session, exId, si, now) {
     const errors = setErrors(set, ex.mode)
     if (Object.keys(errors).length) return { session, errors }
   }
+  const start = setStart(session, now)
+  const complete = s => ({
+    ...s,
+    completed: true,
+    startedAt: start ?? estimatedStart(session, ex, now),
+    startEstimated: start == null,
+    completedAt: now,
+  })
   const sets = ex.sets.map((s, i) =>
-    i === si ? { ...s, completed: !s.completed, completedAt: s.completed ? null : now } : s,
+    i === si
+      ? s.completed
+        ? { ...s, completed: false, startedAt: null, startEstimated: false, completedAt: null }
+        : complete(s)
+      : s,
   )
   const rest = !set.completed && ex.restSec > 0 ? startRest(ex.restSec, now) : set.completed ? null : session.rest
   return {
@@ -392,4 +460,40 @@ export function entryFromSession(session, feedback, now) {
     setErrors(blankSet('f', { reps: 5, externalLoadKg: 0 }), 'loaded').reps
   )
     throw new Error('session: set validation broken')
+  const s0 = {
+    startedAt: 0,
+    rest: null,
+    restEndedAt: null,
+    exercises: [{ id: 'x', mode: 'bodyweight', restSec: 60, sets: [] }],
+  }
+  const one = {
+    ...s0,
+    exercises: [
+      { ...s0.exercises[0], sets: [blankSet('g', { completed: true, startedAt: 20000, completedAt: 30000 })] },
+    ],
+  }
+  const resting = { ...one, rest: startRest(60, 30000) }
+  if (setStart(one, 40000) !== 30000 || setStart(resting, 50000) !== null || setStart(resting, 95000) !== 90000)
+    throw new Error('session: set start broken')
+  if (setStart(endRest(resting, 70000), 80000) !== 70000 || setStart(endRest(resting, 99000), 99000) !== 90000)
+    throw new Error('session: ending the rest broken')
+  const early = toggleSet(
+    {
+      ...resting,
+      exercises: [{ ...resting.exercises[0], sets: [...resting.exercises[0].sets, blankSet('k', { reps: 5 })] }],
+    },
+    'x',
+    1,
+    50000,
+  )
+  const est = setTimes(early.session.exercises[0].sets)[1]
+  if (est.work !== 10000 || est.restBefore !== 10000)
+    throw new Error('session: a set ticked during the rest must get estimated set + rest times')
+  const times = setTimes([
+    blankSet('h', { completed: true, startedAt: 0, completedAt: 30000 }),
+    blankSet('i', { completed: true, startedAt: 90000, completedAt: 120000 }),
+    blankSet('j', { completed: true, startedAt: null, completedAt: 200000 }),
+  ])
+  if (times.map(x => [x.work, x.restBefore].join()).join('|') !== '30000,|30000,60000|,80000')
+    throw new Error('session: set times broken')
 }

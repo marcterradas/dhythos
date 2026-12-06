@@ -58,11 +58,26 @@ export default function ExerciseCard(props) {
                 </Text>
               </View>
             ))}
+            {c.showTime && (
+              <View style={st.exerciseCard__colTime}>
+                <Text variant="overline" align="center" numberOfLines={1}>
+                  {t('col.time')}
+                </Text>
+              </View>
+            )}
             <View style={st.exerciseCard__colCheck} />
           </View>
 
           {c.rows.map(r => (
             <View key={r.key}>
+              {!!r.rest && (
+                <View style={st.exerciseCard__rest}>
+                  <View style={st.exerciseCard__restLine} />
+                  <Icon name="hourglass-outline" size="xs" tone="dim" />
+                  <Text variant="dim">{r.rest}</Text>
+                  <View style={st.exerciseCard__restLine} />
+                </View>
+              )}
               <View
                 style={[
                   st.exerciseCard__set,
@@ -99,17 +114,48 @@ export default function ExerciseCard(props) {
                     accessibilityLabel={i.a11y}
                   />
                 ))}
-                <Pressable
-                  style={[st.exerciseCard__colCheck, st.exerciseCard__check, r.done && st['exerciseCard__check--done']]}
-                  onPress={r.toggle}
-                  disabled={locked}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: r.done, disabled: locked }}
-                  accessibilityLabel={t('card.completeSet', { n: r.n })}
-                >
-                  <Icon name="checkmark" size="md" tone={r.done ? 'inverse' : 'dim'} />
-                </Pressable>
+                {c.showTime && (
+                  <View style={st.exerciseCard__colTime}>
+                    <Text variant="small" tone={r.done ? 'muted' : 'dim'} align="center" numberOfLines={1}>
+                      {r.time}
+                    </Text>
+                  </View>
+                )}
+                {r.logged ? (
+                  <View style={[st.exerciseCard__colCheck, st.exerciseCard__action]}>
+                    {r.editing ? (
+                      <IconButton icon="checkmark" variant="filled" size="sm" label={r.saveA11y} onPress={r.save} />
+                    ) : (
+                      <IconButton icon="create-outline" tone="dim" size="sm" label={r.editA11y} onPress={r.edit} />
+                    )}
+                  </View>
+                ) : (
+                  <Pressable
+                    style={[
+                      st.exerciseCard__colCheck,
+                      st.exerciseCard__check,
+                      r.done && st['exerciseCard__check--done'],
+                    ]}
+                    onPress={r.toggle}
+                    disabled={locked || !r.toggle}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: r.done, disabled: locked || !r.toggle }}
+                    accessibilityLabel={t('card.completeSet', { n: r.n })}
+                  >
+                    <Icon name="checkmark" size="md" tone={r.done ? 'inverse' : 'dim'} />
+                  </Pressable>
+                )}
               </View>
+              {r.editing && (
+                <View style={st.exerciseCard__setActions}>
+                  <Button variant="ghost" size="sm" onPress={r.cancel}>
+                    {t('common.cancel')}
+                  </Button>
+                  <Button variant="danger" size="sm" onPress={r.remove}>
+                    {t('session.deleteSet')}
+                  </Button>
+                </View>
+              )}
               {!!r.error && (
                 <View style={st.exerciseCard__error}>
                   <Text variant="dim" tone="danger">
@@ -178,6 +224,17 @@ const useSt = makeStyles(colors =>
     exerciseCard__colNum: { width: rem(1.75), alignItems: 'center', justifyContent: 'center' },
     exerciseCard__colValue: { flex: 1, minWidth: 0 },
     exerciseCard__colCheck: { width: rem(2.5) },
+    exerciseCard__colTime: { width: rem(4) },
+    exerciseCard__action: { alignItems: 'center' },
+    exerciseCard__setActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space[2], marginTop: space[1] },
+    exerciseCard__rest: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      paddingHorizontal: space[2],
+      paddingVertical: rem(0.125),
+    },
+    exerciseCard__restLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
 
     exerciseCard__noteDot: {
       position: 'absolute',

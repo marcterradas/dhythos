@@ -21,7 +21,7 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api → shared`. `sha
 
 ```
 shared/src/types.ts      data shapes (import type { User } from 'shared/types')
-shared/src/domain/       business rules: journal, session, plan, workoutCharts, exercises, rankeds (+ standards),
+shared/src/domain/       business rules: journal, session, plan, exercises, rankeds (+ standards),
                          achievements, body, dates, catalog, authRules
 shared/src/api.ts        the port: ApiContract, every getX / setX function, typed
 api/src/index.ts         the backend: every contract function (async, plain JSON). Fixtures now, Supabase next
@@ -102,7 +102,7 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - Dictionaries are split by domain: `en/<domain>.ts` and `es/<domain>.ts` (common, home, journal, workout, explore, rankeds, profile, auth, notifications). Each language's `index.ts` merges them into one flat dictionary, so keys stay `'rankeds.noMark'` and callers never see the split. A key defined in two files throws at startup.
 - A key goes in the file of the domain that owns it (`error.rank.*` in rankeds). `en/` defines the keys; other languages are `Partial`, and a missing key falls back to English.
 - Dates and numbers: `Intl` with `getLocale()` (in `ui/format.js`), never a hard-coded locale.
-- Sports, moods, "felt" ratings, tiers, disciplines, divisions and sexes are translated **by id** (`sport.running`, `mood.tired`, `felt.4`, `tier.gold`, `discipline.running`, `division.Male`, `sex.unset`). `shared/domain` holds only the ids; it never carries display text. A workout without a title gets its name from the client (`untitled`, translated), never from the api or domain.
+- Sports, moods, tiers, disciplines, divisions and sexes are translated **by id** (`sport.running`, `mood.tired`, `tier.gold`, `discipline.running`, `division.Male`, `sex.unset`). `shared/domain` holds only the ids; it never carries display text. A workout without a title gets its name from the client (`untitled`, translated), never from the api or domain.
 
 ## Colours: `useColors()` / `makeStyles()`
 

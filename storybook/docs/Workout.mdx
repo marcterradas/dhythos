@@ -53,6 +53,16 @@ There is one rest timer for the whole workout, floating at the bottom of the scr
 - **−15s / +15s** adjust it, **Pause / Resume** freezes it, **Skip** ends it early.
 - At zero it says "Rest over, go" and the button becomes **Done**.
 
+## Time per set and rest between sets
+
+Each set shows how long it took, and a thin line between two done sets shows the rest taken between them.
+
+- A set **starts when the rest before it ends**: when the timer hits zero, or when you tap Skip. The first set starts with the workout, and with no rest timer a set starts when the previous one was ticked.
+- The set **ends when you tick it**. The set in progress shows its time counting up; while you rest it stays blank.
+- **Rest** = from ticking a set to starting the next one.
+- If you tick a set while the rest timer is still running (you didn't wait for it, or forgot to tap Skip), the app only knows the total gap since the previous set. It guesses the split: the set took as long as your last measured set (same exercise first, otherwise any; 30 seconds if nothing was measured yet), and the rest of the gap was rest. Both are shown like any other time.
+- Timed and cardio sets already log their own duration, so they get the rest lines but no time column.
+
 ## The workout screen
 
 - **One list:** every exercise on one scrolling page, to see the whole session at a glance.
@@ -92,19 +102,12 @@ When adding exercises:
 
 ## A finished workout's page
 
-- The title, date, sport and whether it was logged by hand, then time, sets, volume and distance (what wasn't recorded is left out), and any new records.
-- Every exercise with its sets written the way athletes read them: "100 × 5 @8" (100 kg for 5 reps at effort 8), "+15 × 8" (15 kg added), "BW × 10" (bodyweight), "−20 × 6" (20 kg of assistance), "60s", "5000 m".
-- The private part (how it felt and your note), only visible to you.
+It shows what the Journal shows, nothing more:
+
+- The title, then the date, sport, mood and whether it was logged by hand.
+- Every exercise looks exactly like in the live workout: the same table of sets (each one ticked), with the time of each set and the rest between sets when they were recorded live. Workouts logged without timestamps simply leave the times out.
 - **Rankeds:** if the workout contains an exercise that counts for Rankeds (such as a bench press or a 5 km run), you can attach a video of the effort. **Only workouts with a video count for Rankeds.**
-- You can edit the title, how it felt, the note and **the logged sets**: change any number or remove a set. Every set is checked with the same rules as when ticking it, and an exercise left with no sets disappears. Volume, records and charts are recalculated from the edited sets. You can also delete the workout (after confirming), or share a summary (without the note).
-
-### Three charts
-
-- **Volume by exercise:** a bar per exercise done with weight, the biggest one full length. Bodyweight exercises are listed by reps, and timed or cardio ones are listed separately as "not in volume", so they never show as empty bars.
-- **Compared with the previous session:** for each weighted exercise, this session's volume against last time, in kilograms and percent. "Last time" means the last session of the same routine, or if the workout wasn't from a routine, the last time you did each exercise.
-- **Of your best:** each exercise's best effort today as a percentage of your best ever. For weights that's the estimated best single rep. For timed exercises it's the longest hold. A new record reads 100%. A first time reads "First record" instead of a misleading 0% or 100%.
-
-Records on finish, these charts and the strength achievements share one estimate of the best single rep: the weight itself for a single, the Epley estimate for 2 to 10 reps, and nothing for longer sets, where the formula stops being reliable.
+- **Every set has its own edit button** (a pencil where the live workout has the tick). Tapping it makes that set's numbers editable in place; the tick saves just that set (checked with the same rules as when ticking it), **Delete set** removes it, **Cancel** drops the change. An exercise left with no sets disappears. The title has its own pencil too. You can also delete the whole workout (after confirming) or share a summary. This page is the one place to fix or delete a past workout: the Journal only links to it.
 
 ## Editing a routine
 

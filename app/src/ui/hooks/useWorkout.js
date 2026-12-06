@@ -8,10 +8,12 @@ import {
   currentExercise,
   exerciseDone,
   elapsedMs,
+  endRest,
   newExercise,
   previousSets,
   progress,
   restLeft,
+  setStart,
   shiftRest,
   toggleRestPause,
   toggleSet,
@@ -72,6 +74,7 @@ export function useWorkout() {
   const at = currentExercise(session)
   const reach = at === -1 ? exercises.length - 1 : at // last exercise that can be logged
   const paused = rest?.leftMs != null
+  const liveStart = setStart(session, now)
 
   const toggle = (e, si) => {
     const r = toggleSet(session, e.id, si, Date.now())
@@ -83,6 +86,8 @@ export function useWorkout() {
     index: i,
     current: i === at,
     locked: i > reach,
+    now,
+    liveStart,
     errors,
     onUpdate: next => updateEx(e.id, () => next),
     onToggleSet: si => toggle(e, si),
@@ -129,7 +134,7 @@ export function useWorkout() {
       pauseLabel: restMs > 0 ? t(paused ? 'resume.action' : 'workout.pause') : null,
       togglePause: () => setRest(toggleRestPause(rest, Date.now())),
       endLabel: t(restMs === 0 ? 'common.done' : 'workout.skip'),
-      end: () => setRest(null),
+      end: () => update(endRest(session, Date.now())),
     },
 
     picker: {

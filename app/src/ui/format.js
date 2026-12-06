@@ -2,22 +2,6 @@
 import { getLocale, t } from '@/ui/i18n'
 import { WEEKDAYS } from 'shared/domain/catalog'
 
-/** A set as the athlete reads it: "100 × 5", "+15 × 8", "BW × 10", "−20 × 6", "60s", "5000 m"; null if empty. */
-export function setLabel(s, mode) {
-  if (!s) return null
-  if (mode === 'timed') return s.durationSec != null ? `${s.durationSec}s` : null
-  if (mode === 'distance') return s.distanceM != null ? `${s.distanceM} m` : null
-  if (s.reps == null) return null
-  const bw = t('table.bodyweight')
-  const load = {
-    loaded: s.externalLoadKg,
-    weighted_bw: s.externalLoadKg ? `+${s.externalLoadKg}` : bw,
-    bodyweight: bw,
-    assisted: s.assistanceKg ? `−${s.assistanceKg}` : bw,
-  }[mode]
-  return `${load ?? '—'} × ${s.reps}`
-}
-
 /** Set column header; weighted bodyweight says "+Kg" so added load is never read as total load. */
 export const colLabel = (field, mode) =>
   t(field === 'externalLoadKg' && mode === 'weighted_bw' ? 'col.addedKg' : `col.${field}`)

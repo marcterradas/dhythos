@@ -130,6 +130,10 @@ export type SessionSet = Record<SetField, SetValue> & {
   /** Planned target from the template, e.g. '8-10'. */
   target: string | null
   completed: boolean
+  /** epoch ms the set started (end of the rest before it); null = unknown. */
+  startedAt?: number | null
+  /** startedAt was guessed: the set was ticked while the rest timer was still running. */
+  startEstimated?: boolean
   completedAt: number | null
   note: string
 }
@@ -157,6 +161,8 @@ export interface Session {
   exercises: SessionExercise[]
   /** Rest timer: running = endsAt set; paused = leftMs set. */
   rest: { endsAt: number | null; leftMs: number | null } | null
+  /** epoch ms the last rest timer was closed (start of the next set). */
+  restEndedAt?: number | null
 }
 
 /** What a new workout starts from (Start Workout sheet, brief §6.2). */
