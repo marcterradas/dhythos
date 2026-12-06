@@ -8,7 +8,7 @@ const repsOf = (s, mode) =>
   mode === 'timed'
     ? s.durationSec && `${s.durationSec}s`
     : mode === 'distance'
-      ? s.distanceM && `${s.distanceM} m`
+      ? s.distanceKm && `${s.distanceKm} km`
       : s.reps
 
 /** A logged exercise as one table row: working sets, reps (or a range), heaviest load, rest between sets. */

@@ -14,19 +14,12 @@ export default function SettingsScreen() {
   const st = useSt()
   const { data: me } = useLoad(api.getMe)
   // ponytail: local state only, no persistence. Wire to a store/API when settings must survive reload.
-  const [settings, setSettings] = useState({ push: true, publicProfile: true, units: 'metric' })
+  const [settings, setSettings] = useState({ push: true, publicProfile: true })
   const set = (key, value) => setSettings(x => ({ ...x, [key]: value }))
   const t = useT()
   const lang = useLang()
   const theme = useThemePref()
   const segments = [
-    {
-      label: 'settings.units',
-      value: settings.units,
-      options: ['metric', 'imperial'],
-      prefix: 'units.',
-      pick: u => set('units', u),
-    },
     { label: 'settings.language', value: lang, options: LANGS, prefix: 'lang.', pick: setLang },
     { label: 'settings.theme', value: theme, options: THEMES, prefix: 'theme.', pick: setTheme },
   ]

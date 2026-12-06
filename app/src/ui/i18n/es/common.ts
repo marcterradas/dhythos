@@ -3,7 +3,6 @@ import type { Dict } from '@/ui/i18n'
 export const common: Dict = {
   'settings.push': 'Notificaciones push',
   'settings.publicProfile': 'Perfil público',
-  'settings.units': 'Unidades',
   'settings.language': 'Idioma',
   'settings.theme': 'Tema',
   'theme.system': 'Sistema',
@@ -87,7 +86,7 @@ export const common: Dict = {
   'col.rest': 'Descanso',
   'col.rpe': 'RPE',
   'col.durationSec': 'Seg',
-  'col.distanceM': 'Metros',
+  'col.distanceKm': 'Km',
   'common.close': 'Cerrar',
   'common.you': 'Tú',
   'count.athletes': { one: '{count} atleta', other: '{count} atletas' },

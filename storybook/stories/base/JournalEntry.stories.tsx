@@ -10,7 +10,7 @@ const set = (type: SessionSet['type'], reps: number, externalLoadKg: number | nu
   assistanceKg: null,
   rpe: null,
   durationSec: null,
-  distanceM: null,
+  distanceKm: null,
   target: null,
   completed: true,
   completedAt: null,

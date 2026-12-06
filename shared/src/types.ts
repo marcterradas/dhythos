@@ -120,8 +120,8 @@ export interface JournalEntry {
 
 /** How an exercise is measured; decides the set columns (domain/session MODES). */
 export type MeasureMode = 'loaded' | 'weighted_bw' | 'bodyweight' | 'assisted' | 'timed' | 'distance'
-export type SetField = 'externalLoadKg' | 'assistanceKg' | 'reps' | 'rpe' | 'durationSec' | 'distanceM'
-/** Canonical units (kg, s, m). Draft cells may hold the raw typed string; null = not entered (≠ 0). */
+export type SetField = 'externalLoadKg' | 'assistanceKg' | 'reps' | 'rpe' | 'durationSec' | 'distanceKm'
+/** Canonical units (kg, s, km). Draft cells may hold the raw typed string; null = not entered (≠ 0). */
 export type SetValue = number | string | null
 
 export type SessionSet = Record<SetField, SetValue> & {

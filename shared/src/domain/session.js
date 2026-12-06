@@ -3,14 +3,14 @@
 // and api (re-validates on finish, never trusts the client).
 import { ymd } from 'shared/domain/dates'
 
-/** Set columns per measurement mode, in table order. Canonical units: kg, seconds, metres. */
+/** Set columns per measurement mode, in table order. Canonical units: kg, seconds, km. */
 export const MODES = {
   loaded: ['externalLoadKg', 'reps', 'rpe'],
   weighted_bw: ['externalLoadKg', 'reps', 'rpe'], // added load on top of bodyweight
   bodyweight: ['reps', 'rpe'],
   assisted: ['assistanceKg', 'reps', 'rpe'],
   timed: ['durationSec', 'rpe'],
-  distance: ['distanceM', 'durationSec'],
+  distance: ['distanceKm', 'durationSec'],
 }
 // A completed set needs these > 0 (loaded also needs a load, 0 allowed: empty bar).
 const REQUIRED = {
@@ -19,9 +19,9 @@ const REQUIRED = {
   bodyweight: ['reps'],
   assisted: ['reps'],
   timed: ['durationSec'],
-  distance: ['distanceM'],
+  distance: ['distanceKm'],
 }
-const FIELDS = ['externalLoadKg', 'assistanceKg', 'reps', 'rpe', 'durationSec', 'distanceM']
+const FIELDS = ['externalLoadKg', 'assistanceKg', 'reps', 'rpe', 'durationSec', 'distanceKm']
 export const REST_OPTIONS = [60, 90, 120, 180]
 /** Kilogram field each mode loads (null = no load to adjust). */
 export const LOAD_FIELD = { loaded: 'externalLoadKg', weighted_bw: 'externalLoadKg', assisted: 'assistanceKg' }
@@ -76,7 +76,7 @@ export const blankSet = (id, p = {}) => ({
   reps: null,
   rpe: null,
   durationSec: null,
-  distanceM: null,
+  distanceKm: null,
   ...p,
 })
 
