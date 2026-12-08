@@ -43,7 +43,7 @@ export default function AppHeader({ title }) {
             icon="settings-outline"
             label={t('nav.settings')}
             size="lg"
-            onPress={() => router.push('/settings')}
+            onPress={() => router.navigate('/settings')}
           />
         </View>
       )}

@@ -19,6 +19,7 @@ const ITEMS = [
 ]
 
 const NOTIFICATIONS = ITEMS.find(i => i[0] === 'notifications')
+const SETTINGS = ['settings', 'nav.settings', 'settings']
 
 // Custom tab bar for expo-router <Tabs tabBar>: left sidebar when `wide`, bottom bar otherwise.
 // Active item = filled icon + cream text; inactive = outline icon + dim.
@@ -87,16 +88,7 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
       <View style={{ flex: 1 }} />
       {resume}
       {item(NOTIFICATIONS)}
-      <Pressable
-        onPress={() => router.push('/settings')}
-        accessibilityRole="link"
-        style={({ pressed }) => [st.navBar__sideTab, pressed && { opacity: 0.7 }]}
-      >
-        <Ionicons name="settings-outline" size={rem(1.375)} color={colors.textDim} />
-        <Text tone="dim" weight="medium">
-          {t('nav.settings')}
-        </Text>
-      </Pressable>
+      {item(SETTINGS)}
     </View>
   )
 }
