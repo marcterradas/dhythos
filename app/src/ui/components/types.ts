@@ -208,6 +208,8 @@ export type JournalEntryProps = {
   entry: JournalEntry
   /** Last in the list: no bottom hairline. */
   last?: boolean
+  /** No "Open workout" button (e.g. on the profile). */
+  readOnly?: boolean
 }
 
 export type ProgressRingSize = 'sm' | 'md'

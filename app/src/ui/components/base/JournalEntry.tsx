@@ -7,7 +7,7 @@ import { useJournalEntry } from '@/ui/hooks/useJournalEntry'
 import { space, makeStyles, rem } from '@/ui/theme'
 import type { JournalEntryProps as Props } from '@/ui/components/types'
 
-export default function JournalEntry({ entry, last = false }: Props) {
+export default function JournalEntry({ entry, last = false, readOnly = false }: Props) {
   const st = useSt()
   const e = useJournalEntry(entry)
   return (
@@ -53,11 +53,13 @@ export default function JournalEntry({ entry, last = false }: Props) {
           ))}
         </View>
       )}
-      <View style={st.journalEntry__open}>
-        <Button variant="secondary" size="sm" href={e.href}>
-          {e.openLabel}
-        </Button>
-      </View>
+      {!readOnly && (
+        <View style={st.journalEntry__open}>
+          <Button variant="secondary" size="sm" href={e.href}>
+            {e.openLabel}
+          </Button>
+        </View>
+      )}
     </View>
   )
 }

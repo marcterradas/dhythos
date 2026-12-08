@@ -85,7 +85,7 @@ function BoardRow({ r }) {
   return (
     <Link href={r.href} asChild>
       <Pressable
-        style={[st.leaderboard__entry, r.me && st['leaderboard__entry--me']]}
+        style={StyleSheet.flatten([st.leaderboard__entry, r.me && st['leaderboard__entry--me']])}
         accessibilityRole="link"
         accessibilityLabel={r.a11y}
       >

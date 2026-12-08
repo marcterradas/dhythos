@@ -32,7 +32,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'One logged session: title + meta line, a table with one row per exercise (Exercise · Sets · Reps · Kg · Rest; long names wrap to two lines) and an "Open workout" button to the detail. A timeline item, not a card.',
+          'One logged session: title + meta line, a table with one row per exercise (Exercise · Sets · Reps · Kg · Rest; long names wrap to two lines) and an "Open workout" button to the detail (hidden when `readOnly`). A timeline item, not a card.',
       },
     },
   },
@@ -58,6 +58,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Strength: Story = {}
+export const ReadOnly: Story = { args: { readOnly: true } }
 export const Run: Story = {
   args: {
     last: true,

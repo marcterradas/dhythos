@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
-import Button from '@/ui/components/base/Button'
 import RankEmblem from '@/ui/components/base/RankEmblem'
 import Row from '@/ui/components/base/Row'
+import SectionTitle from '@/ui/components/base/SectionTitle'
 import Text from '@/ui/components/base/Text'
 import { radius, space, makeStyles, rem } from '@/ui/theme'
 
@@ -12,12 +12,9 @@ export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
   const st = useSt()
   return (
     <View style={st.rankShelf}>
-      <Row justify="space-between">
-        <Text variant="overline">{shelf.title}</Text>
-        <Button size="sm" variant="secondary" href={href}>
-          {shelf.action}
-        </Button>
-      </Row>
+      <SectionTitle action={shelf.action} href={href}>
+        {shelf.title}
+      </SectionTitle>
       {!shelf.ranks.length && <Text variant="muted">{shelf.emptyText}</Text>}
       <Row gap={2} wrap>
         {shelf.ranks.map(r => (
@@ -41,9 +38,9 @@ export default function RankShelf({ shelf, href = '/explore?tab=rankeds' }) {
   )
 }
 
-const useSt = makeStyles(colors =>
+const useSt = makeStyles(() =>
   StyleSheet.create({
-    rankShelf: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: colors.surface },
+    rankShelf: { gap: space[3] },
     rankShelf__rank: {
       flexGrow: 1,
       flexBasis: rem(6),
@@ -51,8 +48,6 @@ const useSt = makeStyles(colors =>
       gap: rem(0.125),
       padding: space[2],
       borderRadius: radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
     },
   }),
 )

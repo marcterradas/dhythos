@@ -11,7 +11,7 @@ import { radius, space, makeStyles, rem } from '@/ui/theme'
 // Journal calendar (brief §6.1), week or month. Monochrome; shape carries the status:
 // completed = grey fill + filled dot per session, planned = dashed outline + hollow dot, rest = dash,
 // today = cream ring, selected = cream fill.
-// Props: entries, schedule ({ plan, routines }), today, selected (ymd), onSelect(ymd)
+// Props: entries, schedule ({ plan, routines }; null = history only: no planned/rest), today, selected (ymd), onSelect(ymd)
 export default function WorkoutCalendar(props) {
   const st = useSt()
   const cal = useWorkoutCalendar(props)
@@ -104,10 +104,14 @@ export default function WorkoutCalendar(props) {
         <Legend mark={<View style={[st.workoutCalendar__dot, st['workoutCalendar__dot--done']]} />}>
           {t('cal.completed')}
         </Legend>
-        <Legend mark={<View style={[st.workoutCalendar__dot, st['workoutCalendar__dot--planned']]} />}>
-          {t('cal.planned')}
-        </Legend>
-        <Legend mark={<View style={st.workoutCalendar__restMark} />}>{t('common.rest')}</Legend>
+        {!!props.schedule && (
+          <>
+            <Legend mark={<View style={[st.workoutCalendar__dot, st['workoutCalendar__dot--planned']]} />}>
+              {t('cal.planned')}
+            </Legend>
+            <Legend mark={<View style={st.workoutCalendar__restMark} />}>{t('common.rest')}</Legend>
+          </>
+        )}
         <Legend mark={<View style={st.workoutCalendar__todayMark} />}>{t('common.today')}</Legend>
       </Row>
     </View>

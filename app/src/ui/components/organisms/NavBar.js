@@ -7,8 +7,8 @@ import ResumeBar from '@/ui/components/organisms/ResumeBar'
 import { radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
-// [route, label key, icon]. Home first; Journal second in the bottom bar.
-// Messages + Notifications: mobile top bar; on desktop at the foot of the sidebar, above Settings.
+// [route, label key, icon]. Same order in the sidebar and the bottom bar.
+// Notifications: mobile top bar; on desktop at the foot of the sidebar, above Settings.
 const ITEMS = [
   ['index', 'nav.home', 'home'],
   ['journal', 'nav.journal', 'book'],
@@ -18,7 +18,6 @@ const ITEMS = [
   ['profile', 'nav.profile', 'person'],
 ]
 
-const MOBILE_ORDER = ['index', 'journal', 'explore', 'profile']
 const NOTIFICATIONS = ITEMS.find(i => i[0] === 'notifications')
 
 // Custom tab bar for expo-router <Tabs tabBar>: left sidebar when `wide`, bottom bar otherwise.
@@ -29,7 +28,7 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
   const st = useSt()
   const t = useT()
   const active = state.routes[state.index]?.name
-  const items = wide ? ITEMS.filter(i => i !== NOTIFICATIONS) : MOBILE_ORDER.map(n => ITEMS.find(i => i[0] === n))
+  const items = ITEMS.filter(i => i !== NOTIFICATIONS)
 
   const item = ([name, labelKey, icon]) => {
     const label = t(labelKey)
