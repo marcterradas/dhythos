@@ -201,6 +201,6 @@ export const radius = { sm: rem(0.375), md: rem(0.625), lg: rem(0.875), xl: rem(
 // Content column max width on web/tablet.
 export const layoutMax = rem(45)
 // Breakpoints: `wide` = sidebar nav instead of bottom bar, `rail` = Home right rail.
-export const bp = { wide: rem(64), rail: rem(75) }
+export const bp = { wide: rem(64) }
 
 export const sportColor = (id: string, c: Colors) => sport[id as keyof typeof sport] || c.accent

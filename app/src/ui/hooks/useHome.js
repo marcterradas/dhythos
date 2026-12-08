@@ -7,11 +7,13 @@ async function loadHome() {
   return { me, posts, suggestions: suggestions.slice(0, 4) }
 }
 
-// Home timeline + suggested athletes (rail) with follow toggles.
+// Home timeline + suggested athletes with follow toggles.
+// suggestAfter = post index the suggestions card follows: random 3rd–6th post, fixed per mount, clamped to short feeds.
 // ponytail: follow is local state until the API has followUser().
 export function useHome() {
   const { data } = useLoad(loadHome)
   const [followed, setFollowed] = useState(() => new Set())
+  const [slot] = useState(() => 2 + Math.floor(Math.random() * 4))
   const toggleFollow = id =>
     setFollowed(prev => {
       const next = new Set(prev)
@@ -22,6 +24,7 @@ export function useHome() {
     loading: !data,
     me: data?.me,
     posts: data?.posts ?? [],
+    suggestAfter: Math.min(slot, (data?.posts.length ?? 0) - 1),
     suggestions: (data?.suggestions ?? []).map(u => ({
       ...u,
       href: `/u/${u.username}`,

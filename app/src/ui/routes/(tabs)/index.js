@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
 import { AppHeader, Avatar, Button, Post, Row, Screen, SectionTitle, Text } from '@/ui/components'
@@ -5,14 +6,14 @@ import { useHome } from '@/ui/hooks/useHome'
 import { useT } from '@/ui/i18n'
 import { radius, space, makeStyles } from '@/ui/theme'
 
-// Home = timeline of followed athletes' activity posts, newest first. Right rail (wide only): suggested athletes.
+// Home = timeline of followed athletes' activity posts, newest first, with a suggested-athletes card after a random 3rd–6th post.
 export default function HomeScreen() {
   const st = useSt()
-  const { loading, me, posts, suggestions } = useHome()
+  const { loading, me, posts, suggestions, suggestAfter } = useHome()
   const t = useT()
   if (loading) return <Screen header={<AppHeader title={t('nav.home')} />} />
 
-  const aside = suggestions.length > 0 && (
+  const suggested = suggestions.length > 0 && (
     <View style={st.home__suggestions}>
       <SectionTitle action={t('common.seeAll')} href="/explore">
         {t('home.suggested')}
@@ -41,10 +42,14 @@ export default function HomeScreen() {
   )
 
   return (
-    <Screen aside={aside} style={{ gap: 0 }} header={<AppHeader title={t('nav.home')} />}>
-      {posts.map(p => (
-        <Post key={p.id} post={p} me={me} />
+    <Screen style={{ gap: 0 }} header={<AppHeader title={t('nav.home')} />}>
+      {posts.map((p, i) => (
+        <Fragment key={p.id}>
+          <Post post={p} me={me} />
+          {i === suggestAfter && suggested}
+        </Fragment>
       ))}
+      {posts.length === 0 && suggested}
       <View style={st.home__end}>
         <Text weight="semibold">{t(posts.length ? 'home.caughtUp' : 'home.emptyFeed')}</Text>
         <Button variant="secondary" size="sm" href="/explore">
@@ -62,6 +67,7 @@ const useSt = makeStyles(colors =>
     home__suggestions: {
       gap: space[4],
       padding: space[4],
+      marginVertical: space[4],
       borderRadius: radius.md,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.borderStrong,
