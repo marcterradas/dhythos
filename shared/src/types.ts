@@ -163,6 +163,8 @@ export interface Session {
   rest: { endsAt: number | null; leftMs: number | null } | null
   /** epoch ms the last rest timer was closed (start of the next set). */
   restEndedAt?: number | null
+  /** epoch ms of the last saved edit (api-stamped); counts as activity for the idle limit. */
+  touchedAt?: number
 }
 
 /** What a new workout starts from (Start Workout sheet, brief §6.2). */

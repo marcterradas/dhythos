@@ -21,7 +21,14 @@ import type {
   Ymd,
 } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
-import { completedOnly, editLoggedSets, entryFromSession, startSession } from 'shared/domain/session'
+import {
+  completedOnly,
+  editLoggedSets,
+  endOf,
+  entryFromSession,
+  isAbandoned,
+  startSession,
+} from 'shared/domain/session'
 import { exerciseGoal, validateGoal, weeklyGoal } from 'shared/domain/goals'
 import { validateCustomExercise } from 'shared/domain/exercises'
 import { validateMessage } from 'shared/domain/messages'
@@ -139,9 +146,24 @@ function setActive(s: Session | null) {
   else kv?.removeItem(DRAFT_KEY)
 }
 
-export const getActiveWorkout = () => respond(active)
+// ponytail: checked lazily on read, no timer. Upgrade: a scheduled job once drafts live in the DB.
+// Title stays as typed (empty if cleared): the api has no translated "untitled" here.
+/** An abandoned workout (domain isAbandoned) is saved as it stood at its last ticked set, or dropped if empty. */
+function closeAbandoned() {
+  const now = Date.now()
+  if (!active || !isAbandoned(active, now)) return
+  if (completedOnly(active.exercises).length)
+    journalEntries.unshift(entryFromSession(active, {}, endOf(active, now)) as JournalEntry)
+  setActive(null)
+}
+
+export function getActiveWorkout() {
+  closeAbandoned()
+  return respond(active)
+}
 
 export function startWorkout(from: StartFrom, untitled: string) {
+  closeAbandoned()
   if (active) return respond(active) // never silently overwrite a running workout
   const pick = (): (Pick<Workout, 'title' | 'sport' | 'exercises'> & { templateId?: string }) | null => {
     if (from.kind === 'routine') {
@@ -178,7 +200,7 @@ export function startWorkout(from: StartFrom, untitled: string) {
 }
 
 export function saveActiveWorkout(session: Session) {
-  if (active?.id === session.id) setActive(session)
+  if (active?.id === session.id) setActive({ ...session, touchedAt: Date.now() })
   return respond(active ?? session)
 }
 
@@ -200,7 +222,7 @@ export function finishWorkout(feedback: {
   if (!active) return Promise.reject(new Error('No workout in progress'))
   // Server re-runs the domain validation: only completed, valid sets count.
   if (!completedOnly(active.exercises).length) return Promise.reject(new Error('Complete at least one set to save'))
-  const entry = entryFromSession(active, feedback, Date.now()) as JournalEntry
+  const entry = entryFromSession(active, feedback, endOf(active, Date.now())) as JournalEntry
   journalEntries.unshift(entry)
   setActive(null)
   return respond(entry)

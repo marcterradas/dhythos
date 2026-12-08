@@ -29,6 +29,8 @@ export const LOAD_STEP = 2.5
 /** Warm-up sets are logged but never count for volume or records. */
 export const isWorking = s => s.type !== 'warmup'
 
+const ENDURANCE_SPORTS = ['running', 'cycling', 'swimming']
+
 // ponytail: name keywords → mode. Upgrade: the exercise catalog carries `mode` (picker, §6.6).
 /** @type {[import('shared/types').MeasureMode, string[]][]} */
 const MODE_KEYS = [
@@ -38,7 +40,7 @@ const MODE_KEYS = [
 ]
 /** @returns {import('shared/types').MeasureMode} */
 export function modeFor(name, sport = 'strength') {
-  if (['running', 'cycling', 'swimming'].includes(sport)) return 'distance'
+  if (ENDURANCE_SPORTS.includes(sport)) return 'distance'
   const n = String(name).toLowerCase()
   const hit = MODE_KEYS.find(([, keys]) => keys.some(k => n.includes(k)))
   return hit ? hit[0] : sport === 'yoga' ? 'timed' : 'loaded'
@@ -321,6 +323,26 @@ export function replaceExercise(ex, name, mode, history, now) {
   })
 }
 
+// ---- Abandoned workouts ------------------------------------------------------------------
+
+/** A gym workout idle this long was forgotten, not finished: it gets closed at its last ticked set. */
+export const IDLE_LIMIT_MS = 6 * 3600 * 1000
+
+/** Last sign of life: a ticked set, a closed rest, or any edit (`touchedAt`, stamped by the api on save). */
+const lastActivity = session => Math.max(lastDoneAt(session), session.restEndedAt ?? 0, session.touchedAt ?? 0)
+
+/**
+ * Idle past the limit. Endurance workouts never are: a long run or ride is ticked only at the end, so hours
+ * without activity are normal. They stay open until Finish or Discard.
+ */
+export const isAbandoned = (session, now) =>
+  !ENDURANCE_SPORTS.includes(session.sport) &&
+  !session.exercises.some(e => e.mode === 'distance') &&
+  now - lastActivity(session) > IDLE_LIMIT_MS
+
+/** When the workout really ended: now, or for an abandoned one its last ticked set (idle hours never count). */
+export const endOf = (session, now) => (isAbandoned(session, now) ? lastDoneAt(session) : now)
+
 // ---- Finish (brief §6.7) -----------------------------------------------------------------
 
 /** External-load volume: Σ kg × reps of completed loaded / weighted sets. Timed, bodyweight, assisted add nothing. */
@@ -489,6 +511,12 @@ export function entryFromSession(session, feedback, now) {
   const est = setTimes(early.session.exercises[0].sets)[1]
   if (est.work !== 10000 || est.restBefore !== 10000)
     throw new Error('session: a set ticked during the rest must get estimated set + rest times')
+  const lift = { ...one, sport: 'strength', restEndedAt: 40000 }
+  const run = { ...lift, sport: 'running' }
+  if (isAbandoned(lift, 40000 + IDLE_LIMIT_MS) || !isAbandoned(lift, 40001 + IDLE_LIMIT_MS))
+    throw new Error('session: idle limit broken')
+  if (isAbandoned(run, 1e12) || endOf(lift, 1e12) !== 30000 || endOf(lift, 50000) !== 50000)
+    throw new Error('session: endurance must never expire, abandoned ends at the last set')
   const times = setTimes([
     blankSet('h', { completed: true, startedAt: 0, completedAt: 30000 }),
     blankSet('i', { completed: true, startedAt: 90000, completedAt: 120000 }),
