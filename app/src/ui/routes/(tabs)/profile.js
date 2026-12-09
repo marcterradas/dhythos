@@ -1,11 +1,11 @@
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import {
   AchievementTile,
   AppHeader,
   Avatar,
-  Badge,
   Button,
   Chip,
+  Dialog,
   Icon,
   Input,
   JournalEntry,
@@ -54,9 +54,15 @@ export default function ProfileScreen() {
         </View>
 
         <View style={st.profile__stats}>
-          {p.stats.map(([value, label]) => (
-            <Stat key={label} value={value} label={label} />
-          ))}
+          {p.stats.map(s =>
+            s.onPress ? (
+              <Pressable key={s.label} onPress={s.onPress} accessibilityRole="button" hitSlop={8}>
+                <Stat value={s.value} label={s.label} />
+              </Pressable>
+            ) : (
+              <Stat key={s.label} value={s.value} label={s.label} />
+            ),
+          )}
         </View>
 
         <View style={st.profile__block}>
@@ -67,13 +73,22 @@ export default function ProfileScreen() {
           <SectionTitle meta={p.tiersOf} action={t('common.seeAll')} onAction={p.openAwards}>
             {t('profile.achievements')}
           </SectionTitle>
-          <Row gap={1} wrap>
+          {!p.highlights.length && <Text variant="muted">{t('profile.noAchievements')}</Text>}
+          <Row gap={2} wrap align="stretch">
             {p.highlights.map(a => (
-              <Badge key={a.id} tone="accent" icon={a.icon}>
-                {a.earnedLabel}
-              </Badge>
+              <Pressable key={a.id} onPress={p.openAwards} accessibilityRole="button" style={st.profile__award}>
+                <View style={st.profile__awardIcon}>
+                  <Icon name={a.icon} size="xl" tone="accent" />
+                </View>
+                <Text weight="semibold" align="center" numberOfLines={2}>
+                  {a.earnedLabel}
+                </Text>
+                <Text variant="dim" numberOfLines={1}>
+                  {a.group}
+                </Text>
+                <Text variant="small">{a.levelLabel}</Text>
+              </Pressable>
             ))}
-            {!!p.nextUp && <Badge>{p.nextUp.chip}</Badge>}
           </Row>
         </View>
 
@@ -96,6 +111,7 @@ export default function ProfileScreen() {
         </View>
       </Screen>
 
+      <PeopleDialog p={p} />
       <AwardsSheet p={p} />
       <EditSheet p={p} />
       <Toast message={p.toast} />
@@ -114,6 +130,27 @@ function HistoryDay({ day }) {
       ))}
       {!!d.emptyText && <Text variant="muted">{d.emptyText}</Text>}
     </View>
+  )
+}
+
+function PeopleDialog({ p }) {
+  const st = useSt()
+  return (
+    <Dialog open={p.peopleOpen} onClose={p.closePeople} title={p.peopleTitle}>
+      {p.people.map(u => (
+        <Pressable key={u.username} onPress={u.onPress} accessibilityRole="link" style={st.profile__person}>
+          <Avatar src={u.avatar} size="sm" />
+          <View style={st.profile__name}>
+            <Text variant="small" weight="medium" numberOfLines={1}>
+              {u.name}
+            </Text>
+            <Text variant="dim" numberOfLines={1}>
+              {u.handle}
+            </Text>
+          </View>
+        </Pressable>
+      ))}
+    </Dialog>
   )
 }
 
@@ -139,6 +176,8 @@ function AwardsSheet({ p }) {
           </View>
         )}
 
+        <Text variant="muted">{p.pinHint}</Text>
+
         <Row wrap>
           {p.achFilters.map(f => (
             <Chip key={f.id} size="sm" active={f.active} onPress={f.onPress}>
@@ -151,9 +190,9 @@ function AwardsSheet({ p }) {
           <View key={g.name} style={{ gap: space[2] }}>
             <Text variant="overline">{g.name}</Text>
             <Row wrap align="stretch">
-              {g.items.map(a => (
-                <View key={a.id} style={st.profile__tile}>
-                  <AchievementTile a={a} />
+              {g.items.map(x => (
+                <View key={x.a.id} style={st.profile__tile}>
+                  <AchievementTile a={x.a} pinned={x.pinned} onPress={x.onPress} />
                 </View>
               ))}
             </Row>
@@ -187,15 +226,11 @@ function EditSheet({ p }) {
     >
       {!!form && (
         <View style={st.profile__form}>
-          <Row gap={3} align="flex-end">
+          <Row gap={3}>
             <Avatar src={form.avatar} size="lg" ring="accent" />
-            <Field
-              label={t('profile.avatarUrl')}
-              value={form.avatar}
-              onChangeText={set('avatar')}
-              placeholder="https://…"
-              autoCapitalize="none"
-            />
+            <Button variant="secondary" size="sm" icon="camera-outline" onPress={p.pickAvatar}>
+              {t('profile.changePhoto')}
+            </Button>
           </Row>
 
           <Row gap={3} wrap align="flex-start">
@@ -216,16 +251,7 @@ function EditSheet({ p }) {
             placeholder={t('profile.bioPlaceholder')}
           />
 
-          <Row gap={3} wrap align="flex-start">
-            <Field label={t('profile.location')} value={form.location} onChangeText={set('location')} />
-            {/* ponytail: plain YYYY-MM-DD text, no date picker (would need a dep) */}
-            <Field
-              label={t('profile.birthDate')}
-              value={form.birthDate}
-              onChangeText={set('birthDate')}
-              placeholder={t('entry.datePlaceholder')}
-            />
-          </Row>
+          <Input label={t('profile.location')} value={form.location} onChangeText={set('location')} />
 
           <Row gap={3} wrap align="flex-start">
             <Field
@@ -240,23 +266,9 @@ function EditSheet({ p }) {
               onChangeText={set('weightKg')}
               keyboardType="decimal-pad"
             />
-            <Field
-              label={t('profile.sessionsWeek')}
-              value={form.weeklyGoal}
-              onChangeText={set('weeklyGoal')}
-              keyboardType="numeric"
-            />
           </Row>
 
-          <ChipField
-            label={t('profile.mainSport')}
-            options={p.sports}
-            value={form.primarySport}
-            pick={set('primarySport')}
-          />
           <ChipField label={t('profile.sex')} options={p.sexes} value={form.sex} pick={set('sex')} />
-
-          <Text variant="muted">{p.bmiPreview}</Text>
         </View>
       )}
     </Sheet>
@@ -292,6 +304,7 @@ const useSt = makeStyles(colors =>
   StyleSheet.create({
     profile__head: { gap: space[4] },
     profile__name: { flex: 1, minWidth: 0, gap: space[1] },
+    profile__person: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: rem(2.75) },
     profile__stats: { flexDirection: 'row', justifyContent: 'space-around', gap: space[3] },
     profile__day: {
       gap: space[2],
@@ -306,6 +319,25 @@ const useSt = makeStyles(colors =>
       borderTopColor: colors.borderStrong,
     },
 
+    profile__award: {
+      flexGrow: 1,
+      flexBasis: rem(6),
+      alignItems: 'center',
+      gap: rem(0.125),
+      padding: space[2],
+      borderRadius: radius.md,
+    },
+    profile__awardIcon: {
+      width: rem(2.75),
+      height: rem(2.75),
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.accentSoft,
+      borderWidth: 1,
+      borderColor: colors.accent,
+      marginBottom: space[1],
+    },
     profile__next: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
     profile__progress: {
       height: rem(0.25),

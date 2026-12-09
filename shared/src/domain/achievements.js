@@ -200,6 +200,24 @@ const EMPTY = {
   bestTier: -1,
 }
 
+const hardestFirst = (a, b) => b.level - a.level || b.progress - a.progress
+
+/** Most achievements a profile shows, and most it can pin. */
+export const PIN_MAX = 3
+
+/** Pin or unpin an achievement. A full set stays as it is: unpin one first. */
+export function togglePin(pins = [], id) {
+  if (pins.includes(id)) return pins.filter(x => x !== id)
+  return pins.length < PIN_MAX ? [...pins, id] : pins
+}
+
+/** Profile highlights: the earned pins in pin order; with none pinned, the hardest earned. */
+export function highlightsOf(achievements, pins = []) {
+  const earned = achievements.filter(a => a.earned)
+  const pinned = pins.map(id => earned.find(a => a.id === id)).filter(Boolean)
+  return (pinned.length ? pinned : [...earned].sort(hardestFirst)).slice(0, PIN_MAX)
+}
+
 /** Best few achievements a person has actually earned, hardest first. */
 export function topAchievements(person, n = 3) {
   if (!person) return []
@@ -213,6 +231,6 @@ export function topAchievements(person, n = 3) {
     bestTier: person.bestTier ?? -1,
   })
     .filter(a => a.earned)
-    .sort((a, b) => b.level - a.level || b.progress - a.progress)
+    .sort(hardestFirst)
     .slice(0, n)
 }

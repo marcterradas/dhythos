@@ -9,7 +9,7 @@ export type Ymd = string
 export type SportId = 'strength' | 'running' | 'cycling' | 'yoga' | 'swimming' | 'cardio'
 export type MoodId = 'energized' | 'focused' | 'tired' | 'happy' | 'sore' | 'proud'
 export type WeekdayId = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
-export type Sex = 'female' | 'male' | 'other' | 'unset'
+export type Sex = 'male' | 'female' | 'unset'
 
 // --- People ---
 
@@ -66,6 +66,8 @@ export interface User extends UserRef {
     minutesThisWeek: number
   }
   bestSets: BestSet[]
+  /** Achievement ids shown on the profile, in order (at most PIN_MAX). */
+  pinnedAchievements?: string[]
 }
 
 export interface Friend extends UserRef {

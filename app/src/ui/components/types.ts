@@ -160,6 +160,10 @@ export type Achievement = {
 }
 export type AchievementTileProps = {
   a: Achievement
+  /** Shown on the profile: pin mark and accent border. */
+  pinned?: boolean
+  /** Makes the tile a toggle (pin / unpin). */
+  onPress?: () => void
 }
 
 export type BarRowProps = {

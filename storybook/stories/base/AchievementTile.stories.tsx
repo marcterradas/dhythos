@@ -12,7 +12,14 @@ const meta = {
       </View>
     ),
   ],
-  parameters: { docs: { description: { component: 'Achievement with level pips and progress to the next level.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Achievement with level pips and progress to the next level. With `onPress` it toggles; `pinned` marks the ones shown on the profile.',
+      },
+    },
+  },
   args: {
     a: {
       icon: 'barbell-outline',
@@ -34,3 +41,4 @@ export const Locked: Story = {
   args: { a: { ...meta.args.a, earned: false, level: 0, progress: 0.2, valueLabel: '20 kg / 60 kg' } },
 }
 export const MaxedOut: Story = { args: { a: { ...meta.args.a, done: true, level: 4, progress: 1 } } }
+export const Pinned: Story = { args: { pinned: true, onPress: () => {} } }

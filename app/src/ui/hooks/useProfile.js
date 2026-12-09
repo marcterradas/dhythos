@@ -1,32 +1,24 @@
 import { useState } from 'react'
+import { router } from 'expo-router'
+import * as ImagePicker from 'expo-image-picker'
 import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
-import { SEXES, bmi, bmiClass } from 'shared/domain/body'
-import { SPORT_TYPES } from 'shared/domain/catalog'
-import { achievementStats, achievementsFrom } from 'shared/domain/achievements'
+import { SEXES } from 'shared/domain/body'
+import { PIN_MAX, achievementStats, achievementsFrom, highlightsOf, togglePin } from 'shared/domain/achievements'
 import { dayInfo, journalOverview } from 'shared/domain/journal'
 import { parseYmd } from 'shared/domain/dates'
-import { getLocale, useT } from '@/ui/i18n'
+import { useT } from '@/ui/i18n'
 
-const EDITABLE = [
-  'name',
-  'username',
-  'avatar',
-  'bio',
-  'location',
-  'birthDate',
-  'sex',
-  'heightCm',
-  'weightKg',
-  'primarySport',
-]
-
-const oneDecimal = n =>
-  n ? n.toLocaleString(getLocale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 }) : '—'
+const EDITABLE = ['name', 'username', 'avatar', 'bio', 'location', 'sex', 'heightCm', 'weightKg']
 
 async function loadProfile() {
-  const [me, journal, board] = await Promise.all([api.getMe(), api.getJournal(), api.getBoardEntries()])
+  const [me, journal, board, follows] = await Promise.all([
+    api.getMe(),
+    api.getJournal(),
+    api.getBoardEntries(),
+    api.getFollows(),
+  ])
   const posts = await api.getUserPosts(me.username)
   const { todayKey, entries } = journalOverview(journal, new Date())
   return {
@@ -34,11 +26,12 @@ async function loadProfile() {
     entries,
     todayKey,
     posts,
+    follows,
     shelf: rankShelf(board, me.id, true),
   }
 }
 
-// Profile tab: my header, rank shelf, achievements (summary + full sheet), calendar of workouts, posts and the edit sheet.
+// Profile tab: my header, followers/following dialog, rank shelf, achievements (3 pinned + full sheet where I pick them), calendar of workouts, posts and the edit sheet.
 export function useProfile() {
   const t = useT()
   const { data, reload } = useLoad(loadProfile)
@@ -47,9 +40,11 @@ export function useProfile() {
   const [achFilter, setAchFilter] = useState('all')
   const [form, setForm] = useState(null) // null = edit sheet closed
   const [toast, setToast] = useState('')
+  const [peopleOpen, setPeopleOpen] = useState(null) // 'followers' | 'following' | null
 
   if (!data) return { data }
-  const { user, entries, posts, shelf, todayKey } = data
+  const { user, entries, posts, shelf, todayKey, follows } = data
+  const pins = user.pinnedAchievements ?? []
   const day = selected ?? todayKey
 
   const achievements = achievementsFrom(achievementStats({ user, entries, bestTier: shelf.bestTier }))
@@ -63,17 +58,35 @@ export function useProfile() {
     achFilter === 'earned' ? a.earned : achFilter === 'locked' ? !a.done : true,
   )
 
-  const bmiText = v => (v ? t(`bmi.${bmiClass(v)}`) : '—')
-  const formBmi = form && bmi(Number(form.weightKg), Number(form.heightCm))
   const canSave = !!(form?.name?.trim() && form?.username?.trim())
 
   function openEdit() {
     const f = {}
     for (const k of EDITABLE) f[k] = user[k] == null ? '' : String(user[k])
-    f.weeklyGoal = String(user.stats.weeklyGoal)
     setForm(f)
   }
   const set = k => v => setForm(f => ({ ...f, [k]: v }))
+
+  // ponytail: keeps the picker's local uri (blob: on web), lost on reload. Upgrade: upload to storage, save its URL.
+  async function pickAvatar() {
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    })
+    if (!res.canceled) set('avatar')(res.assets[0].uri)
+  }
+
+  async function pin(id) {
+    await api.updateMe({ pinnedAchievements: togglePin(pins, id) })
+    reload()
+  }
+
+  function openPerson(username) {
+    setPeopleOpen(null)
+    router.push(`/u/${username}`)
+  }
 
   async function save() {
     if (!canSave) return
@@ -82,7 +95,6 @@ export function useProfile() {
       const v = form[k].trim()
       patch[k] = k === 'heightCm' || k === 'weightKg' ? Number(v) || user[k] : v
     }
-    patch.stats = { ...user.stats, weeklyGoal: Number(form.weeklyGoal) || user.stats.weeklyGoal }
     await api.updateMe(patch)
     reload()
     setForm(null)
@@ -99,11 +111,17 @@ export function useProfile() {
     toast,
     subtitle: [`@${user.username}`, user.location].filter(Boolean).join(' · '),
     stats: [
-      [user.stats.workouts, t('profile.workouts')],
-      [user.stats.followers, t('profile.followers')],
-      [user.stats.following, t('profile.following')],
-      [user.stats.streakDays, t('profile.streak')],
+      { value: user.stats.workouts, label: t('profile.workouts') },
+      { value: user.stats.followers, label: t('profile.followers'), onPress: () => setPeopleOpen('followers') },
+      { value: user.stats.following, label: t('profile.following'), onPress: () => setPeopleOpen('following') },
     ],
+
+    peopleOpen: !!peopleOpen,
+    peopleTitle: peopleOpen && t(`profile.${peopleOpen}Title`),
+    people: peopleOpen
+      ? follows[peopleOpen].map(u => ({ ...u, handle: `@${u.username}`, onPress: () => openPerson(u.username) }))
+      : [],
+    closePeople: () => setPeopleOpen(null),
 
     postCount: String(posts.length),
 
@@ -118,13 +136,13 @@ export function useProfile() {
 
     tiersOf: t('profile.tiersOf', { done: rungs.done, total: rungs.total }),
     tiersCleared: t('profile.tiersCleared', { done: rungs.done, total: rungs.total }),
-    highlights: achievements
-      .filter(a => a.earned)
-      .sort((a, b) => b.level - a.level || b.progress - a.progress)
-      .slice(0, 3),
+    highlights: highlightsOf(achievements, pins).map(a => ({
+      ...a,
+      levelLabel: t('profile.level', { level: a.level, levels: a.levels }),
+    })),
+    pinHint: t('profile.pinHint', { n: pins.length, max: PIN_MAX }),
     nextUp: nextUp && {
       ...nextUp,
-      chip: t('profile.nextChip', { name: nextUp.label, pct: Math.round(nextUp.progress * 100) }),
       title: t('profile.nextUp', { name: nextUp.label }),
       width: `${nextUp.progress * 100}%`,
     },
@@ -135,17 +153,22 @@ export function useProfile() {
     ].map(([id, label]) => ({ id, label, active: achFilter === id, onPress: () => setAchFilter(id) })),
     achGroups: [...new Set(achShown.map(a => a.group))].map(g => ({
       name: g,
-      items: achShown.filter(a => a.group === g),
+      items: achShown
+        .filter(a => a.group === g)
+        .map(a => {
+          const pinned = pins.includes(a.id)
+          const canPin = a.earned && (pinned || pins.length < PIN_MAX)
+          return { a, pinned, onPress: canPin ? () => pin(a.id) : undefined }
+        }),
     })),
 
     form,
     set,
     canSave,
     openEdit,
+    pickAvatar,
     closeEdit: () => setForm(null),
     save,
-    sports: SPORT_TYPES.map(sp => ({ id: sp.id, label: t(`sport.${sp.id}`) })),
     sexes: SEXES.map(sx => ({ id: sx.id, label: t(`sex.${sx.id}`) })),
-    bmiPreview: form && t('profile.bmiPreview', { value: oneDecimal(formBmi), class: bmiText(formBmi) }),
   }
 }

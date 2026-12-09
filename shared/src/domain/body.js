@@ -1,20 +1,6 @@
 // Body metrics: pure helpers.
 
-export const SEXES = [{ id: 'female' }, { id: 'male' }, { id: 'other' }, { id: 'unset' }]
-
-export function bmi(weightKg, heightCm) {
-  if (!weightKg || !heightCm) return null
-  return weightKg / (heightCm / 100) ** 2
-}
-
-/** BMI class code ('under' | 'healthy' | 'over' | 'obese'), null without a value. The UI translates it. */
-export function bmiClass(value) {
-  if (value === null) return null
-  if (value < 18.5) return 'under'
-  if (value < 25) return 'healthy'
-  if (value < 30) return 'over'
-  return 'obese'
-}
+export const SEXES = [{ id: 'male' }, { id: 'female' }, { id: 'unset' }]
 
 export function ageFrom(birthDate, now = new Date()) {
   if (!birthDate) return null

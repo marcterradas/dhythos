@@ -17,6 +17,7 @@ import type {
   RoutineInput,
   Session,
   StartFrom,
+  UserRef,
   Workout,
   Ymd,
 } from 'shared/types'
@@ -32,6 +33,7 @@ import {
 import { exerciseGoal, validateGoal, weeklyGoal } from 'shared/domain/goals'
 import { validateCustomExercise } from 'shared/domain/exercises'
 import { validateMessage } from 'shared/domain/messages'
+import { PIN_MAX } from 'shared/domain/achievements'
 import { newId, respond } from './respond'
 import { currentUser, friends, goals } from './data/user'
 import { journalEntries } from './data/workouts'
@@ -41,7 +43,7 @@ import { feedPosts, motivationalQuotes, userPosts } from './data/social'
 import { exercises } from './data/exercises'
 import { publicRoutines } from './data/publicRoutines'
 import { competitor } from './data/marks'
-import { boardMarks } from './data/boardMarks'
+import { athletes, boardMarks } from './data/boardMarks'
 import { groupOf, eventOf, marksFrom } from 'shared/domain/rankeds'
 import { notifications } from './data/notifications'
 import { conversations } from './data/conversations'
@@ -52,7 +54,10 @@ const nowTime = () => new Date().toTimeString().slice(0, 5)
 
 // --- Me ---
 export const getMe = () => respond(currentUser)
-export const updateMe = (patch: Partial<typeof currentUser>) => respond(Object.assign(currentUser, patch))
+export function updateMe(patch: Partial<typeof currentUser>) {
+  if (patch.pinnedAchievements) patch = { ...patch, pinnedAchievements: patch.pinnedAchievements.slice(0, PIN_MAX) }
+  return respond(Object.assign(currentUser, patch))
+}
 
 // --- Users ---
 export const getUser = (handle: string) => respond(personOf(handle))
@@ -61,6 +66,11 @@ export const getUserWorkouts = (handle: string) => respond(workoutsOf(handle))
 export const getUserPosts = (handle: string): Promise<Post[]> =>
   respond(handle === currentUser.username ? userPosts : feedPosts.filter(p => p.user.username === handle))
 export const getSuggestions = () => respond(friends)
+// ponytail: the board athletes stand in for both lists, so they're shorter than my follower counts.
+// Upgrade: a follows table.
+const refOf = ({ id, name, username, avatar }: UserRef) => ({ id, name, username, avatar })
+export const getFollows = () =>
+  respond({ followers: athletes.map(refOf), following: athletes.filter(a => a.followed).map(refOf) })
 
 // --- Journal ---
 export const getJournal = () => respond(journalEntries)

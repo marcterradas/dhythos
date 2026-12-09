@@ -21,6 +21,7 @@ import type {
   Session,
   StartFrom,
   User,
+  UserRef,
   Workout,
   PublicRoutine,
   BoardEntry,
@@ -37,6 +38,8 @@ export interface ApiContract {
   getUserWorkouts(handle: string): Promise<Workout[]>
   getUserPosts(handle: string): Promise<Post[]>
   getSuggestions(): Promise<Friend[]>
+  /** The people who follow me and the people I follow. */
+  getFollows(): Promise<{ followers: UserRef[]; following: UserRef[] }>
   // Journal
   getJournal(): Promise<JournalEntry[]>
   createJournalEntry(entry: Omit<JournalEntry, 'id'>): Promise<JournalEntry>
