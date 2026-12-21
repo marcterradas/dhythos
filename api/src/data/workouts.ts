@@ -171,7 +171,7 @@ export const journalEntries: JournalEntry[] = [
     durationMin: 78,
     distanceKm: 32,
     mood: 'happy',
-    notes: 'Rode with Liam along the coast. Stopped for coffee. Easy effort.',
+    notes: 'Rode with User 2 along the coast. Stopped for coffee. Easy effort.',
     rpe: 5,
   },
   {

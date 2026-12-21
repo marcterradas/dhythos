@@ -2,7 +2,7 @@ import type { BoardEntry, Division, Region } from 'shared/types'
 import { addDays, ymd } from 'shared/domain/dates'
 import { EVENTS, groupOf } from 'shared/domain/rankeds'
 // Other athletes' Rankeds results (brief §7.9). Values are generated from each athlete's level inside the
-// real Appendix A thresholds of their own category, so tiers on the board are consistent. Liam and Lucas tie on the
+// real Appendix A thresholds of their own category, so tiers on the board are consistent. User 2 and User 6 tie on the
 // bench on purpose (shared position). Friends = the accounts I follow (u1–u8), a labelled demo definition.
 // ponytail: generated, module-level. Real backend: a view over marks derived from journals.
 
@@ -10,7 +10,7 @@ type Athlete = {
   id: string
   name: string
   username: string
-  avatar: string
+  avatar: string | null
   division: Division
   bodyweightKg: number
   region: Region
@@ -18,7 +18,6 @@ type Athlete = {
   /** eventId → level in tier units: 0 = Bronze threshold … 4 = Titan threshold (fractions interpolate). */
   levels: Record<string, number>
 }
-const av = (u: string) => `https://i.pravatar.cc/150?u=${u}`
 const LIFTS = (pull: number, dip: number, bench: number, squat: number, dead: number) => ({
   'weighted-pull-up': pull,
   'weighted-dip': dip,
@@ -30,9 +29,9 @@ const LIFTS = (pull: number, dip: number, bench: number, squat: number, dead: nu
 export const athletes: Athlete[] = [
   {
     id: 'u1',
-    name: 'Ava Smith',
-    username: 'ava_fit',
-    avatar: av('ava'),
+    name: 'User 1',
+    username: 'user1',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 58,
     region: { country: 'Spain', city: 'Barcelona' },
@@ -41,9 +40,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'u2',
-    name: 'Liam Turner',
-    username: 'liam_lifts',
-    avatar: av('liam'),
+    name: 'User 2',
+    username: 'user2',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 78,
     region: { country: 'Spain', city: 'Barcelona' },
@@ -52,9 +51,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'u3',
-    name: 'Maya Lee',
-    username: 'maya_moves',
-    avatar: av('maya'),
+    name: 'User 3',
+    username: 'user3',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 55,
     region: { country: 'Spain', city: 'Barcelona' },
@@ -63,9 +62,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'u4',
-    name: 'Noah Reed',
-    username: 'noah_runs',
-    avatar: av('noah'),
+    name: 'User 4',
+    username: 'user4',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 70,
     region: { country: 'Spain', city: 'Madrid' },
@@ -74,9 +73,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'u5',
-    name: 'Isabella Cruz',
-    username: 'isabella_cycle',
-    avatar: av('isabella'),
+    name: 'User 5',
+    username: 'user5',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 61,
     region: { country: 'Spain', city: 'Valencia' },
@@ -85,9 +84,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'u6',
-    name: 'Lucas Kim',
-    username: 'lucas_lifts',
-    avatar: av('lucas'),
+    name: 'User 6',
+    username: 'user6',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 75,
     region: { country: 'Spain', city: 'Madrid' },
@@ -96,9 +95,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'u7',
-    name: 'Charlotte Young',
-    username: 'charlotte_y',
-    avatar: av('charlotte'),
+    name: 'User 7',
+    username: 'user7',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 63,
     region: { country: 'United Kingdom', city: 'London' },
@@ -107,9 +106,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'u8',
-    name: 'Benjamin Hall',
-    username: 'benji_balance',
-    avatar: av('benjamin'),
+    name: 'User 8',
+    username: 'user8',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 71,
     region: { country: 'Spain', city: 'Barcelona' },
@@ -118,9 +117,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g1',
-    name: 'Kenji Watanabe',
-    username: 'kenji_ultra',
-    avatar: av('kenji'),
+    name: 'User 9',
+    username: 'user9',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 66,
     region: { country: 'Japan', city: 'Osaka' },
@@ -129,9 +128,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g2',
-    name: 'Sofia Almeida',
-    username: 'sofia_tri',
-    avatar: av('sofia'),
+    name: 'User 10',
+    username: 'user10',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 57,
     region: { country: 'Portugal', city: 'Lisbon' },
@@ -140,9 +139,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g3',
-    name: 'Derek Ncube',
-    username: 'derek_lifts',
-    avatar: av('derek'),
+    name: 'User 11',
+    username: 'user11',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 93,
     region: { country: 'South Africa', city: 'Cape Town' },
@@ -151,9 +150,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g4',
-    name: 'Anna Kowalska',
-    username: 'anna_climbs',
-    avatar: av('anna'),
+    name: 'User 12',
+    username: 'user12',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 59,
     region: { country: 'Poland', city: 'Kraków' },
@@ -162,9 +161,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g5',
-    name: 'Mateo Rossi',
-    username: 'mateo_road',
-    avatar: av('mateo'),
+    name: 'User 13',
+    username: 'user13',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 72,
     region: { country: 'Italy', city: 'Milan' },
@@ -173,9 +172,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g6',
-    name: 'Priya Sharma',
-    username: 'priya_runs',
-    avatar: av('priya'),
+    name: 'User 14',
+    username: 'user14',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 52,
     region: { country: 'India', city: 'Bengaluru' },
@@ -184,9 +183,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g7',
-    name: 'Tom Becker',
-    username: 'tom_ironman',
-    avatar: av('tom'),
+    name: 'User 15',
+    username: 'user15',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 80,
     region: { country: 'Germany', city: 'Hamburg' },
@@ -195,9 +194,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g8',
-    name: 'Lena Fischer',
-    username: 'lena_moves',
-    avatar: av('lena'),
+    name: 'User 16',
+    username: 'user16',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 66,
     region: { country: 'Germany', city: 'Berlin' },
@@ -206,9 +205,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g9',
-    name: 'Omar Haddad',
-    username: 'omar_swim',
-    avatar: av('omar'),
+    name: 'User 17',
+    username: 'user17',
+    avatar: null,
     division: 'Male',
     bodyweightKg: 82,
     region: { country: 'Spain', city: 'Madrid' },
@@ -217,9 +216,9 @@ export const athletes: Athlete[] = [
   },
   {
     id: 'g10',
-    name: 'Grace Liu',
-    username: 'grace_flow',
-    avatar: av('grace'),
+    name: 'User 18',
+    username: 'user18',
+    avatar: null,
     division: 'Female',
     bodyweightKg: 54,
     region: { country: 'Spain', city: 'Barcelona' },

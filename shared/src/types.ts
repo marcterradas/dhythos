@@ -18,7 +18,7 @@ export interface UserRef {
   id?: string
   name: string
   username: string
-  avatar: string
+  avatar: string | null
 }
 
 export interface BestSet {
@@ -290,7 +290,7 @@ export type PlanScope = 'date' | 'series'
 
 export interface Comment {
   user: string
-  avatar: string
+  avatar: string | null
   text: string
 }
 
@@ -334,7 +334,7 @@ export interface Message {
 export interface Conversation {
   id: number
   name: string
-  avatar: string
+  avatar: string | null
   unread: number
   messages: Message[]
 }

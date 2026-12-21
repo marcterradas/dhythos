@@ -325,6 +325,22 @@ export function athleteRanks(entries, athleteId, n = 3) {
     .slice(0, n)
 }
 
+/**
+ * Latest board marks of the athletes I follow, newest first, each with its event and tier:
+ * [{ ...entry, event, tier }]. Same tier calculation as the boards.
+ */
+export function friendsMarks(entries, n = 5) {
+  return entries
+    .filter(e => e.followed && !e.me)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, n)
+    .map(e => {
+      const event = eventOf(e.eventId)
+      const group = groupsOf(e.eventId, e.division).find(g => event.kind === 'cardio' || g.lower === e.category)
+      return { ...e, event, tier: group ? tierAt(group, event.kind, e.value) : UNRANKED }
+    })
+}
+
 /** "25:00" / "1:02:30" → seconds; null if not a valid h:mm:ss / mm:ss. */
 export function parseTime(text) {
   const parts = String(text ?? '')

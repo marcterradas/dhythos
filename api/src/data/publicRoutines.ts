@@ -3,11 +3,11 @@ import type { PublicRoutine } from 'shared/types'
 // ponytail: module-level array; ratings/saves mutate in memory, reset on reload.
 type Stored = Omit<PublicRoutine, 'savedAs' | 'myRating'>
 
-const ava = { name: 'Ava Smith', username: 'ava_fit', avatar: 'https://i.pravatar.cc/150?u=ava' }
-const liam = { name: 'Liam Turner', username: 'liam_lifts', avatar: 'https://i.pravatar.cc/150?u=liam' }
-const maya = { name: 'Maya Lee', username: 'maya_moves', avatar: 'https://i.pravatar.cc/150?u=maya' }
-const lucas = { name: 'Lucas Kim', username: 'lucas_lifts', avatar: 'https://i.pravatar.cc/150?u=lucas' }
-const benji = { name: 'Benjamin Hall', username: 'benji_balance', avatar: 'https://i.pravatar.cc/150?u=benjamin' }
+const ava = { name: 'User 1', username: 'user1', avatar: null }
+const liam = { name: 'User 2', username: 'user2', avatar: null }
+const maya = { name: 'User 3', username: 'user3', avatar: null }
+const lucas = { name: 'User 6', username: 'user6', avatar: null }
+const benji = { name: 'User 8', username: 'user8', avatar: null }
 
 export const publicRoutines: Stored[] = [
   {

@@ -1,8 +1,10 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
+import Avatar from '@/ui/components/base/Avatar'
 import Icon from '@/ui/components/base/Icon'
 import RankEmblem from '@/ui/components/base/RankEmblem'
 import Row from '@/ui/components/base/Row'
+import Select from '@/ui/components/base/Select'
 import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import SectionTitle from '@/ui/components/base/SectionTitle'
@@ -10,13 +12,18 @@ import Leaderboard from '@/ui/components/organisms/Leaderboard'
 import { useRankeds } from '@/ui/hooks/useRankeds'
 import { radius, space, makeStyles, rem } from '@/ui/theme'
 
-// Rankeds segment of Explore (brief §7.3): top-three official ranks, next threshold, disciplines → events, My Marks.
+// Rankeds segment of Explore (brief §7.3): top-three official ranks, next threshold, disciplines → events, My Marks, friends' marks.
 // Props: data (useExplore: rankeds, board)
 export default function RankedsTab({ data }) {
   const st = useSt()
-  const r = useRankeds(data.rankeds)
+  const r = useRankeds(data.rankeds, data.board)
   return (
     <>
+      <Row gap={2} wrap>
+        <Select label={r.disciplineLabel} options={r.disciplineOptions} />
+        {!!r.eventOptions && <Select label={r.eventLabel} options={r.eventOptions} />}
+      </Row>
+
       <View style={st.rankedsTab__section}>
         {r.hasRanks ? (
           <>
@@ -85,24 +92,53 @@ export default function RankedsTab({ data }) {
         ))}
       </View>
 
-      <View style={st.rankedsTab__section}>
-        <SectionTitle>{r.marksTitle}</SectionTitle>
-        {r.marks.map(m => (
-          <Link key={m.id} href={m.href} asChild>
-            <Pressable style={st.rankedsTab__item} accessibilityRole="link">
-              <View style={st.rankedsTab__info}>
-                <Text weight="medium">{m.title}</Text>
-                <Text variant="dim">{m.date}</Text>
-              </View>
-              <Icon name="chevron-forward" size="sm" tone="dim" />
-            </Pressable>
-          </Link>
-        ))}
-      </View>
+      {r.marks.length > 0 && (
+        <View style={st.rankedsTab__section}>
+          <SectionTitle>{r.marksTitle}</SectionTitle>
+          {r.marks.map(m => (
+            <Link key={m.id} href={m.href} asChild>
+              <Pressable style={st.rankedsTab__item} accessibilityRole="link">
+                <View style={st.rankedsTab__info}>
+                  <Text weight="medium">{m.title}</Text>
+                  <Text variant="dim">{m.date}</Text>
+                </View>
+                <Icon name="chevron-forward" size="sm" tone="dim" />
+              </Pressable>
+            </Link>
+          ))}
+        </View>
+      )}
+
+      {r.friends.length > 0 && (
+        <View style={st.rankedsTab__section}>
+          <SectionTitle>{r.friendsTitle}</SectionTitle>
+          {r.friends.map(f => (
+            <Link key={f.id} href={f.href} asChild>
+              <Pressable style={st.rankedsTab__item} accessibilityRole="link">
+                <Avatar src={f.avatar} size="sm" />
+                <View style={st.rankedsTab__info}>
+                  <Text weight="medium" numberOfLines={1}>
+                    {f.name}
+                  </Text>
+                  <Text variant="dim" numberOfLines={1}>
+                    {f.title} · {f.date}
+                  </Text>
+                </View>
+                <RankEmblem tier={f.tier} size="xs" />
+              </Pressable>
+            </Link>
+          ))}
+        </View>
+      )}
 
       <View style={st.rankedsTab__section}>
         <SectionTitle>{r.boardsTitle}</SectionTitle>
-        <Leaderboard entries={data.board} competitor={data.rankeds.competitor} initialEventId={r.boardEvent} />
+        <Leaderboard
+          key={r.boardEvent}
+          entries={data.board}
+          competitor={data.rankeds.competitor}
+          eventId={r.boardEvent}
+        />
       </View>
     </>
   )

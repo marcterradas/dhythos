@@ -2,7 +2,7 @@ import type { Post } from 'shared/types'
 export const feedPosts: Post[] = [
   {
     id: 'p1',
-    user: { name: 'Ava Smith', username: 'ava_fit', avatar: 'https://i.pravatar.cc/150?u=ava' },
+    user: { name: 'User 1', username: 'user1', avatar: null },
     when: '20 min ago',
     sport: 'running',
     title: 'Sunrise 10k — under 50min!',
@@ -28,15 +28,15 @@ export const feedPosts: Post[] = [
     badge: { label: 'Personal record', icon: 'trophy-outline' },
     kudos: 24,
     comments: [
-      { user: 'Liam Turner', avatar: 'https://i.pravatar.cc/150?u=liam', text: 'Huge! That pace is dialed in.' },
-      { user: 'Maya Lee', avatar: 'https://i.pravatar.cc/150?u=maya', text: 'Inspiring' },
-      { user: 'Noah Reed', avatar: 'https://i.pravatar.cc/150?u=noah', text: 'Next goal: sub 48!' },
+      { user: 'User 2', avatar: null, text: 'Huge! That pace is dialed in.' },
+      { user: 'User 3', avatar: null, text: 'Inspiring' },
+      { user: 'User 4', avatar: null, text: 'Next goal: sub 48!' },
     ],
     kudoed: false,
   },
   {
     id: 'p3',
-    user: { name: 'Maya Lee', username: 'maya_moves', avatar: 'https://i.pravatar.cc/150?u=maya' },
+    user: { name: 'User 3', username: 'user3', avatar: null },
     when: 'Yesterday',
     sport: 'yoga',
     title: '30 days mobility — done',
@@ -56,7 +56,7 @@ export const feedPosts: Post[] = [
   },
   {
     id: 'p4',
-    user: { name: 'Noah Reed', username: 'noah_runs', avatar: 'https://i.pravatar.cc/150?u=noah' },
+    user: { name: 'User 4', username: 'user4', avatar: null },
     when: 'Yesterday',
     sport: 'cycling',
     title: 'Group ride — 60k coastal',
@@ -76,7 +76,7 @@ export const feedPosts: Post[] = [
   },
   {
     id: 'p5',
-    user: { name: 'Liam Turner', username: 'liam_lifts', avatar: 'https://i.pravatar.cc/150?u=liam' },
+    user: { name: 'User 2', username: 'user2', avatar: null },
     when: '3h ago',
     sport: 'strength',
     title: 'Push day — bench back over 100kg',
@@ -90,7 +90,7 @@ export const feedPosts: Post[] = [
       { name: 'Tricep Pushdown', sets: 3, reps: 12, weightKg: 22 },
     ],
     kudos: 9,
-    comments: [{ user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Triple plates incoming' }],
+    comments: [{ user: 'User 1', avatar: null, text: 'Triple plates incoming' }],
     kudoed: false,
   },
 ]
@@ -98,7 +98,7 @@ export const feedPosts: Post[] = [
 export const userPosts: Post[] = [
   {
     id: 'up1',
-    user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc' },
+    user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: null },
     when: '2h ago',
     sport: 'strength',
     title: 'Pull day — new PR on weighted pull-ups',
@@ -113,12 +113,12 @@ export const userPosts: Post[] = [
       { name: 'Bicep Curls', sets: 3, reps: 12, weightKg: 14 },
     ],
     kudos: 31,
-    comments: [{ user: 'Ava Smith', avatar: 'https://i.pravatar.cc/150?u=ava', text: 'Absolute unit' }],
+    comments: [{ user: 'User 1', avatar: null, text: 'Absolute unit' }],
     kudoed: false,
   },
   {
     id: 'up2',
-    user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc' },
+    user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: null },
     when: 'Yesterday',
     sport: 'running',
     title: 'Easy 5k recovery run',
@@ -137,7 +137,7 @@ export const userPosts: Post[] = [
   },
   {
     id: 'up3',
-    user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: 'https://i.pravatar.cc/300?u=marc' },
+    user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: null },
     when: '3 days ago',
     sport: 'strength',
     title: 'Leg day — squats back after 2 weeks off',
@@ -151,7 +151,7 @@ export const userPosts: Post[] = [
       { name: 'Leg Curl', sets: 3, reps: 12, weightKg: 45 },
     ],
     kudos: 19,
-    comments: [{ user: 'Liam Turner', avatar: 'https://i.pravatar.cc/150?u=liam', text: 'Smart to ease back in' }],
+    comments: [{ user: 'User 2', avatar: null, text: 'Smart to ease back in' }],
     kudoed: false,
   },
 ]

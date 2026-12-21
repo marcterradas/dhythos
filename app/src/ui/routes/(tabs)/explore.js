@@ -2,7 +2,7 @@ import { View } from 'react-native'
 import { AppHeader, DiscoverTab, RankedsTab, Screen, Tabs, Text } from '@/ui/components'
 import { useExplore } from '@/ui/hooks/useExplore'
 
-// Explore: Discover (search + curated lists) · Rankeds (per-event ranks, marks, boards).
+// Explore: Discover (search + filters → athletes, posts) · Rankeds (per-event ranks, marks, boards).
 export default function ExploreScreen() {
   const x = useExplore()
   if (!x.data) return <Screen header={<AppHeader title={x.title} />} />
@@ -10,7 +10,7 @@ export default function ExploreScreen() {
   return (
     <Screen header={<AppHeader title={x.title} />}>
       <Tabs value={x.tab} onChange={x.setTab} tabs={x.tabs} />
-      {x.tab === 'discover' && <DiscoverTab data={x.data} onTab={x.setTab} />}
+      {x.tab === 'discover' && <DiscoverTab data={x.data} />}
       {x.tab === 'rankeds' && (
         <View>
           <Text variant="muted">{x.rankedsIntro}</Text>

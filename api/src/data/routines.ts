@@ -112,7 +112,7 @@ export const routines: Routine[] = [
     createdAt: '2026-11-20',
     lastUsed: null,
     sourceId: null,
-    from: { name: 'Lucas Kim', username: 'lucas_lifts' },
+    from: { name: 'User 6', username: 'user6' },
     exercises: [
       { name: 'Bench Press', sets: 4, reps: '6-8' },
       { name: 'Dips', sets: 4, reps: '8-10' },
@@ -130,7 +130,7 @@ export const routines: Routine[] = [
     createdAt: '2026-11-20',
     lastUsed: null,
     sourceId: null,
-    from: { name: 'Ava Smith', username: 'ava_fit' },
+    from: { name: 'User 1', username: 'user1' },
     exercises: [
       { name: '10 min warm-up jog', sets: 1, reps: '—' },
       { name: '8 km building pace', sets: 1, reps: '—' },
@@ -146,7 +146,7 @@ export const routines: Routine[] = [
     createdAt: '2026-11-20',
     lastUsed: null,
     sourceId: null,
-    from: { name: 'Maya Lee', username: 'maya_moves' },
+    from: { name: 'User 3', username: 'user3' },
     exercises: [
       { name: 'Hip openers', sets: 1, reps: '5 min' },
       { name: 'T-spine twists', sets: 1, reps: '5 min' },
@@ -163,7 +163,7 @@ export const routines: Routine[] = [
     createdAt: '2026-11-20',
     lastUsed: null,
     sourceId: null,
-    from: { name: 'Liam Turner', username: 'liam_lifts' },
+    from: { name: 'User 2', username: 'user2' },
     exercises: [
       { name: 'Back Squat', sets: 5, reps: '5' },
       { name: 'Romanian Deadlift', sets: 4, reps: '8' },

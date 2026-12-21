@@ -1,38 +1,26 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
 import Avatar from '@/ui/components/base/Avatar'
 import Button from '@/ui/components/base/Button'
-import Chip from '@/ui/components/base/Chip'
 import RankEmblem from '@/ui/components/base/RankEmblem'
 import Row from '@/ui/components/base/Row'
+import Select from '@/ui/components/base/Select'
 import Text from '@/ui/components/base/Text'
 import { useLeaderboard } from '@/ui/hooks/useLeaderboard'
 import { radius, space, makeStyles, rem } from '@/ui/theme'
 
-// Rankeds leaderboard (brief §7.9): one event/division/category at a time, scopes, filters, shared ranks.
+// Rankeds leaderboard (brief §7.9): one event/division/category at a time, filter selects, shared ranks.
 // Props: entries (BoardEntry[]), competitor, eventId (fixed: hides discipline/event pickers) or initialEventId.
 export default function Leaderboard(props) {
   const st = useSt()
   const b = useLeaderboard(props)
   return (
     <View style={st.leaderboard}>
-      <ChipRow items={b.scopes} />
-      {!!b.territories.length && <ChipRow items={b.territories} />}
-      {!b.fixed && <ChipRow items={b.disciplines} />}
-      {!b.fixed && <ChipRow items={b.events} />}
       <Row gap={2} wrap>
-        {b.divisions.map(d => (
-          <Chip key={d.id} size="sm" active={d.active} onPress={d.onPress}>
-            {d.label}
-          </Chip>
-        ))}
-        {b.periods.map(p => (
-          <Chip key={p.id} size="sm" active={p.active} onPress={p.onPress}>
-            {p.label}
-          </Chip>
+        {b.filters.map(f => (
+          <Select key={f.id} label={f.label} options={f.options} />
         ))}
       </Row>
-      {!!b.categories.length && <ChipRow items={b.categories} />}
 
       <Text variant="small" weight="semibold">
         {b.context}
@@ -62,20 +50,6 @@ export default function Leaderboard(props) {
       )}
       {!b.empty && <Text variant="dim">{b.tieNote}</Text>}
     </View>
-  )
-}
-
-// Horizontal scrollable chips.
-function ChipRow({ items }) {
-  const st = useSt()
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.leaderboard__chips}>
-      {items.map(i => (
-        <Chip key={i.id} size="sm" active={i.active} onPress={i.onPress}>
-          {i.label}
-        </Chip>
-      ))}
-    </ScrollView>
   )
 }
 
@@ -117,7 +91,6 @@ function BoardRow({ r }) {
 const useSt = makeStyles(colors =>
   StyleSheet.create({
     leaderboard: { gap: space[3] },
-    leaderboard__chips: { gap: space[2] },
     leaderboard__entry: {
       flexDirection: 'row',
       alignItems: 'center',

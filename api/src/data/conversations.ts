@@ -2,19 +2,19 @@ import type { Conversation } from 'shared/types'
 export const conversations: Conversation[] = [
   {
     id: 1,
-    name: 'Alice Johnson',
-    avatar: 'https://i.pravatar.cc/150?u=alice',
+    name: 'User 19',
+    avatar: null,
     unread: 2,
     messages: [
-      { id: 1, text: 'Hey Alice, are we still on for leg day?', isMe: true, time: '10:00' },
+      { id: 1, text: 'Hey User 19, are we still on for leg day?', isMe: true, time: '10:00' },
       { id: 2, text: 'Absolutely! I am ready to crush it.', isMe: false, time: '10:05' },
       { id: 3, text: 'See you at the gym tomorrow!', isMe: false, time: '10:06' },
     ],
   },
   {
     id: 2,
-    name: 'Coach Mike',
-    avatar: 'https://i.pravatar.cc/150?u=mike',
+    name: 'User 20',
+    avatar: null,
     unread: 0,
     messages: [
       { id: 1, text: 'Check out my latest video, how is my form?', isMe: true, time: 'Yesterday' },
@@ -24,8 +24,8 @@ export const conversations: Conversation[] = [
   },
   {
     id: 3,
-    name: 'Sarah Fit',
-    avatar: 'https://i.pravatar.cc/150?u=sarah',
+    name: 'User 21',
+    avatar: null,
     unread: 0,
     messages: [
       { id: 1, text: 'Thanks for the spot!', isMe: false, time: '2d' },

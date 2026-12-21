@@ -4,15 +4,14 @@ import { useLoad } from '@/ui/hooks/useLoad'
 import { useT } from '@/ui/i18n'
 
 async function loadExplore() {
-  const [suggestions, routines, exercises, feed, board, rankeds] = await Promise.all([
+  const [me, suggestions, feed, board, rankeds] = await Promise.all([
+    api.getMe(),
     api.getSuggestions(),
-    api.getPublicRoutines(),
-    api.getExercises(),
     api.getFeed(),
     api.getBoardEntries(),
     api.getRankeds(),
   ])
-  return { suggestions, routines, exercises, feed, board, rankeds }
+  return { me, suggestions, feed, board, rankeds }
 }
 
 const TABS = ['discover', 'rankeds']

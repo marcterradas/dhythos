@@ -51,7 +51,7 @@ export type RowProps = Omit<ViewProps, 'style'> & {
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export type AvatarProps = {
-  src: string
+  src?: string | null
   size?: AvatarSize
   /** `story` = unseen story. */
   ring?: 'none' | 'accent' | 'story'
