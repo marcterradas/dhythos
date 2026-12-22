@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import Button from '@/ui/components/base/Button'
+import HitArea from '@/ui/components/base/HitArea'
 import Icon from '@/ui/components/base/Icon'
 import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
-import { fs, fw, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
+import { fs, fw, radius, space, touch, makeStyles, useColors, rem } from '@/ui/theme'
 import { useExerciseCard } from '@/ui/hooks/useExerciseCard'
 import { useT } from '@/ui/i18n'
 
@@ -91,6 +92,7 @@ export default function ExerciseCard(props) {
                   accessibilityRole="button"
                   accessibilityLabel={t('card.setNote', { n: r.n })}
                 >
+                  <HitArea x={space[2]} />
                   <Text variant="small" weight={r.current ? 'bold' : 'semibold'} tone={r.warmup ? 'muted' : 'default'}>
                     {r.n}
                   </Text>
@@ -139,7 +141,8 @@ export default function ExerciseCard(props) {
                     onPress={r.toggle}
                     disabled={locked || !r.toggle}
                     accessibilityRole="checkbox"
-                    accessibilityState={{ checked: r.done, disabled: locked || !r.toggle }}
+                    aria-checked={r.done}
+                    aria-disabled={locked || !r.toggle}
                     accessibilityLabel={t('card.completeSet', { n: r.n })}
                   >
                     <Icon name="checkmark" size="md" tone={r.done ? 'inverse' : 'dim'} />
@@ -221,9 +224,9 @@ const useSt = makeStyles(colors =>
     },
     'exerciseCard__set--done': { backgroundColor: colors.surface },
     'exerciseCard__set--current': { borderWidth: 1, borderColor: colors.accent },
-    exerciseCard__colNum: { width: rem(1.75), alignItems: 'center', justifyContent: 'center' },
+    exerciseCard__colNum: { width: rem(1.75), alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
     exerciseCard__colValue: { flex: 1, minWidth: 0 },
-    exerciseCard__colCheck: { width: rem(2.5) },
+    exerciseCard__colCheck: { width: touch },
     exerciseCard__colTime: { width: rem(4) },
     exerciseCard__action: { alignItems: 'center' },
     exerciseCard__setActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space[2], marginTop: space[1] },
@@ -246,7 +249,7 @@ const useSt = makeStyles(colors =>
       backgroundColor: colors.accent,
     },
     exerciseCard__input: {
-      height: rem(2.5),
+      height: touch,
       borderRadius: radius.sm,
       backgroundColor: colors.surface2,
       color: colors.text,
@@ -261,7 +264,7 @@ const useSt = makeStyles(colors =>
     'exerciseCard__input--error': { borderColor: colors.danger },
     exerciseCard__error: { marginLeft: rem(1.75) + space[4], marginTop: rem(0.125) },
     exerciseCard__check: {
-      height: rem(2.5),
+      height: touch,
       borderRadius: radius.sm,
       backgroundColor: colors.surface2,
       alignItems: 'center',

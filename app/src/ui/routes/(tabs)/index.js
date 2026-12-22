@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
-import { AppHeader, Avatar, Button, Post, Row, Screen, SectionTitle, Text } from '@/ui/components'
+import { AppHeader, Avatar, Button, HitArea, Post, Row, Screen, SectionTitle, Text } from '@/ui/components'
 import { useHome } from '@/ui/hooks/useHome'
 import { useT } from '@/ui/i18n'
 import { radius, space, makeStyles } from '@/ui/theme'
@@ -11,7 +11,7 @@ export default function HomeScreen() {
   const st = useSt()
   const { loading, me, posts, suggestions, suggestAfter } = useHome()
   const t = useT()
-  if (loading) return <Screen header={<AppHeader title={t('nav.home')} />} />
+  if (loading) return <Screen header={<AppHeader title={t('nav.home')} brand />} />
 
   const suggested = suggestions.length > 0 && (
     <View style={st.home__suggestions}>
@@ -22,6 +22,7 @@ export default function HomeScreen() {
         <Row key={u.id} gap={3}>
           <Link href={u.href} asChild>
             <Pressable accessibilityLabel={t('common.profileOf', { name: u.name })}>
+              <HitArea y={space[2]} x={space[2]} />
               <Avatar src={u.avatar} size="sm" />
             </Pressable>
           </Link>
@@ -33,7 +34,7 @@ export default function HomeScreen() {
               {u.sport}
             </Text>
           </View>
-          <Button size="sm" variant={u.following ? 'secondary' : 'primary'} onPress={u.toggle}>
+          <Button size="sm" variant={u.following ? 'ghost' : 'secondary'} onPress={u.toggle}>
             {t(u.following ? 'common.following' : 'common.follow')}
           </Button>
         </Row>
@@ -42,7 +43,7 @@ export default function HomeScreen() {
   )
 
   return (
-    <Screen style={{ gap: 0 }} header={<AppHeader title={t('nav.home')} />}>
+    <Screen style={{ gap: 0 }} header={<AppHeader title={t('nav.home')} brand />}>
       {posts.map((p, i) => (
         <Fragment key={p.id}>
           <Post post={p} me={me} />

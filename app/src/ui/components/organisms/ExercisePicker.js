@@ -139,7 +139,7 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
           onPress={() => p.toggle(r.id)}
           style={[st.exercisePicker__item, r.selected && st['exercisePicker__item--selected']]}
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: r.selected }}
+          aria-checked={r.selected}
           accessibilityLabel={`${r.name}, ${r.sub}`}
         >
           {r.image ? (

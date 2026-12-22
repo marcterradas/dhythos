@@ -109,6 +109,15 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - Styles that use colours are built per theme: `const useSt = makeStyles(colors => StyleSheet.create({ … }))` at module level, `const st = useSt()` in the component. Each theme's sheet is built once and cached.
 - A colour needed in JSX or a hook: `const colors = useColors()`. Text/Icon tones: `useTones()`. Never import a palette directly in a component, or it won't switch.
 - Styles without colours stay a plain `StyleSheet.create`.
+- Sport colours are part of each palette (`colors.sport.running`): the light ones are darker, so a tag reads on its own tint.
+
+## Controls on the web
+
+react-native-web ignores some React Native props without warning. The base components already deal with it; do the same in any hand-made `Pressable`:
+
+- **Touch area:** `hitSlop` does nothing on the web. Add `<HitArea y={…} x={…} />` as the first child of any control under 44px, with the same value as `hitSlop`.
+- **State:** `accessibilityState` does nothing on the web. Use `aria-checked`, `aria-selected`, `aria-expanded`, `aria-disabled` (they work on iOS and Android too).
+- **Focus:** `FocusRing`, in the root layout, draws the keyboard focus ring for the whole app.
 
 ## Sizes: `rem()`
 

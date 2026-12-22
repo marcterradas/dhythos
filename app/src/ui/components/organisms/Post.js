@@ -5,6 +5,7 @@ import { Link } from 'expo-router'
 import Avatar from '@/ui/components/base/Avatar'
 import Badge from '@/ui/components/base/Badge'
 import Button from '@/ui/components/base/Button'
+import HitArea from '@/ui/components/base/HitArea'
 import Icon from '@/ui/components/base/Icon'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
@@ -28,6 +29,7 @@ export default function Post({ post, me, detail = false }) {
       <Row gap={3}>
         <Link href={p.profileHref} asChild>
           <Pressable accessibilityLabel={t('common.profileOf', { name: post.user.name })}>
+            <HitArea y={space[1]} x={space[1]} />
             <Avatar src={post.user.avatar} size="md" />
           </Pressable>
         </Link>
@@ -149,7 +151,8 @@ export default function Post({ post, me, detail = false }) {
             onPress={a.onPress}
             accessibilityRole="button"
             accessibilityLabel={a.label}
-            accessibilityState={a.state}
+            aria-selected={a.on}
+            aria-pressed={a.on}
           >
             <Icon name={a.name} tone={a.tone} size="xl" />
             {a.showCount && (

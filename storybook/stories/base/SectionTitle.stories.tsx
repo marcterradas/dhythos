@@ -5,7 +5,9 @@ import SectionTitle from '@/ui/components/base/SectionTitle'
 const meta = {
   component: SectionTitle,
   parameters: {
-    docs: { description: { component: 'Section header: overline title, optional meta and action on the right.' } },
+    docs: {
+      description: { component: 'Section header: h3 title in sentence case, optional meta and action on the right.' },
+    },
   },
   args: { children: 'This week' },
 } satisfies Meta<typeof SectionTitle>

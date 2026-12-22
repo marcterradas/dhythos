@@ -42,7 +42,7 @@ export default function WorkoutScreen() {
       <SafeAreaView edges={['top']} style={st.workout__header}>
         {!wide && (
           <View style={st.workout__appHeader}>
-            <AppHeader />
+            <AppHeader brand />
           </View>
         )}
         <View style={st.workout__toolbar}>
@@ -73,7 +73,9 @@ export default function WorkoutScreen() {
         <View
           style={st.workout__progress}
           accessibilityRole="progressbar"
-          accessibilityValue={{ min: 0, max: 100, now: w.pct }}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={w.pct}
         >
           <View style={[st.workout__progressFill, { width: `${w.pct}%` }]} />
         </View>

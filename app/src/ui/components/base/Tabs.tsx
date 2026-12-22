@@ -21,8 +21,12 @@ export default function Tabs<T extends string>(props: Props<T>) {
         <Pressable
           key={t.id}
           accessibilityRole="tab"
-          accessibilityState={{ selected: t.selected }}
-          style={[st.tabs__tab, t.selected && st['tabs__tab--selected']]}
+          aria-selected={t.selected}
+          style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [
+            st.tabs__tab,
+            hovered && st['tabs__tab--hovered'],
+            t.selected && st['tabs__tab--selected'],
+          ]}
           onPress={t.onPress}
         >
           <Text variant="small" weight="semibold" tone={t.tone}>
@@ -46,6 +50,7 @@ const useSt = makeStyles(colors =>
       borderBottomColor: 'transparent',
       marginBottom: -StyleSheet.hairlineWidth,
     },
+    'tabs__tab--hovered': { borderBottomColor: colors.borderStrong },
     'tabs__tab--selected': { borderBottomColor: colors.accent },
   }),
 )

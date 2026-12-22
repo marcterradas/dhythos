@@ -12,10 +12,15 @@ export default function Input({ label, error, multiline, ...props }: Props) {
         placeholderTextColor={colors.textDim}
         accessibilityLabel={label}
         multiline={multiline}
+        aria-invalid={!!error}
         style={[st.input__field, multiline && st['input__field--multiline'], !!error && st['input__field--error']]}
         {...props}
       />
-      {!!error && <Text style={st.input__error}>{error}</Text>}
+      {!!error && (
+        <Text accessibilityLiveRegion="polite" style={st.input__error}>
+          {error}
+        </Text>
+      )}
     </View>
   )
 }

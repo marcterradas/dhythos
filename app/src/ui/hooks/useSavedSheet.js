@@ -79,6 +79,10 @@ export function useSavedSheet(
         onDelete(r.id)
       },
     })),
+    views: [
+      { id: 'routines', label: t('plan.routines') },
+      { id: 'plan', label: t('saved.weekly') },
+    ],
     week: weekRules(plan, routines, todayKey).map(d => ({
       id: d.id,
       label: weekdayName(d.id),

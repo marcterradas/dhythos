@@ -6,6 +6,7 @@ import {
   Button,
   Chip,
   Dialog,
+  HitArea,
   Icon,
   Input,
   JournalEntry,
@@ -57,6 +58,7 @@ export default function ProfileScreen() {
           {p.stats.map(s =>
             s.onPress ? (
               <Pressable key={s.label} onPress={s.onPress} accessibilityRole="button" hitSlop={8}>
+                <HitArea y={space[2]} />
                 <Stat value={s.value} label={s.label} />
               </Pressable>
             ) : (

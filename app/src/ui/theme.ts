@@ -18,8 +18,8 @@ const palette = {
   gray750: '#222222',
   gray700: '#333333',
   gray600: '#555555',
-  gray500: '#666666',
-  gray400: '#7d7d7d',
+  gray500: '#5e5e5e',
+  gray400: '#8c8c8c',
   gray300: '#a3a3a3',
   stone300: '#cfcbc2',
   stone200: '#e2dfd8',
@@ -29,17 +29,17 @@ const palette = {
   white: '#ffffff',
   cream: '#f5f3ee',
   blue: '#83b7dd',
-  blueDeep: '#2f6f9f',
+  blueDeep: '#27608a',
   green: '#6fcf97',
-  greenDeep: '#1f7a45',
+  greenDeep: '#1a6539',
   amber: '#e4b66b',
-  amberDeep: '#8f5c00',
+  amberDeep: '#7a4e00',
   red: '#e87979',
-  redDeep: '#b83232',
+  redDeep: '#a32828',
   violet: '#c084fc',
-  violetDeep: '#7c3fc9',
+  violetDeep: '#7138ba',
   rose: '#fb7185',
-  roseDeep: '#c42d4f',
+  roseDeep: '#a82341',
 }
 const baseSize = 16
 const ratio = 1.125
@@ -79,6 +79,15 @@ const dark = {
   rest: palette.violet,
   mood: palette.rose,
   scrim: 'rgba(0, 0, 0, 0.6)',
+
+  sport: {
+    strength: '#fb923c',
+    cardio: '#f87171',
+    yoga: '#c084fc',
+    cycling: '#38bdf8',
+    running: '#4ade80',
+    swimming: '#22d3ee',
+  },
 }
 export type Colors = typeof dark
 
@@ -99,15 +108,25 @@ const light: Colors = {
   accentSoft: 'rgba(10, 10, 10, 0.06)',
   accentInk: palette.cream,
   secondary: palette.blueDeep,
-  secondarySoft: 'rgba(47, 111, 159, 0.12)',
+  secondarySoft: 'rgba(39, 96, 138, 0.12)',
 
   success: palette.greenDeep,
   warning: palette.amberDeep,
   danger: palette.redDeep,
-  dangerSoft: 'rgba(184, 50, 50, 0.10)',
+  dangerSoft: 'rgba(163, 40, 40, 0.10)',
   rest: palette.violetDeep,
   mood: palette.roseDeep,
   scrim: 'rgba(0, 0, 0, 0.4)',
+
+  // Darker than in dark: a sport tag's label must read (4.5:1) on its own tint.
+  sport: {
+    strength: '#923e06',
+    cardio: '#a82a2a',
+    yoga: '#7a35b8',
+    cycling: '#07598a',
+    running: '#146534',
+    swimming: '#0b5c70',
+  },
 }
 
 export const palettes = { dark, light }
@@ -167,15 +186,6 @@ export const tonesOf = (c: Colors) => ({
 export const useTones = makeStyles(tonesOf)
 export type Tone = keyof ReturnType<typeof tonesOf>
 
-export const sport = {
-  strength: '#fb923c',
-  cardio: '#f87171',
-  yoga: '#c084fc',
-  cycling: '#38bdf8',
-  running: '#4ade80',
-  swimming: '#22d3ee',
-}
-
 // Rankeds tiers (brief §7.2). Never the only cue: emblems also differ in shape + glyph and carry a text label.
 export const rank = {
   initiate: '#8a8f98',
@@ -200,7 +210,9 @@ export const radius = { sm: rem(0.375), md: rem(0.625), lg: rem(0.875), xl: rem(
 
 // Content column max width on web/tablet.
 export const layoutMax = rem(45)
-// Breakpoints: `wide` = sidebar nav instead of bottom bar, `rail` = Home right rail.
-export const bp = { wide: rem(64) }
+// Two-column pages (Journal) from bp.split up.
+export const layoutSplit = rem(68)
+// Breakpoints: `wide` = sidebar nav instead of bottom bar, `split` = room for two columns next to the sidebar.
+export const bp = { wide: rem(64), split: rem(80) }
 
-export const sportColor = (id: string, c: Colors) => sport[id as keyof typeof sport] || c.accent
+export const sportColor = (id: string, c: Colors) => c.sport[id as keyof Colors['sport']] || c.accent

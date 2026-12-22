@@ -55,12 +55,10 @@ export function useWorkoutCalendar({ entries, schedule, today, selected, onSelec
   }
 
   return {
-    views: ['week', 'month'].map(v => ({
-      id: v,
-      label: t(`cal.${v}`),
-      active: view === v,
-      onPress: () => setView(v),
-    })),
+    view,
+    setView,
+    viewLabel: t('cal.view'),
+    views: ['week', 'month'].map(v => ({ id: v, label: t(`cal.${v}`) })),
     showToday: !(selected === todayKey && weeks.some(w => w.some(c => c.isToday))),
     goToday: () => {
       setAnchor(today)

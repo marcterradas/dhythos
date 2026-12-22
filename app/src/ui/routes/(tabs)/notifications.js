@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { Avatar, EmptyState, Icon, IconButton, Row, Screen, Text } from '@/ui/components'
+import { Avatar, Button, EmptyState, Icon, IconButton, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useWide } from '@/ui/hooks/useWide'
 import { api } from '@/api'
@@ -32,9 +32,9 @@ export default function NotificationsScreen() {
           {t('nav.notifications')}
         </Text>
         {unreadCount > 0 && (
-          <Pressable onPress={markAllRead} accessibilityRole="button">
-            <Text variant="muted">{t('notif.markAll')}</Text>
-          </Pressable>
+          <Button variant="ghost" size="sm" onPress={markAllRead}>
+            {t('notif.markAll')}
+          </Button>
         )}
       </Row>
 

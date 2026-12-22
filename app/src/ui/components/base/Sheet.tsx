@@ -4,6 +4,7 @@ import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
+import { useWide } from '@/ui/hooks/useWide'
 import type { SheetProps as Props } from '@/ui/components/types'
 
 const noop = () => {}
@@ -11,12 +12,17 @@ const noop = () => {}
 export default function Sheet({ visible, onClose, title, overline, children, footer }: Props) {
   const st = useSt()
   const t = useT()
+  const wide = useWide()
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.sheet__panel} onPress={noop} accessibilityLabel={title}>
+    <Modal visible={visible} transparent animationType={wide ? 'fade' : 'slide'} onRequestClose={onClose}>
+      <Pressable style={[st.sheet, wide && st['sheet--wide']]} onPress={onClose}>
+        <Pressable
+          style={[st.sheet__panel, wide && st['sheet__panel--wide']]}
+          onPress={noop}
+          accessibilityLabel={title}
+        >
           <ScrollView contentContainerStyle={st.sheet__body} keyboardShouldPersistTaps="handled">
-            <View style={st.sheet__handle} />
+            {!wide && <View style={st.sheet__handle} />}
             <Row justify="space-between" align="flex-start">
               <View style={st.sheet__title}>
                 {!!overline && <Text variant="overline">{overline}</Text>}
@@ -49,6 +55,8 @@ const useSt = makeStyles(colors =>
       paddingHorizontal: space[5],
       paddingBottom: space[6],
     },
+    'sheet--wide': { justifyContent: 'center', padding: space[6] },
+    'sheet__panel--wide': { borderWidth: 1, borderRadius: radius.lg, paddingTop: space[5] },
     sheet__body: { gap: space[3] },
     sheet__title: { flex: 1, gap: space[1] },
     sheet__footer: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

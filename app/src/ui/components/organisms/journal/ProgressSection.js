@@ -4,6 +4,7 @@ import Text from '@/ui/components/base/Text'
 import SectionTitle from '@/ui/components/base/SectionTitle'
 import Select from '@/ui/components/base/Select'
 import ExerciseProgress from '@/ui/components/organisms/ExerciseProgress'
+import { useWide } from '@/ui/hooks/useWide'
 import { useProgress } from '@/ui/hooks/useProgress'
 import { space, makeStyles } from '@/ui/theme'
 
@@ -12,9 +13,10 @@ import { space, makeStyles } from '@/ui/theme'
 // Props: data (useJournal), day, onGoal(goal | {})
 export default function ProgressSection({ data, day, onGoal }) {
   const st = useSt()
+  const split = useWide('split')
   const p = useProgress(data, day)
   return (
-    <View style={st.progressSection}>
+    <View style={[st.progressSection, split && st['progressSection--split']]}>
       <SectionTitle>{p.title}</SectionTitle>
       <Row gap={2} wrap>
         <Select label={p.periodLabel} options={p.periods} />
@@ -36,5 +38,6 @@ const useSt = makeStyles(colors =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.borderStrong,
     },
+    'progressSection--split': { borderTopWidth: 0 },
   }),
 )

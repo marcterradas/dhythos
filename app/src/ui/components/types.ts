@@ -3,7 +3,7 @@ import type Ionicons from '@expo/vector-icons/Ionicons'
 import type { TextInputProps, TextProps as RNTextProps, ViewProps, ViewStyle } from 'react-native'
 import type { Href } from 'expo-router'
 import type { JournalEntry, SportId, UserRef } from 'shared/types'
-import type { fw, rank, SpaceKey, sport, Tone } from '@/ui/theme'
+import type { Colors, fw, rank, SpaceKey, Tone } from '@/ui/theme'
 
 // Design-system API: the fixed parameters of every atom and molecule. Components map these keys to styles.
 
@@ -57,7 +57,7 @@ export type AvatarProps = {
   ring?: 'none' | 'accent' | 'story'
 }
 
-export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'mood' | keyof typeof sport
+export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'mood' | keyof Colors['sport']
 export type BadgeProps = {
   children: string
   /** Semantic tone or a sport id (sport colour). */
@@ -77,7 +77,7 @@ export type ButtonProps = {
   /** Navigates (Expo Router Link). Links render the static, unpressed look. */
   href?: Href
   variant?: ButtonVariant
-  /** `sm` is 36px tall and gets hitSlop up to the 44px touch target. */
+  /** `sm` is 36px tall; its touch area still reaches 44px. */
   size?: ButtonSize
   disabled?: boolean
   /** Takes the free space of its row (flex: 1), e.g. side-by-side actions. */
@@ -99,7 +99,7 @@ export type ChipProps = {
   children: string
   active?: boolean
   onPress?: () => void
-  /** Both sizes get hitSlop up to the 44px touch target. */
+  /** Both sizes keep a 44px touch area. */
   size?: ChipSize
 }
 
@@ -109,7 +109,7 @@ export type IconButtonProps = {
   /** Read by screen readers: the button has no visible text. */
   label: string
   onPress?: () => void
-  /** Smaller sizes get hitSlop up to the 44px touch target. */
+  /** Smaller sizes keep a 44px touch area. */
   size?: IconButtonSize
   variant?: 'plain' | 'filled'
   tone?: Tone
@@ -223,6 +223,24 @@ export type ProgressRingProps = {
   size?: ProgressRingSize
   /** Centered inside the ring. */
   children?: ReactNode
+}
+
+export type HitAreaProps = {
+  /** dp added above and below the control. */
+  y?: number
+  /** dp added on each side. */
+  x?: number
+}
+
+export type SegmentedProps<T extends string> = {
+  /** Read by screen readers, e.g. "Calendar view". */
+  label: string
+  options: Tab<T>[]
+  /** Selected option id. */
+  value: T
+  onChange: (id: T) => void
+  /** Takes the full width, options share it equally. */
+  fill?: boolean
 }
 
 export type SectionTitleProps = {

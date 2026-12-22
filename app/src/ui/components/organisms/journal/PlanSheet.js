@@ -32,7 +32,7 @@ export default function PlanSheet(props) {
           onPress={r.toggle}
           style={[st.planSheet__item, r.on && st['planSheet__item--selected']]}
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: r.on }}
+          aria-checked={r.on}
           accessibilityLabel={r.title}
         >
           <SportIcon sport={r.sport} size="sm" />

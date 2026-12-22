@@ -3,6 +3,7 @@ import { Link } from 'expo-router'
 import Avatar from '@/ui/components/base/Avatar'
 import Button from '@/ui/components/base/Button'
 import EmptyState from '@/ui/components/base/EmptyState'
+import HitArea from '@/ui/components/base/HitArea'
 import Icon from '@/ui/components/base/Icon'
 import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
@@ -50,6 +51,7 @@ export default function DiscoverTab({ data }) {
             <Row key={u.id} gap={3}>
               <Link href={u.href} asChild>
                 <Pressable accessibilityLabel={t('common.profileOf', { name: u.name })}>
+                  <HitArea y={space[2]} x={space[2]} />
                   <Avatar src={u.avatar} size="sm" />
                 </Pressable>
               </Link>
@@ -61,7 +63,7 @@ export default function DiscoverTab({ data }) {
                   {u.sport}
                 </Text>
               </View>
-              <Button size="sm" variant={u.following ? 'secondary' : 'primary'} onPress={u.toggle}>
+              <Button size="sm" variant={u.following ? 'ghost' : 'secondary'} onPress={u.toggle}>
                 {u.followLabel}
               </Button>
             </Row>

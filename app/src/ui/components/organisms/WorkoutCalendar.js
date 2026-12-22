@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/base/Button'
-import Chip from '@/ui/components/base/Chip'
 import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
+import Segmented from '@/ui/components/base/Segmented'
 import Text from '@/ui/components/base/Text'
 import { useWorkoutCalendar } from '@/ui/hooks/useWorkoutCalendar'
 import { useT } from '@/ui/i18n'
@@ -19,13 +19,7 @@ export default function WorkoutCalendar(props) {
   return (
     <View style={{ gap: space[3] }}>
       <Row justify="space-between">
-        <Row gap={1}>
-          {cal.views.map(v => (
-            <Chip key={v.id} size="sm" active={v.active} onPress={v.onPress}>
-              {v.label}
-            </Chip>
-          ))}
-        </Row>
+        <Segmented label={cal.viewLabel} options={cal.views} value={cal.view} onChange={cal.setView} />
         {cal.showToday && (
           <Button variant="secondary" size="sm" onPress={cal.goToday}>
             {t('common.today')}
@@ -34,12 +28,12 @@ export default function WorkoutCalendar(props) {
       </Row>
 
       <Row justify="space-between">
-        <IconButton icon="chevron-back" label={cal.prevLabel} onPress={cal.prev} />
+        <IconButton icon="chevron-back" size="lg" label={cal.prevLabel} onPress={cal.prev} />
         <View style={st.workoutCalendar__title}>
           <Text weight="semibold">{cal.title}</Text>
           <Text variant="dim">{cal.summary}</Text>
         </View>
-        <IconButton icon="chevron-forward" label={cal.nextLabel} onPress={cal.next} />
+        <IconButton icon="chevron-forward" size="lg" label={cal.nextLabel} onPress={cal.next} />
       </Row>
 
       <View style={st.workoutCalendar__weekdays}>
@@ -62,7 +56,8 @@ export default function WorkoutCalendar(props) {
                   style={st.workoutCalendar__day}
                   onPress={c.onPress}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: c.active }}
+                  aria-selected={c.active}
+                  aria-pressed={c.active}
                   accessibilityLabel={c.a11y}
                 >
                   <View
