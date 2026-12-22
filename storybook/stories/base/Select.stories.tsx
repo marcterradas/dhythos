@@ -8,7 +8,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Compact filter: a bordered button showing the active option; tapping it opens a sheet with every option (active one marked). Picking closes the sheet.',
+          'Compact filter: a filled button showing the active option; tapping it opens a list with every option and a tick on the active one. Picking closes it. Filled = choose, outlined (Button) = act.',
       },
       story: { inline: false, iframeHeight: 420 },
     },

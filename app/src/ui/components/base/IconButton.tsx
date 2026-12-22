@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native'
 import { touch, makeStyles, rem } from '@/ui/theme'
+import HitArea from '@/ui/components/base/HitArea'
 import Icon from '@/ui/components/base/Icon'
 import type { IconButtonProps as Props, IconSize } from '@/ui/components/types'
 
@@ -15,10 +16,11 @@ function useIconButton({ size = 'md', variant = 'plain', disabled }: Props) {
   return {
     icon: s.icon,
     slop: (touch - s.box) / 2,
-    style: ({ pressed }: { pressed: boolean }) => [
+    style: ({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
       st.iconButton,
       { width: s.box, height: s.box, borderRadius: s.box / 2, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
       variant === 'filled' && st['iconButton--filled'],
+      hovered && !disabled && st['iconButton--hovered'],
     ],
   }
 }
@@ -31,10 +33,11 @@ export default function IconButton(props: Props) {
       disabled={props.disabled}
       accessibilityRole="button"
       accessibilityLabel={props.label}
-      accessibilityState={{ disabled: !!props.disabled }}
+      aria-disabled={!!props.disabled}
       hitSlop={b.slop}
       style={b.style}
     >
+      <HitArea y={b.slop} x={b.slop} />
       <Icon name={props.icon} size={b.icon} tone={props.tone} />
     </Pressable>
   )
@@ -44,5 +47,6 @@ const useSt = makeStyles(colors =>
   StyleSheet.create({
     iconButton: { alignItems: 'center', justifyContent: 'center' },
     'iconButton--filled': { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
+    'iconButton--hovered': { backgroundColor: colors.surfaceHover },
   }),
 )

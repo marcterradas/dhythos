@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { Avatar, IconButton, Row, Screen, Text } from '@/ui/components'
+import { Avatar, Icon, IconButton, Row, Screen, Segmented, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { LANGS, setLang, useLang, useT } from '@/ui/i18n'
@@ -40,9 +40,7 @@ export default function SettingsScreen() {
               {me ? `@${me.username}` : ' '}
             </Text>
           </View>
-          <Text variant="h3" weight="regular" tone="dim">
-            ›
-          </Text>
+          <Icon name="chevron-forward" size="md" tone="dim" />
         </Pressable>
 
         {TOGGLES.map(key => {
@@ -53,7 +51,7 @@ export default function SettingsScreen() {
               style={[st.settings__row, st['settings__row--sep']]}
               onPress={() => set(key, !on)}
               accessibilityRole="switch"
-              accessibilityState={{ checked: on }}
+              aria-checked={on}
             >
               <View style={st.settings__label}>
                 <Text>{t(`settings.${key}`)}</Text>
@@ -70,24 +68,12 @@ export default function SettingsScreen() {
             <View style={st.settings__label}>
               <Text>{t(seg.label)}</Text>
             </View>
-            <View style={st.settings__segments} accessibilityRole="radiogroup" accessibilityLabel={t(seg.label)}>
-              {seg.options.map(o => {
-                const on = seg.value === o
-                return (
-                  <Pressable
-                    key={o}
-                    style={[st.settings__option, on && st['settings__option--on']]}
-                    onPress={() => seg.pick(o)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: on }}
-                  >
-                    <Text variant="muted" tone={on ? 'accent' : 'dim'} weight={on ? 'semibold' : undefined}>
-                      {t(seg.prefix + o)}
-                    </Text>
-                  </Pressable>
-                )
-              })}
-            </View>
+            <Segmented
+              label={t(seg.label)}
+              options={seg.options.map(o => ({ id: o, label: t(seg.prefix + o) }))}
+              value={seg.value}
+              onChange={seg.pick}
+            />
           </View>
         ))}
 
@@ -96,9 +82,7 @@ export default function SettingsScreen() {
             <View style={st.settings__label}>
               <Text>{t(l)}</Text>
             </View>
-            <Text variant="h3" weight="regular" tone="dim">
-              ›
-            </Text>
+            <Icon name="chevron-forward" size="md" tone="dim" />
           </Pressable>
         ))}
 
@@ -137,9 +121,5 @@ const useSt = makeStyles(colors =>
       backgroundColor: colors.textMuted,
     },
     'settings__thumb--on': { backgroundColor: colors.accentInk, transform: [{ translateX: rem(1.125) }] },
-
-    settings__segments: { flexDirection: 'row', gap: space[1] },
-    settings__option: { paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill },
-    'settings__option--on': { backgroundColor: colors.accentSoft },
   }),
 )

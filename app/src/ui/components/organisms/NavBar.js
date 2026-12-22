@@ -22,7 +22,7 @@ const NOTIFICATIONS = ITEMS.find(i => i[0] === 'notifications')
 const SETTINGS = ['settings', 'nav.settings', 'settings']
 
 // Custom tab bar for expo-router <Tabs tabBar>: left sidebar when `wide`, bottom bar otherwise.
-// Active item = filled icon + cream text; inactive = outline icon + dim.
+// Active item = filled icon + cream text; inactive = outline icon + muted.
 // `session` = running workout: a resume strip above the bottom bar / at the foot of the sidebar.
 export default function NavBar({ state, navigateToTab, insets, wide, session }) {
   const colors = useColors()
@@ -36,17 +36,18 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
     const route = state.routes.find(r => r.name === name)
     if (!route) return null
     const on = active === name
-    const color = on ? colors.text : colors.textDim
-    const tone = on ? 'default' : 'dim'
+    const color = on ? colors.text : colors.textMuted
+    const tone = on ? 'default' : 'muted'
     return (
       <Pressable
         key={name}
         onPress={() => navigateToTab(route.key)}
         accessibilityRole="tab"
         accessibilityLabel={label}
-        accessibilityState={{ selected: on }}
-        style={({ pressed }) => [
+        aria-selected={on}
+        style={({ pressed, hovered }) => [
           wide ? st.navBar__sideTab : st.navBar__tab,
+          wide && hovered && st['navBar__sideTab--hovered'],
           wide && on && st['navBar__sideTab--active'],
           pressed && { opacity: 0.7 },
         ]}
@@ -60,7 +61,7 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
   }
 
   const resume = session && active !== 'workout' && (
-    <ResumeBar session={session} onPress={() => router.push('/workout')} />
+    <ResumeBar session={session} stacked={wide} onPress={() => router.push('/workout')} />
   )
 
   if (!wide) {
@@ -124,6 +125,7 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.md,
       minHeight: rem(2.75),
     },
-    'navBar__sideTab--active': { backgroundColor: colors.surface },
+    'navBar__sideTab--hovered': { backgroundColor: colors.surface },
+    'navBar__sideTab--active': { backgroundColor: colors.surface2 },
   }),
 )

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { fs, fw, radius, sport, makeStyles, useColors, rem } from '@/ui/theme'
+import { fs, fw, radius, makeStyles, useColors, rem } from '@/ui/theme'
 import Icon from '@/ui/components/base/Icon'
 import type { BadgeProps as Props } from '@/ui/components/types'
 
@@ -10,7 +10,7 @@ const useBadgeTones = makeStyles(colors => ({
   warning: colors.warning,
   danger: colors.danger,
   mood: colors.mood,
-  ...sport,
+  ...colors.sport,
 }))
 
 function useBadge({ tone = 'neutral', variant = 'soft' }: Props) {

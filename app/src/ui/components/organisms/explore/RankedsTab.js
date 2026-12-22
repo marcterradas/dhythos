@@ -61,12 +61,7 @@ export default function RankedsTab({ data }) {
         <SectionTitle>{r.disciplinesTitle}</SectionTitle>
         {r.disciplines.map(d => (
           <View key={d.id}>
-            <Pressable
-              onPress={d.toggle}
-              style={st.rankedsTab__item}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: d.open }}
-            >
+            <Pressable onPress={d.toggle} style={st.rankedsTab__item} accessibilityRole="button" aria-expanded={d.open}>
               <SportIcon sport={d.sport} />
               <View style={st.rankedsTab__info}>
                 <Text weight="semibold">{d.label}</Text>

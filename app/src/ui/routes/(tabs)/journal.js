@@ -24,6 +24,7 @@ export default function JournalScreen() {
   const dayPanel = (
     <DayPanel
       day={j.day}
+      nextId={j.nextId}
       onLog={j.openEntry}
       onPlan={j.openPlan}
       onRest={j.setRest}
@@ -33,7 +34,7 @@ export default function JournalScreen() {
   )
   return (
     <View style={{ flex: 1 }}>
-      <Screen header={<AppHeader title={t('nav.journal')} />}>
+      <Screen split header={<AppHeader title={t('nav.journal')} />}>
         <LogTab
           data={j.data}
           selected={j.selected}

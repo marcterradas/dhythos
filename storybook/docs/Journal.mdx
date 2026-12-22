@@ -5,7 +5,7 @@ import { DayStates, EntryRules, PlanTimeline } from './live'
 
 # Journal
 
-The Journal is the core of the app: the athlete's private training diary. Everything else (posts, records, Rankeds) grows out of what is logged here. It is a single view (no tabs): start a workout, the calendar with the selected day, and the progress of that day's exercises. Panels slide up from the bottom for everything else: start a workout, log a session by hand, plan a day, and **Routines & plan** (the routine library and the weekly plan).
+The Journal is the core of the app: the athlete's private training diary. Everything else (posts, records, Rankeds) grows out of what is logged here. It is a single view (no tabs): start a workout, the calendar with the selected day, and the progress of that day's exercises. Panels (from the bottom on a phone, centred on desktop) open for everything else: start a workout, log a session by hand, plan a day, and **Routines & plan** (the routine library and the weekly plan).
 
 What happens during a workout (logging sets, finishing, the workout page, editing routines) is explained in **Logic › Workout**.
 
@@ -19,9 +19,9 @@ What happens during a workout (logging sets, finishing, the workout page, editin
 
 From top to bottom:
 
-1. The main button: **Resume workout** if one is already running; otherwise, when a routine is planned today, it names it ("Start Push") and starts it in one tap; with nothing planned today, **Start workout** opens the panel to pick what to do. Then **Routines & plan**, which opens the routine library and the weekly plan in a panel.
+1. What's next and the main button. A running workout shows its name and **Resume workout**. Otherwise, when a routine is planned today, its name, exercises and time are shown and **Start workout** starts it in one tap. With nothing planned today, **Start workout** opens the panel to pick what to do. Then **Routines & plan**, which opens the routine library and the weekly plan in a panel.
 2. **The calendar** with the selected day underneath.
-3. **Exercise progress** for the selected day (see below).
+3. **Exercise progress** for the selected day (see below). On a large desktop window it sits beside the calendar.
 
 ### The calendar
 

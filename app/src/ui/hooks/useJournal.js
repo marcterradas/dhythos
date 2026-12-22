@@ -110,6 +110,8 @@ export function useJournal() {
     selected: selected ?? data?.todayKey,
     setSelected,
     day: data && dayInfo(parseYmd(selected ?? data.todayKey), data.entries, data.schedule, data.todayKey),
+    nextId:
+      data && !data.active && (selected ?? data.todayKey) === data.todayKey ? data.todayRoutines[0]?.id : undefined,
     setRest: async date => {
       await api.setPlannedRoutines(date, [], 'date')
       showToast(t('journal.restSet'))

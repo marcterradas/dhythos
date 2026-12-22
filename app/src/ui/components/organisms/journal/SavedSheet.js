@@ -5,6 +5,7 @@ import Chip from '@/ui/components/base/Chip'
 import Icon from '@/ui/components/base/Icon'
 import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
+import Segmented from '@/ui/components/base/Segmented'
 import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import EmptyState from '@/ui/components/base/EmptyState'
@@ -24,14 +25,7 @@ export default function SavedSheet({ data, view, onView, onClose, ...actions }) 
   const t = useT()
   return (
     <Sheet visible={!!view} onClose={onClose} title={t('journal.library')}>
-      <View style={st.savedSheet__views}>
-        <Chip size="sm" active={view === 'routines'} onPress={() => onView('routines')}>
-          {t('plan.routines')}
-        </Chip>
-        <Chip size="sm" active={view === 'plan'} onPress={() => onView('plan')}>
-          {t('saved.weekly')}
-        </Chip>
-      </View>
+      <Segmented label={t('journal.library')} options={s.views} value={view ?? 'routines'} onChange={onView} fill />
 
       {view === 'routines' && (
         <>
@@ -161,7 +155,6 @@ export default function SavedSheet({ data, view, onView, onClose, ...actions }) 
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
-    savedSheet__views: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
     savedSheet__search: {
       flexDirection: 'row',
       alignItems: 'center',

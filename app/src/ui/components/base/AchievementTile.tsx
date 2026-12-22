@@ -24,7 +24,7 @@ export default function AchievementTile({ a, pinned = false, onPress }: Props) {
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'checkbox' : undefined}
-      accessibilityState={onPress ? { checked: pinned } : undefined}
+      aria-checked={onPress ? pinned : undefined}
       style={({ pressed }) => [
         st.achievementTile,
         !a.earned && st['achievementTile--locked'],

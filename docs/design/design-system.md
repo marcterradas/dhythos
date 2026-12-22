@@ -22,7 +22,7 @@ Semantic tokens (source of truth: `app/src/ui/theme.js`):
 | border-strong | #333333 | Emphasised outlines |
 | text-primary | #F5F3EE | Main text (cream, matches logo mark) |
 | text-secondary (`textMuted`) | #A3A3A3 | Captions and metadata |
-| text-dim | #7D7D7D | Timestamps, tertiary (≥4.5:1 on surface) |
+| text-dim | #8C8C8C | Timestamps, tertiary (≥4.5:1 on every surface) |
 | accent | #F5F3EE | Primary action, selected state, progress — cream on black |
 | accent-ink | #000000 | Text/icons on accent |
 | success | #6FCF97 | Confirmed/valid states only, never as brand colour |

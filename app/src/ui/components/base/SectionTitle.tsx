@@ -6,7 +6,9 @@ import type { SectionTitleProps as Props } from '@/ui/components/types'
 export default function SectionTitle({ children, meta, action, onAction, href }: Props) {
   return (
     <Row justify="space-between" gap={3}>
-      <Text variant="overline">{children}</Text>
+      <Text variant="h3" accessibilityRole="header" numberOfLines={2} fill>
+        {children}
+      </Text>
       <Row gap={3}>
         {!!meta && <Text variant="dim">{meta}</Text>}
         {!!action && (

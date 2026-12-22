@@ -85,7 +85,7 @@ export function usePost(post, me, detail, trackRef) {
     name: a.on ? a.icon : `${a.icon}-outline`,
     tone: a.on ? 'default' : 'dim',
     showCount: a.count > 0,
-    state: a.toggle ? { selected: !!a.on } : undefined,
+    on: a.toggle ? !!a.on : undefined,
   }))
 
   return {

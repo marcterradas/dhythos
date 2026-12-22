@@ -7,8 +7,9 @@ import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // "Workout in progress" strip shown in every tab (brief §6.5). Elapsed comes from startedAt, so it is
-// right after navigation or reload. Props: session, onPress
-export default function ResumeBar({ session, onPress }) {
+// right after navigation or reload. Props: session, onPress,
+// stacked (sidebar: the action goes under the title, which gets the full width)
+export default function ResumeBar({ session, onPress, stacked = false }) {
   const st = useSt()
   const status = useResumeStatus(session)
   const t = useT()
@@ -17,19 +18,23 @@ export default function ResumeBar({ session, onPress }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t('resume.label', { title: session.title })}
-      style={({ pressed }) => [st.resumeBar, pressed && st['resumeBar--pressed']]}
+      style={({ pressed }) => [st.resumeBar, stacked && st['resumeBar--stacked'], pressed && st['resumeBar--pressed']]}
     >
-      <View style={st.resumeBar__dot} />
-      <View style={st.resumeBar__info}>
-        <Text variant="small" weight="semibold" numberOfLines={1}>
-          {session.title}
-        </Text>
-        <Text variant="dim">{status}</Text>
+      <View style={st.resumeBar__main}>
+        <View style={st.resumeBar__dot} />
+        <View style={st.resumeBar__info}>
+          <Text variant="small" weight="semibold" numberOfLines={1}>
+            {session.title}
+          </Text>
+          <Text variant="dim">{status}</Text>
+        </View>
       </View>
-      <Text variant="small" weight="semibold">
-        {t('resume.action')}
-      </Text>
-      <Icon name="chevron-forward" size="sm" />
+      <View style={[st.resumeBar__action, stacked && st['resumeBar__action--stacked']]}>
+        <Text variant="small" weight="semibold">
+          {t('resume.action')}
+        </Text>
+        <Icon name="chevron-forward" size="sm" />
+      </View>
     </Pressable>
   )
 }
@@ -49,6 +54,10 @@ function useResumeStatus(session) {
 const useSt = makeStyles(colors =>
   StyleSheet.create({
     resumeBar__info: { flex: 1, minWidth: 0 },
+    resumeBar__main: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space[3] },
+    resumeBar__action: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
+    'resumeBar__action--stacked': { paddingLeft: rem(0.5) + space[3] },
+    'resumeBar--stacked': { flexDirection: 'column', alignItems: 'stretch', gap: space[2], paddingVertical: space[3] },
     'resumeBar--pressed': { opacity: 0.8 },
     resumeBar: {
       flexDirection: 'row',

@@ -4,29 +4,40 @@ import { space, touch, makeStyles, rem } from '@/ui/theme'
 import { useWide } from '@/ui/hooks/useWide'
 import { useT } from '@/ui/i18n'
 import IconButton from '@/ui/components/base/IconButton'
+import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import Wordmark from '@/ui/components/base/Wordmark'
 
-// Compact top bar. Phone: wordmark + notifications + settings (not in the bottom bar).
+// Compact top bar. Phone: mark + page `title` (`brand` = the full wordmark instead, for Home) + notifications + settings.
 // Wide: the sidebar carries brand and notifications, so just the page `title`.
 // ponytail: always-on unread dot (upgrade: real unread count, also in the sidebar).
 // ponytail: navigates with expo-router directly; for Storybook mock expo-router (or add onPress props then).
-export default function AppHeader({ title }) {
+export default function AppHeader({ title, brand = false }) {
   const st = useSt()
   const wide = useWide()
   const t = useT()
   return (
     <View style={st.appHeader}>
       {wide ? (
-        <Text variant="h2">{title}</Text>
+        <Text variant="h2" accessibilityRole="header">
+          {title}
+        </Text>
       ) : (
-        <Pressable
-          onPress={() => router.navigate('/')}
-          accessibilityRole="link"
-          accessibilityLabel={t('nav.brandHome')}
-        >
-          <Wordmark />
-        </Pressable>
+        <Row gap={1}>
+          <Pressable
+            style={st.appHeader__brand}
+            onPress={() => router.navigate('/')}
+            accessibilityRole="link"
+            accessibilityLabel={t('nav.brandHome')}
+          >
+            <Wordmark markOnly={!brand} />
+          </Pressable>
+          {!brand && (
+            <Text variant="h2" accessibilityRole="header" numberOfLines={1}>
+              {title}
+            </Text>
+          )}
+        </Row>
       )}
       {!wide && (
         <View style={st.appHeader__actions}>
@@ -60,6 +71,7 @@ const useSt = makeStyles(colors =>
       gap: space[2],
       minHeight: touch,
     },
+    appHeader__brand: { minHeight: touch, minWidth: touch, justifyContent: 'center' },
     appHeader__actions: { flexDirection: 'row' },
     appHeader__dot: {
       position: 'absolute',

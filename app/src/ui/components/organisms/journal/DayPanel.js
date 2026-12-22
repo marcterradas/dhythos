@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/base/Button'
 import Row from '@/ui/components/base/Row'
+import SectionTitle from '@/ui/components/base/SectionTitle'
 import SportIcon from '@/ui/components/base/SportIcon'
 import Text from '@/ui/components/base/Text'
 import ExerciseTable from '@/ui/components/base/ExerciseTable'
@@ -10,26 +11,28 @@ import { space, makeStyles } from '@/ui/theme'
 
 // The selected calendar day (brief §6.1–6.2): planned and completed with distinct status, rest as
 // an intentional state, and the action that fits the date: past/today can be logged, the future only planned.
-// Props: day (domain dayInfo), onLog(ymd), onPlan(ymd), onRest(ymd),
+// Props: day (domain dayInfo), nextId (today's routine already named at the top of the Journal: only its exercises here), onLog(ymd), onPlan(ymd), onRest(ymd),
 // onMove(routineId, ymd) / onSkip(routineId, ymd) for a missed planned routine.
-export default function DayPanel({ day, onLog, onPlan, onRest, onMove, onSkip }) {
+export default function DayPanel({ day, nextId, onLog, onPlan, onRest, onMove, onSkip }) {
   const st = useSt()
   const d = useDayPanel(day)
   return (
     <View style={{ gap: space[2] }}>
-      <Text variant="overline">{d.title}</Text>
+      <SectionTitle>{d.title}</SectionTitle>
 
       {d.planned.map(r => (
         <View key={r.id} style={st.dayPanel__plan}>
-          <Row gap={3}>
-            <SportIcon sport={r.sport} size="sm" />
-            <View style={st.dayPanel__info}>
-              <Text weight="semibold" numberOfLines={1}>
-                {r.title}
-              </Text>
-              <Text variant="dim">{r.meta}</Text>
-            </View>
-          </Row>
+          {r.id !== nextId && (
+            <Row gap={3}>
+              <SportIcon sport={r.sport} size="sm" />
+              <View style={st.dayPanel__info}>
+                <Text weight="semibold" numberOfLines={1}>
+                  {r.title}
+                </Text>
+                <Text variant="dim">{r.meta}</Text>
+              </View>
+            </Row>
+          )}
           <ExerciseTable exercises={r.exercises} />
         </View>
       ))}
