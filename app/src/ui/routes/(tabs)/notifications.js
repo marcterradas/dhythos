@@ -5,6 +5,7 @@ import { useLoad } from '@/ui/hooks/useLoad'
 import { useWide } from '@/ui/hooks/useWide'
 import { api } from '@/api'
 import { space, makeStyles, rem } from '@/ui/theme'
+import { timeAgo } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
 export default function NotificationsScreen() {
@@ -60,14 +61,14 @@ export default function NotificationsScreen() {
                       {n.user}{' '}
                     </Text>
                   )}
-                  {n.action}
+                  {t(`notif.type.${n.type}`)}
                 </Text>
                 {!!n.content && (
                   <Text variant="muted" tone="dim" numberOfLines={1}>
                     {n.content}
                   </Text>
                 )}
-                <Text variant="dim">{n.time}</Text>
+                <Text variant="dim">{timeAgo(n.createdAt)}</Text>
               </View>
               {!n.read && <View style={st.notifications__unread} accessibilityLabel={t('notif.unread')} />}
             </Pressable>

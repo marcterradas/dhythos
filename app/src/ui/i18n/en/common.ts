@@ -95,4 +95,8 @@ export const common = {
   'count.events': { one: '{count} event', other: '{count} events' },
   'empty.title': 'Nothing yet',
   'nav.rankeds': 'Rankeds',
+  'time.now': 'Just now',
+  'time.min': '{n} min ago',
+  'time.hour': '{n} h ago',
+  'time.day': '{n} d ago',
 }

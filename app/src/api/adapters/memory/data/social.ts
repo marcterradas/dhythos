@@ -1,9 +1,10 @@
 import type { Post } from 'shared/types'
+import { ago } from '@/api/adapters/memory/data/ago'
 export const feedPosts: Post[] = [
   {
     id: 'p1',
     user: { name: 'User 1', username: 'user1', avatar: null },
-    when: '20 min ago',
+    createdAt: ago(20),
     sport: 'running',
     title: 'Sunrise 10k — under 50min!',
     text: 'First time breaking 50 minutes. Slow build pays off.',
@@ -37,7 +38,7 @@ export const feedPosts: Post[] = [
   {
     id: 'p3',
     user: { name: 'User 3', username: 'user3', avatar: null },
-    when: 'Yesterday',
+    createdAt: ago(26 * 60),
     sport: 'yoga',
     title: '30 days mobility — done',
     text: 'Started barely touching my toes. Today: full pancake. Slow wins.',
@@ -57,7 +58,7 @@ export const feedPosts: Post[] = [
   {
     id: 'p4',
     user: { name: 'User 4', username: 'user4', avatar: null },
-    when: 'Yesterday',
+    createdAt: ago(26 * 60),
     sport: 'cycling',
     title: 'Group ride — 60k coastal',
     text: 'Easy spin with the crew. No watts goals, just vibes.',
@@ -77,7 +78,7 @@ export const feedPosts: Post[] = [
   {
     id: 'p5',
     user: { name: 'User 2', username: 'user2', avatar: null },
-    when: '3h ago',
+    createdAt: ago(3 * 60),
     sport: 'strength',
     title: 'Push day — bench back over 100kg',
     text: 'First heavy push session after deload week. Everything moved well, no grind.',
@@ -99,7 +100,7 @@ export const userPosts: Post[] = [
   {
     id: 'up1',
     user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: null },
-    when: '2h ago',
+    createdAt: ago(2 * 60),
     sport: 'strength',
     title: 'Pull day — new PR on weighted pull-ups',
     text: 'Hit +22.5kg × 5. Three months of patient progression. The plan works.',
@@ -119,7 +120,7 @@ export const userPosts: Post[] = [
   {
     id: 'up2',
     user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: null },
-    when: 'Yesterday',
+    createdAt: ago(26 * 60),
     sport: 'running',
     title: 'Easy 5k recovery run',
     text: 'Legs needed it. Kept it slow, heart rate under 145. Feels good to move without a plan sometimes.',
@@ -138,7 +139,7 @@ export const userPosts: Post[] = [
   {
     id: 'up3',
     user: { name: 'Marc Terradas', username: 'marc_fitness', avatar: null },
-    when: '3 days ago',
+    createdAt: ago(3 * 24 * 60),
     sport: 'strength',
     title: 'Leg day — squats back after 2 weeks off',
     text: 'Lower back is finally OK. Started conservative at 80% of max. Felt great to squat heavy again.',
@@ -154,12 +155,4 @@ export const userPosts: Post[] = [
     comments: [{ user: 'User 2', avatar: null, text: 'Smart to ease back in' }],
     kudoed: false,
   },
-]
-
-export const motivationalQuotes: string[] = [
-  'Show up, even when small. Especially when small.',
-  'You don’t need more discipline. You need a smaller first step.',
-  'Recovery is part of the workout, not a break from it.',
-  'Compare today to yesterday-you, not anyone else.',
-  'Progress is quiet. Trust the boring work.',
 ]

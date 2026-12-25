@@ -1,6 +1,6 @@
 // Active workout rules (brief §6.3–6.7): the draft session, set validation, timers, finish summary.
-// Pure: time comes in as `now` (epoch ms), ids are derived from it. Shared by app (instant feedback)
-// and api (re-validates on finish, never trusts the client).
+// Pure: time comes in as `now` (epoch ms), ids are derived from it. Shared by the screens (instant feedback)
+// and the use cases (validate again on finish).
 import { ymd } from 'shared/domain/dates'
 
 /** Set columns per measurement mode, in table order. Canonical units: kg, seconds, km. */
@@ -412,7 +412,7 @@ export function finishSummary(session, history, now) {
 /**
  * Edit the sets of a finished workout (brief §6.8). Every set left must still be valid for its exercise;
  * exercises without sets are dropped. → { errors: { [setId]: { field: code } }, exercises, volumeKg }.
- * Same check in the app and the api.
+ * Same check in the screen and in the use case.
  */
 export function editLoggedSets(exercises) {
   const errors = {}

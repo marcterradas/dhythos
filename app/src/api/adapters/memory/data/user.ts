@@ -1,7 +1,7 @@
 import type { Friend, Goal, User } from 'shared/types'
 import { ymd } from 'shared/domain/dates'
 
-// ponytail: mock lifts stay inside the 90-day scoring window as time passes
+// ponytail: relative dates, so goals stay recent as time passes
 function setDay(n: number) {
   const d = new Date()
   d.setHours(0, 0, 0, 0)
@@ -9,7 +9,8 @@ function setDay(n: number) {
   return ymd(d)
 }
 
-export const currentUser: User = {
+// `stats` are counted by the adapter.
+export const currentUser: Omit<User, 'stats'> = {
   id: 'u_marc',
   name: 'Marc Terradas',
   username: 'marc_fitness',
@@ -22,26 +23,6 @@ export const currentUser: User = {
   heightCm: 178,
   weightKg: 74.5,
   primarySport: 'strength',
-  stats: {
-    workouts: 142,
-    followers: 384,
-    following: 211,
-    streakDays: 18,
-    weeklyGoal: 5,
-    weeklyDone: 4,
-    minutesThisWeek: 312,
-  },
-  // ponytail: top set per exercise, the only thing the rank formula reads
-  bestSets: [
-    { exercise: 'Bench Press', weightKg: 100, reps: 5, date: setDay(1) },
-    { exercise: 'Overhead Press', weightKg: 60, reps: 5, date: setDay(1) },
-    { exercise: 'Pull Ups', weightKg: 20, reps: 5, date: setDay(3) },
-    { exercise: 'Barbell Row', weightKg: 85, reps: 8, date: setDay(3) },
-    { exercise: 'Squat', weightKg: 120, reps: 5, date: setDay(6) },
-    { exercise: 'Deadlift', weightKg: 150, reps: 3, date: setDay(6) },
-    { exercise: 'Dips', weightKg: 15, reps: 8, date: setDay(9) },
-    { exercise: 'Romanian Deadlift', weightKg: 110, reps: 8, date: setDay(13) },
-  ],
 }
 
 export const goals: Goal[] = [

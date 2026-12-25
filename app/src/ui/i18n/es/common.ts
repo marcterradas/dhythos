@@ -93,4 +93,8 @@ export const common: Dict = {
   'count.events': { one: '{count} prueba', other: '{count} pruebas' },
   'empty.title': 'Nada todavía',
   'nav.rankeds': 'Rankeds',
+  'time.now': 'Ahora mismo',
+  'time.min': 'Hace {n} min',
+  'time.hour': 'Hace {n} h',
+  'time.day': 'Hace {n} d',
 }

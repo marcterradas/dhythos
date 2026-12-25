@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '@/api'
+import { useFollow } from '@/ui/hooks/useFollow'
 import { useLoad } from '@/ui/hooks/useLoad'
 
 async function loadHome() {
@@ -9,17 +10,10 @@ async function loadHome() {
 
 // Home timeline + suggested athletes with follow toggles.
 // suggestAfter = post index the suggestions card follows: random 3rd–6th post, fixed per mount, clamped to short feeds.
-// ponytail: follow is local state until the API has followUser().
 export function useHome() {
   const { data } = useLoad(loadHome)
-  const [followed, setFollowed] = useState(() => new Set())
+  const { isFollowed, toggleFollow } = useFollow()
   const [slot] = useState(() => 2 + Math.floor(Math.random() * 4))
-  const toggleFollow = id =>
-    setFollowed(prev => {
-      const next = new Set(prev)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
   return {
     loading: !data,
     me: data?.me,
@@ -28,7 +22,7 @@ export function useHome() {
     suggestions: (data?.suggestions ?? []).map(u => ({
       ...u,
       href: `/u/${u.username}`,
-      following: followed.has(u.id),
+      following: isFollowed(u.id),
       toggle: () => toggleFollow(u.id),
     })),
   }

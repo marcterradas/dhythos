@@ -19,6 +19,15 @@ export const totals = entries => ({
   km: entries.reduce((a, e) => a + (e.distanceKm || 0), 0),
 })
 
+/** Days in a row with a session, ending today or yesterday (today isn't lost until it's over). */
+export function streakDays(entries, today) {
+  const days = new Set(entries.map(e => e.date))
+  let day = days.has(ymd(today)) ? today : addDays(today, -1)
+  let n = 0
+  for (; days.has(ymd(day)); day = addDays(day, -1)) n++
+  return n
+}
+
 /** "45 min · 8 km · 4,200 kg" */
 export const entryMeta = e =>
   [

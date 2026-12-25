@@ -1,10 +1,12 @@
 // Shared data shapes: what the API returns and the app renders. Type-only, no runtime code.
 // Import with: import type { User } from 'shared/types'
-// ponytail: hand-written from the mock fixtures (app/src/api/mock/data). Once the Supabase schema
+// ponytail: hand-written from the fixtures (app/src/api/adapters/memory/data). Once the Supabase schema
 // exists, derive row types from `supabase gen types typescript` and keep only view shapes here.
 
 /** 'YYYY-MM-DD', local day. See domain/dates. */
 export type Ymd = string
+/** Instant, ISO 8601 in UTC. The UI formats it (ui/format timeAgo / messageTime). */
+export type Instant = string
 
 export type SportId = 'strength' | 'running' | 'cycling' | 'yoga' | 'swimming' | 'cardio'
 export type MoodId = 'energized' | 'focused' | 'tired' | 'happy' | 'sore' | 'proud'
@@ -19,13 +21,6 @@ export interface UserRef {
   name: string
   username: string
   avatar: string | null
-}
-
-export interface BestSet {
-  exercise: string
-  weightKg: number
-  reps: number
-  date: Ymd
 }
 
 export type GoalType = 'weekly' | 'load'
@@ -56,16 +51,8 @@ export interface User extends UserRef {
   heightCm?: number
   weightKg?: number
   primarySport?: SportId
-  stats: {
-    workouts: number
-    followers: number
-    following: number
-    streakDays: number
-    weeklyGoal: number
-    weeklyDone: number
-    minutesThisWeek: number
-  }
-  bestSets: BestSet[]
+  /** Counted by the api. Workouts, streak and best sets are derived from the Journal (domain/achievements). */
+  stats: { followers: number; following: number }
   /** Achievement ids shown on the profile, in order (at most PIN_MAX). */
   pinnedAchievements?: string[]
 }
@@ -298,7 +285,7 @@ export interface Comment {
 export interface Post {
   id: string
   user: UserRef
-  when: string
+  createdAt: Instant
   sport?: SportId
   title: string
   text: string
@@ -312,27 +299,33 @@ export interface Post {
   [extra: string]: unknown
 }
 
+/** api.createPost(): a finished activity to share. The composer picks what goes in; private notes never do. */
+export interface PostInput extends Pick<Post, 'title' | 'text' | 'media'> {
+  sport: SportId
+  stats?: { durationMin?: number; distanceKm?: number }
+  exercises?: { name: string; sets: number; reps: number; weightKg?: number }[]
+}
+
 export interface Notification {
-  id: number
+  id: string
   type: 'like' | 'comment' | 'follow' | 'achievement' | 'message'
   user: string | null
   avatar: string | null
-  action: string
+  /** What it is about: a post title, the comment, the achievement. The sentence itself comes from `type`. */
   content: string | null
-  time: string
+  createdAt: Instant
   read: boolean
 }
 
 export interface Message {
-  /** number in fixtures, string when created by the mock. */
-  id: number | string
+  id: string
   text: string
   isMe: boolean
-  time: string
+  createdAt: Instant
 }
 
 export interface Conversation {
-  id: number
+  id: string
   name: string
   avatar: string | null
   unread: number

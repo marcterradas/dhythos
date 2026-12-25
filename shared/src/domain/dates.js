@@ -13,4 +13,13 @@ export function addDays(d, n) {
 /** Monday of the week containing `d`. */
 export const mondayOf = d => addDays(d, -((d.getDay() + 6) % 7))
 
+/** How long ago an ISO instant was, in the largest whole unit: { unit: 'now' | 'min' | 'hour' | 'day', n }. Future = now. */
+export function since(iso, now = Date.now()) {
+  const min = Math.floor((now - Date.parse(iso)) / 60000)
+  if (min < 1) return { unit: 'now', n: 0 }
+  if (min < 60) return { unit: 'min', n: min }
+  if (min < 1440) return { unit: 'hour', n: Math.floor(min / 60) }
+  return { unit: 'day', n: Math.floor(min / 1440) }
+}
+
 export const isYmd = s => /^\d{4}-\d{2}-\d{2}$/.test(s)

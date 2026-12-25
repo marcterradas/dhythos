@@ -1,0 +1,213 @@
+// Runs the real migrations on an in-process Postgres (PGlite) and checks who can do what.
+// Only Supabase's own pieces are faked: the roles, auth.users and auth.uid().
+import { before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { PGlite } from '@electric-sql/pglite'
+
+const ANA = '00000000-0000-0000-0000-00000000000a'
+const BEN = '00000000-0000-0000-0000-00000000000b'
+const CAT = '00000000-0000-0000-0000-00000000000c'
+const migrations = new URL('../supabase/migrations/', import.meta.url)
+const db = new PGlite()
+
+/** Runs one statement as a signed-in user (null = signed out), like a request to the API. */
+const as = (user, sql, params) =>
+  db.transaction(async tx => {
+    await tx.query(`select set_config('test.uid', $1, true)`, [user ?? ''])
+    await tx.exec(`set local role ${user ? 'authenticated' : 'anon'}`)
+    return (await tx.query(sql, params)).rows
+  })
+const denied = promise => assert.rejects(promise, /permission denied|row-level security/)
+const count = async (user, table) => (await as(user, `select count(*)::int n from public.${table}`))[0].n
+
+before(async () => {
+  // Same generous defaults an older Supabase project has, so the tests prove the migrations close them.
+  await db.exec(`
+    create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth;
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create function auth.uid() returns uuid language sql stable as
+      $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth, public to anon, authenticated, service_role;
+    grant execute on function auth.uid() to public;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  `)
+  for (const f of readdirSync(migrations).sort()) await db.exec(readFileSync(new URL(f, migrations), 'utf8'))
+  await db.query(
+    `insert into auth.users values ($1, '{"name":"Ana"}'), ($2, '{"name":"  "}'), ($3, jsonb_build_object('name', repeat('x', 200)))`,
+    [ANA, BEN, CAT],
+  )
+})
+
+test('every table has RLS, and signed-out visitors have no access to anything', async () => {
+  const { rows } = await db.query(`
+    select c.relname, c.relkind, c.relrowsecurity rls,
+      has_table_privilege('anon', c.oid, 'select, insert, update, delete, truncate') anon,
+      has_table_privilege('authenticated', c.oid, 'truncate') truncate
+    from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'v')`)
+  assert.ok(rows.length > 20)
+  for (const r of rows) {
+    assert.ok(r.rls || r.relkind === 'v', `${r.relname} has no RLS`)
+    assert.ok(!r.anon && !r.truncate, `${r.relname} is too open`)
+  }
+  await denied(as(null, 'select * from public.profiles'))
+  await denied(as(null, `select public.publish_marks('[]')`))
+  await denied(as(null, 'select public.start_conversation($1)', [ANA]))
+})
+
+test('a new account gets a profile, with a usable name and a random handle', async () => {
+  const rows = await as(ANA, 'select id, name, username from public.profiles order by id')
+  assert.deepEqual(
+    rows.map(r => r.name),
+    ['Ana', 'Athlete', 'x'.repeat(60)],
+  )
+  assert.match(rows[0].username, /^user_[0-9a-f]{12}$/)
+})
+
+test('private data stays private', async () => {
+  await as(ANA, 'update public.profile_private set weight_kg = 62')
+  await as(
+    ANA,
+    `insert into public.journal_entries (id, date, sport, title, notes) values ('w1', '2026-12-01', 'strength', 'Legs', 'secret')`,
+  )
+  await as(ANA, `insert into public.goals (type, target, start_date) values ('weekly', 3, '2026-12-01')`)
+  await as(
+    ANA,
+    `insert into public.routines (title, sport, duration_min, exercises) values ('Mine', 'strength', 60, '[]')`,
+  )
+  await as(ANA, `insert into public.plans default values`)
+  await as(ANA, `insert into public.exercises (name, sport, mode) values ('My lift', 'strength', 'loaded')`)
+  await as(ANA, `insert into public.competitors (division, bodyweight_kg) values ('Female', 62)`)
+  for (const t of ['journal_entries', 'goals', 'routines', 'plans', 'exercises', 'competitors']) {
+    assert.equal(await count(ANA, t), 1, t)
+    assert.equal(await count(BEN, t), 0, t)
+  }
+  assert.equal(await count(BEN, 'profile_private'), 1)
+  assert.equal((await as(BEN, 'select weight_kg from public.profile_private'))[0].weight_kg, null)
+})
+
+test("nobody can write someone else's rows", async () => {
+  await as(BEN, `update public.journal_entries set title = 'hacked'`)
+  await as(BEN, 'delete from public.journal_entries')
+  await as(BEN, `update public.profiles set name = 'hacked' where id = $1`, [ANA])
+  assert.equal((await as(ANA, 'select title from public.journal_entries'))[0].title, 'Legs')
+  assert.equal((await as(ANA, 'select name from public.profiles where id = $1', [ANA]))[0].name, 'Ana')
+  await denied(
+    as(BEN, `insert into public.journal_entries (user_id, date, sport, title) values ($1, '2026-12-01', 'yoga', 'x')`, [
+      ANA,
+    ]),
+  )
+  await denied(
+    as(BEN, `insert into public.exercises (owner_id, name, sport, mode) values (null, 'x', 'yoga', 'timed')`),
+  )
+  await denied(as(BEN, `insert into public.notifications (user_id, type) values ($1, 'like')`, [ANA]))
+  await denied(as(BEN, 'insert into public.follows (follower_id, followed_id) values ($1, $2)', [CAT, ANA]))
+})
+
+test('two people can use the same workout id, one person cannot', async () => {
+  const sql = `insert into public.journal_entries (id, date, sport, title) values ('w1', '2026-12-02', 'yoga', 'Flow')`
+  await as(BEN, sql)
+  await assert.rejects(as(BEN, sql), /duplicate key/)
+})
+
+test('likes, comments and follows notify the other person once, never yourself', async () => {
+  const [post] = await as(ANA, `insert into public.posts (sport, title) values ('strength', 'Leg day') returning id`)
+  const like = user => as(user, 'insert into public.post_kudos (post_id) values ($1)', [post.id])
+  await like(ANA)
+  await like(BEN)
+  await assert.rejects(like(BEN), /duplicate key/)
+  await as(BEN, 'delete from public.post_kudos where user_id = $1', [BEN])
+  await like(BEN)
+  await as(BEN, `insert into public.post_comments (post_id, text) values ($1, 'Nice')`, [post.id])
+  await as(BEN, 'insert into public.follows (followed_id) values ($1)', [ANA])
+  const got = await as(ANA, 'select type, content, actor_id from public.notifications order by type')
+  assert.deepEqual(got, [
+    { type: 'comment', content: 'Nice', actor_id: BEN },
+    { type: 'follow', content: null, actor_id: BEN },
+    { type: 'like', content: 'Leg day', actor_id: BEN },
+  ])
+  assert.equal(await count(BEN, 'notifications'), 0)
+  await as(ANA, 'update public.notifications set read = true')
+  await denied(as(ANA, `update public.notifications set content = 'x'`))
+})
+
+test('a report is only seen by its author, and never on your own post', async () => {
+  const [post] = await as(ANA, 'select id from public.posts')
+  await as(BEN, 'insert into public.post_reports (post_id) values ($1)', [post.id])
+  assert.equal(await count(BEN, 'post_reports'), 1)
+  assert.equal(await count(ANA, 'post_reports'), 0)
+  await denied(as(ANA, 'insert into public.post_reports (post_id) values ($1)', [post.id]))
+})
+
+test('ratings and saves are public as totals only', async () => {
+  const [r] = await as(
+    ANA,
+    `insert into public.public_routines (title, sport, duration_min, exercises) values ('Push', 'strength', 60, '[]') returning id`,
+  )
+  await as(BEN, 'insert into public.routine_ratings (routine_id, stars) values ($1, 5)', [r.id])
+  await as(CAT, 'insert into public.routine_ratings (routine_id, stars) values ($1, 4)', [r.id])
+  await as(
+    BEN,
+    `insert into public.routines (title, sport, duration_min, exercises, source_id) values ('Push', 'strength', 60, '[]', $1)`,
+    [r.id],
+  )
+  const [seen] = await as(
+    BEN,
+    'select rating::float, ratings::int, saves::int, my_rating from public.public_routines_seen',
+  )
+  assert.deepEqual(seen, { rating: 4.5, ratings: 2, saves: 1, my_rating: 5 })
+  assert.equal(await count(BEN, 'routine_ratings'), 1)
+  assert.equal(await count(ANA, 'routine_ratings'), 0)
+})
+
+test('marks: only my own entries with a video, and leaving Rankeds removes them', async () => {
+  const publish = (user, entryId) =>
+    as(user, 'select public.publish_marks($1)', [
+      JSON.stringify([{ entryId, eventId: 'squat', category: 57, value: 100 }]),
+    ])
+  await publish(ANA, 'w1')
+  assert.equal(await count(BEN, 'marks'), 0) // no video yet
+  await as(ANA, 'update public.journal_entries set video = true')
+  await publish(ANA, 'w1')
+  await publish(ANA, 'w1')
+  const marks = await as(BEN, 'select * from public.marks')
+  assert.equal(marks.length, 1)
+  assert.equal(marks[0].user_id, ANA)
+  assert.ok(!('entry_id' in marks[0]) && !('bodyweight_kg' in marks[0]))
+  await publish(BEN, 'w1') // Ben isn't competing
+  await denied(
+    as(
+      BEN,
+      `insert into public.marks (user_id, event_id, division, value, date) values ($1, 'squat', 'Male', 999, '2026-12-01')`,
+      [BEN],
+    ),
+  )
+  assert.equal(await count(BEN, 'marks'), 1)
+  await as(ANA, 'delete from public.competitors')
+  assert.equal(await count(BEN, 'marks'), 0)
+})
+
+test('chat: only members read and write, and only followers can be written to', async () => {
+  await assert.rejects(as(BEN, 'select public.start_conversation($1)', [ANA]), /do not follow/)
+  const start = () => as(ANA, 'select public.start_conversation($1) id', [BEN]) // Ben follows Ana
+  const [{ id }] = await start()
+  assert.equal((await start())[0].id, id)
+  assert.equal((await as(BEN, 'select public.start_conversation($1) id', [ANA]))[0].id, id)
+  const say = user => as(user, `insert into public.messages (conversation_id, text) values ($1, 'Hi')`, [id])
+  await say(ANA)
+  await say(BEN)
+  await denied(say(CAT))
+  assert.equal(await count(BEN, 'messages'), 2)
+  for (const t of ['conversations', 'conversation_members', 'messages']) assert.equal(await count(CAT, t), 0, t)
+})
+
+test('deleting the account deletes everything it owns', async () => {
+  await db.query('delete from auth.users where id = $1', [ANA])
+  for (const t of ['journal_entries', 'posts', 'routines', 'notifications', 'messages', 'follows']) {
+    const col = { messages: 'sender_id', follows: 'followed_id' }[t] ?? 'user_id'
+    const { rows } = await db.query(`select count(*)::int n from public.${t} where ${col} = $1`, [ANA])
+    assert.equal(rows[0].n, 0, t)
+  }
+})

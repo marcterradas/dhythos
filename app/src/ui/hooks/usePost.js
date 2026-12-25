@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { api } from '@/api'
+import { timeAgo } from '@/ui/format'
+import { COMMENT_MAX, validateComment } from 'shared/domain/posts'
 import { useT } from '@/ui/i18n'
 
 // One timeline post: kudos, repost, save, comments, the media carousel and reporting a fake video.
-// ponytail: all local state until the API has like/comment/save endpoints.
+// Likes show at once and roll back if saving fails. ponytail: repost and save are local state until the API has them.
 export function usePost(post, me, detail, trackRef) {
   const t = useT()
   const [kudos, setKudos] = useState(post.kudos ?? 0)
@@ -17,6 +19,16 @@ export function usePost(post, me, detail, trackRef) {
   const [activeMedia, setActiveMedia] = useState(0)
   const [mediaW, setMediaW] = useState(0)
   const [reported, setReported] = useState(!!post.reported)
+  const [seen, setSeen] = useState(post)
+
+  // The screen reloaded: show the saved numbers (the like may have been given on the post's own page).
+  if (post !== seen) {
+    setSeen(post)
+    setKudos(post.kudos)
+    setLiked(!!post.kudoed)
+    setComments(post.comments)
+    setReported(!!post.reported)
+  }
 
   const media = (post.media ?? (post.image ? [{ type: 'image', url: post.image }] : [])).map(m => ({
     uri: m.type === 'video' ? m.thumb : m.url,
@@ -30,19 +42,27 @@ export function usePost(post, me, detail, trackRef) {
   }
   const hidden = allComments ? 0 : Math.max(0, comments.length - 2)
 
+  const showKudos = on => {
+    setKudos(k => k + (on ? 1 : -1))
+    setLiked(on)
+  }
   const toggleKudos = () => {
-    setKudos(k => k + (liked ? -1 : 1))
-    setLiked(!liked)
+    showKudos(!liked)
+    api.setKudos(post.id, !liked).catch(() => showKudos(liked))
   }
   const goToMedia = i => {
     trackRef.current?.scrollTo({ x: i * mediaW, animated: true })
     setActiveMedia(i)
   }
-  const addComment = () => {
-    const text = commentText.trim()
-    if (!text) return
-    setComments([...comments, { user: me.name, avatar: me.avatar, text }])
-    setCommentText('')
+  const addComment = async () => {
+    if (validateComment(commentText)) return
+    setCommentText('') // cleared first, so a second tap can't send it twice
+    try {
+      const comment = await api.addComment(post.id, commentText)
+      setComments(list => [...list, comment])
+    } catch {
+      return setCommentText(commentText)
+    }
     setCommenting(false)
     setAllComments(true)
   }
@@ -91,7 +111,7 @@ export function usePost(post, me, detail, trackRef) {
   return {
     profileHref: `/u/${post.user.username}`,
     postHref: `/post/${post.id}`,
-    byline: `@${post.user.username} · ${post.when}`,
+    byline: `@${post.user.username} · ${timeAgo(post.createdAt)}`,
     hasBody: !!(post.title || post.text || post.badge),
     actions,
     comments: allComments ? comments : comments.slice(0, 2),
@@ -102,7 +122,8 @@ export function usePost(post, me, detail, trackRef) {
     commentText,
     setCommentText,
     addComment,
-    canPost: !!commentText.trim(),
+    canPost: !validateComment(commentText),
+    commentMax: COMMENT_MAX,
     media,
     mediaW,
     mediaH: Math.min(mediaW * 0.5625, 300),

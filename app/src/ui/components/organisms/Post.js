@@ -195,7 +195,7 @@ export default function Post({ post, me, detail = false }) {
                 placeholder={t('post.addComment')}
                 placeholderTextColor={colors.textDim}
                 returnKeyType="send"
-                maxLength={500}
+                maxLength={p.commentMax}
                 accessibilityLabel={t('post.comment')}
                 style={st.post__commentInput}
               />

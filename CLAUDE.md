@@ -2,19 +2,19 @@
 
 Prototype of a social network built around a fitness journal: users log workouts, share them as posts/stories, follow each other, and climb a strength ranking.
 
-Product/design spec (DYTHOS brief): `docs/design/` (index in its README; code comments `brief §N` refer to it). Task tracker: `TASKS.md`. **Focus now: design/frontend on mock data**; backend, DB and tests come after. When a part is done, delete its tasks from `TASKS.md` and its section from `docs/design/`.
+Product/design spec (DYTHOS brief): `docs/design/` (index in its README; code comments `brief §N` refer to it). Task tracker: `TASKS.md`. **Focus now: the backend** (Supabase, plan in `TASKS.md`); the test phase comes after. When a part is done, delete its tasks from `TASKS.md` and its section from `docs/design/`.
 
 ## Status (Nov 2026)
 - Owner is a Vue developer learning React — prefer plain, readable React (function components + hooks), explain React-specific idioms when non-obvious.
 - **Frontend prototype done on mock data.** All views of the old Vue 3 web prototype (git `7120d70`) ported to React Native (Expo), running on web + iOS (+ Android untested). Old source: `git show 7120d70:app/src/views/<View>.vue`.
 - **Deploy:** Vercel project `fitness-journal-app`, Root Directory `app`, Node 22. `app/vercel.json` builds with `npm run build:web` (`expo export --platform web` → `dist`, SPA rewrite). `vercel.json` committed + pushed. Check in Vercel dashboard: Framework Preset must be Other (old Vite preset ran `vite build` → failed). Verify the install resolves the `shared` workspace symlink with Root Directory `app` (if not, install from repo root).
-- No real backend yet: `api/` serves fixtures in-process. No tests yet (domain test suite planned, see Testing). Base components are `.tsx` with stories, organisms/templates/routes still `.js`.
+- No real backend yet: `app/src/api` runs its use cases on in-memory fixtures (`adapters/memory`). Few tests yet (`npm test`; full suite planned, see Testing). Base components are `.tsx` with stories, organisms/templates/routes still `.js`.
 
-## After the design phase: real API
-Leading candidate **Supabase**. The plan (compare, schema from `ApiContract`, swap each `api/src/index.ts` body keeping the same signatures, server logic reusing `shared/domain`) is tracked in `TASKS.md` › After design.
+## Backend (decided Dec 2026)
+**Supabase** (Postgres + Auth + Storage), relational, with `jsonb` for the logged sets of a workout. **No server of our own**: the app calls Supabase through the hexagonal layers in `app/src/api` (use cases → ports → adapters). Row Level Security guards privacy and ownership. The root folder `api/` holds the database: `api/supabase/migrations` (tables, access rules; the CLI needs that folder name) and `api/tests` (who can do what, on an in-process Postgres). **A change to the database is always a new migration, never an edit of a pushed one or a click in the dashboard**, and every new table ships with RLS, explicit grants and a test. **The database is only changed by CI/CD, never from a terminal**: there are no push commands on purpose. Local check: `npm run db:test`. CI (`.github/workflows/ci.yml`) checks every PR and pushes new migrations when `main` changes, in parallel with the Vercel deploy: a migration must keep the previous app version working (add first, remove in a later release). App config in `app/.env` (public values only, see `.env.example`). `web` stays a landing page, unrelated to the api. Steps: `TASKS.md`.
 
 ## Stack
-- npm workspaces: `app` (frontend), `storybook` (Storybook 11 + `@storybook/react-native-web-vite`: component stories in `stories/base/`, logic docs as MDX in `docs/`, see Documentation below), `web` (landing page: Next.js 16, plain JS, App Router, still the default create-next-app template; run `npm run web`), `api` (backend: contract functions on fixtures, Supabase next), `shared/` (`shared`: shared TS types + domain, see Documentation).
+- npm workspaces: `app` (frontend), `storybook` (Storybook 11 + `@storybook/react-native-web-vite`: component stories in `stories/base/`, logic docs as MDX in `docs/`, see Documentation below), `web` (landing page: Next.js 16, plain JS, App Router, still the default create-next-app template; run `npm run web`), `api` (database: migrations + access tests), `shared/` (`shared`: shared TS types + domain, see Documentation).
 - **TypeScript**, adopted incrementally: new code in `.ts/.tsx`, existing `.js` converted when touched (`allowJs`). `npm run typecheck` from root. Shared data shapes live in `shared/src/types.ts` (`import type { User } from 'shared/types'`).
 - `app`: Expo SDK 58 + React Native 0.88 + React 19, JS migrating to TypeScript. One codebase for iOS, Android and web (`react-native-web`).
 - **Minimal dependencies.** Justify every new one. Add app deps with `npx expo install <pkg>` (SDK-compatible versions); other workspaces use `npm install -D --workspace=<ws>`.
@@ -31,14 +31,14 @@ The project's living docs are the Storybook **Logic** pages (`npm run storybook`
 - When you change behaviour documented there, update the page in the same change. New screens get a Logic page.
 - No `remark-gfm`: Markdown tables don't render in this MDX. Use lists, or the JSX `Table` in `live.tsx` for computed data. In Storybook `expo-router` is aliased to a stub `Link`.
 
-**Non-negotiables** (details in Architecture.mdx): dependencies point inward (`ui → api`, `ui → shared`, `api → shared`); `shared` is pure (no React/Expo/IO, imports itself by package name); the client validates and the api re-runs the same domain function; domain returns error codes, the UI translates them.
+**Non-negotiables** (details in Architecture.mdx): dependencies point inward (`ui → api`, `ui → shared`, `api → shared`); `shared` is pure (no React/Expo/IO, imports itself by package name); the use case re-runs the domain validation the form showed; only `app/src/api/adapters` knows a provider; every table has RLS; domain returns error codes, the UI translates them.
 
 ## Run
 - From root: `npm run webapp` (Expo app in browser) | `npm run ios` | `npm run android` | `npm run web` (Next landing page) | `npm run storybook` (component docs on :6006) | `npm run typecheck` | `npm run lint` | `npm run format` (ios needs Xcode + simulator, android needs Android Studio + emulator, or scan the QR with Expo Go).
 - Sanity check: `cd app && npx expo-doctor`.
 
 ## Conventions
-- Lint + format: ESLint 9 flat config at root (`eslint-config-expo` + `eslint-config-prettier`, covers app/api/shared/storybook; `web` keeps its own Next config). Prettier formats (no semicolons, single quotes, width 120); never hand-format. Husky pre-commit runs lint-staged (`eslint --fix` + `prettier --write` on staged files): a commit touching a file with lint errors fails until they're fixed.
+- Lint + format: ESLint 9 flat config at root (`eslint-config-expo` + `eslint-config-prettier`, covers app/shared/storybook; `web` keeps its own Next config). Prettier formats (no semicolons, single quotes, width 120); never hand-format. Husky pre-commit runs lint-staged (`eslint --fix` + `prettier --write` on staged files): a commit touching a file with lint errors fails until they're fixed.
 - No relative imports: `@/` = `app/src`, `@assets/` = `app/assets`, `shared/` = `shared/` (root). Package name `shared` is a placeholder; renaming = find/replace `'shared/`.
 - Versions: keep the range `npx expo install` writes (`~` = patch only; Expo packages are tied to the SDK, TS minors can add errors). Workspace deps use `"*"`.
 - Laziest working solution; mark simplifications with `ponytail:` comments.
@@ -55,5 +55,5 @@ The project's living docs are the Storybook **Logic** pages (`npm run storybook`
 
 ## Testing
 - **Core: test suite on `shared/src/domain`** (pure, runs in plain Node, no setup). Every business rule (validation, ranking/standards, achievements, plan rules, dates) has tests; new domain code comes with them.
-- Beyond unit tests, where they pay off: property-based tests for numeric rules (ranking thresholds, 1RM, streaks), contract tests on the `api` package (fixtures satisfy `ApiContract` shapes + domain invariants).
+- Beyond unit tests, where they pay off: property-based tests for numeric rules (ranking thresholds, 1RM, streaks), use cases (`app/src/api/usecases`) against small in-memory ports.
 - UI is covered by Storybook stories, not UI tests; logic lives in hooks/domain so it's testable there.

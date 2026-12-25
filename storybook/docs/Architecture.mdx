@@ -10,12 +10,14 @@ Every screen follows the same path. Learn it once on Journal (the reference scre
 route (ui/routes)         thin: renders what the hook returns
   └─ useX() (ui/hooks)    UI state, derivations, actions
        ├─ useLoad(loadX)  loadX = api calls + domain derivations, run on every focus
-       ├─ api.*           the port (shared/api.ts ApiContract), fixtures today, Supabase next
-       └─ shared/domain   pure business rules: the same functions run in the app and in the api
+       ├─ api.*           what the app can do (shared/api.ts ApiContract)
+       │    └─ use cases  (app/src/api/usecases) apply the rules, then call a port
+       │         └─ ports (app/src/api/ports.ts) plain CRUD, implemented by the adapters: fixtures today, Supabase next
+       └─ shared/domain   pure business rules, used by the hooks (instant feedback) and the use cases
 components (ui/components) receive display-ready props, no logic
 ```
 
-Dependencies point inward: `ui → api`, `ui → shared`, `api → shared`. `shared` imports nothing from React, Expo or the network.
+Dependencies point inward: `ui → api`, `ui → shared`, `api → shared`, and inside the api `adapters → ports ← use cases`. `shared` imports nothing from React, Expo or the network.
 
 ## Folders
 
@@ -23,11 +25,13 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api → shared`. `sha
 shared/src/types.ts      data shapes (import type { User } from 'shared/types')
 shared/src/domain/       business rules: journal, session, plan, exercises, rankeds (+ standards),
                          achievements, body, dates, catalog, authRules
-shared/src/api.ts        the port: ApiContract, every getX / setX function, typed
-api/src/index.ts         the backend: every contract function (async, plain JSON). Fixtures now, Supabase next
-api/src/data/*.ts        typed fixtures (the fake db). api/assets/exercises/ = exercise images
-api/src/respond.ts       latency + deep copies (see below)
-app/src/api/index.ts     the app's only data import: export const api: ApiContract = backend. Switch backend here
+shared/src/api.ts        ApiContract: every getX / setX function the screens can call, typed
+app/src/api/index.ts     the app's only data import: gives the use cases their adapters. Switch backend here
+app/src/api/ports.ts     what the use cases need from outside: one CRUD repo per area, plus the workout draft
+app/src/api/usecases/    one file per area: check the rules, decide, call the ports. No provider code
+app/src/api/adapters/    the only place that may know a provider. draft.ts = the running workout, on the device
+app/src/api/adapters/memory/  temporary: the ports on typed fixtures (data/), with latency + copies (respond.ts)
+api/supabase/migrations/ the database: tables, access rules, triggers. api/tests/ = who can do what (npm run db:test)
 app/src/ui/routes/       Expo Router screens (app.json plugin option "root": "src/ui/routes")
 app/src/ui/hooks/        useLoad, useToast, useActiveWorkout + one useX per screen / organism
 app/src/ui/components/   base/ (design system) · organisms/ (feature blocks, organisms/<feature>/) · templates/ (Screen)
@@ -36,8 +40,8 @@ app/src/ui/format.js     display formatting (Intl with the active locale)
 app/src/ui/theme.ts      tokens (+ sportColor: colours are UI, never domain or data)
 ```
 
-- `app/src/api/index.ts` declares `api: ApiContract`, so `tsc` fails if the backend drifts from the port.
-- Inside `api/` imports are relative and the package exports only `.`: the app can't reach the fixtures.
+- `app/src/api/index.ts` declares `api: ApiContract` and `ports: Ports`, so `tsc` fails if a use case or an adapter drifts.
+- Screens import `@/api` only, never a use case, a port or an adapter.
 - Components: routes import from the barrel (`import { Text, Card } from '@/ui/components'`). Inside components, import the file directly (`@/ui/components/base/Text`), never the barrel, to avoid import cycles.
 - Organisms get their data via props from the route (Post `me`, Leaderboard boards…). Base components take data via props only (no api, navigation only as an `href`), so every one of them works in Storybook.
 
@@ -45,12 +49,11 @@ app/src/ui/theme.ts      tokens (+ sportColor: colours are UI, never domain or d
 
 ## `shared` rules
 
-- **Pure only:** no React, no `fetch`, no Supabase, no Expo, no IO. Code that needs one of those is an adapter: it stays in `app` or `api`.
+- **Pure only:** no React, no `fetch`, no Supabase, no Expo, no IO. Code that needs one of those is an adapter: it stays in `app/src/api/adapters`.
 - Mock data, the HTTP client and DB queries never go in `shared`.
 - Business rules only. UI logic (navigation, formatting, colours) stays in `app/src/ui`.
-- **Same rule on both sides:** the app validates for instant feedback and the api re-runs the same domain function (never trust the client). Rankings and achievements will be computed server-side with the same functions the app uses to preview them.
+- **One place per rule:** the hook runs the domain function for instant feedback and the use case runs it again before saving, so no screen can skip it.
 - Imports itself by package name (`shared/domain/x`), never `@/`, so it runs in plain Node and tests need no setup.
-- Caveat for later: Supabase Edge Functions run on Deno, so importing `shared` there needs an import map or a bundling step.
 
 ## Loading: `useLoad(loadX)`
 
@@ -69,22 +72,39 @@ Every user action in a hook has the same shape:
 addEntry: async form => {
   const errors = validateEntryForm(form, data.todayKey) // 1. domain rule, instant feedback
   if (Object.keys(errors).length) return { errors }
-  await api.createJournalEntry(entryFromForm(form))    // 2. the api re-checks (never trusts the client)
+  await api.createJournalEntry(entryFromForm(form))    // 2. the use case checks again, then saves
   setSheetDate(null)                                    // 3. close UI
   showToast(t('journal.entrySaved'))                    //    feedback
   reload()                                              // 4. fresh data
 }
 ```
 
-The api package (`api/src/index.ts`) imports the **same** domain function and rejects invalid input, so the rule exists in one place.
+The use case runs the **same** domain function and rejects invalid input, so the rule exists in one place.
 
-## The api is a fake server
+## No server of our own
 
-`api/src/respond.ts` makes the fixtures behave like a remote server: every call is async (120 ms) and returns a **deep copy**, so a screen can never mutate the "database" by accident. To change anything, call the api.
+The app will talk to Supabase directly, through the adapters. That decides who guards what:
+
+- **Privacy and ownership are the database's job.** App code can be bypassed, so Row Level Security policies decide who reads and writes each row. Every table has them, and a signed-out visitor has no access at all.
+- **Business rules run in the app** (use cases). The database only backs the basics: required fields, ranges, one kudos per person. Someone who skips the app could save an odd workout of their own. Accepted: workouts are self-reported, and Rankeds rely on video.
+- **A private value never leaves its table.** Access rules work on whole rows, so private fields live in their own table (`profile_private`, `competitors`). Boards read public marks with the weight category, never a bodyweight.
+- Something that needs a secret or a trusted result (push, payments, verified ranks) gets its own Edge Function, only then.
+
+## The fixtures act like a remote database
+
+`adapters/memory/respond.ts` makes every repo call async with a little latency and returns a **deep copy**, so a screen can never change the "rows" by accident. To change anything, call the api.
+
+The running workout is different: it lives **on the device** (`adapters/draft.ts`), because gyms have bad signal. It reaches the database once, when finished, and is cleared only after that save works. Saving the same workout twice returns the first one.
+
+## Times
+
+- Days are `YYYY-MM-DD` strings in the user's local time. Instants are ISO strings in UTC (`createdAt`), never display text.
+- The UI formats them: `timeAgo` for posts and notifications, `messageTime` for chats (`ui/format.js`).
+- Counts that can be derived are never stored: workouts, streak and best lifts come from the Journal, followers from the follows.
 
 ## Errors are codes, text is UI
 
-Domain validators return **codes**, never sentences: `{ title: 'required', date: 'future' }`. The hook turns a code into text with `t('error.entry.date.future')`. The real backend will return the same codes, and the app translates them.
+Domain validators return **codes**, never sentences: `{ title: 'required', date: 'future' }`. The hook turns a code into text with `t('error.entry.date.future')`. Use cases throw the same codes, and the app translates them.
 
 - `validateEntryForm` (journal): `required` · `format` · `future` → `error.entry.<field>.<code>`
 - `setErrors` (session): `nan` · `negative` · `rpeRange` · `wholeReps` · `required` → `error.set.<code>`
@@ -93,6 +113,7 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - `potentialTier` (rankeds): `event` · `division` · `bodyweight` · `load` · `time` · `category` → `error.rank.<code>`
 - `validateAuth` (authRules): `required` · `format` · `short` · `mismatch` → `error.auth.<field>.<code>`
 - `validateMessage` (messages): `required` · `tooLong` → `error.message.<code>`
+- `validateComment`, `validatePost` (posts): `required` · `tooLong` (no text yet: the comment box stops both)
 
 ## Text: `useT()`
 
@@ -144,4 +165,4 @@ Style keys follow **BEM** (Block, Element, Modifier), adapted to `StyleSheet` (n
 - **A screen's state, derivations, handlers**: `ui/hooks/useX.js`
 - **Formatting for display**: `ui/format.js` or the hook
 - **Rendering**: the component (values, simple ifs and `.map` only)
-- **Data access**: `api.getX()` / `api.setX()`. Add it to `ApiContract` first
+- **Data access**: add it to `ApiContract`, write the use case, and extend a port and its adapter only if the CRUD there isn't enough

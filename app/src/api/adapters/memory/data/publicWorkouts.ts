@@ -1,7 +1,7 @@
 import type { Workout } from 'shared/types'
 // ponytail: mock athletes carry no routine of their own — each gets a stable slice of the
 // user's own routines so their profile has something real to copy. Real data replaces this.
-import { routines } from './routines'
+import { routines } from '@/api/adapters/memory/data/routines'
 
 const POOL: Workout[] = routines
   .filter(r => !r.from)
