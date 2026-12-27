@@ -64,7 +64,7 @@ const favorites = new Set(['e1', 'e3'])
 const myRatings = new Map<string, number>()
 const rated = (p: (typeof publicRoutines)[number]) => ({ ...p, myRating: myRatings.get(p.id) ?? null })
 
-export const memory: Omit<Ports, 'draft'> = {
+export const memory: Omit<Ports, 'draft' | 'auth'> = {
   journal: {
     list: () => respond(journalEntries),
     get: id => respond(journalEntries.find(e => e.id === id) ?? null),

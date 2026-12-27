@@ -30,6 +30,7 @@ app/src/api/index.ts     the app's only data import: gives the use cases their a
 app/src/api/ports.ts     what the use cases need from outside: one CRUD repo per area, plus the workout draft
 app/src/api/usecases/    one file per area: check the rules, decide, call the ports. No provider code
 app/src/api/adapters/    the only place that may know a provider. draft.ts = the running workout, on the device
+app/src/api/adapters/supabase/  client.ts (connection, stored session) + auth.ts (accounts)
 app/src/api/adapters/memory/  temporary: the ports on typed fixtures (data/), with latency + copies (respond.ts)
 api/supabase/migrations/ the database: tables, access rules, triggers. api/tests/ = who can do what (npm run db:test)
 app/src/ui/routes/       Expo Router screens (app.json plugin option "root": "src/ui/routes")
@@ -83,7 +84,7 @@ The use case runs the **same** domain function and rejects invalid input, so the
 
 ## No server of our own
 
-The app will talk to Supabase directly, through the adapters. That decides who guards what:
+The app talks to Supabase directly, through the adapters (accounts today, the data next). That decides who guards what:
 
 - **Privacy and ownership are the database's job.** App code can be bypassed, so Row Level Security policies decide who reads and writes each row. Every table has them, and a signed-out visitor has no access at all.
 - **Business rules run in the app** (use cases). The database only backs the basics: required fields, ranges, one kudos per person. Someone who skips the app could save an odd workout of their own. Accepted: workouts are self-reported, and Rankeds rely on video.
@@ -94,7 +95,14 @@ The app will talk to Supabase directly, through the adapters. That decides who g
 
 `adapters/memory/respond.ts` makes every repo call async with a little latency and returns a **deep copy**, so a screen can never change the "rows" by accident. To change anything, call the api.
 
-The running workout is different: it lives **on the device** (`adapters/draft.ts`), because gyms have bad signal. It reaches the database once, when finished, and is cleared only after that save works. Saving the same workout twice returns the first one.
+The running workout is different: it lives **on the device** (`adapters/draft.ts`), because gyms have bad signal, one per account. It reaches the database once, when finished, and is cleared only after that save works. Saving the same workout twice returns the first one.
+
+## The session
+
+- `api.sessionStatus()` is `loading`, `out`, `in` or `recovery` (came from the reset email, must choose a new password). `useSession()` re-renders when it changes.
+- The root layout (`routes/_layout.js`) shows the login screen or the app from that status, so logging in or out never navigates by hand. **A new route goes in its `PRIVATE` list**, or it opens without an account.
+- The session is kept on the device (`localStorage`; on phones `expo-sqlite` provides it). An expired one still opens the app without signal and renews when the connection is back.
+- The links in the emails open the web app, also when the account was created on a phone.
 
 ## Times
 
@@ -112,6 +120,7 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - `validateRoutine` (plan): `required` · `tooLong` · `range` · `name` · `sets` · `target` → `error.routine.<field or line>.<code>`
 - `potentialTier` (rankeds): `event` · `division` · `bodyweight` · `load` · `time` · `category` → `error.rank.<code>`
 - `validateAuth` (authRules): `required` · `format` · `short` · `mismatch` → `error.auth.<field>.<code>`
+- Account service (`AuthErrorCode`): `credentials` · `unconfirmed` · `address` · `rate` · `same` · `weak` · `network` · `unknown` → `error.auth.form.<code>`
 - `validateMessage` (messages): `required` · `tooLong` → `error.message.<code>`
 - `validateComment`, `validatePost` (posts): `required` · `tooLong` (no text yet: the comment box stops both)
 

@@ -1,23 +1,19 @@
 import type { DraftStore } from '@/api/ports'
+import { storedUserId } from '@/api/adapters/supabase/client'
 
-const KEY = 'fj.activeWorkout'
-
-// Kept as text, so callers always get a copy and can't change the draft by accident.
-// ponytail: persisted on the web only; on a phone it lasts until the app is closed. Upgrade: the same
-// on-device storage the login session will need.
-let text: string | null = null
+// One draft per account: logging out keeps it, and the next person on this device doesn't see it.
+const key = () => `fj.activeWorkout.${storedUserId()}`
 
 export const draft: DraftStore = {
   get() {
     try {
-      return JSON.parse((globalThis.localStorage ? globalThis.localStorage.getItem(KEY) : text) ?? 'null')
+      return JSON.parse(localStorage.getItem(key()) ?? 'null')
     } catch {
       return null
     }
   },
   set(session) {
-    text = session && JSON.stringify(session)
-    if (text) globalThis.localStorage?.setItem(KEY, text)
-    else globalThis.localStorage?.removeItem(KEY)
+    if (session) localStorage.setItem(key(), JSON.stringify(session))
+    else localStorage.removeItem(key())
   },
 }

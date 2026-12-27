@@ -381,3 +381,16 @@ export interface BoardEntry {
   value: number
   date: Ymd
 }
+
+// --- Account ---
+/** `loading`: not known yet. `recovery`: came from the reset email, has to choose a new password. */
+export type SessionStatus = 'loading' | 'out' | 'in' | 'recovery'
+export type AuthMode = 'login' | 'signup' | 'forgot' | 'reset'
+export interface AuthForm {
+  name: string
+  email: string
+  password: string
+  confirm: string
+}
+/** Why the account service said no. */
+export type AuthErrorCode = 'credentials' | 'unconfirmed' | 'address' | 'rate' | 'same' | 'weak' | 'network' | 'unknown'

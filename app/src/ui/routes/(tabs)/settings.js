@@ -86,7 +86,7 @@ export default function SettingsScreen() {
           </Pressable>
         ))}
 
-        <Pressable style={[st.settings__row, st['settings__row--sep']]} onPress={() => router.replace('/login')}>
+        <Pressable style={[st.settings__row, st['settings__row--sep']]} onPress={api.signOut}>
           <Text tone="danger">{t('settings.logout')}</Text>
         </Pressable>
       </View>

@@ -33,7 +33,8 @@
         {
           "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to set your profile picture."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "scheme": "journalfit",
     "backgroundColor": "#000000"
