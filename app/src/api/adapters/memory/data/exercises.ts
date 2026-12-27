@@ -1,11 +1,11 @@
 // Metro's `require` types for the image assets (expo is hoisted to the root node_modules).
-// ponytail: bundled images only work because the app bundles this package; real backend serves URLs.
+// ponytail: bundled images only work while the fixtures live in the app; the real backend serves URLs.
 /// <reference types="expo/types" />
 import type { Exercise, MeasureMode, SportId } from 'shared/types'
 import { modeFor } from 'shared/domain/session'
 // Exercise data (names, muscles, equipment, targets, step-by-step instructions) from
 // hasaneyldrm/exercises-dataset (MIT). `source` is that dataset's record id, so a row can be traced or refreshed.
-// Thumbnails in api/assets/exercises are 180x180 as the dataset's NOTICE requires; keep the credit visible.
+// Thumbnails in app/assets/exercises are 180x180 as the dataset's NOTICE requires; keep the credit visible.
 type Base = Omit<Exercise, 'mode' | 'sport' | 'synonyms'>
 const withImages: Base[] = [
   {
@@ -15,7 +15,7 @@ const withImages: Base[] = [
     equipment: 'Barbell',
     bodyPart: 'Chest',
     secondary: ['Triceps', 'Shoulders'],
-    image: require('../../assets/exercises/bench-press.jpg'),
+    image: require('@assets/exercises/bench-press.jpg'),
     source: '0025',
     steps: [
       'Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.',
@@ -34,7 +34,7 @@ const withImages: Base[] = [
     equipment: 'Body Weight',
     bodyPart: 'Back',
     secondary: ['Biceps', 'Forearms'],
-    image: require('../../assets/exercises/pull-up.jpg'),
+    image: require('@assets/exercises/pull-up.jpg'),
     source: '0652',
     steps: [
       'Hang from a pull-up bar with your palms facing away from you and your arms fully extended.',
@@ -51,7 +51,7 @@ const withImages: Base[] = [
     equipment: 'Barbell',
     bodyPart: 'Upper Legs',
     secondary: ['Quadriceps', 'Hamstrings'],
-    image: require('../../assets/exercises/squat.jpg'),
+    image: require('@assets/exercises/squat.jpg'),
     source: '0043',
     steps: [
       'Stand with your feet shoulder-width apart, toes slightly turned out.',
@@ -71,7 +71,7 @@ const withImages: Base[] = [
     equipment: 'Barbell',
     bodyPart: 'Upper Legs',
     secondary: ['Hamstrings', 'Lower Back'],
-    image: require('../../assets/exercises/deadlift.jpg'),
+    image: require('@assets/exercises/deadlift.jpg'),
     source: '0032',
     steps: [
       'Stand with your feet shoulder-width apart and the barbell on the ground in front of you.',
@@ -89,7 +89,7 @@ const withImages: Base[] = [
     equipment: 'Barbell',
     bodyPart: 'Shoulders',
     secondary: ['Triceps', 'Upper Back'],
-    image: require('../../assets/exercises/overhead-press.jpg'),
+    image: require('@assets/exercises/overhead-press.jpg'),
     source: '1456',
     steps: [
       'Stand with your feet shoulder-width apart and hold the barbell with an overhand grip, hands slightly closer than shoulder-width apart.',
@@ -106,7 +106,7 @@ const withImages: Base[] = [
     equipment: 'Body Weight',
     bodyPart: 'Chest',
     secondary: ['Triceps', 'Shoulders'],
-    image: require('../../assets/exercises/dips.jpg'),
+    image: require('@assets/exercises/dips.jpg'),
     source: '0251',
     steps: [
       'Position yourself on parallel bars with your arms fully extended and your body straight.',
@@ -122,7 +122,7 @@ const withImages: Base[] = [
     equipment: 'Dumbbell',
     bodyPart: 'Upper Legs',
     secondary: ['Quadriceps', 'Hamstrings'],
-    image: require('../../assets/exercises/lunges.jpg'),
+    image: require('@assets/exercises/lunges.jpg'),
     source: '0336',
     steps: [
       'Stand with your feet shoulder-width apart, holding a dumbbell in each hand.',
@@ -140,7 +140,7 @@ const withImages: Base[] = [
     equipment: 'Body Weight',
     bodyPart: 'Waist',
     secondary: ['Obliques', 'Shoulders'],
-    image: require('../../assets/exercises/plank.jpg'),
+    image: require('@assets/exercises/plank.jpg'),
     source: '0464',
     steps: [
       'Start in a high plank position with your hands directly under your shoulders and your body in a straight line from head to toe.',
@@ -159,7 +159,7 @@ const withImages: Base[] = [
     equipment: 'Barbell',
     bodyPart: 'Upper Legs',
     secondary: ['Hamstrings', 'Lower Back'],
-    image: require('../../assets/exercises/romanian-deadlift.jpg'),
+    image: require('@assets/exercises/romanian-deadlift.jpg'),
     source: '0085',
     steps: [
       'Stand with your feet shoulder-width apart and your toes pointing forward.',
@@ -179,7 +179,7 @@ const withImages: Base[] = [
     equipment: 'Cable',
     bodyPart: 'Shoulders',
     secondary: ['Trapezius', 'Rhomboids'],
-    image: require('../../assets/exercises/face-pulls.jpg'),
+    image: require('@assets/exercises/face-pulls.jpg'),
     source: '0203',
     steps: [
       'Attach a rope handle to a low pulley cable machine.',

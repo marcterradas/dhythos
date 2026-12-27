@@ -4,8 +4,8 @@
   "private": true,
   "workspaces": [
     "app",
-    "web",
     "api",
+    "web",
     "shared",
     "storybook"
   ],
@@ -15,7 +15,9 @@
     "android": "npm run android --workspace=app",
     "web": "npm run dev --workspace=web",
     "storybook": "npm run dev --workspace=storybook",
-    "typecheck": "tsc -p app && tsc -p api && tsc -p shared && tsc -p storybook",
+    "db:test": "npm run test --workspace=api",
+    "test": "node --test shared/src/domain/*.test.js",
+    "typecheck": "tsc -p app && tsc -p shared && tsc -p storybook",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

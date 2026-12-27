@@ -63,7 +63,7 @@ export default function MessagesScreen() {
       <FlatList
         inverted
         data={m.open.newestFirst}
-        keyExtractor={msg => String(msg.id)}
+        keyExtractor={msg => msg.id}
         contentContainerStyle={st.messages__bubbles}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item: msg }) => (

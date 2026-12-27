@@ -1,7 +1,8 @@
-// The API port as a type: whatever backs it (the `api` package on fixtures now, Supabase next)
+// The API port as a type: whatever backs it (app/src/api: use cases + adapters)
 // must implement ApiContract, so `tsc` fails if a function goes missing or returns the wrong shape.
 // Import with: import type { ApiContract } from 'shared/api'
 import type {
+  Comment,
   Conversation,
   CustomExerciseInput,
   Exercise,
@@ -13,6 +14,7 @@ import type {
   Notification,
   Person,
   Post,
+  PostInput,
   Routine,
   RoutineInput,
   Plan,
@@ -37,9 +39,12 @@ export interface ApiContract {
   getUser(handle: string): Promise<Person | null>
   getUserWorkouts(handle: string): Promise<Workout[]>
   getUserPosts(handle: string): Promise<Post[]>
+  /** Athletes I don't follow yet. */
   getSuggestions(): Promise<Friend[]>
   /** The people who follow me and the people I follow. */
   getFollows(): Promise<{ followers: UserRef[]; following: UserRef[] }>
+  /** Idempotent: following twice is one follow. */
+  setFollow(userId: string, on: boolean): Promise<void>
   // Journal
   getJournal(): Promise<JournalEntry[]>
   createJournalEntry(entry: Omit<JournalEntry, 'id'>): Promise<JournalEntry>
@@ -89,10 +94,13 @@ export interface ApiContract {
   // Feed
   getFeed(): Promise<Post[]>
   getPost(id: string): Promise<Post | null>
+  /** Validated with domain/posts validatePost; throws { errors } when invalid. */
+  createPost(post: PostInput): Promise<Post>
+  /** Like / unlike. Idempotent: one kudos per person. */
+  setKudos(postId: string, on: boolean): Promise<void>
+  addComment(postId: string, text: string): Promise<Comment>
   /** Report a post's video as fake. Idempotent. */
   reportVideo(postId: string): Promise<{ id: string; reported: true }>
-  getQuote(): Promise<string>
-  // Leaderboard
   // Exercise catalog
   getExercises(): Promise<Exercise[]>
   createExercise(input: CustomExerciseInput): Promise<Exercise>
@@ -111,10 +119,10 @@ export interface ApiContract {
   rateRoutine(publicId: string, stars: number): Promise<PublicRoutine>
   // Notifications
   getNotifications(): Promise<Notification[]>
-  markNotificationRead(id: number): Promise<void>
+  markNotificationRead(id: string): Promise<void>
   markAllNotificationsRead(): Promise<void>
   // Messages
   getConversations(): Promise<Conversation[]>
-  markConversationRead(id: number): Promise<void>
-  sendMessage(conversationId: number, text: string): Promise<Message>
+  markConversationRead(id: string): Promise<void>
+  sendMessage(conversationId: string, text: string): Promise<Message>
 }

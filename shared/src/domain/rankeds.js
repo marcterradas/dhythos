@@ -1,6 +1,6 @@
 // Rankeds (brief §7): fixed per-event tier thresholds from Appendix A. No points, MMR, seasons or overall rank:
 // every event has its own tier, computed from the best mark in its division (+ bodyweight category).
-// Pure: marks are derived from Journal entries (marksFrom); the app and the api run the same functions.
+// Pure: marks are derived from Journal entries (marksFrom); screens and use cases run the same functions.
 import { CARDIO_CSV, STANDARDS_VERSION, STRENGTH_CSV } from 'shared/domain/standards'
 
 export { STANDARDS_VERSION }

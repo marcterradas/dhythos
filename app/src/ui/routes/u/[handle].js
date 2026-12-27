@@ -134,8 +134,8 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
         )}
 
         <View style={st.userProfile__stats}>
-          <Stat value={person.workouts ?? person.stats?.workouts ?? '—'} label={t('profile.workouts')} />
-          <Stat value={person.streak ?? person.stats?.streakDays ?? '—'} label={t('profile.streak')} />
+          <Stat value={person.workouts ?? '—'} label={t('profile.workouts')} />
+          <Stat value={person.streak ?? '—'} label={t('profile.streak')} />
         </View>
       </Card>
 

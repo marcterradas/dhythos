@@ -1,0 +1,49 @@
+# Every pull request and every push to main: types, lint, tests.
+# On main, once those pass: new database migrations go to Supabase. The web app is deployed by Vercel, not here.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run db:test
+
+  database:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    # One at a time, and never cut a migration halfway.
+    concurrency:
+      group: database
+      cancel-in-progress: false
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Only runs migrations the project doesn't have yet; none = nothing happens.
+      - run: npx --yes supabase@3.8.0 db push --remote=jwksnmvigghyftqcacyj --yes
+        working-directory: api

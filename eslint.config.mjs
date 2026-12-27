@@ -10,7 +10,7 @@ export default defineConfig([
     settings: {
       'import/resolver': {
         typescript: {
-          project: ['app/tsconfig.json', 'api/tsconfig.json', 'shared/tsconfig.json', 'storybook/tsconfig.json'],
+          project: ['app/tsconfig.json', 'shared/tsconfig.json', 'storybook/tsconfig.json'],
         },
       },
     },

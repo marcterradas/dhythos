@@ -111,7 +111,7 @@ export function useProfile() {
     toast,
     subtitle: [`@${user.username}`, user.location].filter(Boolean).join(' · '),
     stats: [
-      { value: user.stats.workouts, label: t('profile.workouts') },
+      { value: entries.length, label: t('profile.workouts') },
       { value: user.stats.followers, label: t('profile.followers'), onPress: () => setPeopleOpen('followers') },
       { value: user.stats.following, label: t('profile.following'), onPress: () => setPeopleOpen('following') },
     ],

@@ -1,6 +1,7 @@
 // Display formatting shared by components (UI only, no business rules).
 import { getLocale, t } from '@/ui/i18n'
 import { WEEKDAYS } from 'shared/domain/catalog'
+import { since, ymd } from 'shared/domain/dates'
 
 /** Set column header; weighted bodyweight says "+Kg" so added load is never read as total load. */
 export const colLabel = (field, mode) =>
@@ -34,6 +35,19 @@ export const shortDate = ymd =>
   new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(
     new Date(`${ymd}T12:00:00`),
   )
+/** ISO instant → "5 min ago", "3 h ago", "2 d ago"; older than a week → its date. */
+export function timeAgo(iso) {
+  const { unit, n } = since(iso)
+  return unit === 'day' && n > 7 ? shortDate(ymd(new Date(iso))) : t(`time.${unit}`, { n })
+}
+/** Chat time: the hour if it was today, else the date. */
+export function messageTime(iso) {
+  const d = new Date(iso)
+  return new Intl.DateTimeFormat(
+    getLocale(),
+    ymd(d) === ymd(new Date()) ? { hour: '2-digit', minute: '2-digit' } : { month: 'short', day: 'numeric' },
+  ).format(d)
+}
 /** How far to the next threshold: "2.5 kg" or "0:25 faster". */
 export const gapValue = (event, gap) =>
   event.kind === 'strength' ? `${gap.toLocaleString(getLocale())} kg` : t('rank.faster', { gap: duration(gap) })

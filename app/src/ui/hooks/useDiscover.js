@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useFollow } from '@/ui/hooks/useFollow'
 import { useT } from '@/ui/i18n'
 
 const PEOPLE = 3
@@ -8,14 +9,14 @@ const hit = (q, terms) => !q || terms.some(term => term?.toLowerCase().includes(
 /**
  * Discover segment: search + Sport and Exercise selects over public posts (shown like Home),
  * with athletes to follow above. Exercise options come from the posts of the chosen sport.
- * ponytail: Follow is a local toggle until the API has followUser(); posts = Home feed until a public-posts endpoint.
+ * ponytail: posts = Home feed until a public-posts endpoint.
  */
 export function useDiscover({ feed, suggestions }) {
   const t = useT()
   const [query, setQuery] = useState('')
   const [sport, setSport] = useState(null)
   const [exercise, setExercise] = useState(null)
-  const [followed, setFollowed] = useState(() => new Set())
+  const { isFollowed, toggleFollow } = useFollow()
 
   const q = query.trim().toLowerCase()
   const bySport = feed.filter(p => !sport || p.sport === sport)
@@ -34,12 +35,6 @@ export function useDiscover({ feed, suggestions }) {
     setSport(id)
     setExercise(null)
   }
-  const toggle = id =>
-    setFollowed(prev => {
-      const next = new Set(prev)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
 
   return {
     query,
@@ -66,9 +61,9 @@ export function useDiscover({ feed, suggestions }) {
     people: people.slice(0, PEOPLE).map(u => ({
       ...u,
       href: `/u/${u.username}`,
-      followLabel: t(followed.has(u.id) ? 'common.following' : 'common.follow'),
-      following: followed.has(u.id),
-      toggle: () => toggle(u.id),
+      followLabel: t(isFollowed(u.id) ? 'common.following' : 'common.follow'),
+      following: isFollowed(u.id),
+      toggle: () => toggleFollow(u.id),
     })),
     postsTitle: filtered ? t('discover.posts', { count: posts.length }) : t('discover.latest'),
     posts,

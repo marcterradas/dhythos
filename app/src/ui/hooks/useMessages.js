@@ -3,6 +3,7 @@ import { api } from '@/api'
 import { validateMessage } from 'shared/domain/messages'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { useWide } from '@/ui/hooks/useWide'
+import { messageTime } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
 const loadConversations = () => api.getConversations()
@@ -25,8 +26,8 @@ export function useMessages() {
       ...c,
       unread: c.id === selectedId ? 0 : c.unread,
       preview: last ? (last.isMe ? t('chat.you', { text: last.text }) : last.text) : '',
-      time: last?.time ?? '',
-      newestFirst: [...c.messages].reverse(),
+      time: last ? messageTime(last.createdAt) : '',
+      newestFirst: c.messages.map(m => ({ ...m, time: messageTime(m.createdAt) })).reverse(),
     }
   })
   const open = conversations.find(c => c.id === selectedId) ?? null

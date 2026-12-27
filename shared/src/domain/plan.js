@@ -1,4 +1,4 @@
-// Routines + weekly plan rules (brief §6.9). Pure: the app previews with these, the api re-runs them.
+// Routines + weekly plan rules (brief §6.9). Pure: screens preview with these, the use cases apply them.
 // The plan is a recurrence definition (rules) plus per-date exceptions; occurrences are derived, never stored,
 // so the calendar can show any future week without creating records.
 import { addDays, parseYmd, ymd } from 'shared/domain/dates'

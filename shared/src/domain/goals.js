@@ -32,7 +32,7 @@ export const goalFromForm = form => ({
   ...(form.type === 'load' ? { exercise: form.exercise.trim() } : {}),
 })
 
-/** field → error code; empty object = valid. Client and api run the same check. */
+/** field → error code; empty object = valid. The form and the use case run the same check. */
 export function validateGoal(g) {
   const errors = {}
   if (!GOAL_TYPES.includes(g.type)) errors.type = 'invalid'

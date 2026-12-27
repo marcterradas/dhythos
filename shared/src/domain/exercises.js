@@ -75,7 +75,7 @@ export const customExerciseForm = e => ({
   equipment: e.equipment ?? '',
 })
 
-/** field → error code; empty = valid. Same check in the app (instant) and the api (trusted). */
+/** field → error code; empty = valid. Same check in the form and in the use case. */
 export function validateCustomExercise(form) {
   const errors = {}
   if (!form.name?.trim()) errors.name = 'required'

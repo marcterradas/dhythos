@@ -1,6 +1,7 @@
 // Achievements are derived, never stored: every one reads a number the app already tracks
 // and compares it to a ladder of goals. Add a rung, not a migration.
-import { e1rm } from 'shared/domain/session'
+import { streakDays } from 'shared/domain/journal'
+import { e1rm, isWorking, num } from 'shared/domain/session'
 import { TIERS } from 'shared/domain/rankeds'
 
 const norm = s =>
@@ -146,16 +147,28 @@ const fmt = (n, d = 0) => Number(n).toFixed(d).replace(/\.0$/, '')
 const longest = (entries, sport) =>
   entries.reduce((m, e) => (e.sport === sport ? Math.max(m, e.distanceKm || 0) : m), 0)
 
-/** The stats bundle every achievement reads. Everything else in the app feeds this one shape. */
-export function achievementStats({ user, entries = [], bestTier = -1 }) {
+/** Every completed working set with a load or reps, as the strength ladders read them. */
+const liftsOf = entries =>
+  entries.flatMap(e =>
+    (e.exercises ?? [])
+      .filter(ex => ['loaded', 'weighted_bw', 'bodyweight'].includes(ex.mode))
+      .flatMap(ex =>
+        ex.sets
+          .filter(s => s.completed && isWorking(s))
+          .map(s => ({ exercise: ex.name, weightKg: num(s.externalLoadKg) || 0, reps: num(s.reps) || 0 })),
+      ),
+  )
+
+/** The stats bundle every achievement reads, derived from the Journal. Everything else in the app feeds this one shape. */
+export function achievementStats({ user, entries = [], bestTier = -1, today = new Date() }) {
   return {
-    workouts: user.stats.workouts,
-    streakDays: user.stats.streakDays,
+    workouts: entries.length,
+    streakDays: streakDays(entries, today),
     followers: user.stats.followers,
     sports: new Set(entries.map(e => e.sport)).size,
     longestRunKm: longest(entries, 'running'),
     longestRideKm: longest(entries, 'cycling'),
-    sets: user.bestSets,
+    sets: liftsOf(entries),
     bodyweightKg: user.weightKg,
     bestTier,
   }
@@ -223,10 +236,9 @@ export function topAchievements(person, n = 3) {
   if (!person) return []
   return achievementsFrom({
     ...EMPTY,
-    workouts: person.workouts ?? person.stats?.workouts ?? 0,
-    streakDays: person.streak ?? person.stats?.streakDays ?? 0,
+    workouts: person.workouts ?? 0,
+    streakDays: person.streak ?? 0,
     followers: person.stats?.followers ?? 0,
-    sets: person.bestSets ?? [],
     bodyweightKg: person.bodyweightKg ?? person.weightKg ?? 0,
     bestTier: person.bestTier ?? -1,
   })
