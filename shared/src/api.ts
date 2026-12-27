@@ -2,6 +2,7 @@
 // must implement ApiContract, so `tsc` fails if a function goes missing or returns the wrong shape.
 // Import with: import type { ApiContract } from 'shared/api'
 import type {
+  AuthForm,
   Comment,
   Conversation,
   CustomExerciseInput,
@@ -21,6 +22,7 @@ import type {
   PlanScope,
   Ymd,
   Session,
+  SessionStatus,
   StartFrom,
   User,
   UserRef,
@@ -32,6 +34,17 @@ import type {
 } from 'shared/types'
 
 export interface ApiContract {
+  // Account. Each action is re-validated with domain/authRules; throws { errors } (fields, or `form`: AuthErrorCode).
+  sessionStatus(): SessionStatus
+  /** Calls `listener` when the status changes; returns the unsubscribe function. */
+  onSession(listener: () => void): () => void
+  signIn(form: Pick<AuthForm, 'email' | 'password'>): Promise<void>
+  /** `confirm`: the account works once the link in the email is opened. */
+  signUp(form: AuthForm): Promise<{ confirm: boolean }>
+  signOut(): Promise<void>
+  /** Never says whether the account exists. */
+  requestPasswordReset(form: Pick<AuthForm, 'email'>): Promise<void>
+  changePassword(form: Pick<AuthForm, 'password' | 'confirm'>): Promise<void>
   // Me
   getMe(): Promise<User>
   updateMe(patch: Partial<User>): Promise<User>

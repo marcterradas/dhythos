@@ -7,17 +7,11 @@ Remove a task when it is done. Older design backlog: `git show 9daf029^:TASKS.md
 
 1. **App layers on fixtures**: done (`app/src/api`).
 2. **Database online** (root `api/`; tables, access rules, tests and CI are written)
-   - [ ] Supabase: access token limited to this project
-   - [ ] GitHub: environment `production`, branch `main` only, secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, required reviewer
-   - [ ] PR `api-layers` → `main`, `checks` green, merge, approve the `database` job
-   - [ ] Supabase dashboard: the tables are there, and the project region is in the EU
+   - [ ] Supabase dashboard: the project region is in the EU
    - [ ] GitHub: protect `main`, require the `checks` job
-   - [ ] Vercel: `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (Production + Preview)
-   - [ ] Supabase Auth: Site URL + redirect URLs (localhost:8081, Vercel previews)
+   - [ ] Supabase Auth: Site URL `https://dhythos-app.vercel.app`; redirect URLs `http://localhost:8081/**` and `https://dhythos-app-*-marc-terradas-projects.vercel.app/**`
 3. **Login + Journal end to end**
    - [ ] Database types without anyone logging in from a terminal (CI job or from the migrations)
-   - [ ] Install `@supabase/supabase-js`; auth port + adapter, real `login.js` (email first), session kept on the device
-   - [ ] Same device storage for the workout draft (`adapters/draft.ts` only persists on the web)
    - [ ] Validate the handle like the database does (`a-z 0-9 _ .`, 3 to 30)
    - [ ] Journal and goals repos (the API returns at most 1000 rows per call: page the history); error and offline states in the screens (`useLoad` returns `error`, nobody shows it)
 4. **The rest, one repo at a time**
@@ -27,10 +21,10 @@ Remove a task when it is done. Older design backlog: `git show 9daf029^:TASKS.md
    - [ ] Rankeds: call `publish_marks` when an entry or the competition data changes
    - [ ] Notifications and messages (screen to start a conversation: `start_conversation`; Realtime)
 5. **Remove the mocks**
-   - [ ] Seed 3 users flagged `is_demo` (Alex Reed: strength, Maya Torres: hybrid, Priya Patel: beginner, almost empty) + one command that removes them and their data
    - [ ] Delete `adapters/memory` (keep the exercise catalogue as seed)
 
 ## Before real users
+- [ ] Google and Apple login (buttons removed until they work); email links that open the phone app
 - [ ] Own email provider (custom SMTP) and domain: the built-in one only reaches the Supabase team, 2 emails per hour
 - [ ] Second Supabase project for previews, so they stop sharing data with production
 - [ ] Paid plan or own backups: the free plan has none and pauses after a week without use

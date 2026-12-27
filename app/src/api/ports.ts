@@ -20,10 +20,24 @@ import type {
   PublicRoutine,
   Routine,
   Session,
+  SessionStatus,
   User,
   UserRef,
   Workout,
 } from 'shared/types'
+
+/** The account of this device. Failures throw `{ errors: { form: AuthErrorCode } }`. */
+export interface AuthGateway {
+  status(): SessionStatus
+  /** Called on every status change. Returns the unsubscribe function. */
+  subscribe(listener: () => void): () => void
+  signIn(email: string, password: string): Promise<void>
+  /** `confirm`: no session yet, the person has to open the link in the email first. */
+  signUp(name: string, email: string, password: string): Promise<{ confirm: boolean }>
+  signOut(): Promise<void>
+  sendReset(email: string): Promise<void>
+  setPassword(password: string): Promise<void>
+}
 
 /** The workout in progress. Lives on the device (gyms have bad signal), so it is synchronous and never a table. */
 export interface DraftStore {
@@ -119,6 +133,7 @@ export interface ConversationRepo {
 }
 
 export interface Ports {
+  auth: AuthGateway
   draft: DraftStore
   journal: JournalRepo
   goals: GoalRepo

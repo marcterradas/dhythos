@@ -1,39 +1,13 @@
-import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { router } from 'expo-router'
 import { Button, Input, Row, Screen, Text, Wordmark } from '@/ui/components'
-import { validateAuth } from 'shared/domain/authRules'
+import { useLogin } from '@/ui/hooks/useLogin'
 import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 export default function LoginScreen() {
   const st = useSt()
   const t = useT()
-  // ponytail: mode state instead of /login /signup /forgot routes. Split when they need deep links.
-  const [mode, setMode] = useState('login')
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
-  const [errors, setErrors] = useState({})
-  const [sent, setSent] = useState(false)
-  const field = key => ({
-    value: form[key],
-    onChangeText: v => setForm(f => ({ ...f, [key]: v })),
-    error: errors[key] && t(`error.auth.${key}.${errors[key]}`),
-  })
-
-  function switchMode(next) {
-    setMode(next)
-    setSent(false)
-    setErrors({})
-  }
-
-  // ponytail: no API yet. Swap branch bodies for auth calls when the backend lands.
-  function submit() {
-    const next = validateAuth(mode, form)
-    setErrors(next)
-    if (Object.keys(next).length) return
-    if (mode === 'forgot') setSent(true)
-    else router.replace('/')
-  }
+  const { mode, switchMode, field, formError, notice, busy, submit } = useLogin()
 
   return (
     <Screen edges={['top', 'bottom']} style={st.login}>
@@ -46,10 +20,10 @@ export default function LoginScreen() {
         <Text variant="muted">{t(`login.${mode}.subtitle`)}</Text>
       </View>
 
-      {sent ? (
+      {notice ? (
         <View style={st.login__notice}>
           <Text variant="small" accessibilityRole="alert">
-            {t('login.sent', { email: form.email })}
+            {notice}
           </Text>
         </View>
       ) : (
@@ -62,24 +36,26 @@ export default function LoginScreen() {
               {...field('name')}
             />
           )}
-          <Input
-            label={t('login.email')}
-            placeholder={t('login.emailPlaceholder')}
-            autoComplete="email"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            {...field('email')}
-          />
+          {mode !== 'reset' && (
+            <Input
+              label={t('login.email')}
+              placeholder={t('login.emailPlaceholder')}
+              autoComplete="email"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              {...field('email')}
+            />
+          )}
           {mode !== 'forgot' && (
             <Input
               label={t('login.password')}
               placeholder="••••••••"
               secureTextEntry
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               {...field('password')}
             />
           )}
-          {mode === 'signup' && (
+          {(mode === 'signup' || mode === 'reset') && (
             <Input
               label={t('login.confirm')}
               placeholder="••••••••"
@@ -95,36 +71,25 @@ export default function LoginScreen() {
               </Button>
             </View>
           )}
-          <Button size="lg" onPress={submit}>
+          {!!formError && (
+            <Text variant="small" tone="danger" accessibilityRole="alert">
+              {formError}
+            </Text>
+          )}
+          <Button size="lg" onPress={submit} disabled={busy}>
             {t(`login.${mode}.submit`)}
           </Button>
         </View>
       )}
 
-      {mode !== 'forgot' && (
-        <>
-          <Row gap={3}>
-            <View style={st.login__divider} />
-            <Text variant="dim">{t('login.orContinue')}</Text>
-            <View style={st.login__divider} />
-          </Row>
-          <Row gap={3}>
-            <Button variant="secondary" size="lg" icon="google" fill onPress={() => router.replace('/')}>
-              Google
-            </Button>
-            <Button variant="secondary" size="lg" icon="apple" fill onPress={() => router.replace('/')}>
-              Apple
-            </Button>
-          </Row>
-        </>
+      {mode !== 'reset' && (
+        <Row gap={1} justify="center">
+          <Text variant="muted">{t(mode === 'login' ? 'login.noAccount' : 'login.haveAccount')}</Text>
+          <Button variant="secondary" size="sm" onPress={() => switchMode(mode === 'login' ? 'signup' : 'login')}>
+            {t(mode === 'login' ? 'login.signup.submit' : 'login.login.submit')}
+          </Button>
+        </Row>
       )}
-
-      <Row gap={1} justify="center">
-        <Text variant="muted">{t(mode === 'login' ? 'login.noAccount' : 'login.haveAccount')}</Text>
-        <Button variant="secondary" size="sm" onPress={() => switchMode(mode === 'login' ? 'signup' : 'login')}>
-          {t(mode === 'login' ? 'login.signup.submit' : 'login.login.submit')}
-        </Button>
-      </Row>
     </Screen>
   )
 }
@@ -141,6 +106,5 @@ const useSt = makeStyles(colors =>
       overflow: 'hidden',
     },
     login__forgot: { alignSelf: 'flex-end', marginTop: -space[2] },
-    login__divider: { flex: 1, height: rem(0.0625), backgroundColor: colors.border },
   }),
 )
