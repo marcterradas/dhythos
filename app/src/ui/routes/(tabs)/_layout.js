@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router'
 import { NavBar } from '@/ui/components'
 import { useWide } from '@/ui/hooks/useWide'
+import { useUnread } from '@/ui/hooks/useUnread'
 import { useActiveWorkout } from '@/ui/hooks/useActiveWorkout'
 import { useColors } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
@@ -12,11 +13,12 @@ export default function TabLayout() {
   const colors = useColors()
   const wide = useWide()
   const session = useActiveWorkout()
+  const unread = useUnread(wide)
   const t = useT()
   return (
     <Tabs
       backBehavior="history"
-      tabBar={props => <NavBar {...props} wide={wide} session={session} />}
+      tabBar={props => <NavBar {...props} wide={wide} session={session} unread={unread} />}
       screenOptions={{
         headerShown: false,
         tabBarPosition: wide ? 'left' : 'bottom',

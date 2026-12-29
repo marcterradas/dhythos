@@ -18,4 +18,6 @@ export const explore: Dict = {
   'discover.noMatches': 'Nada coincide con «{query}».',
   'discover.tryFilter': 'Prueba otro filtro.',
   'discover.reset': 'Quitar filtros',
+  'discover.noPosts': 'Aún no hay publicaciones',
+  'discover.noPostsText': 'Aquí verás lo que compartan los atletas.',
 }

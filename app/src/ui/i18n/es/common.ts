@@ -102,4 +102,9 @@ export const common: Dict = {
   'common.loadErrorText': 'Comprueba tu conexión e inténtalo de nuevo.',
   'common.retry': 'Reintentar',
   'common.saveError': 'No se ha podido guardar. Comprueba tu conexión e inténtalo de nuevo.',
+  'settings.publicHint': 'Cualquiera puede ver tus publicaciones y seguirte.',
+  'settings.privateHint':
+    'Solo los seguidores que aceptes ven tus publicaciones. Tu nombre, foto, biografía y ciudad siguen visibles.',
+  'common.requested': 'Solicitado',
+  'nav.notificationsUnread': 'Notificaciones, sin leer',
 }

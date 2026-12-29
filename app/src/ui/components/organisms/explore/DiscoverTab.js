@@ -60,11 +60,11 @@ export default function DiscoverTab({ data }) {
                   {u.name}
                 </Text>
                 <Text variant="dim" numberOfLines={1}>
-                  {u.sport}
+                  {u.primarySport ? t(`sport.${u.primarySport}`) : `@${u.username}`}
                 </Text>
               </View>
-              <Button size="sm" variant={u.following ? 'ghost' : 'secondary'} onPress={u.toggle}>
-                {u.followLabel}
+              <Button size="sm" variant={u.followVariant} onPress={u.toggle}>
+                {t(u.followKey)}
               </Button>
             </Row>
           ))}

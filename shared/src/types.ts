@@ -53,24 +53,22 @@ export interface User extends UserRef {
   primarySport?: SportId
   /** Counted by the api. Workouts, streak and best sets are derived from the Journal (domain/achievements). */
   stats: { followers: number; following: number }
+  /** Posts only for accepted followers. The rest of the profile stays visible. */
+  isPrivate?: boolean
   /** Achievement ids shown on the profile, in order (at most PIN_MAX). */
   pinnedAchievements?: string[]
 }
 
-export interface Friend extends UserRef {
-  id: string
-  /** Display label, e.g. 'Running'. */
-  sport: string
-}
+/** An athlete in a list of suggestions. */
+export type Friend = UserRef & Pick<User, 'id' | 'primarySport' | 'isPrivate'>
 
-/** Everything known about a person, merged from every slice (api.users.get). */
+/** `requested`: a private profile that hasn't answered yet. */
+export type FollowState = 'none' | 'requested' | 'following'
+
+/** Someone's profile as I see it. */
 export type Person = UserRef &
-  Partial<Omit<User, keyof UserRef>> & {
-    workouts?: number
-    streak?: number
-    bodyweightKg?: number
-    followed?: boolean
-    sport?: string
+  Pick<User, 'id' | 'bio' | 'location' | 'primarySport' | 'pinnedAchievements' | 'stats' | 'isPrivate'> & {
+    follow: FollowState
   }
 
 // --- Training ---
@@ -297,9 +295,11 @@ export interface PostInput extends Pick<Post, 'title' | 'text' | 'media'> {
 
 export interface Notification {
   id: string
-  type: 'like' | 'comment' | 'follow' | 'achievement' | 'message'
-  user: string | null
-  avatar: string | null
+  /** `request`: asks to follow me. `accept`: said yes to my request. */
+  type: 'like' | 'comment' | 'follow' | 'request' | 'accept' | 'achievement' | 'message'
+  /** Who did it. null = the app itself. */
+  actor: (UserRef & { id: string }) | null
+  postId: string | null
   /** What it is about: a post title, the comment, the achievement. The sentence itself comes from `type`. */
   content: string | null
   createdAt: Instant

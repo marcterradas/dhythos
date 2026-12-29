@@ -14,6 +14,7 @@ type SocialApi = Pick<
   | 'getSuggestions'
   | 'getFollows'
   | 'setFollow'
+  | 'setFollower'
   | 'getFeed'
   | 'getPost'
   | 'createPost'
@@ -22,7 +23,11 @@ type SocialApi = Pick<
   | 'reportVideo'
 >
 
-export const socialUseCases = ({ people, posts }: Pick<Ports, 'people' | 'posts'>): SocialApi => ({
+export const socialUseCases = ({
+  people,
+  posts,
+  publicRoutines,
+}: Pick<Ports, 'people' | 'posts' | 'publicRoutines'>): SocialApi => ({
   getMe: () => people.me(),
   // `stats` are counted, never written.
   async updateMe({ stats: _s, ...patch }) {
@@ -32,15 +37,16 @@ export const socialUseCases = ({ people, posts }: Pick<Ports, 'people' | 'posts'
       patch.pinnedAchievements ? { ...patch, pinnedAchievements: patch.pinnedAchievements.slice(0, PIN_MAX) } : patch,
     )
   },
-  getUser: handle => people.find(handle),
-  getUserWorkouts: handle => people.workoutsOf(handle),
+  getUser: handle => people.find(handle.replace(/^@/, '').toLowerCase()),
+  getUserWorkouts: handle => publicRoutines.byUser(handle),
   getUserPosts: handle => posts.byUser(handle),
   getSuggestions: () => people.suggestions(),
   getFollows: () => people.follows(),
   async setFollow(userId, on) {
     if (userId === (await people.me()).id) throw new Error('You cannot follow yourself')
-    await people.setFollow(userId, on)
+    return people.setFollow(userId, on)
   },
+  setFollower: (userId, on) => people.setFollower(userId, on),
 
   getFeed: () => posts.feed(),
   getPost: id => posts.get(id),

@@ -152,17 +152,24 @@ function PeopleDialog({ p }) {
   return (
     <Dialog open={p.peopleOpen} onClose={p.closePeople} title={p.peopleTitle}>
       {p.people.map(u => (
-        <Pressable key={u.username} onPress={u.onPress} accessibilityRole="link" style={st.profile__person}>
-          <Avatar src={u.avatar} size="sm" />
-          <View style={st.profile__name}>
-            <Text variant="small" weight="medium" numberOfLines={1}>
-              {u.name}
-            </Text>
-            <Text variant="dim" numberOfLines={1}>
-              {u.handle}
-            </Text>
-          </View>
-        </Pressable>
+        <Row key={u.username} gap={3}>
+          <Pressable onPress={u.onPress} accessibilityRole="link" style={st.profile__person}>
+            <Avatar src={u.avatar} size="sm" />
+            <View style={st.profile__name}>
+              <Text variant="small" weight="medium" numberOfLines={1}>
+                {u.name}
+              </Text>
+              <Text variant="dim" numberOfLines={1}>
+                {u.handle}
+              </Text>
+            </View>
+          </Pressable>
+          {!!u.remove && (
+            <Button size="sm" variant="ghost" onPress={u.remove}>
+              {t('common.remove')}
+            </Button>
+          )}
+        </Row>
       ))}
       {!p.people.length && (
         <EmptyState icon="people-outline" title={p.peopleEmpty}>
@@ -304,7 +311,7 @@ const useSt = makeStyles(colors =>
   StyleSheet.create({
     profile__head: { gap: space[4] },
     profile__name: { flex: 1, minWidth: 0, gap: space[1] },
-    profile__person: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: rem(2.75) },
+    profile__person: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: rem(2.75) },
     profile__stats: { flexDirection: 'row', justifyContent: 'space-around', gap: space[3] },
     profile__day: {
       gap: space[2],

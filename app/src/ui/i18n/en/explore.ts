@@ -16,4 +16,6 @@ export const explore = {
   'discover.noMatches': 'No matches for “{query}”.',
   'discover.tryFilter': 'Try a different filter.',
   'discover.reset': 'Clear filters',
+  'discover.noPosts': 'No posts yet',
+  'discover.noPostsText': 'What athletes share will show here.',
 }

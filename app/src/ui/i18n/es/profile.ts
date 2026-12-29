@@ -31,7 +31,6 @@ export const profile: Dict = {
   'profile.pinHint': 'Toca un logro conseguido para fijarlo en tu perfil · {n}/{max}',
   'profile.level': 'Nivel {level} de {levels}',
   'profile.noAchievements': 'Aún no tienes logros. Sigue entrenando para conseguir el primero.',
-  'profile.streak': 'días de racha',
   'profile.username': 'Nombre de usuario',
   'profile.bio': 'Bio',
   'profile.bioPlaceholder': '¿Para qué entrenas?',
@@ -57,4 +56,7 @@ export const profile: Dict = {
   'error.profile.location.tooLong': 'Usa 100 caracteres como máximo.',
   'error.profile.heightCm.range': 'Usa un número entre 50 y 272.',
   'error.profile.weightKg.range': 'Usa un número entre 20 y 400.',
+  'athlete.private': 'Este perfil es privado',
+  'athlete.privateText': 'Sigue a {name} para ver sus publicaciones.',
+  'athlete.privateAsked': '{name} tiene que aceptar tu solicitud.',
 }

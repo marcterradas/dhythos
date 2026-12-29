@@ -31,7 +31,7 @@ app/src/api/ports.ts     what the use cases need from outside: one CRUD repo per
 app/src/api/usecases/    one file per area: check the rules, decide, call the ports. No provider code
 app/src/api/adapters/    the only place that may know a provider. draft.ts = the running workout, on the device
 app/src/api/adapters/supabase/  client.ts (connection, stored session), auth.ts (accounts), training.ts
-                         (journal, goals, routines, plan), exercises.ts, profile.ts (me), columns.ts (app field → database column)
+                         (journal, goals, routines, plan), exercises.ts, profile.ts (me), people.ts (others, follows), notifications.ts, columns.ts (app field → database column)
 app/src/api/adapters/memory/  temporary: the ports not on Supabase yet, on typed fixtures (data/), with latency + copies (respond.ts)
 api/supabase/migrations/ the database: tables, access rules, triggers. api/tests/ = who can do what (npm run db:test)
 app/src/ui/routes/       Expo Router screens (app.json plugin option "root": "src/ui/routes")
@@ -93,6 +93,7 @@ The app talks to Supabase directly, through the adapters. That decides who guard
 
 - **Privacy and ownership are the database's job.** App code can be bypassed, so Row Level Security policies decide who reads and writes each row. Every table has them, and a signed-out visitor has no access at all.
 - **Business rules run in the app** (use cases). The database only backs the basics: required fields, ranges, one kudos per person. Someone who skips the app could save an odd workout of their own. Accepted: workouts are self-reported, and Rankeds rely on video.
+- **Who sees a private profile's posts is decided in the database** (`private.can_see` in the access rules), never by hiding things on screen. The screen only explains it.
 - **A private value never leaves its table.** Access rules work on whole rows, so private fields live in their own table (`profile_private`, `competitors`). Boards read public marks with the weight category, never a bodyweight.
 - Something that needs a secret or a trusted result (push, payments, verified ranks) gets its own Edge Function, only then.
 
@@ -113,7 +114,7 @@ The running workout is different: it lives **on the device** (`adapters/draft.ts
 
 - Days are `YYYY-MM-DD` strings in the user's local time. Instants are ISO strings in UTC (`createdAt`), never display text.
 - The UI formats them: `timeAgo` for posts and notifications, `messageTime` for chats (`ui/format.js`).
-- Counts that can be derived are never stored: workouts, streak and best lifts come from the Journal, followers from the follows.
+- Counts that can be derived are never stored: workouts, streak and best lifts come from the Journal, followers from the follows (counted by the database: a private follow is not readable by others).
 
 ## Errors are codes, text is UI
 

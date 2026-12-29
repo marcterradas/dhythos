@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { space, touch, makeStyles, rem } from '@/ui/theme'
+import { api } from '@/api'
+import { useLoad } from '@/ui/hooks/useLoad'
 import { useWide } from '@/ui/hooks/useWide'
 import { useT } from '@/ui/i18n'
 import IconButton from '@/ui/components/base/IconButton'
@@ -10,7 +12,6 @@ import Wordmark from '@/ui/components/base/Wordmark'
 
 // Compact top bar. Phone: mark + page `title` (`brand` = the full wordmark instead, for Home) + notifications + settings.
 // Wide: the sidebar carries brand and notifications, so just the page `title`.
-// ponytail: always-on unread dot (upgrade: real unread count, also in the sidebar).
 // ponytail: navigates with expo-router directly; for Storybook mock expo-router (or add onPress props then).
 export default function AppHeader({ title, brand = false }) {
   const st = useSt()
@@ -41,15 +42,7 @@ export default function AppHeader({ title, brand = false }) {
       )}
       {!wide && (
         <View style={st.appHeader__actions}>
-          <View>
-            <IconButton
-              icon="notifications-outline"
-              label={t('nav.notifications')}
-              size="lg"
-              onPress={() => router.navigate('/notifications')}
-            />
-            <View style={st.appHeader__dot} pointerEvents="none" />
-          </View>
+          <Bell />
           <IconButton
             icon="settings-outline"
             label={t('nav.settings')}
@@ -58,6 +51,24 @@ export default function AppHeader({ title, brand = false }) {
           />
         </View>
       )}
+    </View>
+  )
+}
+
+// Apart, so only phones (which show it) ask for unread notifications.
+function Bell() {
+  const st = useSt()
+  const t = useT()
+  const { data: unread } = useLoad(api.hasUnreadNotifications)
+  return (
+    <View>
+      <IconButton
+        icon="notifications-outline"
+        label={t(unread ? 'nav.notificationsUnread' : 'nav.notifications')}
+        size="lg"
+        onPress={() => router.navigate('/notifications')}
+      />
+      {!!unread && <View style={st.appHeader__dot} pointerEvents="none" />}
     </View>
   )
 }
