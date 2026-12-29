@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native'
+import EmptyState from '@/ui/components/base/EmptyState'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import SectionTitle from '@/ui/components/base/SectionTitle'
@@ -6,6 +7,7 @@ import Select from '@/ui/components/base/Select'
 import ExerciseProgress from '@/ui/components/organisms/ExerciseProgress'
 import { useWide } from '@/ui/hooks/useWide'
 import { useProgress } from '@/ui/hooks/useProgress'
+import { useT } from '@/ui/i18n'
 import { space, makeStyles } from '@/ui/theme'
 
 // Progress under the Journal calendar: period + sport selects → exercise trend with its weight goal on the chart.
@@ -15,6 +17,14 @@ export default function ProgressSection({ data, day, onGoal }) {
   const st = useSt()
   const split = useWide('split')
   const p = useProgress(data, day)
+  const t = useT()
+  if (p.isNew)
+    return (
+      <View style={[st.progressSection, split && st['progressSection--split']]}>
+        <SectionTitle>{p.title}</SectionTitle>
+        <EmptyState icon="trending-up-outline" title={t('progress.firstTitle')} description={t('progress.firstText')} />
+      </View>
+    )
   return (
     <View style={[st.progressSection, split && st['progressSection--split']]}>
       <SectionTitle>{p.title}</SectionTitle>

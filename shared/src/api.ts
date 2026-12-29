@@ -5,7 +5,6 @@ import type {
   AuthForm,
   Comment,
   Conversation,
-  CustomExerciseInput,
   Exercise,
   Friend,
   Goal,
@@ -47,6 +46,7 @@ export interface ApiContract {
   changePassword(form: Pick<AuthForm, 'password' | 'confirm'>): Promise<void>
   // Me
   getMe(): Promise<User>
+  /** Re-validated with domain/profile validateProfile; throws { errors }, also `username: 'taken'`. */
   updateMe(patch: Partial<User>): Promise<User>
   // Users
   getUser(handle: string): Promise<Person | null>
@@ -116,9 +116,6 @@ export interface ApiContract {
   reportVideo(postId: string): Promise<{ id: string; reported: true }>
   // Exercise catalog
   getExercises(): Promise<Exercise[]>
-  createExercise(input: CustomExerciseInput): Promise<Exercise>
-  /** Edit one of my custom exercises. Logged workouts keep their own copy of the name and type. */
-  updateExercise(id: string, input: CustomExerciseInput): Promise<Exercise>
   toggleFavoriteExercise(id: string): Promise<{ id: string; favorite: boolean }>
   /** Rankeds: my competition data (null = not competing) and the marks derived from my Journal (entries with video only). */
   getRankeds(): Promise<{ competitor: Competitor | null; marks: Mark[] }>

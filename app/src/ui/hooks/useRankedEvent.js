@@ -29,7 +29,7 @@ const TABS = ['overview', 'board', 'standards', 'history']
 export function useRankedEvent(eventId) {
   const t = useT()
   const event = eventOf(eventId)
-  const { data } = useLoad(loadRankeds)
+  const { data, error, reload } = useLoad(loadRankeds)
   const [tab, setTab] = useState('overview')
   const [division, setDivision] = useState(null)
   const [category, setCategory] = useState(null)
@@ -42,7 +42,7 @@ export function useRankedEvent(eventId) {
       missingText: t('event.notFoundText'),
       goRankeds: t('event.goRankeds'),
     }
-  if (!data) return { loading: true }
+  if (!data) return { loading: true, error, retry: reload }
 
   const { competitor, marks } = data
   const div = division ?? competitor?.division ?? 'Male'

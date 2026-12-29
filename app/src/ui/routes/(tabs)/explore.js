@@ -1,11 +1,16 @@
 import { View } from 'react-native'
-import { AppHeader, DiscoverTab, RankedsTab, Screen, Tabs, Text } from '@/ui/components'
+import { AppHeader, DiscoverTab, Loading, RankedsTab, Screen, Tabs, Text } from '@/ui/components'
 import { useExplore } from '@/ui/hooks/useExplore'
 
 // Explore: Discover (search + filters → athletes, posts) · Rankeds (per-event ranks, marks, boards).
 export default function ExploreScreen() {
   const x = useExplore()
-  if (!x.data) return <Screen header={<AppHeader title={x.title} />} />
+  if (!x.data)
+    return (
+      <Screen header={<AppHeader title={x.title} />}>
+        <Loading error={x.error} onRetry={x.retry} />
+      </Screen>
+    )
 
   return (
     <Screen header={<AppHeader title={x.title} />}>

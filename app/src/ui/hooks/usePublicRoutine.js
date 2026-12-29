@@ -16,11 +16,13 @@ const num = (n, digits = 0) =>
  */
 export function usePublicRoutine(id) {
   const t = useT()
-  const { data, reload } = useLoad(useCallback(() => api.getPublicRoutine(id).then(routine => ({ routine })), [id]))
+  const { data, error, reload } = useLoad(
+    useCallback(() => api.getPublicRoutine(id).then(routine => ({ routine })), [id]),
+  )
   const [busy, setBusy] = useState(false)
   const [toast, showToast] = useToast()
 
-  if (!data) return { loading: true }
+  if (!data) return { loading: true, error, retry: reload }
   const r = data.routine
   if (!r) return { missing: true }
 

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Share } from 'react-native'
 import { router } from 'expo-router'
 import { api } from '@/api'
+import { useAction } from '@/ui/hooks/useAction'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { sportOf } from 'shared/domain/catalog'
 import { parseYmd } from 'shared/domain/dates'
@@ -47,7 +48,8 @@ const shareText = (entry, t) =>
 // Share never includes the private note.
 export function useWorkoutDetail(id) {
   const t = useT()
-  const { data, reload } = useLoad(useCallback(() => loadDetail(id), [id]))
+  const { data, error: loadError, reload } = useLoad(useCallback(() => loadDetail(id), [id]))
+  const { act, error: saveError } = useAction(reload)
   const [setEdit, setSetEdit] = useState(null) // null | { xi, si, set }: the one set being edited
   const [title, setTitle] = useState(null) // null = not editing the title
   const [error, setError] = useState(null)
@@ -57,15 +59,15 @@ export function useWorkoutDetail(id) {
   const view = entry && buildDetail(entry, t)
   const exercises = entry?.exercises ?? []
 
-  const save = async patch => {
-    await api.updateJournalEntry(id, {
-      title: entry.title,
-      notes: entry.notes ?? '',
-      satisfaction: entry.satisfaction ?? null,
-      ...patch,
-    })
-    reload()
-  }
+  const save = patch =>
+    act(() =>
+      api.updateJournalEntry(id, {
+        title: entry.title,
+        notes: entry.notes ?? '',
+        satisfaction: entry.satisfaction ?? null,
+        ...patch,
+      }),
+    )
   const withSets = (xi, fn) => exercises.map((x, i) => (i === xi ? { ...x, sets: fn(x.sets) } : x))
   const stopSetEdit = () => {
     setSetEdit(null)
@@ -74,6 +76,9 @@ export function useWorkoutDetail(id) {
 
   return {
     loading: !data,
+    loadError,
+    retry: reload,
+    saveError,
     missing: !!data && !entry,
     view,
     confirmDelete,
@@ -99,12 +104,10 @@ export function useWorkoutDetail(id) {
           const { errors } = editLoggedSets(next)
           setSetErrors(errors)
           if (Object.keys(errors).length) return
-          await save({ exercises: next })
-          stopSetEdit()
+          if (await save({ exercises: next })) stopSetEdit()
         },
         onRemoveSet: async si => {
-          await save({ exercises: withSets(xi, sets => sets.filter((_, j) => j !== si)) })
-          stopSetEdit()
+          if (await save({ exercises: withSets(xi, sets => sets.filter((_, j) => j !== si)) })) stopSetEdit()
         },
       }
     }),
@@ -121,22 +124,18 @@ export function useWorkoutDetail(id) {
     saveTitle: async () => {
       if (!title.trim()) return setError(t('error.entry.title.required'))
       setError(null)
-      await save({ title })
-      setTitle(null)
+      if (await save({ title })) setTitle(null)
     },
 
     back: () => (router.canGoBack() ? router.back() : router.replace('/journal')),
     askDelete: () => setConfirmDelete(true),
     cancelDelete: () => setConfirmDelete(false),
     remove: async () => {
-      await api.deleteJournalEntry(id)
+      if (!(await act(() => api.deleteJournalEntry(id)))) return
       if (router.canGoBack()) router.back()
       else router.replace('/journal')
     },
-    toggleVideo: async () => {
-      await api.setEntryVideo(id, !entry.video)
-      reload()
-    },
+    toggleVideo: () => act(() => api.setEntryVideo(id, !entry.video)),
     share: () => Share.share({ title: entry.title, message: shareText(entry, t) }).catch(() => {}),
   }
 }

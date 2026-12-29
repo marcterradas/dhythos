@@ -10,13 +10,13 @@ import { radius, space, makeStyles } from '@/ui/theme'
 
 // Set / edit a goal's target, or delete it. Mount with a fresh `key` per opening to reset the form.
 // Props: goal (stored goal, or { type: 'load', exercise } / {} for a new one), onClose, onSave(form) → Promise<{ errors? }>,
-// onDelete()
-export default function GoalSheet({ goal, onClose, onSave, onDelete }) {
+// onDelete(), error (saving failed)
+export default function GoalSheet({ goal, onClose, onSave, onDelete, error }) {
   const st = useSt()
   const g = useGoalSheet(goal, { onSave, onDelete })
   const t = useT()
   return (
-    <Sheet visible onClose={onClose} overline={t('nav.journal')} title={g.title}>
+    <Sheet visible onClose={onClose} overline={t('nav.journal')} title={g.title} error={error}>
       <Text variant="dim">{g.hint}</Text>
       <Input {...g.target} autoFocus />
 

@@ -8,6 +8,7 @@ import {
   Card,
   EmptyState,
   IconButton,
+  Loading,
   Post,
   RankShelf,
   Row,
@@ -17,6 +18,7 @@ import {
   Text,
   Toast,
 } from '@/ui/components'
+import { useAction } from '@/ui/hooks/useAction'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
@@ -42,29 +44,37 @@ export default function UserScreen() {
   const t = useT()
   const handle = String(useLocalSearchParams().handle || '').replace(/^@/, '')
   // The loader depends on the URL param, so memoize it per handle (useLoad needs a stable function).
-  const { data } = useLoad(useCallback(() => loadAthlete(handle), [handle]))
+  const { data, error, reload } = useLoad(useCallback(() => loadAthlete(handle), [handle]))
 
   const [picking, setPicking] = useState(null) // workout index waiting for a weekday
-  const [toast, setToast] = useState('')
+  const { act, toast, error: saveError } = useAction()
 
-  if (!data) return <Screen />
+  if (!data)
+    return (
+      <Screen>
+        <Loading error={error} onRetry={reload} />
+      </Screen>
+    )
   const { me, person, workouts, posts, shelf } = data
 
   // Copy = an imported routine (attribution kept) planned every <weekday> from the next one on.
   async function copyTo(workout, dayId) {
     const { id: _id, ...rest } = workout
-    const routine = await api.saveRoutine({
-      ...rest,
-      notes: '',
-      from: { name: person.name, username: person.username },
-      exercises: rest.exercises.map(({ id: _x, ...x }) => x),
-    })
-    const date = nextDateOf(dayId, new Date())
-    const plan = await api.getPlan()
-    await api.setPlannedRoutines(date, [...plannedIds(plan, date), routine.id], 'series')
-    setPicking(null)
-    setToast(t('athlete.copied', { day: weekdayName(dayId) }))
-    setTimeout(() => setToast(''), 2400)
+    const copied = await act(
+      async () => {
+        const routine = await api.saveRoutine({
+          ...rest,
+          notes: '',
+          from: { name: person.name, username: person.username },
+          exercises: rest.exercises.map(({ id: _x, ...x }) => x),
+        })
+        const date = nextDateOf(dayId, new Date())
+        const plan = await api.getPlan()
+        await api.setPlannedRoutines(date, [...plannedIds(plan, date), routine.id], 'series')
+      },
+      t('athlete.copied', { day: weekdayName(dayId) }),
+    )
+    if (copied) setPicking(null)
   }
 
   // UserLink always points to /u/<handle>; my own handle belongs on the Profile tab.
@@ -99,6 +109,7 @@ export default function UserScreen() {
       </Screen>
 
       <Toast message={toast} action={t('athlete.viewPlan')} href="/journal?saved=plan" />
+      <Toast message={saveError} />
     </View>
   )
 }

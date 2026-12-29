@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { router } from 'expo-router'
 import { api } from '@/api'
+import { useAction } from '@/ui/hooks/useAction'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { REST_STEPS, blankRoutine, validateRoutine } from 'shared/domain/plan'
 import { recentExercises } from 'shared/domain/exercises'
@@ -30,17 +31,18 @@ const done = () => (router.canGoBack() ? router.back() : router.replace('/journa
 export function useRoutineEditor(id) {
   const t = useT()
   const isNew = id === 'new'
-  const { data, reload } = useLoad(useCallback(() => loadEditor(id), [id]))
+  const { data, error, reload } = useLoad(useCallback(() => loadEditor(id), [id]))
   const [form, setForm] = useState(null)
   const [showErrors, setShowErrors] = useState(false)
   const [picking, setPicking] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [saving, setSaving] = useState(false)
+  const { act, error: saveError } = useAction()
 
   if (data && !form && (isNew || data.routine)) setForm(toForm(data.routine ?? blankRoutine()))
 
   const missing = !!data && !isNew && !data.routine
-  if (!data || missing || !form) return { loading: !missing, missing }
+  if (!data || missing || !form) return { loading: !missing, missing, error, retry: reload }
 
   const codes = showErrors ? validateRoutine(fromForm(form)) : {}
   const errors = Object.fromEntries(
@@ -97,42 +99,28 @@ export function useRoutineEditor(id) {
         })
         setPicking(false)
       },
-      onCreate: async f => {
-        const created = await api.createExercise(f)
-        reload()
-        return created
-      },
-      onEdit: async ({ id, ...f }) => {
-        await api.updateExercise(id, f)
-        reload()
-      },
+      error: saveError,
       onToggleFavorite: async exId => {
-        await api.toggleFavoriteExercise(exId)
-        reload()
+        if (await act(() => api.toggleFavoriteExercise(exId))) reload()
       },
     },
     openPicker: () => setPicking(true),
     saving,
+    saveError,
     save: async () => {
       const r = fromForm(form)
       if (Object.keys(validateRoutine(r)).length) return setShowErrors(true)
       setSaving(true)
-      try {
-        await api.saveRoutine(isNew ? r : { ...r, id })
-        done()
-      } catch {
-        setShowErrors(true)
-      } finally {
-        setSaving(false)
-      }
+      const saved = await act(() => api.saveRoutine(isNew ? r : { ...r, id }))
+      setSaving(false)
+      if (saved) done()
     },
     cancel: done,
     confirmDelete,
     askDelete: () => setConfirmDelete(true),
     keep: () => setConfirmDelete(false),
     remove: async () => {
-      await api.deleteRoutine(id)
-      done()
+      if (await act(() => api.deleteRoutine(id))) done()
     },
   }
 }

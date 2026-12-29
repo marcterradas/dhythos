@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 import { api } from '@/api'
 import { useLoad } from '@/ui/hooks/useLoad'
-import { useToast } from '@/ui/hooks/useToast'
+import { useAction } from '@/ui/hooks/useAction'
 import { useT } from '@/ui/i18n'
 import { dayInfo, entryFromForm, journalOverview, validateEntryForm } from 'shared/domain/journal'
 import { plannedOn } from 'shared/domain/plan'
@@ -36,13 +36,13 @@ async function loadJournal() {
 // Start never overwrites a running workout: the API hands it back and the sheet offers Resume / Discard.
 export function useJournal() {
   const params = useLocalSearchParams()
-  const { data, reload } = useLoad(loadJournal)
+  const { data, error, reload } = useLoad(loadJournal)
   const [sheetDate, setSheetDate] = useState(null)
   const [startOpen, setStartOpen] = useState(false)
   const [planDate, setPlanDate] = useState(null)
   const [selected, setSelected] = useState(null) // calendar day (null = today)
   const [goalEdit, setGoalEdit] = useState(null) // null = closed, {} = new weekly goal, { type: 'load', exercise } = new weight goal, a goal = editing it
-  const [toast, showToast] = useToast()
+  const { act, toast, error: saveError } = useAction(reload)
   const t = useT()
   const saved = params.saved === 'plan' ? 'plan' : params.saved ? 'routines' : null
 
@@ -57,17 +57,19 @@ export function useJournal() {
       router.setParams({ saved: undefined })
       return fn(...args)
     }
-  const startRoutine = async id => {
-    if (data.active) return setStartOpen(true)
-    await api.startWorkout({ kind: 'routine', id }, t('session.workout'))
-    openWorkout()
+  const start = async from => {
+    if (await act(() => api.startWorkout(from, t('session.workout')))) openWorkout()
   }
+  const startRoutine = id => (data.active ? setStartOpen(true) : start({ kind: 'routine', id }))
 
   return {
     data,
+    error,
+    retry: reload,
     saved,
     setSaved: v => router.setParams({ saved: v ?? undefined }),
     toast,
+    saveError,
 
     sheetDate,
     openEntry: (date = data.todayKey) => setSheetDate(date),
@@ -75,68 +77,40 @@ export function useJournal() {
     addEntry: async form => {
       const errors = validateEntryForm(form, data.todayKey)
       if (Object.keys(errors).length) return { errors }
-      await api.createJournalEntry(entryFromForm(form))
-      setSheetDate(null)
-      showToast(t('journal.entrySaved'))
-      reload()
+      if (await act(() => api.createJournalEntry(entryFromForm(form)), t('journal.entrySaved'))) setSheetDate(null)
     },
 
     startOpen,
     openStart: () => setStartOpen(true),
     closeStart: () => setStartOpen(false),
-    start: async from => {
-      await api.startWorkout(from, t('session.workout'))
-      openWorkout()
-    },
+    start,
     resume: openWorkout,
-    discard: async () => {
-      await api.discardActiveWorkout()
-      showToast(t('journal.workoutDiscarded'))
-      reload()
-    },
+    discard: () => act(api.discardActiveWorkout, t('journal.workoutDiscarded')),
     startRoutine,
 
-    duplicateRoutine: async id => {
-      await api.duplicateRoutine(id)
-      showToast(t('journal.routineDuplicated'))
-      reload()
-    },
-    deleteRoutine: async id => {
-      await api.deleteRoutine(id)
-      showToast(t('journal.routineDeleted'))
-      reload()
-    },
+    duplicateRoutine: id => act(() => api.duplicateRoutine(id), t('journal.routineDuplicated')),
+    deleteRoutine: id => act(() => api.deleteRoutine(id), t('journal.routineDeleted')),
 
     selected: selected ?? data?.todayKey,
     setSelected,
     day: data && dayInfo(parseYmd(selected ?? data.todayKey), data.entries, data.schedule, data.todayKey),
     nextId:
       data && !data.active && (selected ?? data.todayKey) === data.todayKey ? data.todayRoutines[0]?.id : undefined,
-    setRest: async date => {
-      await api.setPlannedRoutines(date, [], 'date')
-      showToast(t('journal.restSet'))
-      reload()
-    },
-    moveMissed: async (id, from) => {
-      await api.reschedulePlanned(id, from, data.todayKey)
-      showToast(t('journal.movedToday'))
-      reload()
-    },
-    skipMissed: async (id, from) => {
-      await api.reschedulePlanned(id, from, null)
-      showToast(t('journal.skipped'))
-      reload()
-    },
+    setRest: date => act(() => api.setPlannedRoutines(date, [], 'date'), t('journal.restSet')),
+    moveMissed: (id, from) => act(() => api.reschedulePlanned(id, from, data.todayKey), t('journal.movedToday')),
+    skipMissed: (id, from) => act(() => api.reschedulePlanned(id, from, null), t('journal.skipped')),
 
     planDate,
     openPlan: (date, scope = 'date') => setPlanDate({ date, scope }),
     openPlanFromSaved: fromSaved((date, scope = 'date') => setPlanDate({ date, scope })),
     closePlan: () => setPlanDate(null),
     savePlan: async (ids, scope) => {
-      await api.setPlannedRoutines(planDate.date, ids, scope)
+      const message = t(scope === 'date' ? 'journal.planUpdatedDay' : 'journal.planUpdatedWeek')
+      if (await act(() => api.setPlannedRoutines(planDate.date, ids, scope), message)) setPlanDate(null)
+    },
+    newRoutineFromPlan: () => {
       setPlanDate(null)
-      showToast(t(scope === 'date' ? 'journal.planUpdatedDay' : 'journal.planUpdatedWeek'))
-      reload()
+      router.push('/routine/new')
     },
 
     goalEdit,
@@ -149,16 +123,10 @@ export function useJournal() {
       const input = goalFromForm(form)
       const errors = validateGoal(input)
       if (Object.keys(errors).length) return { errors }
-      await api.saveGoal({ ...input, id: goalEdit.id })
-      setGoalEdit(null)
-      showToast(t('goal.saved'))
-      reload()
+      if (await act(() => api.saveGoal({ ...input, id: goalEdit.id }), t('goal.saved'))) setGoalEdit(null)
     },
     deleteGoal: async () => {
-      await api.deleteGoal(goalEdit.id)
-      setGoalEdit(null)
-      showToast(t('goal.deleted'))
-      reload()
+      if (await act(() => api.deleteGoal(goalEdit.id), t('goal.deleted'))) setGoalEdit(null)
     },
   }
 }

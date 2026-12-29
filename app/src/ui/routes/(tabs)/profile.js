@@ -6,10 +6,12 @@ import {
   Button,
   Chip,
   Dialog,
+  EmptyState,
   HitArea,
   Icon,
   Input,
   JournalEntry,
+  Loading,
   Post,
   RankShelf,
   Row,
@@ -31,7 +33,12 @@ export default function ProfileScreen() {
   const t = useT()
   const p = useProfile()
   const header = <AppHeader title={t('nav.profile')} />
-  if (!p.data) return <Screen header={header} />
+  if (!p.data)
+    return (
+      <Screen header={header}>
+        <Loading error={p.error} onRetry={p.retry} />
+      </Screen>
+    )
 
   return (
     <View style={{ flex: 1 }}>
@@ -49,6 +56,7 @@ export default function ProfileScreen() {
             </View>
           </Row>
           {!!p.user.bio && <Text tone="muted">{p.user.bio}</Text>}
+          {p.needsBio && <Text variant="muted">{t('profile.addBio')}</Text>}
           <Button variant="secondary" size="sm" onPress={p.openEdit}>
             {t('profile.edit')}
           </Button>
@@ -110,13 +118,16 @@ export default function ProfileScreen() {
           {p.posts.map(post => (
             <Post key={post.id} post={post} me={p.user} />
           ))}
+          {!p.posts.length && (
+            <EmptyState icon="images-outline" title={t('profile.noPosts')} description={t('profile.noPostsText')} />
+          )}
         </View>
       </Screen>
 
       <PeopleDialog p={p} />
       <AwardsSheet p={p} />
       <EditSheet p={p} />
-      <Toast message={p.toast} />
+      <Toast message={p.toast || p.saveError} />
     </View>
   )
 }
@@ -137,6 +148,7 @@ function HistoryDay({ day }) {
 
 function PeopleDialog({ p }) {
   const st = useSt()
+  const t = useT()
   return (
     <Dialog open={p.peopleOpen} onClose={p.closePeople} title={p.peopleTitle}>
       {p.people.map(u => (
@@ -152,6 +164,13 @@ function PeopleDialog({ p }) {
           </View>
         </Pressable>
       ))}
+      {!p.people.length && (
+        <EmptyState icon="people-outline" title={p.peopleEmpty}>
+          <Button variant="secondary" size="sm" onPress={p.findAthletes}>
+            {t('profile.findAthletes')}
+          </Button>
+        </EmptyState>
+      )}
     </Dialog>
   )
 }
@@ -161,7 +180,13 @@ function AwardsSheet({ p }) {
   const st = useSt()
   const t = useT()
   return (
-    <Sheet visible={p.awardsOpen} onClose={p.closeAwards} overline={p.tiersCleared} title={t('profile.achievements')}>
+    <Sheet
+      visible={p.awardsOpen}
+      onClose={p.closeAwards}
+      overline={p.tiersCleared}
+      title={t('profile.achievements')}
+      error={p.saveError}
+    >
       <View style={st.profile__form}>
         {!!p.nextUp && (
           <View style={st.profile__next}>
@@ -215,6 +240,7 @@ function EditSheet({ p }) {
       onClose={p.closeEdit}
       overline={t('nav.profile')}
       title={t('profile.edit')}
+      error={p.saveError}
       footer={
         <Row>
           <Button variant="secondary" onPress={p.closeEdit} fill>
@@ -228,46 +254,18 @@ function EditSheet({ p }) {
     >
       {!!form && (
         <View style={st.profile__form}>
-          <Row gap={3}>
-            <Avatar src={form.avatar} size="lg" ring="accent" />
-            <Button variant="secondary" size="sm" icon="camera-outline" onPress={p.pickAvatar}>
-              {t('profile.changePhoto')}
-            </Button>
+          <Row gap={3} wrap align="flex-start">
+            <Field label={t('login.name')} {...p.field('name')} />
+            <Field label={t('profile.username')} {...p.field('username')} autoCapitalize="none" />
           </Row>
 
-          <Row gap={3} wrap align="flex-start">
-            <Field label={t('login.name')} value={form.name} onChangeText={set('name')} />
-            <Field
-              label={t('profile.username')}
-              value={form.username}
-              onChangeText={set('username')}
-              autoCapitalize="none"
-            />
-          </Row>
+          <Input label={t('profile.bio')} {...p.field('bio')} multiline placeholder={t('profile.bioPlaceholder')} />
 
-          <Input
-            label={t('profile.bio')}
-            value={form.bio}
-            onChangeText={set('bio')}
-            multiline
-            placeholder={t('profile.bioPlaceholder')}
-          />
-
-          <Input label={t('profile.location')} value={form.location} onChangeText={set('location')} />
+          <Input label={t('profile.location')} {...p.field('location')} />
 
           <Row gap={3} wrap align="flex-start">
-            <Field
-              label={t('profile.heightCm')}
-              value={form.heightCm}
-              onChangeText={set('heightCm')}
-              keyboardType="numeric"
-            />
-            <Field
-              label={t('profile.weightKg')}
-              value={form.weightKg}
-              onChangeText={set('weightKg')}
-              keyboardType="decimal-pad"
-            />
+            <Field label={t('profile.heightCm')} {...p.field('heightCm')} keyboardType="numeric" />
+            <Field label={t('profile.weightKg')} {...p.field('weightKg')} keyboardType="decimal-pad" />
           </Row>
 
           <ChipField label={t('profile.sex')} options={p.sexes} value={form.sex} pick={set('sex')} />

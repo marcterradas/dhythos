@@ -16,6 +16,7 @@ export function usePlanSheet({ date, scope: initialScope = 'date', plan, routine
   const toggle = id => setIds(cur => (cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]))
   return {
     title: date === todayKey ? t('plan.todayTitle', { date: fullDate(d) }) : fullDate(d),
+    noRoutines: !routines.length,
     rows: routines.map(r => ({
       id: r.id,
       sport: r.sport,

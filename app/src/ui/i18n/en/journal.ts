@@ -137,4 +137,11 @@ export const journal = {
   'day.missed': 'Planned, not done',
   'day.moveToday': 'Move to today',
   'day.skip': 'Skip',
+  'log.welcome': 'Welcome',
+  'log.firstTitle': 'Log your first workout',
+  'log.firstText': 'Start an empty one and add exercises as you go, or create a routine to plan your week.',
+  'progress.firstTitle': 'Your progress will show here',
+  'progress.firstText': 'Finish a workout with weights and you get a chart for each exercise.',
+  'plan.emptyText': 'Create a routine first, then choose the days you do it.',
+  'plan.newRoutine': 'Create a routine',
 }

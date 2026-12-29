@@ -9,7 +9,7 @@ import type { SheetProps as Props } from '@/ui/components/types'
 
 const noop = () => {}
 
-export default function Sheet({ visible, onClose, title, overline, children, footer }: Props) {
+export default function Sheet({ visible, onClose, title, overline, children, footer, error }: Props) {
   const st = useSt()
   const t = useT()
   const wide = useWide()
@@ -32,6 +32,13 @@ export default function Sheet({ visible, onClose, title, overline, children, foo
             </Row>
             {children}
           </ScrollView>
+          {!!error && (
+            <View style={st.sheet__error} accessibilityLiveRegion="polite">
+              <Text variant="small" tone="danger">
+                {error}
+              </Text>
+            </View>
+          )}
           {!!footer && <View style={st.sheet__footer}>{footer}</View>}
         </Pressable>
       </Pressable>
@@ -58,6 +65,7 @@ const useSt = makeStyles(colors =>
     'sheet--wide': { justifyContent: 'center', padding: space[6] },
     'sheet__panel--wide': { borderWidth: 1, borderRadius: radius.lg, paddingTop: space[5] },
     sheet__body: { gap: space[3] },
+    sheet__error: { paddingVertical: space[3] },
     sheet__title: { flex: 1, gap: space[1] },
     sheet__footer: { paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
     sheet__handle: {

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import Button from '@/ui/components/base/Button'
 import Chip from '@/ui/components/base/Chip'
+import EmptyState from '@/ui/components/base/EmptyState'
 import Icon from '@/ui/components/base/Icon'
 import Row from '@/ui/components/base/Row'
 import SportIcon from '@/ui/components/base/SportIcon'
@@ -12,17 +13,27 @@ import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Plan one day (brief §6.9): pick routines (several allowed, none = rest), then "only this date" or
 // "every <weekday> from now". Past workouts never change. Mount with a fresh `key` per opening.
-// Props: visible, date (ymd), scope ('date' | 'series'), plan, routines, todayKey, onClose, onSave(ids, scope)
+// Props: visible, date (ymd), scope ('date' | 'series'), plan, routines, todayKey, onClose, onSave(ids, scope),
+// onNewRoutine() (offered when there are no routines), error (saving failed)
 export default function PlanSheet(props) {
   const st = useSt()
   const p = usePlanSheet(props)
   const t = useT()
+  if (p.noRoutines)
+    return (
+      <Sheet visible={props.visible} onClose={props.onClose} overline={t('plan.overline')} title={p.title}>
+        <EmptyState icon="calendar-outline" title={t('saved.emptyTitle')} description={t('plan.emptyText')}>
+          <Button onPress={props.onNewRoutine}>{t('plan.newRoutine')}</Button>
+        </EmptyState>
+      </Sheet>
+    )
   return (
     <Sheet
       visible={props.visible}
       onClose={props.onClose}
       overline={t('plan.overline')}
       title={p.title}
+      error={props.error}
       footer={<Button onPress={p.save}>{p.saveLabel}</Button>}
     >
       <Text variant="label">{t('plan.routines')}</Text>

@@ -6,7 +6,6 @@ import type {
   Comment,
   Competitor,
   Conversation,
-  CustomExerciseInput,
   Exercise,
   Friend,
   Goal,
@@ -85,11 +84,8 @@ export interface PublicRoutineRepo {
 }
 
 export interface ExerciseRepo {
-  /** Shared catalog + my custom ones, with `favorite` set for me. */
+  /** The catalogue, with `favorite` set for me. */
   list(): Promise<Exercise[]>
-  insert(exercise: Omit<Exercise, 'id'>): Promise<Exercise>
-  /** Custom exercises only. */
-  update(id: string, patch: CustomExerciseInput): Promise<Exercise>
   setFavorite(id: string, on: boolean): Promise<void>
 }
 

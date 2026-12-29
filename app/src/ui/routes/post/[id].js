@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
-import { EmptyState, IconButton, Post, Row, Screen, Text } from '@/ui/components'
+import { EmptyState, IconButton, Loading, Post, Row, Screen, Text } from '@/ui/components'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { api } from '@/api'
 import { space } from '@/ui/theme'
@@ -15,7 +15,7 @@ async function loadPost(id) {
 export default function PostScreen() {
   const t = useT()
   const id = String(useLocalSearchParams().id || '')
-  const { data } = useLoad(useCallback(() => loadPost(id), [id]))
+  const { data, error, reload } = useLoad(useCallback(() => loadPost(id), [id]))
 
   return (
     <Screen style={{ gap: space[2] }}>
@@ -27,6 +27,7 @@ export default function PostScreen() {
         />
         <Text variant="h2">{t('post.activity')}</Text>
       </Row>
+      {!data && <Loading error={error} onRetry={reload} />}
       {data &&
         (data.post ? (
           <Post post={data.post} me={data.me} detail />

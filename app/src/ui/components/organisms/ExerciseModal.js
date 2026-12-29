@@ -58,7 +58,7 @@ export default function ExerciseModal({ exercise, onClose }) {
             ))}
           </View>
 
-          {!e.steps.length && <Text variant="muted">{t(e.custom ? 'exModal.custom' : 'exModal.soon')}</Text>}
+          {!e.steps.length && <Text variant="muted">{t('exModal.soon')}</Text>}
           {!!e.image && <Text variant="dim">{EXERCISE_MEDIA_CREDIT}</Text>}
         </>
       )}

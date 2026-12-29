@@ -8,7 +8,7 @@ repository's `NOTICE.md`:
 
 - Distributed at **180×180 only** — do not upscale or replace with higher-resolution versions.
 - The **© Gym visual** credit must stay visible wherever the images are shown
-  (rendered from `EXERCISE_MEDIA_CREDIT` in `src/mock/exercises.js`).
+  (rendered from `EXERCISE_MEDIA_CREDIT` in `shared/src/domain/catalog.js`).
 - The dataset repo grants no license for the media itself; reuse is governed by
   https://gymvisual.com/content/3-terms-and-conditions-of-use — obtain your own license from
   Gym visual before shipping this publicly.

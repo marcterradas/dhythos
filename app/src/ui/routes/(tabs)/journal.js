@@ -3,6 +3,7 @@ import {
   AppHeader,
   DayPanel,
   GoalSheet,
+  Loading,
   LogTab,
   NewEntrySheet,
   PlanSheet,
@@ -19,7 +20,12 @@ import { useT } from '@/ui/i18n'
 export default function JournalScreen() {
   const j = useJournal()
   const t = useT()
-  if (!j.data) return <Screen header={<AppHeader title={t('nav.journal')} />} />
+  if (!j.data)
+    return (
+      <Screen header={<AppHeader title={t('nav.journal')} />}>
+        <Loading error={j.error} onRetry={j.retry} />
+      </Screen>
+    )
 
   const dayPanel = (
     <DayPanel
@@ -50,6 +56,7 @@ export default function JournalScreen() {
       <SavedSheet
         data={j.data}
         view={j.saved}
+        error={j.saveError}
         onView={j.setSaved}
         onClose={() => j.setSaved(null)}
         onStart={j.startFromSaved}
@@ -61,10 +68,18 @@ export default function JournalScreen() {
       />
 
       {!!j.sheetDate && (
-        <NewEntrySheet key={j.sheetDate} visible date={j.sheetDate} onClose={j.closeEntry} onSave={j.addEntry} />
+        <NewEntrySheet
+          key={j.sheetDate}
+          visible
+          date={j.sheetDate}
+          error={j.saveError}
+          onClose={j.closeEntry}
+          onSave={j.addEntry}
+        />
       )}
       <StartWorkoutSheet
         visible={j.startOpen}
+        error={j.saveError}
         onClose={j.closeStart}
         today={j.data.todayRoutines}
         routines={j.data.routines}
@@ -85,18 +100,21 @@ export default function JournalScreen() {
           todayKey={j.data.todayKey}
           onClose={j.closePlan}
           onSave={j.savePlan}
+          onNewRoutine={j.newRoutineFromPlan}
+          error={j.saveError}
         />
       )}
       {!!j.goalEdit && (
         <GoalSheet
           key={j.goalEdit.id ?? j.goalEdit.exercise ?? 'new'}
           goal={j.goalEdit}
+          error={j.saveError}
           onClose={j.closeGoal}
           onSave={j.saveGoal}
           onDelete={j.deleteGoal}
         />
       )}
-      <Toast message={j.toast} />
+      <Toast message={j.toast || j.saveError} />
     </View>
   )
 }

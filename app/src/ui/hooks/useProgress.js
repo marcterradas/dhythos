@@ -54,6 +54,7 @@ export function useProgress({ entries, todayKey }, day) {
         onPress: () => setSport(id),
       })),
     ],
+    isNew: !entries.length,
     emptyText: !c.sessions && t('progress.emptyTitle'),
     series,
     /** Opens on the day's first exercise when it has data. */

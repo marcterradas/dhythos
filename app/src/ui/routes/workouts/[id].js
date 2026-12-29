@@ -5,6 +5,7 @@ import {
   Button,
   EmptyState,
   IconButton,
+  Loading,
   Row,
   Screen,
   SportIcon,
@@ -24,7 +25,12 @@ export default function PublicRoutineScreen() {
   const r = usePublicRoutine(String(id))
   const t = useT()
 
-  if (r.loading) return <Screen />
+  if (r.loading)
+    return (
+      <Screen>
+        <Loading error={r.error} onRetry={r.retry} />
+      </Screen>
+    )
   if (r.missing) {
     return (
       <Screen>

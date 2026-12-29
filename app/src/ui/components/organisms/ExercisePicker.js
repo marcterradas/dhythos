@@ -3,7 +3,6 @@ import Button from '@/ui/components/base/Button'
 import Chip from '@/ui/components/base/Chip'
 import Icon from '@/ui/components/base/Icon'
 import IconButton from '@/ui/components/base/IconButton'
-import Input from '@/ui/components/base/Input'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import EmptyState from '@/ui/components/base/EmptyState'
@@ -11,73 +10,16 @@ import Sheet from '@/ui/components/base/Sheet'
 import ExerciseModal from '@/ui/components/organisms/ExerciseModal'
 import { PICKER_TABS, useExercisePicker } from '@/ui/hooks/useExercisePicker'
 import { useT } from '@/ui/i18n'
-import { SPORT_TYPES } from 'shared/domain/catalog'
 import { fs, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 
-// Exercise library picker (brief §6.6): search, All/Recent/Favorites/Custom, filters, multi-select, create/edit custom.
+// Exercise library picker (brief §6.6): search, All/Recent/Favorites, filters, multi-select.
 // Props: visible, onClose, exercises, recent (names from history), single (pick one, to replace), onAdd(exercises),
-// onCreate(form) → Promise<Exercise>, onEdit(form) (optional), onToggleFavorite(id)
-export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...props }) {
+// onToggleFavorite(id), error (saving failed)
+export default function ExercisePicker({ visible, onClose, onToggleFavorite, error, ...props }) {
   const colors = useColors()
   const st = useSt()
   const p = useExercisePicker(props)
   const t = useT()
-
-  if (p.form) {
-    return (
-      <Sheet
-        visible={visible}
-        onClose={p.cancelCreate}
-        overline={t('picker.library')}
-        title={p.formTitle}
-        footer={
-          <Row>
-            <Button variant="secondary" fill onPress={p.cancelCreate}>
-              {t('common.cancel')}
-            </Button>
-            <Button fill onPress={p.create}>
-              {p.submitLabel}
-            </Button>
-          </Row>
-        }
-      >
-        <Input
-          label={t('picker.name')}
-          value={p.form.name}
-          error={p.nameError}
-          onChangeText={v => p.setField('name', v)}
-          autoFocus
-        />
-        {!!p.duplicate && (
-          <Text variant="small" tone="muted">
-            {t('picker.duplicate', { name: p.duplicate.name })}
-          </Text>
-        )}
-        <Text variant="label">{t('picker.measuredAs')}</Text>
-        <Row wrap gap={2}>
-          {p.modeOptions.map(([m, label]) => (
-            <Chip key={m} size="sm" active={p.form.mode === m} onPress={() => p.setField('mode', m)}>
-              {label}
-            </Chip>
-          ))}
-        </Row>
-        <Text variant="label">{t('entry.sport')}</Text>
-        <Row wrap gap={2}>
-          {SPORT_TYPES.map(s => (
-            <Chip key={s.id} size="sm" active={p.form.sport === s.id} onPress={() => p.setField('sport', s.id)}>
-              {t(`sport.${s.id}`)}
-            </Chip>
-          ))}
-        </Row>
-        <Input label={t('picker.muscleOpt')} value={p.form.muscle} onChangeText={v => p.setField('muscle', v)} />
-        <Input
-          label={t('picker.equipmentOpt')}
-          value={p.form.equipment}
-          onChangeText={v => p.setField('equipment', v)}
-        />
-      </Sheet>
-    )
-  }
 
   return (
     <Sheet
@@ -85,6 +27,7 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
       onClose={onClose}
       overline={t('picker.library')}
       title={p.title}
+      error={error}
       footer={
         <Button disabled={!p.canAdd} onPress={p.add}>
           {p.addLabel}
@@ -166,15 +109,6 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
             size="sm"
             onPress={() => onToggleFavorite(r.id)}
           />
-          {r.editable && (
-            <IconButton
-              icon="create-outline"
-              tone="dim"
-              label={t('picker.edit', { name: r.name })}
-              size="sm"
-              onPress={() => p.startEdit(r.id)}
-            />
-          )}
           <IconButton
             icon="information-circle-outline"
             tone="dim"
@@ -191,12 +125,6 @@ export default function ExercisePicker({ visible, onClose, onToggleFavorite, ...
       {p.empty && (
         <EmptyState icon="search-outline" title={t('picker.emptyTitle')} description={t('picker.emptyText')} />
       )}
-
-      <View style={st.exercisePicker__create}>
-        <Button variant="secondary" size="sm" onPress={p.startCreate}>
-          {p.createLabel}
-        </Button>
-      </View>
 
       <ExerciseModal exercise={p.info} onClose={p.closeInfo} />
     </Sheet>
@@ -244,6 +172,5 @@ const useSt = makeStyles(colors =>
       justifyContent: 'center',
     },
     'exercisePicker__check--selected': { backgroundColor: colors.accent, borderColor: colors.accent },
-    exercisePicker__create: { alignSelf: 'center', marginVertical: space[4] },
   }),
 )

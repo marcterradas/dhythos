@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { router } from 'expo-router'
-import * as ImagePicker from 'expo-image-picker'
 import { api } from '@/api'
+import { useAction } from '@/ui/hooks/useAction'
 import { useLoad } from '@/ui/hooks/useLoad'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { SEXES } from 'shared/domain/body'
 import { PIN_MAX, achievementStats, achievementsFrom, highlightsOf, togglePin } from 'shared/domain/achievements'
 import { dayInfo, journalOverview } from 'shared/domain/journal'
 import { parseYmd } from 'shared/domain/dates'
+import { profileFromForm, validateProfile } from 'shared/domain/profile'
 import { useT } from '@/ui/i18n'
 
-const EDITABLE = ['name', 'username', 'avatar', 'bio', 'location', 'sex', 'heightCm', 'weightKg']
+const EDITABLE = ['name', 'username', 'bio', 'location', 'sex', 'heightCm', 'weightKg']
 
 async function loadProfile() {
   const [me, journal, board, follows] = await Promise.all([
@@ -34,15 +35,16 @@ async function loadProfile() {
 // Profile tab: my header, followers/following dialog, rank shelf, achievements (3 pinned + full sheet where I pick them), calendar of workouts, posts and the edit sheet.
 export function useProfile() {
   const t = useT()
-  const { data, reload } = useLoad(loadProfile)
+  const { data, error, reload } = useLoad(loadProfile)
+  const { act, toast, error: saveError } = useAction(reload)
   const [awardsOpen, setAwardsOpen] = useState(false)
   const [selected, setSelected] = useState(null) // calendar day, null = today
   const [achFilter, setAchFilter] = useState('all')
   const [form, setForm] = useState(null) // null = edit sheet closed
-  const [toast, setToast] = useState('')
+  const [errors, setErrors] = useState({})
   const [peopleOpen, setPeopleOpen] = useState(null) // 'followers' | 'following' | null
 
-  if (!data) return { data }
+  if (!data) return { data, error, retry: reload }
   const { user, entries, posts, shelf, todayKey, follows } = data
   const pins = user.pinnedAchievements ?? []
   const day = selected ?? todayKey
@@ -63,25 +65,12 @@ export function useProfile() {
   function openEdit() {
     const f = {}
     for (const k of EDITABLE) f[k] = user[k] == null ? '' : String(user[k])
+    setErrors({})
     setForm(f)
   }
   const set = k => v => setForm(f => ({ ...f, [k]: v }))
 
-  // ponytail: keeps the picker's local uri (blob: on web), lost on reload. Upgrade: upload to storage, save its URL.
-  async function pickAvatar() {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    })
-    if (!res.canceled) set('avatar')(res.assets[0].uri)
-  }
-
-  async function pin(id) {
-    await api.updateMe({ pinnedAchievements: togglePin(pins, id) })
-    reload()
-  }
+  const pin = id => act(() => api.updateMe({ pinnedAchievements: togglePin(pins, id) }))
 
   function openPerson(username) {
     setPeopleOpen(null)
@@ -89,17 +78,22 @@ export function useProfile() {
   }
 
   async function save() {
-    if (!canSave) return
-    const patch = {}
-    for (const k of EDITABLE) {
-      const v = form[k].trim()
-      patch[k] = k === 'heightCm' || k === 'weightKg' ? Number(v) || user[k] : v
-    }
-    await api.updateMe(patch)
-    reload()
-    setForm(null)
-    setToast(t('profile.updated'))
-    setTimeout(() => setToast(''), 2000)
+    const patch = profileFromForm(form)
+    const invalid = validateProfile(patch)
+    setErrors(invalid)
+    if (Object.keys(invalid).length) return
+    // A taken username is the form's problem, not a failed save.
+    let rejected = null
+    const saved = await act(async () => {
+      try {
+        await api.updateMe(patch)
+      } catch (e) {
+        if (!e.errors) throw e
+        rejected = e.errors
+      }
+    })
+    if (rejected) setErrors(rejected)
+    else if (saved) setForm(null)
   }
 
   return {
@@ -109,6 +103,8 @@ export function useProfile() {
     posts,
     shelf,
     toast,
+    saveError,
+    needsBio: !user.bio,
     subtitle: [`@${user.username}`, user.location].filter(Boolean).join(' · '),
     stats: [
       { value: entries.length, label: t('profile.workouts') },
@@ -121,7 +117,12 @@ export function useProfile() {
     people: peopleOpen
       ? follows[peopleOpen].map(u => ({ ...u, handle: `@${u.username}`, onPress: () => openPerson(u.username) }))
       : [],
+    peopleEmpty: peopleOpen && t(peopleOpen === 'followers' ? 'profile.noFollowers' : 'profile.noFollowing'),
     closePeople: () => setPeopleOpen(null),
+    findAthletes: () => {
+      setPeopleOpen(null)
+      router.push('/explore')
+    },
 
     postCount: String(posts.length),
 
@@ -163,10 +164,14 @@ export function useProfile() {
     })),
 
     form,
+    field: key => ({
+      value: form[key],
+      onChangeText: set(key),
+      error: errors[key] && t(`error.profile.${key}.${errors[key]}`),
+    }),
     set,
     canSave,
     openEdit,
-    pickAvatar,
     closeEdit: () => setForm(null),
     save,
     sexes: SEXES.map(sx => ({ id: sx.id, label: t(`sex.${sx.id}`) })),

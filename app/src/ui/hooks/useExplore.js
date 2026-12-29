@@ -21,11 +21,13 @@ const TABS = ['discover', 'rankeds']
 export function useExplore() {
   const t = useT()
   const { tab: param } = useLocalSearchParams()
-  const { data } = useLoad(loadExplore)
+  const { data, error, reload } = useLoad(loadExplore)
   const tab = TABS.includes(param) ? param : 'discover'
   const setTab = id => router.setParams({ tab: id === 'discover' ? undefined : id })
   return {
     data,
+    error,
+    retry: reload,
     tab,
     setTab,
     tabs: [
