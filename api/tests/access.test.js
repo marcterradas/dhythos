@@ -142,6 +142,61 @@ test('likes, comments and follows notify the other person once, never yourself',
   await denied(as(ANA, `update public.notifications set content = 'x'`))
 })
 
+test('a private profile: only accepted followers see posts, and only its owner accepts them', async () => {
+  // So far Ben follows Ana. Cat is a stranger.
+  const seenBy = async user =>
+    [await count(user, 'posts'), await count(user, 'post_kudos'), await count(user, 'post_comments')].join()
+  const all = await seenBy(ANA)
+  assert.equal(await seenBy(CAT), all)
+  await as(ANA, 'update public.profiles set is_private = true where id = $1', [ANA])
+  assert.equal(await seenBy(BEN), all)
+  assert.equal(await seenBy(CAT), '0,0,0')
+  assert.equal(await count(CAT, 'profiles'), 3) // the card stays visible
+  const { rows } = await db.query('select id from public.posts limit 1')
+  await denied(as(CAT, 'insert into public.post_kudos (post_id) values ($1)', [rows[0].id]))
+  await denied(as(CAT, `insert into public.post_comments (post_id, text) values ($1, 'Hi')`, [rows[0].id]))
+
+  const ask = () => as(CAT, 'insert into public.follows (followed_id) values ($1)', [ANA])
+  const about = (user, actor) =>
+    as(user, 'select type from public.notifications where actor_id = $1', [actor]).then(r => r.map(n => n.type).join())
+  const cats = `follower_id = '${CAT}' and followed_id = '${ANA}'`
+  await denied(as(CAT, 'insert into public.follows (followed_id, accepted) values ($1, true)', [ANA]))
+  await ask()
+  assert.equal(await about(ANA, CAT), 'request')
+  await as(CAT, 'update public.follows set accepted = true') // not Cat's to answer: changes nothing
+  assert.equal(await seenBy(CAT), '0,0,0')
+  await assert.rejects(as(ANA, 'select public.start_conversation($1)', [CAT]), /do not follow/)
+  assert.equal((await as(BEN, `select * from public.follows where ${cats}`)).length, 0)
+
+  // Taken back, asked again, accepted, removed.
+  await as(CAT, `delete from public.follows where ${cats}`)
+  assert.equal(await about(ANA, CAT), '')
+  await ask()
+  await as(ANA, `update public.follows set accepted = true where ${cats}`)
+  assert.equal(await seenBy(CAT), all)
+  assert.equal(await about(ANA, CAT), '')
+  assert.equal(await about(CAT, ANA), 'accept')
+  await as(ANA, `delete from public.follows where ${cats}`)
+  assert.equal(await seenBy(CAT), '0,0,0')
+
+  // Opening the profile accepts whoever is waiting.
+  await ask()
+  const totals = `select p.followers::int, p.following::int from public.profiles p where p.id = $1`
+  assert.deepEqual(await as(BEN, totals, [ANA]), [{ followers: 1, following: 0 }])
+  await as(ANA, 'update public.profiles set is_private = false where id = $1', [ANA])
+  assert.deepEqual(await as(BEN, totals, [ANA]), [{ followers: 2, following: 0 }])
+  await as(CAT, `delete from public.follows where ${cats}`)
+})
+
+test("suggestions leave out me and the people I follow; nobody touches someone else's follows", async () => {
+  const names = async user => (await as(user, 'select id from public.suggested_athletes()')).map(r => r.id).sort()
+  assert.deepEqual(await names(BEN), [CAT])
+  assert.deepEqual(await names(ANA), [BEN, CAT])
+  assert.equal(await count(CAT, 'follows'), 0)
+  await as(CAT, 'delete from public.follows')
+  assert.equal(await count(BEN, 'follows'), 1)
+})
+
 test('a report is only seen by its author, and never on your own post', async () => {
   const [post] = await as(ANA, 'select id from public.posts')
   await as(BEN, 'insert into public.post_reports (post_id) values ($1)', [post.id])
