@@ -12,7 +12,7 @@ async function loadHome() {
 // suggestAfter = post index the suggestions card follows: random 3rd–6th post, fixed per mount, clamped to short feeds.
 export function useHome() {
   const { data, error, reload } = useLoad(loadHome)
-  const { isFollowed, toggleFollow } = useFollow()
+  const rowOf = useFollow()
   const [slot] = useState(() => 2 + Math.floor(Math.random() * 4))
   return {
     loading: !data,
@@ -21,11 +21,6 @@ export function useHome() {
     me: data?.me,
     posts: data?.posts ?? [],
     suggestAfter: Math.min(slot, (data?.posts.length ?? 0) - 1),
-    suggestions: (data?.suggestions ?? []).map(u => ({
-      ...u,
-      href: `/u/${u.username}`,
-      following: isFollowed(u.id),
-      toggle: () => toggleFollow(u.id),
-    })),
+    suggestions: (data?.suggestions ?? []).map(rowOf),
   }
 }

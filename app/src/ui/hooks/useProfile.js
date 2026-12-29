@@ -115,7 +115,13 @@ export function useProfile() {
     peopleOpen: !!peopleOpen,
     peopleTitle: peopleOpen && t(`profile.${peopleOpen}Title`),
     people: peopleOpen
-      ? follows[peopleOpen].map(u => ({ ...u, handle: `@${u.username}`, onPress: () => openPerson(u.username) }))
+      ? follows[peopleOpen].map(u => ({
+          ...u,
+          handle: `@${u.username}`,
+          onPress: () => openPerson(u.username),
+          // Following someone is undone on their profile; a follower only from here.
+          remove: peopleOpen === 'followers' ? () => act(() => api.setFollower(u.id, false)) : null,
+        }))
       : [],
     peopleEmpty: peopleOpen && t(peopleOpen === 'followers' ? 'profile.noFollowers' : 'profile.noFollowing'),
     closePeople: () => setPeopleOpen(null),

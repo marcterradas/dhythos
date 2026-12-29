@@ -7,6 +7,7 @@ import type {
   Competitor,
   Conversation,
   Exercise,
+  FollowState,
   Friend,
   Goal,
   JournalEntry,
@@ -79,6 +80,7 @@ export type StoredPublicRoutine = Omit<PublicRoutine, 'savedAs'>
 export interface PublicRoutineRepo {
   list(): Promise<StoredPublicRoutine[]>
   get(id: string): Promise<StoredPublicRoutine | null>
+  byUser(username: string): Promise<Workout[]>
   /** Stores my rating (replacing the previous one) and returns the new average. */
   rate(id: string, stars: number): Promise<StoredPublicRoutine>
 }
@@ -92,12 +94,13 @@ export interface ExerciseRepo {
 export interface PeopleRepo {
   me(): Promise<User>
   updateMe(patch: Partial<User>): Promise<User>
-  find(handle: string): Promise<Person | null>
-  workoutsOf(handle: string): Promise<Workout[]>
+  find(username: string): Promise<Person | null>
   /** People I don't follow yet. */
   suggestions(): Promise<Friend[]>
   follows(): Promise<{ followers: UserRef[]; following: UserRef[] }>
-  setFollow(userId: string, on: boolean): Promise<void>
+  setFollow(userId: string, on: boolean): Promise<FollowState>
+  /** on = accept their request, off = decline it or remove the follower. */
+  setFollower(userId: string, on: boolean): Promise<void>
 }
 
 export interface PostRepo {
@@ -118,6 +121,7 @@ export interface RankedsRepo {
 
 export interface NotificationRepo {
   list(): Promise<Notification[]>
+  hasUnread(): Promise<boolean>
   markRead(id: string): Promise<void>
   markAllRead(): Promise<void>
 }

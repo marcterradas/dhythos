@@ -104,4 +104,8 @@ export const common = {
   'common.loadErrorText': 'Check your connection and try again.',
   'common.retry': 'Try again',
   'common.saveError': "Couldn't save. Check your connection and try again.",
+  'settings.publicHint': 'Anyone can see your posts and follow you.',
+  'settings.privateHint': 'Only followers you accept see your posts. Your name, photo, bio and city stay visible.',
+  'common.requested': 'Requested',
+  'nav.notificationsUnread': 'Notifications, unread',
 }

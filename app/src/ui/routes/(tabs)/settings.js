@@ -1,21 +1,16 @@
-import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { Avatar, Icon, IconButton, Row, Screen, Segmented, Text } from '@/ui/components'
-import { useLoad } from '@/ui/hooks/useLoad'
+import { Avatar, Icon, IconButton, Row, Screen, Segmented, Text, Toast } from '@/ui/components'
+import { useSettings } from '@/ui/hooks/useSettings'
 import { api } from '@/api'
 import { LANGS, setLang, useLang, useT } from '@/ui/i18n'
 import { radius, space, makeStyles, setTheme, THEMES, useThemePref, rem } from '@/ui/theme'
 
-const TOGGLES = ['push', 'publicProfile']
 const LINKS = ['settings.help', 'settings.terms']
 
 export default function SettingsScreen() {
   const st = useSt()
-  const { data: me } = useLoad(api.getMe)
-  // ponytail: local state only, no persistence. Wire to a store/API when settings must survive reload.
-  const [settings, setSettings] = useState({ push: true, publicProfile: true })
-  const set = (key, value) => setSettings(x => ({ ...x, [key]: value }))
+  const { me, toggles, error } = useSettings()
   const t = useT()
   const lang = useLang()
   const theme = useThemePref()
@@ -25,76 +20,79 @@ export default function SettingsScreen() {
   ]
 
   return (
-    <Screen style={{ gap: space[5] }}>
-      <Row gap={3}>
-        <IconButton icon="back" label={t('common.back')} onPress={() => router.back()} />
-        <Text variant="h2">{t('nav.settings')}</Text>
-      </Row>
+    <View style={{ flex: 1 }}>
+      <Screen style={{ gap: space[5] }}>
+        <Row gap={3}>
+          <IconButton icon="back" label={t('common.back')} onPress={() => router.back()} />
+          <Text variant="h2">{t('nav.settings')}</Text>
+        </Row>
 
-      <View>
-        <Pressable style={st.settings__row} onPress={() => router.push('/profile')}>
-          <Avatar src={me?.avatar} size="md" />
-          <View style={st.settings__label}>
-            <Text>{me?.name ?? ' '}</Text>
-            <Text variant="muted" tone="dim">
-              {me ? `@${me.username}` : ' '}
-            </Text>
-          </View>
-          <Icon name="chevron-forward" size="md" tone="dim" />
-        </Pressable>
+        <View>
+          <Pressable style={st.settings__row} onPress={() => router.push('/profile')}>
+            <Avatar src={me?.avatar} size="md" />
+            <View style={st.settings__label}>
+              <Text>{me?.name ?? ' '}</Text>
+              <Text variant="muted" tone="dim">
+                {me ? `@${me.username}` : ' '}
+              </Text>
+            </View>
+            <Icon name="chevron-forward" size="md" tone="dim" />
+          </Pressable>
 
-        {TOGGLES.map(key => {
-          const on = settings[key]
-          return (
+          {toggles.map(({ key, hint, on, disabled, onPress }) => (
             <Pressable
               key={key}
               style={[st.settings__row, st['settings__row--sep']]}
-              onPress={() => set(key, !on)}
+              onPress={onPress}
+              disabled={disabled}
+              accessibilityLabel={t(`settings.${key}`)}
               accessibilityRole="switch"
               aria-checked={on}
             >
               <View style={st.settings__label}>
                 <Text>{t(`settings.${key}`)}</Text>
+                {!!hint && <Text variant="dim">{t(hint)}</Text>}
               </View>
               <View style={[st.settings__toggle, on && st['settings__toggle--on']]}>
                 <View style={[st.settings__thumb, on && st['settings__thumb--on']]} />
               </View>
             </Pressable>
-          )
-        })}
+          ))}
 
-        {segments.map(seg => (
-          <View key={seg.label} style={[st.settings__row, st['settings__row--sep']]}>
-            <View style={st.settings__label}>
-              <Text>{t(seg.label)}</Text>
+          {segments.map(seg => (
+            <View key={seg.label} style={[st.settings__row, st['settings__row--sep']]}>
+              <View style={st.settings__label}>
+                <Text>{t(seg.label)}</Text>
+              </View>
+              <Segmented
+                label={t(seg.label)}
+                options={seg.options.map(o => ({ id: o, label: t(seg.prefix + o) }))}
+                value={seg.value}
+                onChange={seg.pick}
+              />
             </View>
-            <Segmented
-              label={t(seg.label)}
-              options={seg.options.map(o => ({ id: o, label: t(seg.prefix + o) }))}
-              value={seg.value}
-              onChange={seg.pick}
-            />
-          </View>
-        ))}
+          ))}
 
-        {LINKS.map(l => (
-          <Pressable key={l} style={[st.settings__row, st['settings__row--sep']]}>
-            <View style={st.settings__label}>
-              <Text>{t(l)}</Text>
-            </View>
-            <Icon name="chevron-forward" size="md" tone="dim" />
+          {LINKS.map(l => (
+            <Pressable key={l} style={[st.settings__row, st['settings__row--sep']]}>
+              <View style={st.settings__label}>
+                <Text>{t(l)}</Text>
+              </View>
+              <Icon name="chevron-forward" size="md" tone="dim" />
+            </Pressable>
+          ))}
+
+          <Pressable style={[st.settings__row, st['settings__row--sep']]} onPress={api.signOut}>
+            <Text tone="danger">{t('settings.logout')}</Text>
           </Pressable>
-        ))}
+        </View>
 
-        <Pressable style={[st.settings__row, st['settings__row--sep']]} onPress={api.signOut}>
-          <Text tone="danger">{t('settings.logout')}</Text>
-        </Pressable>
-      </View>
-
-      <Text variant="dim" align="center">
-        DYTHOS · v0.1
-      </Text>
-    </Screen>
+        <Text variant="dim" align="center">
+          DYTHOS · v0.1
+        </Text>
+      </Screen>
+      <Toast message={error} />
+    </View>
   )
 }
 

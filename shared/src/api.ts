@@ -6,6 +6,7 @@ import type {
   Comment,
   Conversation,
   Exercise,
+  FollowState,
   Friend,
   Goal,
   GoalInput,
@@ -56,8 +57,10 @@ export interface ApiContract {
   getSuggestions(): Promise<Friend[]>
   /** The people who follow me and the people I follow. */
   getFollows(): Promise<{ followers: UserRef[]; following: UserRef[] }>
-  /** Idempotent: following twice is one follow. */
-  setFollow(userId: string, on: boolean): Promise<void>
+  /** Idempotent: following twice is one follow. On a private profile it is a request until they accept. */
+  setFollow(userId: string, on: boolean): Promise<FollowState>
+  /** Accept a request (on), or decline it / remove a follower (off). */
+  setFollower(userId: string, on: boolean): Promise<void>
   // Journal
   getJournal(): Promise<JournalEntry[]>
   createJournalEntry(entry: Omit<JournalEntry, 'id'>): Promise<JournalEntry>
@@ -129,6 +132,7 @@ export interface ApiContract {
   rateRoutine(publicId: string, stars: number): Promise<PublicRoutine>
   // Notifications
   getNotifications(): Promise<Notification[]>
+  hasUnreadNotifications(): Promise<boolean>
   markNotificationRead(id: string): Promise<void>
   markAllNotificationsRead(): Promise<void>
   // Messages

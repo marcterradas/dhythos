@@ -23,8 +23,9 @@ const SETTINGS = ['settings', 'nav.settings', 'settings']
 
 // Custom tab bar for expo-router <Tabs tabBar>: left sidebar when `wide`, bottom bar otherwise.
 // Active item = filled icon + cream text; inactive = outline icon + muted.
+// `unread` = a dot on Notifications (sidebar only; phones have the bell in the top bar).
 // `session` = running workout: a resume strip above the bottom bar / at the foot of the sidebar.
-export default function NavBar({ state, navigateToTab, insets, wide, session }) {
+export default function NavBar({ state, navigateToTab, insets, wide, session, unread }) {
   const colors = useColors()
   const st = useSt()
   const t = useT()
@@ -32,7 +33,8 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
   const items = ITEMS.filter(i => i !== NOTIFICATIONS)
 
   const item = ([name, labelKey, icon]) => {
-    const label = t(labelKey)
+    const dot = unread && name === 'notifications' && active !== name
+    const label = t(dot ? 'nav.notificationsUnread' : labelKey)
     const route = state.routes.find(r => r.name === name)
     if (!route) return null
     const on = active === name
@@ -54,8 +56,9 @@ export default function NavBar({ state, navigateToTab, insets, wide, session }) 
       >
         <Ionicons name={on ? icon : `${icon}-outline`} size={wide ? 22 : 24} color={color} />
         <Text variant={wide ? 'body' : 'dim'} tone={tone} weight={on ? 'semibold' : 'medium'}>
-          {label}
+          {t(labelKey)}
         </Text>
+        {dot && <View style={st.navBar__dot} />}
       </Pressable>
     )
   }
@@ -125,6 +128,7 @@ const useSt = makeStyles(colors =>
       borderRadius: radius.md,
       minHeight: rem(2.75),
     },
+    navBar__dot: { width: rem(0.5), height: rem(0.5), borderRadius: rem(0.25), backgroundColor: colors.mood },
     'navBar__sideTab--hovered': { backgroundColor: colors.surface },
     'navBar__sideTab--active': { backgroundColor: colors.surface2 },
   }),

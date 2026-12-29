@@ -29,7 +29,6 @@ export const profile = {
   'profile.pinHint': 'Tap an earned achievement to pin it to your profile · {n}/{max}',
   'profile.level': 'Level {level} of {levels}',
   'profile.noAchievements': 'No achievements yet. Keep training to earn your first.',
-  'profile.streak': 'day streak',
   'profile.username': 'Username',
   'profile.bio': 'Bio',
   'profile.bioPlaceholder': 'What are you training for?',
@@ -55,4 +54,7 @@ export const profile = {
   'error.profile.location.tooLong': 'Use at most 100 characters.',
   'error.profile.heightCm.range': 'Use a number between 50 and 272.',
   'error.profile.weightKg.range': 'Use a number between 20 and 400.',
+  'athlete.private': 'This profile is private',
+  'athlete.privateText': 'Follow {name} to see their posts.',
+  'athlete.privateAsked': '{name} has to accept your request first.',
 }

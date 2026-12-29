@@ -18,11 +18,13 @@ const migrations = new URL('../supabase/migrations/', import.meta.url)
 const sql = readdirSync(migrations)
   .map(f => readFileSync(new URL(f, migrations), 'utf8'))
   .join('\n')
-// ponytail: reads `create table` only. Once a migration adds or renames a column, read `alter table` too.
-const columnsOf = table =>
-  [
+// ponytail: knows `create table` and `add column`. Once a migration renames or drops a column, read that too.
+const columnsOf = table => [
+  ...[
     ...sql.match(new RegExp(`create table public\\.${table} \\(([\\s\\S]*?)\\n\\);`))[1].matchAll(/^ {2}([a-z_]+) /gm),
-  ].map(m => m[1])
+  ].map(m => m[1]),
+  ...[...sql.matchAll(new RegExp(`alter table public\\.${table} add column ([a-z_]+)`, 'g'))].map(m => m[1]),
+]
 
 const TABLES = {
   journal_entries: JOURNAL,

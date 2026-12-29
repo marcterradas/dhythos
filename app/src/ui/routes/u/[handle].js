@@ -1,6 +1,5 @@
-import { useCallback, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Redirect, router, useLocalSearchParams } from 'expo-router'
+import { Redirect, router } from 'expo-router'
 import {
   Avatar,
   Badge,
@@ -18,67 +17,25 @@ import {
   Text,
   Toast,
 } from '@/ui/components'
-import { useAction } from '@/ui/hooks/useAction'
-import { useLoad } from '@/ui/hooks/useLoad'
-import { api } from '@/api'
-import { rankShelf } from '@/ui/hooks/useRankShelf'
-import { topAchievements } from 'shared/domain/achievements'
+import { useAthlete } from '@/ui/hooks/useAthlete'
 import { WEEKDAYS } from 'shared/domain/catalog'
-import { nextDateOf, plannedIds } from 'shared/domain/plan'
 import { radius, space, makeStyles, rem } from '@/ui/theme'
 import { weekdayName } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
-async function loadAthlete(handle) {
-  const [me, person, workouts, posts, board] = await Promise.all([
-    api.getMe(),
-    api.getUser(handle),
-    api.getUserWorkouts(handle),
-    api.getUserPosts(handle),
-    api.getBoardEntries(),
-  ])
-  return { me, person, workouts, posts, shelf: person ? rankShelf(board, person.id, false) : null }
-}
-
 export default function UserScreen() {
   const t = useT()
-  const handle = String(useLocalSearchParams().handle || '').replace(/^@/, '')
-  // The loader depends on the URL param, so memoize it per handle (useLoad needs a stable function).
-  const { data, error, reload } = useLoad(useCallback(() => loadAthlete(handle), [handle]))
+  const a = useAthlete()
 
-  const [picking, setPicking] = useState(null) // workout index waiting for a weekday
-  const { act, toast, error: saveError } = useAction()
-
-  if (!data)
+  if (a.loading)
     return (
       <Screen>
-        <Loading error={error} onRetry={reload} />
+        <Loading error={a.error} onRetry={a.retry} />
       </Screen>
     )
-  const { me, person, workouts, posts, shelf } = data
-
-  // Copy = an imported routine (attribution kept) planned every <weekday> from the next one on.
-  async function copyTo(workout, dayId) {
-    const { id: _id, ...rest } = workout
-    const copied = await act(
-      async () => {
-        const routine = await api.saveRoutine({
-          ...rest,
-          notes: '',
-          from: { name: person.name, username: person.username },
-          exercises: rest.exercises.map(({ id: _x, ...x }) => x),
-        })
-        const date = nextDateOf(dayId, new Date())
-        const plan = await api.getPlan()
-        await api.setPlannedRoutines(date, [...plannedIds(plan, date), routine.id], 'series')
-      },
-      t('athlete.copied', { day: weekdayName(dayId) }),
-    )
-    if (copied) setPicking(null)
-  }
 
   // UserLink always points to /u/<handle>; my own handle belongs on the Profile tab.
-  if (person && person.id === me.id) return <Redirect href="/profile" />
+  if (a.isMe) return <Redirect href="/profile" />
 
   return (
     <View style={{ flex: 1 }}>
@@ -88,36 +45,27 @@ export default function UserScreen() {
           <Text variant="overline">{t('athlete.overline')}</Text>
         </Row>
 
-        {!person ? (
+        {!a.person ? (
           <EmptyState
             icon="search-outline"
             title={t('athlete.notFound')}
-            description={t('athlete.notFoundText', { handle })}
+            description={t('athlete.notFoundText', { handle: a.handle })}
           />
         ) : (
-          <Profile
-            person={person}
-            me={me}
-            workouts={workouts}
-            posts={posts}
-            shelf={shelf}
-            picking={picking}
-            setPicking={setPicking}
-            copyTo={copyTo}
-          />
+          <Profile a={a} />
         )}
       </Screen>
 
-      <Toast message={toast} action={t('athlete.viewPlan')} href="/journal?saved=plan" />
-      <Toast message={saveError} />
+      <Toast message={a.toast} action={t('athlete.viewPlan')} href="/journal?saved=plan" />
+      <Toast message={a.saveError} />
     </View>
   )
 }
 
-function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copyTo }) {
+function Profile({ a }) {
+  const { person, me, workouts, posts, shelf, awards, picking, setPicking, copyTo } = a
   const st = useSt()
   const t = useT()
-  const awards = topAchievements({ ...person, bestTier: shelf.bestTier })
 
   return (
     <>
@@ -126,103 +74,117 @@ function Profile({ person, me, workouts, posts, shelf, picking, setPicking, copy
         <View style={{ gap: space[2] }}>
           <Text variant="h1">{person.name}</Text>
           <Text variant="muted" tone="dim">
-            @{person.username}
-            {person.sport ? ` · ${person.sport}` : ''}
+            {a.subtitle}
           </Text>
           {!!person.bio && <Text tone="muted">{person.bio}</Text>}
         </View>
+        <Row>
+          <Button variant={a.followVariant} onPress={a.toggleFollow}>
+            {t(a.followKey)}
+          </Button>
+        </Row>
 
         <RankShelf shelf={shelf} />
 
         {awards.length > 0 && (
           <Row gap={1} wrap>
-            {awards.map(a => (
-              <Badge key={a.id} tone="accent" icon={a.icon}>
-                {a.earnedLabel}
+            {awards.map(w => (
+              <Badge key={w.id} tone="accent" icon={w.icon}>
+                {w.earnedLabel}
               </Badge>
             ))}
           </Row>
         )}
 
         <View style={st.userProfile__stats}>
-          <Stat value={person.workouts ?? '—'} label={t('profile.workouts')} />
-          <Stat value={person.streak ?? '—'} label={t('profile.streak')} />
+          <Stat value={person.stats.followers} label={t('profile.followers')} />
+          <Stat value={person.stats.following} label={t('profile.following')} />
         </View>
       </Card>
 
-      {/* Their routine, copyable into my week */}
-      <View style={{ gap: space[3] }}>
-        <Text variant="overline" tone="muted">
-          {t('athlete.workouts')}
-        </Text>
-        {workouts.map((w, i) => (
-          <Card key={w.id + i} padding="md">
-            <Row gap={3} wrap>
-              <SportIcon sport={w.sport} size="md" />
-              <View style={{ flex: 1 }}>
-                <Text weight="semibold">{w.title}</Text>
-                <Text variant="dim">
-                  {t('count.exercises', { count: w.exercises.length })} · {t('count.minutes', { count: w.durationMin })}
-                </Text>
-              </View>
-              <Button size="sm" onPress={() => setPicking(picking === i ? null : i)}>
-                {t(picking === i ? 'common.cancel' : 'athlete.copy')}
-              </Button>
-            </Row>
-
-            <View>
-              {w.exercises.map((ex, j) => (
-                <View
-                  key={ex.id}
-                  style={[st.userProfile__exercise, j === w.exercises.length - 1 && st['userProfile__exercise--last']]}
-                >
-                  <Text variant="small" fill numberOfLines={1}>
-                    {ex.name}
-                  </Text>
-                  <Text variant="muted" tone="dim">
-                    {ex.sets} × {ex.reps}
+      {/* Their routines, copyable into my week */}
+      {workouts.length > 0 && (
+        <View style={{ gap: space[3] }}>
+          <Text variant="overline" tone="muted">
+            {t('athlete.workouts')}
+          </Text>
+          {workouts.map((w, i) => (
+            <Card key={w.id + i} padding="md">
+              <Row gap={3} wrap>
+                <SportIcon sport={w.sport} size="md" />
+                <View style={{ flex: 1 }}>
+                  <Text weight="semibold">{w.title}</Text>
+                  <Text variant="dim">
+                    {t('count.exercises', { count: w.exercises.length })} ·{' '}
+                    {t('count.minutes', { count: w.durationMin })}
                   </Text>
                 </View>
-              ))}
-            </View>
+                <Button size="sm" onPress={() => setPicking(picking === i ? null : i)}>
+                  {t(picking === i ? 'common.cancel' : 'athlete.copy')}
+                </Button>
+              </Row>
 
-            {picking === i && (
-              <View style={st.userProfile__days}>
-                <Text variant="overline">{t('athlete.copyTo')}</Text>
-                {WEEKDAYS.map(d => (
-                  <Pressable
-                    key={d.id}
-                    style={st.userProfile__day}
-                    onPress={() => copyTo(w, d.id)}
-                    accessibilityRole="button"
+              <View>
+                {w.exercises.map((ex, j) => (
+                  <View
+                    key={ex.id}
+                    style={[
+                      st.userProfile__exercise,
+                      j === w.exercises.length - 1 && st['userProfile__exercise--last'],
+                    ]}
                   >
-                    <Text variant="dim" weight="semibold" tone="muted">
-                      {weekdayName(d.id, 'short')}
+                    <Text variant="small" fill numberOfLines={1}>
+                      {ex.name}
                     </Text>
-                  </Pressable>
+                    <Text variant="muted" tone="dim">
+                      {ex.sets} × {ex.reps}
+                    </Text>
+                  </View>
                 ))}
               </View>
-            )}
-          </Card>
-        ))}
-      </View>
+
+              {picking === i && (
+                <View style={st.userProfile__days}>
+                  <Text variant="overline">{t('athlete.copyTo')}</Text>
+                  {WEEKDAYS.map(d => (
+                    <Pressable
+                      key={d.id}
+                      style={st.userProfile__day}
+                      onPress={() => copyTo(w, d.id)}
+                      accessibilityRole="button"
+                    >
+                      <Text variant="dim" weight="semibold" tone="muted">
+                        {weekdayName(d.id, 'short')}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            </Card>
+          ))}
+        </View>
+      )}
 
       {/* Their posts */}
-      <View style={{ gap: space[3] }}>
-        <Text variant="overline" tone="muted">
-          {t('athlete.posts')}
-        </Text>
-        {posts.map(p => (
-          <Post key={p.id} post={p} me={me} />
-        ))}
-        {!posts.length && (
-          <EmptyState
-            icon="mail-open-outline"
-            title={t('athlete.noPosts')}
-            description={t('athlete.noPostsText', { name: person.name })}
-          />
-        )}
-      </View>
+      {a.hidden ? (
+        <EmptyState icon="lock-closed-outline" title={t('athlete.private')} description={a.hiddenText} />
+      ) : (
+        <View style={{ gap: space[3] }}>
+          <Text variant="overline" tone="muted">
+            {t('athlete.posts')}
+          </Text>
+          {posts.map(p => (
+            <Post key={p.id} post={p} me={me} />
+          ))}
+          {!posts.length && (
+            <EmptyState
+              icon="mail-open-outline"
+              title={t('athlete.noPosts')}
+              description={t('athlete.noPostsText', { name: person.name })}
+            />
+          )}
+        </View>
+      )}
     </>
   )
 }

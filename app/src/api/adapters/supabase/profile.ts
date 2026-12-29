@@ -5,21 +5,23 @@ import { PROFILE, PROFILE_PRIVATE, fromRow, toRow } from '@/api/adapters/supabas
 import { run, storedUserId, supabase } from '@/api/adapters/supabase/client'
 
 const TABLES = [
-  { name: 'profiles', key: 'id', columns: PROFILE },
-  { name: 'profile_private', key: 'user_id', columns: PROFILE_PRIVATE },
+  { name: 'profiles', key: 'id', columns: PROFILE, select: '*,followers,following' },
+  { name: 'profile_private', key: 'user_id', columns: PROFILE_PRIVATE, select: '*' },
 ]
 
-/** Without the follower counts: they come with the follows. */
-export async function getProfile(): Promise<Omit<User, 'stats'>> {
+export async function getProfile(): Promise<User> {
   const id = storedUserId()
-  const [seen, hidden] = await Promise.all(TABLES.map(t => run(supabase.from(t.name).select().eq(t.key, id).single())))
+  const [seen, hidden] = await Promise.all(
+    TABLES.map(t => run(supabase.from(t.name).select(t.select).eq(t.key, id).single())),
+  )
   return {
     id: seen.id,
     avatar: null,
+    stats: { followers: seen.followers, following: seen.following },
     joinedAt: ymd(new Date(seen.created_at)),
     ...fromRow(PROFILE, seen),
     ...fromRow(PROFILE_PRIVATE, hidden),
-  } as Omit<User, 'stats'>
+  } as User
 }
 
 export async function updateProfile(patch: Partial<User>) {

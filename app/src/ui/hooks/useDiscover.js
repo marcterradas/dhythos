@@ -16,7 +16,7 @@ export function useDiscover({ feed, suggestions }) {
   const [query, setQuery] = useState('')
   const [sport, setSport] = useState(null)
   const [exercise, setExercise] = useState(null)
-  const { isFollowed, toggleFollow } = useFollow()
+  const rowOf = useFollow()
 
   const q = query.trim().toLowerCase()
   const bySport = feed.filter(p => !sport || p.sport === sport)
@@ -28,7 +28,7 @@ export function useDiscover({ feed, suggestions }) {
   )
   const people = exercise
     ? []
-    : suggestions.filter(u => (!sport || u.sport.toLowerCase() === sport) && hit(q, [u.name, u.username, u.sport]))
+    : suggestions.filter(u => (!sport || u.primarySport === sport) && hit(q, [u.name, u.username]))
   const filtered = !!(q || sport || exercise)
   const option = (id, label, active, pick) => ({ id: id ?? 'all', label, active, onPress: () => pick(id) })
   const pickSport = id => {
@@ -58,18 +58,13 @@ export function useDiscover({ feed, suggestions }) {
         ]
       : null,
     peopleTitle: t(filtered ? 'discover.people' : 'discover.athletesToFollow'),
-    people: people.slice(0, PEOPLE).map(u => ({
-      ...u,
-      href: `/u/${u.username}`,
-      followLabel: t(isFollowed(u.id) ? 'common.following' : 'common.follow'),
-      following: isFollowed(u.id),
-      toggle: () => toggleFollow(u.id),
-    })),
+    people: (q ? people : people.slice(0, PEOPLE)).map(rowOf),
     postsTitle: filtered ? t('discover.posts', { count: posts.length }) : t('discover.latest'),
     posts,
-    empty: !posts.length,
-    emptyTitle: t('discover.nothing'),
-    emptyText: q ? t('discover.noMatches', { query }) : t('discover.tryFilter'),
+    // Finding someone is a result too, even with no posts.
+    empty: !posts.length && !(q && people.length),
+    emptyTitle: t(filtered ? 'discover.nothing' : 'discover.noPosts'),
+    emptyText: !filtered ? t('discover.noPostsText') : q ? t('discover.noMatches', { query }) : t('discover.tryFilter'),
     resetLabel: t('discover.reset'),
     reset: filtered
       ? () => {

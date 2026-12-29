@@ -59,7 +59,7 @@ export const EXERCISE: Columns<Omit<Exercise, 'id' | 'image' | 'favorite'>> = {
 }
 
 export const PROFILE: Columns<
-  Pick<User, 'name' | 'username' | 'avatar' | 'bio' | 'location' | 'primarySport' | 'pinnedAchievements'>
+  Pick<User, 'name' | 'username' | 'avatar' | 'bio' | 'location' | 'primarySport' | 'pinnedAchievements' | 'isPrivate'>
 > = {
   name: 'name',
   username: 'username',
@@ -68,6 +68,7 @@ export const PROFILE: Columns<
   location: 'location',
   primarySport: 'primary_sport',
   pinnedAchievements: 'pinned_achievements',
+  isPrivate: 'is_private',
 }
 
 export const PROFILE_PRIVATE: Columns<Pick<User, 'birthDate' | 'sex' | 'heightCm' | 'weightKg'>> = {

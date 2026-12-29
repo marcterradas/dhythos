@@ -8,4 +8,8 @@ export const notifications = {
   'notif.type.follow': 'started following you',
   'notif.type.achievement': 'Achievement unlocked',
   'notif.type.message': 'sent you a message',
+  'notif.type.request': 'wants to follow you',
+  'notif.type.accept': 'accepted your follow request',
+  'notif.accept': 'Accept',
+  'notif.decline': 'Decline',
 }
