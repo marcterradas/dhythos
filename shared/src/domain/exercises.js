@@ -1,5 +1,4 @@
-// Exercise library rules (brief §6.6): search, picker tabs + filters, recents from history, custom exercises.
-// A custom exercise is never mapped to an official event by its name: that link only exists in the catalog.
+// Exercise library rules (brief §6.6): search, picker tabs + filters, recents from history.
 import { MODES } from 'shared/domain/session'
 
 const norm = s =>
@@ -26,7 +25,7 @@ export function matchesQuery(ex, query) {
 }
 
 /**
- * Picker results. tab: all | recent | favorites | custom. filters: { sport, mode, muscle, equipment } (null = any).
+ * Picker results. tab: all | recent | favorites. filters: { sport, mode, muscle, equipment } (null = any).
  * Recent keeps history order; the rest is alphabetical.
  */
 export function filterExercises(
@@ -39,7 +38,6 @@ export function filterExercises(
     ex =>
       (tab !== 'recent' || rank.has(norm(ex.name))) &&
       (tab !== 'favorites' || ex.favorite) &&
-      (tab !== 'custom' || ex.custom) &&
       (!sport || ex.sport === sport) &&
       (!mode || ex.mode === mode) &&
       (!muscle || ex.muscle === muscle) &&
@@ -59,38 +57,11 @@ export const facets = list => ({
   equipment: [...new Set(list.map(e => e.equipment).filter(Boolean))].sort(),
 })
 
-/** Existing exercise with the same name or synonym (asked before creating a duplicate). */
-export const findDuplicate = (list, name, exceptId = null) =>
-  list.find(e => e.id !== exceptId && [e.name, ...(e.synonyms ?? [])].some(n => norm(n) === norm(name))) ?? null
-
-export const blankCustomExercise = () => ({ name: '', sport: 'strength', mode: 'loaded', muscle: '', equipment: '' })
-
-/** Custom exercise → form, to edit it. Workouts already logged keep their own copy of name and type. */
-export const customExerciseForm = e => ({
-  id: e.id,
-  name: e.name,
-  sport: e.sport,
-  mode: e.mode,
-  muscle: e.muscle ?? '',
-  equipment: e.equipment ?? '',
-})
-
-/** field → error code; empty = valid. Same check in the form and in the use case. */
-export function validateCustomExercise(form) {
-  const errors = {}
-  if (!form.name?.trim()) errors.name = 'required'
-  else if (form.name.trim().length > 60) errors.name = 'tooLong'
-  if (!MODES[form.mode]) errors.mode = 'required'
-  if (!form.sport) errors.sport = 'required'
-  return errors
-}
-
 // ponytail: assert self-check; becomes a unit test when tests land.
 {
   const list = [
     { name: 'Bench Press', synonyms: ['flat bench'], muscle: 'Pectorals', equipment: 'Barbell', mode: 'loaded' },
     { name: 'Plank', muscle: 'Abs', equipment: 'Body Weight', mode: 'timed', favorite: true },
-    { name: 'My Curl', muscle: 'Biceps', equipment: 'Cable', mode: 'loaded', custom: true },
   ]
   const recent = recentExercises([
     { date: '2026-01-02', exercises: [{ name: 'plank' }] },
@@ -104,8 +75,7 @@ export function validateCustomExercise(form) {
       .join() !== 'Plank,Bench Press'
   )
     throw new Error('exercises: recent order broken')
-  if (filterExercises(list, { tab: 'custom' }).length !== 1 || !findDuplicate(list, 'flat-bench'))
-    throw new Error('exercises: custom/duplicate broken')
+  if (filterExercises(list, { tab: 'favorites' }).length !== 1) throw new Error('exercises: favorites broken')
   if (
     filterExercises(
       [

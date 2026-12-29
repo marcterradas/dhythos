@@ -19,6 +19,7 @@ export { default as AchievementTile } from '@/ui/components/base/AchievementTile
 export { default as BarRow } from '@/ui/components/base/BarRow'
 export { default as Dialog } from '@/ui/components/base/Dialog'
 export { default as EmptyState } from '@/ui/components/base/EmptyState'
+export { default as Loading } from '@/ui/components/base/Loading'
 export { default as JournalEntry } from '@/ui/components/base/JournalEntry'
 export { default as ProgressRing } from '@/ui/components/base/ProgressRing'
 export { default as SectionTitle } from '@/ui/components/base/SectionTitle'

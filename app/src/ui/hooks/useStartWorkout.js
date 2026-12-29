@@ -47,6 +47,9 @@ export function useStartWorkout({ today, routines, recent, active, onStart, onDi
     query,
     setQuery,
     searching: !!q,
+    // A new account has nothing to search or schedule yet.
+    canSearch: routines.length + recent.length > 0,
+    showScheduled: routines.length > 0,
     today: today.filter(r => matches(r, q)).map(r => option(r, onStart, t)),
     startEmpty: () => onStart({ kind: 'empty' }),
     routines: routines.filter(r => !today.includes(r) && matches(r, q)).map(r => option(r, onStart, t)),

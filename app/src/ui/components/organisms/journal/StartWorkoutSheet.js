@@ -13,16 +13,16 @@ import { radius, space, makeStyles, rem } from '@/ui/theme'
 // Start Workout choice (brief §6.2): Scheduled / Empty / Routine / Repeat.
 // With a workout already running it only offers Resume or Discard (confirmed): never a silent overwrite.
 // Props: visible, onClose, today (routines planned today, not done), routines, recent (entries with exercises), active (session | null),
-// onStart(from), onResume(), onDiscard()
+// onStart(from), onResume(), onDiscard(), error (starting failed)
 export default function StartWorkoutSheet(props) {
   const st = useSt()
-  const { visible, onClose, onResume } = props
+  const { visible, onClose, onResume, error } = props
   const s = useStartWorkout(props)
   const t = useT()
 
   if (s.active) {
     return (
-      <Sheet visible={visible} onClose={onClose} overline={t('start.inProgress')} title={s.active.title}>
+      <Sheet visible={visible} onClose={onClose} overline={t('start.inProgress')} title={s.active.title} error={error}>
         <Text variant="muted">{s.active.status}</Text>
         {s.confirm ? (
           <View style={st.startWorkoutSheet__confirm}>
@@ -52,25 +52,29 @@ export default function StartWorkoutSheet(props) {
   }
 
   return (
-    <Sheet visible={visible} onClose={onClose} overline={t('nav.journal')} title={t('log.start')}>
-      <Input
-        value={s.query}
-        onChangeText={s.setQuery}
-        placeholder={t('start.search')}
-        accessibilityLabel={t('start.search')}
-        autoCorrect={false}
-        autoCapitalize="none"
-      />
-      <Group title={t('start.scheduled')}>
-        {s.today.map(o => (
-          <Option key={o.id} {...o} />
-        ))}
-        {!s.today.length && (
-          <View style={st.startWorkoutSheet__empty}>
-            <Text variant="muted">{t(s.searching ? 'start.noMatch' : 'start.nothing')}</Text>
-          </View>
-        )}
-      </Group>
+    <Sheet visible={visible} onClose={onClose} overline={t('nav.journal')} title={t('log.start')} error={error}>
+      {s.canSearch && (
+        <Input
+          value={s.query}
+          onChangeText={s.setQuery}
+          placeholder={t('start.search')}
+          accessibilityLabel={t('start.search')}
+          autoCorrect={false}
+          autoCapitalize="none"
+        />
+      )}
+      {s.showScheduled && (
+        <Group title={t('start.scheduled')}>
+          {s.today.map(o => (
+            <Option key={o.id} {...o} />
+          ))}
+          {!s.today.length && (
+            <View style={st.startWorkoutSheet__empty}>
+              <Text variant="muted">{t(s.searching ? 'start.noMatch' : 'start.nothing')}</Text>
+            </View>
+          )}
+        </Group>
+      )}
 
       <Group>
         <Option icon="add" title={t('start.empty')} sub={t('start.emptySub')} onPress={s.startEmpty} />

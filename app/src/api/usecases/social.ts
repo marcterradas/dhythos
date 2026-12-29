@@ -2,6 +2,7 @@ import type { ApiContract } from 'shared/api'
 import type { Ports } from '@/api/ports'
 import { PIN_MAX } from 'shared/domain/achievements'
 import { validateComment, validatePost } from 'shared/domain/posts'
+import { validateProfile } from 'shared/domain/profile'
 
 type SocialApi = Pick<
   ApiContract,
@@ -24,10 +25,13 @@ type SocialApi = Pick<
 export const socialUseCases = ({ people, posts }: Pick<Ports, 'people' | 'posts'>): SocialApi => ({
   getMe: () => people.me(),
   // `stats` are counted, never written.
-  updateMe: ({ stats: _s, ...patch }) =>
-    people.updateMe(
+  async updateMe({ stats: _s, ...patch }) {
+    const errors = validateProfile(patch)
+    if (Object.keys(errors).length) throw Object.assign(new Error('Invalid profile'), { errors })
+    return people.updateMe(
       patch.pinnedAchievements ? { ...patch, pinnedAchievements: patch.pinnedAchievements.slice(0, PIN_MAX) } : patch,
-    ),
+    )
+  },
   getUser: handle => people.find(handle),
   getUserWorkouts: handle => people.workoutsOf(handle),
   getUserPosts: handle => posts.byUser(handle),

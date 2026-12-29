@@ -12,7 +12,7 @@ route (ui/routes)         thin: renders what the hook returns
        ├─ useLoad(loadX)  loadX = api calls + domain derivations, run on every focus
        ├─ api.*           what the app can do (shared/api.ts ApiContract)
        │    └─ use cases  (app/src/api/usecases) apply the rules, then call a port
-       │         └─ ports (app/src/api/ports.ts) plain CRUD, implemented by the adapters: fixtures today, Supabase next
+       │         └─ ports (app/src/api/ports.ts) plain CRUD, implemented by the adapters: Supabase, or fixtures for what isn't moved yet
        └─ shared/domain   pure business rules, used by the hooks (instant feedback) and the use cases
 components (ui/components) receive display-ready props, no logic
 ```
@@ -30,8 +30,9 @@ app/src/api/index.ts     the app's only data import: gives the use cases their a
 app/src/api/ports.ts     what the use cases need from outside: one CRUD repo per area, plus the workout draft
 app/src/api/usecases/    one file per area: check the rules, decide, call the ports. No provider code
 app/src/api/adapters/    the only place that may know a provider. draft.ts = the running workout, on the device
-app/src/api/adapters/supabase/  client.ts (connection, stored session) + auth.ts (accounts)
-app/src/api/adapters/memory/  temporary: the ports on typed fixtures (data/), with latency + copies (respond.ts)
+app/src/api/adapters/supabase/  client.ts (connection, stored session), auth.ts (accounts), training.ts
+                         (journal, goals, routines, plan), exercises.ts, profile.ts (me), columns.ts (app field → database column)
+app/src/api/adapters/memory/  temporary: the ports not on Supabase yet, on typed fixtures (data/), with latency + copies (respond.ts)
 api/supabase/migrations/ the database: tables, access rules, triggers. api/tests/ = who can do what (npm run db:test)
 app/src/ui/routes/       Expo Router screens (app.json plugin option "root": "src/ui/routes")
 app/src/ui/hooks/        useLoad, useToast, useActiveWorkout + one useX per screen / organism
@@ -60,7 +61,10 @@ app/src/ui/theme.ts      tokens (+ sportColor: colours are UI, never domain or d
 
 - `loadX` lives at **module level** (stable reference) and does every `api.getX()` in parallel, then the domain derivations.
 - `useLoad` runs it each time the screen **gains focus** (`useFocusEffect`), so a change made on another screen is there when you come back. No cache yet.
-- It returns `{ data, error, reload }`. While `data` is `null` the screen renders its header only.
+- It returns `{ data, error, reload }`. While `data` is `null` the screen renders its header and `<Loading error={error} onRetry={reload} />`: a spinner, or the error with **Try again**. A reload that fails keeps what is on screen.
+- Only the newest request counts, so a slow old answer can't cover a newer one.
+- **The live workout loads its session apart from the history**: the session is on the device and must open without signal.
+- **A new account has no data.** Every list needs its empty state (`EmptyState`: what will be here, and the button that starts it).
 - Param-dependent loaders: `useLoad(useCallback(() => loadX(id), [id]))`.
 
 > React note (for Vue devs): there is no reactive store. `data` is plain state; after a mutation you call `reload()` to fetch it again, like re-running a `fetch` in `onActivated`.
@@ -73,18 +77,19 @@ Every user action in a hook has the same shape:
 addEntry: async form => {
   const errors = validateEntryForm(form, data.todayKey) // 1. domain rule, instant feedback
   if (Object.keys(errors).length) return { errors }
-  await api.createJournalEntry(entryFromForm(form))    // 2. the use case checks again, then saves
-  setSheetDate(null)                                    // 3. close UI
-  showToast(t('journal.entrySaved'))                    //    feedback
-  reload()                                              // 4. fresh data
+  // 2. the use case checks again, then saves  3. toast + reload
+  const saved = await act(() => api.createJournalEntry(entryFromForm(form)), t('journal.entrySaved'))
+  if (saved) setSheetDate(null) // 4. close; a failed save keeps the form and what was typed
 }
 ```
+
+`const { act, toast, error } = useAction(reload)` runs one save at a time, so a double tap can't save twice. Inside a sheet, pass `error` to the `Sheet`: it covers the toast.
 
 The use case runs the **same** domain function and rejects invalid input, so the rule exists in one place.
 
 ## No server of our own
 
-The app talks to Supabase directly, through the adapters (accounts today, the data next). That decides who guards what:
+The app talks to Supabase directly, through the adapters. That decides who guards what:
 
 - **Privacy and ownership are the database's job.** App code can be bypassed, so Row Level Security policies decide who reads and writes each row. Every table has them, and a signed-out visitor has no access at all.
 - **Business rules run in the app** (use cases). The database only backs the basics: required fields, ranges, one kudos per person. Someone who skips the app could save an odd workout of their own. Accepted: workouts are self-reported, and Rankeds rely on video.
@@ -116,11 +121,11 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 
 - `validateEntryForm` (journal): `required` · `format` · `future` → `error.entry.<field>.<code>`
 - `setErrors` (session): `nan` · `negative` · `rpeRange` · `wholeReps` · `required` → `error.set.<code>`
-- `validateCustomExercise` (exercises): `required` · `tooLong` → `error.exercise.<field>.<code>`
 - `validateRoutine` (plan): `required` · `tooLong` · `range` · `name` · `sets` · `target` → `error.routine.<field or line>.<code>`
 - `potentialTier` (rankeds): `event` · `division` · `bodyweight` · `load` · `time` · `category` → `error.rank.<code>`
 - `validateAuth` (authRules): `required` · `format` · `short` · `mismatch` → `error.auth.<field>.<code>`
 - Account service (`AuthErrorCode`): `credentials` · `unconfirmed` · `address` · `rate` · `same` · `weak` · `network` · `unknown` → `error.auth.form.<code>`
+- `validateProfile` (profile): `required` · `tooLong` · `format` · `range`, plus `taken` from the database → `error.profile.<field>.<code>`
 - `validateMessage` (messages): `required` · `tooLong` → `error.message.<code>`
 - `validateComment`, `validatePost` (posts): `required` · `tooLong` (no text yet: the comment box stops both)
 

@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native'
-import { Button, EmptyState, ExerciseCard, IconButton, Input, Row, Screen, Text } from '@/ui/components'
+import { Button, EmptyState, ExerciseCard, IconButton, Input, Loading, Row, Screen, Text, Toast } from '@/ui/components'
 import { useWorkoutDetail } from '@/ui/hooks/useWorkoutDetail'
 import { useT } from '@/ui/i18n'
 import { useLocalSearchParams } from 'expo-router'
@@ -13,7 +13,12 @@ export default function SessionScreen() {
   const d = useWorkoutDetail(id)
   const t = useT()
 
-  if (d.loading) return <Screen />
+  if (d.loading)
+    return (
+      <Screen>
+        <Loading error={d.loadError} onRetry={d.retry} />
+      </Screen>
+    )
   if (d.missing) {
     return (
       <Screen>
@@ -26,71 +31,74 @@ export default function SessionScreen() {
 
   const v = d.view
   return (
-    <Screen>
-      <Row gap={1}>
-        <IconButton icon="back" label={t('common.back')} onPress={d.back} />
-        <View style={st.session__spacer} />
-        <IconButton icon="share-outline" label={t('session.share')} onPress={d.share} />
-        <IconButton icon="trash-outline" label={t('session.delete')} onPress={d.askDelete} />
-      </Row>
+    <View style={{ flex: 1 }}>
+      <Screen>
+        <Row gap={1}>
+          <IconButton icon="back" label={t('common.back')} onPress={d.back} />
+          <View style={st.session__spacer} />
+          <IconButton icon="share-outline" label={t('session.share')} onPress={d.share} />
+          <IconButton icon="trash-outline" label={t('session.delete')} onPress={d.askDelete} />
+        </Row>
 
-      <View style={st.session__section}>
-        {d.editingTitle ? (
-          <View style={st.session__titleForm}>
-            <Input label={t('entry.titleLabel')} value={d.title} error={d.titleError} onChangeText={d.setTitle} />
-            <Row gap={2} justify="flex-end">
-              <Button size="sm" variant="ghost" onPress={d.cancelTitle}>
-                {t('common.cancel')}
+        <View style={st.session__section}>
+          {d.editingTitle ? (
+            <View style={st.session__titleForm}>
+              <Input label={t('entry.titleLabel')} value={d.title} error={d.titleError} onChangeText={d.setTitle} />
+              <Row gap={2} justify="flex-end">
+                <Button size="sm" variant="ghost" onPress={d.cancelTitle}>
+                  {t('common.cancel')}
+                </Button>
+                <Button size="sm" onPress={d.saveTitle}>
+                  {t('common.save')}
+                </Button>
+              </Row>
+            </View>
+          ) : (
+            <Row gap={2}>
+              <Text variant="h1" fill>
+                {v.title}
+              </Text>
+              <IconButton icon="create-outline" tone="dim" label={t('session.editTitle')} onPress={d.editTitle} />
+            </Row>
+          )}
+          <Text variant="dim">{v.sub}</Text>
+          {!!v.rankeds && (
+            <Row gap={2}>
+              <Text variant="muted" fill>
+                {v.rankeds.text}
+              </Text>
+              <Button variant="secondary" size="sm" onPress={d.toggleVideo}>
+                {v.rankeds.action}
               </Button>
-              <Button size="sm" onPress={d.saveTitle}>
-                {t('common.save')}
+            </Row>
+          )}
+        </View>
+
+        {d.confirmDelete && (
+          <View style={st.session__confirm}>
+            <Text weight="semibold">{t('session.deleteQ')}</Text>
+            <Text variant="muted">{t('session.deleteText')}</Text>
+            <Row>
+              <Button variant="danger" fill onPress={d.remove}>
+                {t('common.delete')}
+              </Button>
+              <Button variant="secondary" fill onPress={d.cancelDelete}>
+                {t('common.keep')}
               </Button>
             </Row>
           </View>
-        ) : (
-          <Row gap={2}>
-            <Text variant="h1" fill>
-              {v.title}
-            </Text>
-            <IconButton icon="create-outline" tone="dim" label={t('session.editTitle')} onPress={d.editTitle} />
-          </Row>
         )}
-        <Text variant="dim">{v.sub}</Text>
-        {!!v.rankeds && (
-          <Row gap={2}>
-            <Text variant="muted" fill>
-              {v.rankeds.text}
-            </Text>
-            <Button variant="secondary" size="sm" onPress={d.toggleVideo}>
-              {v.rankeds.action}
-            </Button>
-          </Row>
+
+        {d.cards.length > 0 && (
+          <View>
+            {d.cards.map(c => (
+              <ExerciseCard key={c.exercise.id ?? c.index} {...c} />
+            ))}
+          </View>
         )}
-      </View>
-
-      {d.confirmDelete && (
-        <View style={st.session__confirm}>
-          <Text weight="semibold">{t('session.deleteQ')}</Text>
-          <Text variant="muted">{t('session.deleteText')}</Text>
-          <Row>
-            <Button variant="danger" fill onPress={d.remove}>
-              {t('common.delete')}
-            </Button>
-            <Button variant="secondary" fill onPress={d.cancelDelete}>
-              {t('common.keep')}
-            </Button>
-          </Row>
-        </View>
-      )}
-
-      {d.cards.length > 0 && (
-        <View>
-          {d.cards.map(c => (
-            <ExerciseCard key={c.exercise.id ?? c.index} {...c} />
-          ))}
-        </View>
-      )}
-    </Screen>
+      </Screen>
+      <Toast message={d.saveError} />
+    </View>
   )
 }
 

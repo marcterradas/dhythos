@@ -17,14 +17,14 @@ import { fs, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 // Saved (brief §6.9), as a sheet over the Journal: Routines (templates: start, edit, duplicate, delete) and Weekly plan
 // (what repeats each weekday). Deleting a routine only removes it from future plan days; logged workouts never change.
 // Props: data (journal), view ('routines' | 'plan' | null = closed), onView(v), onClose, onStart(id), onDuplicate(id),
-// onDelete(id), onPlan(ymd, scope), onGoal(goal | {}), onOpenRoutine(id | 'new')
-export default function SavedSheet({ data, view, onView, onClose, ...actions }) {
+// onDelete(id), onPlan(ymd, scope), onGoal(goal | {}), onOpenRoutine(id | 'new'), error (saving failed)
+export default function SavedSheet({ data, view, onView, onClose, error, ...actions }) {
   const colors = useColors()
   const st = useSt()
   const s = useSavedSheet(data, actions)
   const t = useT()
   return (
-    <Sheet visible={!!view} onClose={onClose} title={t('journal.library')}>
+    <Sheet visible={!!view} onClose={onClose} title={t('journal.library')} error={error}>
       <Segmented label={t('journal.library')} options={s.views} value={view ?? 'routines'} onChange={onView} fill />
 
       {view === 'routines' && (

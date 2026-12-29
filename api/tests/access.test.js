@@ -78,9 +78,8 @@ test('private data stays private', async () => {
     `insert into public.routines (title, sport, duration_min, exercises) values ('Mine', 'strength', 60, '[]')`,
   )
   await as(ANA, `insert into public.plans default values`)
-  await as(ANA, `insert into public.exercises (name, sport, mode) values ('My lift', 'strength', 'loaded')`)
   await as(ANA, `insert into public.competitors (division, bodyweight_kg) values ('Female', 62)`)
-  for (const t of ['journal_entries', 'goals', 'routines', 'plans', 'exercises', 'competitors']) {
+  for (const t of ['journal_entries', 'goals', 'routines', 'plans', 'competitors']) {
     assert.equal(await count(ANA, t), 1, t)
     assert.equal(await count(BEN, t), 0, t)
   }
@@ -99,11 +98,21 @@ test("nobody can write someone else's rows", async () => {
       ANA,
     ]),
   )
-  await denied(
-    as(BEN, `insert into public.exercises (owner_id, name, sport, mode) values (null, 'x', 'yoga', 'timed')`),
-  )
   await denied(as(BEN, `insert into public.notifications (user_id, type) values ($1, 'like')`, [ANA]))
   await denied(as(BEN, 'insert into public.follows (follower_id, followed_id) values ($1, $2)', [CAT, ANA]))
+})
+
+test('everyone reads the exercise catalogue, nobody changes it; favorites are personal', async () => {
+  assert.equal(await count(ANA, 'exercises'), 22)
+  await denied(as(ANA, `insert into public.exercises (name, sport, mode) values ('Mine', 'strength', 'loaded')`))
+  await denied(as(ANA, `update public.exercises set name = 'x'`))
+  await denied(as(ANA, 'delete from public.exercises'))
+  await as(
+    ANA,
+    `insert into public.exercise_favorites (exercise_id) select id from public.exercises where name = 'Squat'`,
+  )
+  assert.equal(await count(ANA, 'exercise_favorites'), 1)
+  assert.equal(await count(BEN, 'exercise_favorites'), 0)
 })
 
 test('two people can use the same workout id, one person cannot', async () => {

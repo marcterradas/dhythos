@@ -11,6 +11,7 @@ import {
   Screen,
   StatRow,
   Text,
+  Toast,
 } from '@/ui/components'
 import { useWorkout } from '@/ui/hooks/useWorkout'
 import { useWide } from '@/ui/hooks/useWide'
@@ -152,26 +153,29 @@ function Saved({ s }) {
   const st = useSt()
   const t = useT()
   return (
-    <Screen>
-      <EmptyState icon="checkmark-circle-outline" title={t('workout.saved')} description={s.title}>
-        <StatRow stats={s.stats} />
-        {!!s.routineNote && <Text variant="dim">{s.routineNote}</Text>}
-        <View style={st.workout__savedActions}>
-          <Button onPress={s.view}>{t('workout.view')}</Button>
-          <Button variant="secondary" onPress={s.share}>
-            {t('workout.shareSummary')}
-          </Button>
-          {s.canSaveRoutine && (
-            <Button variant="secondary" onPress={s.routine}>
-              {s.routineLabel}
+    <View style={st.workout}>
+      <Screen>
+        <EmptyState icon="checkmark-circle-outline" title={t('workout.saved')} description={s.title}>
+          <StatRow stats={s.stats} />
+          {!!s.routineNote && <Text variant="dim">{s.routineNote}</Text>}
+          <View style={st.workout__savedActions}>
+            <Button onPress={s.view}>{t('workout.view')}</Button>
+            <Button variant="secondary" onPress={s.share}>
+              {t('workout.shareSummary')}
             </Button>
-          )}
-          <Button variant="ghost" onPress={s.back}>
-            {t('common.backJournal')}
-          </Button>
-        </View>
-      </EmptyState>
-    </Screen>
+            {s.canSaveRoutine && (
+              <Button variant="secondary" onPress={s.routine}>
+                {s.routineLabel}
+              </Button>
+            )}
+            <Button variant="ghost" onPress={s.back}>
+              {t('common.backJournal')}
+            </Button>
+          </View>
+        </EmptyState>
+      </Screen>
+      <Toast message={s.toast} />
+    </View>
   )
 }
 

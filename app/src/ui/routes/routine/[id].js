@@ -1,6 +1,18 @@
 import { StyleSheet, TextInput, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
-import { Button, Chip, EmptyState, ExercisePicker, IconButton, Input, Row, Screen, Text } from '@/ui/components'
+import {
+  Button,
+  Chip,
+  EmptyState,
+  ExercisePicker,
+  IconButton,
+  Input,
+  Loading,
+  Row,
+  Screen,
+  Text,
+  Toast,
+} from '@/ui/components'
 import { useRoutineEditor } from '@/ui/hooks/useRoutineEditor'
 import { useT } from '@/ui/i18n'
 import { fs, fw, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
@@ -13,7 +25,12 @@ export default function RoutineScreen() {
   const r = useRoutineEditor(String(id))
   const t = useT()
 
-  if (r.loading) return <Screen />
+  if (r.loading)
+    return (
+      <Screen>
+        <Loading error={r.error} onRetry={r.retry} />
+      </Screen>
+    )
   if (r.missing) {
     return (
       <Screen>
@@ -146,6 +163,7 @@ export default function RoutineScreen() {
         )}
       </Screen>
       <ExercisePicker {...r.picker} />
+      <Toast message={r.saveError} />
     </View>
   )
 }

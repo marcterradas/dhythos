@@ -7,7 +7,6 @@ import { since, ymd } from 'shared/domain/dates'
 export const colLabel = (field, mode) =>
   t(field === 'externalLoadKg' && mode === 'weighted_bw' ? 'col.addedKg' : `col.${field}`)
 
-export const MODES_ORDER = ['loaded', 'weighted_bw', 'bodyweight', 'assisted', 'timed', 'distance']
 export const modeLabel = mode => t(`mode.${mode}`)
 
 export const kg = n => `${Math.round(n).toLocaleString(getLocale())} kg`

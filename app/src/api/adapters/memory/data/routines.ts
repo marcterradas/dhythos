@@ -1,6 +1,5 @@
-import type { Plan, Routine } from 'shared/types'
-// The demo user's routines: their own (planned every week) and copies imported from other athletes.
-// ponytail: module-level arrays, same as the journal entries — survive navigation, gone on reload.
+import type { Routine } from 'shared/types'
+// What the example athletes' profiles offer to copy (publicWorkouts).
 
 export const routines: Routine[] = [
   {
@@ -172,15 +171,3 @@ export const routines: Routine[] = [
     ],
   },
 ]
-
-// Every routine of the user's own week repeats on its weekday; Sunday is rest.
-export const plan: Plan = {
-  rules: (['mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const).map(weekday => ({
-    id: `pr_${weekday}`,
-    weekday,
-    routineId: `t_${weekday}`,
-    from: '2026-09-01',
-    until: null,
-  })),
-  exceptions: [],
-}

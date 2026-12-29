@@ -13,7 +13,7 @@ const norm = s =>
 const LEVERAGE = { 'pull up': 1, 'chin up': 1, 'muscle up': 1.3, dip: 0.95, 'push up': 0.64 }
 const loadOf = (set, bodyweightKg) => {
   const key = Object.keys(LEVERAGE).find(k => norm(set.exercise).includes(k))
-  return (key ? bodyweightKg * LEVERAGE[key] : 0) + (set.weightKg || 0)
+  return (key ? (bodyweightKg || 0) * LEVERAGE[key] : 0) + (set.weightKg || 0)
 }
 
 /** Best estimated 1RM among the sets whose exercise name matches `key`. */

@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Link } from 'expo-router'
-import { AppHeader, Avatar, Button, HitArea, Post, Row, Screen, SectionTitle, Text } from '@/ui/components'
+import { AppHeader, Avatar, Button, HitArea, Loading, Post, Row, Screen, SectionTitle, Text } from '@/ui/components'
 import { useHome } from '@/ui/hooks/useHome'
 import { useT } from '@/ui/i18n'
 import { radius, space, makeStyles } from '@/ui/theme'
@@ -9,9 +9,14 @@ import { radius, space, makeStyles } from '@/ui/theme'
 // Home = timeline of followed athletes' activity posts, newest first, with a suggested-athletes card after a random 3rd–6th post.
 export default function HomeScreen() {
   const st = useSt()
-  const { loading, me, posts, suggestions, suggestAfter } = useHome()
+  const { loading, error, retry, me, posts, suggestions, suggestAfter } = useHome()
   const t = useT()
-  if (loading) return <Screen header={<AppHeader title={t('nav.home')} brand />} />
+  if (loading)
+    return (
+      <Screen header={<AppHeader title={t('nav.home')} brand />}>
+        <Loading error={error} onRetry={retry} />
+      </Screen>
+    )
 
   const suggested = suggestions.length > 0 && (
     <View style={st.home__suggestions}>

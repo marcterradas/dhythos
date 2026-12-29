@@ -99,4 +99,9 @@ export const common = {
   'time.min': '{n} min ago',
   'time.hour': '{n} h ago',
   'time.day': '{n} d ago',
+  'common.loading': 'Loading',
+  'common.loadError': "Couldn't load this",
+  'common.loadErrorText': 'Check your connection and try again.',
+  'common.retry': 'Try again',
+  'common.saveError': "Couldn't save. Check your connection and try again.",
 }

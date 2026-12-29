@@ -10,13 +10,13 @@ import { useT } from '@/ui/i18n'
 import { radius, space, makeStyles, rem } from '@/ui/theme'
 
 // Bottom sheet with the new-entry form. Mount it with a fresh `key` per opening to reset the form.
-// Props: visible, date, onClose, onSave(form) → Promise<{ errors? }>
-export default function NewEntrySheet({ visible, date, onClose, onSave }) {
+// Props: visible, date, onClose, onSave(form) → Promise<{ errors? }>, error (saving failed)
+export default function NewEntrySheet({ visible, date, onClose, onSave, error }) {
   const st = useSt()
   const f = useNewEntry(date, onSave)
   const t = useT()
   return (
-    <Sheet visible={visible} onClose={onClose} overline={t('nav.journal')} title={t('entry.title')}>
+    <Sheet visible={visible} onClose={onClose} overline={t('nav.journal')} title={t('entry.title')} error={error}>
       <Input
         label={t('entry.date')}
         error={f.dateError}

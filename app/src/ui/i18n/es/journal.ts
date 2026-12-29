@@ -139,4 +139,11 @@ export const journal: Dict = {
   'day.missed': 'Planificado, no hecho',
   'day.moveToday': 'Mover a hoy',
   'day.skip': 'Omitir',
+  'log.welcome': 'Te damos la bienvenida',
+  'log.firstTitle': 'Registra tu primer entreno',
+  'log.firstText': 'Empieza uno vacío y añade ejercicios sobre la marcha, o crea una rutina para planificar la semana.',
+  'progress.firstTitle': 'Aquí verás tu progreso',
+  'progress.firstText': 'Termina un entreno con pesas y tendrás un gráfico por ejercicio.',
+  'plan.emptyText': 'Crea primero una rutina y después elige qué días la haces.',
+  'plan.newRoutine': 'Crear una rutina',
 }

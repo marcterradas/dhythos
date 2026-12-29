@@ -7,15 +7,12 @@ import { newId } from '@/api/ids'
 import { respond } from '@/api/adapters/memory/respond'
 import { athletes, boardMarks } from '@/api/adapters/memory/data/boardMarks'
 import { conversations } from '@/api/adapters/memory/data/conversations'
-import { exercises } from '@/api/adapters/memory/data/exercises'
-import { competitor } from '@/api/adapters/memory/data/marks'
 import { notifications } from '@/api/adapters/memory/data/notifications'
 import { publicRoutines } from '@/api/adapters/memory/data/publicRoutines'
 import { workoutsOf } from '@/api/adapters/memory/data/publicWorkouts'
-import { plan, routines } from '@/api/adapters/memory/data/routines'
-import { feedPosts, userPosts } from '@/api/adapters/memory/data/social'
-import { currentUser, friends, goals } from '@/api/adapters/memory/data/user'
-import { journalEntries } from '@/api/adapters/memory/data/workouts'
+import { feedPosts } from '@/api/adapters/memory/data/social'
+import { friends } from '@/api/adapters/memory/data/user'
+import { getProfile, updateProfile } from '@/api/adapters/supabase/profile'
 
 type Row = { id: string }
 
@@ -24,13 +21,10 @@ function rowOf<T extends Row>(rows: T[], id: string): T {
   if (!row) throw new Error('Not found')
   return row
 }
-function drop(rows: Row[], id: string) {
-  const i = rows.findIndex(r => r.id === id)
-  if (i > -1) rows.splice(i, 1)
-}
 
 // --- People ---
-const following = new Set(athletes.filter(a => a.followed).map(a => a.id))
+// Like any new account: following nobody, no followers.
+const following = new Set<string>()
 const refOf = ({ id, name, username, avatar }: UserRef) => ({ id, name, username, avatar })
 
 const sportOf = (a: (typeof athletes)[number]) => {
@@ -41,86 +35,28 @@ const people: Friend[] = athletes.map(
   a => friends.find(f => f.id === a.id) ?? { ...refOf(a), id: a.id, sport: sportOf(a) },
 )
 
-const me = () => ({
-  ...currentUser,
-  // ponytail: every sample athlete follows me.
-  stats: { followers: people.length, following: following.size },
-})
+// My profile is real; only the counts come from here.
+const me = async () => ({ ...(await getProfile()), stats: { followers: 0, following: following.size } })
 
-function find(handle: string): Person | null {
+async function find(handle: string): Promise<Person | null> {
   const key = handle.replace(/^@/, '')
-  if (key === currentUser.username || key === currentUser.id) return me()
   const p = people.find(x => x.username === key || x.id === key)
-  return p ? { ...p, followed: following.has(p.id) } : null
+  if (p) return { ...p, followed: following.has(p.id) }
+  const mine = await me()
+  return key === mine.username || key === mine.id ? mine : null
 }
 
 // --- Posts ---
 const reports = new Set<string>()
-const allPosts = () => [...userPosts, ...feedPosts]
+const myPosts: Post[] = []
+const allPosts = () => [...myPosts, ...feedPosts]
 const seen = (p: Post): Post => ({ ...p, reported: reports.has(p.id) })
 
-// --- Exercises, public routines ---
-const favorites = new Set(['e1', 'e3'])
+// --- Public routines ---
 const myRatings = new Map<string, number>()
 const rated = (p: (typeof publicRoutines)[number]) => ({ ...p, myRating: myRatings.get(p.id) ?? null })
 
-export const memory: Omit<Ports, 'draft' | 'auth'> = {
-  journal: {
-    list: () => respond(journalEntries),
-    get: id => respond(journalEntries.find(e => e.id === id) ?? null),
-    async insert(entry) {
-      const stored = journalEntries.find(e => e.id === entry.id)
-      if (stored) return respond(stored)
-      const created = { ...entry, id: entry.id ?? newId('j') }
-      journalEntries.unshift(created)
-      return respond(created)
-    },
-    update: async (id, patch) => respond(Object.assign(rowOf(journalEntries, id), patch)),
-    async remove(id) {
-      drop(journalEntries, id)
-      return respond()
-    },
-  },
-
-  goals: {
-    list: () => respond(goals),
-    async insert(goal) {
-      const created = { ...goal, id: newId('g') }
-      goals.unshift(created)
-      return respond(created)
-    },
-    async replace(goal) {
-      goals[goals.indexOf(rowOf(goals, goal.id))] = goal
-      return respond(goal)
-    },
-    async remove(id) {
-      drop(goals, id)
-      return respond()
-    },
-  },
-
-  routines: {
-    list: () => respond(routines),
-    get: id => respond(routines.find(r => r.id === id) ?? null),
-    async insert(routine) {
-      const created = { ...routine, id: newId('rt'), lastUsed: null }
-      routines.unshift(created)
-      const source = publicRoutines.find(p => p.id === routine.sourceId)
-      if (source) source.saves += 1
-      return respond(created)
-    },
-    update: async (id, patch) => respond(Object.assign(rowOf(routines, id), patch)),
-    async remove(id) {
-      drop(routines, id)
-      return respond()
-    },
-  },
-
-  plan: {
-    get: () => respond(plan),
-    save: async next => respond(Object.assign(plan, next)),
-  },
-
+export const memory: Omit<Ports, 'draft' | 'auth' | 'journal' | 'goals' | 'routines' | 'plan' | 'exercises'> = {
   publicRoutines: {
     list: () => respond(publicRoutines.map(rated)),
     get: id => {
@@ -135,41 +71,16 @@ export const memory: Omit<Ports, 'draft' | 'auth'> = {
     },
   },
 
-  exercises: {
-    list: () => respond(exercises.map(e => ({ ...e, favorite: favorites.has(e.id) }))),
-    async insert(exercise) {
-      const created = { ...exercise, id: newId('cx') }
-      exercises.push(created)
-      return respond(created)
-    },
-    update: async (id, patch) =>
-      respond(
-        Object.assign(
-          rowOf(
-            exercises.filter(e => e.custom),
-            id,
-          ),
-          patch,
-        ),
-      ),
-    async setFavorite(id, on) {
-      if (on) favorites.add(id)
-      else favorites.delete(id)
-      return respond()
-    },
-  },
-
   people: {
-    me: () => respond(me()),
+    me,
     async updateMe(patch) {
-      Object.assign(currentUser, patch)
-      return respond(me())
+      await updateProfile(patch)
+      return me()
     },
-    find: handle => respond(find(handle)),
+    find,
     workoutsOf: handle => respond(workoutsOf(handle)),
     suggestions: () => respond(people.filter(p => !following.has(p.id))),
-    follows: () =>
-      respond({ followers: people.map(refOf), following: people.filter(p => following.has(p.id)).map(refOf) }),
+    follows: () => respond({ followers: [], following: people.filter(p => following.has(p.id)).map(refOf) }),
     async setFollow(userId, on) {
       if (on) following.add(rowOf(people, userId).id)
       else following.delete(userId)
@@ -193,13 +104,13 @@ export const memory: Omit<Ports, 'draft' | 'auth'> = {
       const created: Post = {
         ...input,
         id: newId('p'),
-        user: refOf(currentUser),
+        user: refOf(await getProfile()),
         createdAt: new Date().toISOString(),
         kudos: 0,
         kudoed: false,
         comments: [],
       }
-      userPosts.unshift(created)
+      myPosts.unshift(created)
       return respond(created)
     },
     async setKudos(id, on) {
@@ -208,7 +119,8 @@ export const memory: Omit<Ports, 'draft' | 'auth'> = {
       return respond()
     },
     async addComment(id, text) {
-      const comment = { user: currentUser.name, avatar: currentUser.avatar, text }
+      const { name, avatar } = await getProfile()
+      const comment = { user: name, avatar, text }
       rowOf(allPosts(), id).comments.push(comment)
       return respond(comment)
     },
@@ -219,7 +131,8 @@ export const memory: Omit<Ports, 'draft' | 'auth'> = {
   },
 
   rankeds: {
-    competitor: () => respond(competitor),
+    // Nobody can join yet, so nobody competes.
+    competitor: () => respond(null),
     board: () => respond(boardMarks.map(b => ({ ...b, followed: following.has(b.athlete.id ?? '') }))),
   },
 

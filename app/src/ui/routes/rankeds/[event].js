@@ -8,6 +8,7 @@ import {
   Icon,
   IconButton,
   Leaderboard,
+  Loading,
   RankCalculator,
   RankEmblem,
   Row,
@@ -24,7 +25,12 @@ export default function RankedEventScreen() {
   const { event } = useLocalSearchParams()
   const e = useRankedEvent(String(event))
 
-  if (e.loading) return <Screen />
+  if (e.loading)
+    return (
+      <Screen>
+        <Loading error={e.error} onRetry={e.retry} />
+      </Screen>
+    )
   if (e.missing) {
     return (
       <Screen>

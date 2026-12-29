@@ -167,8 +167,8 @@ export interface Exercise {
   equipment: string
   bodyPart: string
   secondary: string[]
-  /** require() result on native/web bundles, URL once served by the backend. None for custom exercises. */
-  image?: number | string
+  /** What `<Image source>` takes: a picture bundled in the app, or an address. */
+  image?: number | { uri: string }
   source: string
   steps: string[]
   sport: SportId
@@ -176,19 +176,8 @@ export interface Exercise {
   mode: MeasureMode
   /** Other names it is searched by ('RDL', 'OHP'). */
   synonyms: string[]
-  /** Created by the user (brief §6.6). */
-  custom?: boolean
   /** Per user, set by the API. */
   favorite?: boolean
-}
-
-/** New custom exercise (api.createExercise). */
-export interface CustomExerciseInput {
-  name: string
-  sport: SportId
-  mode: MeasureMode
-  muscle: string
-  equipment: string
 }
 
 /** One line of a workout: "Bench Press 4 × 6-8". */

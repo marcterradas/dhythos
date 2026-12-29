@@ -195,6 +195,12 @@ export type EmptyStateProps = {
   children?: ReactNode
 }
 
+export type LoadingProps = {
+  /** Why loading failed. Empty = still loading. */
+  error?: unknown
+  onRetry?: () => void
+}
+
 export type ExerciseRow = {
   name: string
   sets: number | string
@@ -268,6 +274,8 @@ export type SheetProps = {
   children?: ReactNode
   /** Fixed under the scrolling body (e.g. the primary action). */
   footer?: ReactNode
+  /** Why saving failed. Always in view, above the footer. */
+  error?: string
 }
 
 export type StatProps = {

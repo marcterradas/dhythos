@@ -11,11 +11,13 @@ async function loadHome() {
 // Home timeline + suggested athletes with follow toggles.
 // suggestAfter = post index the suggestions card follows: random 3rd–6th post, fixed per mount, clamped to short feeds.
 export function useHome() {
-  const { data } = useLoad(loadHome)
+  const { data, error, reload } = useLoad(loadHome)
   const { isFollowed, toggleFollow } = useFollow()
   const [slot] = useState(() => 2 + Math.floor(Math.random() * 4))
   return {
     loading: !data,
+    error,
+    retry: reload,
     me: data?.me,
     posts: data?.posts ?? [],
     suggestAfter: Math.min(slot, (data?.posts.length ?? 0) - 1),

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Share } from 'react-native'
 import { router } from 'expo-router'
 import { api } from '@/api'
+import { useAction } from '@/ui/hooks/useAction'
 import { useLoad } from '@/ui/hooks/useLoad'
 import {
   clock,
@@ -24,14 +25,15 @@ import { recentExercises } from 'shared/domain/exercises'
 import { kg } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
-async function loadWorkout() {
-  const [session, history, exercises] = await Promise.all([
-    api.getActiveWorkout(),
-    api.getJournal(),
-    api.getExercises(),
-  ])
-  return { session, history, exercises, recent: recentExercises(history) }
+const loadSession = async () => ({ session: await api.getActiveWorkout() })
+
+// Loaded apart from the session: it needs the network, the running workout doesn't (gyms have bad signal). It can also
+// reload (a new favorite) without touching sets ticked meanwhile. No history = only last time's numbers are missing.
+async function loadLibrary() {
+  const [history, exercises] = await Promise.all([api.getJournal().catch(() => []), api.getExercises().catch(() => [])])
+  return { history, exercises, recent: recentExercises(history) }
 }
+const NO_LIBRARY = { history: [], exercises: [], recent: [] }
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/journal'))
 
@@ -40,7 +42,10 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/journ
 // `saved` = the entry once finished.
 export function useWorkout() {
   const t = useT()
-  const { data, reload } = useLoad(loadWorkout)
+  const { data } = useLoad(loadSession)
+  const { data: library, reload } = useLoad(loadLibrary)
+  const { history, exercises: catalogue, recent } = library ?? NO_LIBRARY
+  const { act, toast, error: saveError } = useAction()
   const [session, setSession] = useState(null)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
@@ -61,7 +66,11 @@ export function useWorkout() {
   }, [])
 
   if (!data || saved || !session)
-    return { loading: !data, saved: saved && savedView(saved, t, routineId, setRoutineId), empty: !!data && !session }
+    return {
+      loading: !data,
+      saved: saved && { ...savedView(saved, t, routineId, setRoutineId, act), toast: toast || saveError },
+      empty: !!data && !session,
+    }
 
   const { exercises, rest } = session
   const p = progress(session)
@@ -141,8 +150,8 @@ export function useWorkout() {
     picker: {
       visible: !!picking,
       onClose: () => setPicking(false),
-      exercises: data.exercises,
-      recent: data.recent,
+      exercises: catalogue,
+      recent,
       onAdd: list => {
         const stamp = Date.now()
         setPicking(false)
@@ -151,34 +160,25 @@ export function useWorkout() {
           exercises: [
             ...exercises,
             ...list.map((e, i) =>
-              newExercise(e.name, `x${stamp}-${i}`, data.history, {
+              newExercise(e.name, `x${stamp}-${i}`, history, {
                 mode: e.mode,
                 // ponytail: sets can't be added mid-workout, so take last session's count (or 3). Upgrade: ask in the picker.
-                count: previousSets(data.history, e.name).length || 3,
+                count: previousSets(history, e.name).length || 3,
               }),
             ),
           ],
         })
       },
-      onCreate: async form => {
-        const created = await api.createExercise(form)
-        reload()
-        return created
-      },
-      onEdit: async ({ id, ...form }) => {
-        await api.updateExercise(id, form)
-        reload()
-      },
+      error: saveError,
       onToggleFavorite: async id => {
-        await api.toggleFavoriteExercise(id)
-        reload()
+        if (await act(() => api.toggleFavoriteExercise(id))) reload()
       },
     },
   }
 }
 
 // After saving: confirmation + next steps. The private note never goes into the share text.
-function savedView(entry, t, routineId, setRoutineId) {
+function savedView(entry, t, routineId, setRoutineId, act) {
   return {
     title: entry.title,
     stats: [
@@ -202,8 +202,7 @@ function savedView(entry, t, routineId, setRoutineId) {
     routineLabel: t(routineId ? 'workout.editRoutine' : 'workout.saveRoutine'),
     routine: async () => {
       if (routineId) return router.push(`/routine/${routineId}`)
-      const created = await api.saveRoutine(routineFromEntry(entry))
-      setRoutineId(created.id)
+      await act(async () => setRoutineId((await api.saveRoutine(routineFromEntry(entry))).id))
     },
     routineNote: routineId && t('workout.routineSaved'),
   }

@@ -97,4 +97,9 @@ export const common: Dict = {
   'time.min': 'Hace {n} min',
   'time.hour': 'Hace {n} h',
   'time.day': 'Hace {n} d',
+  'common.loading': 'Cargando',
+  'common.loadError': 'No se ha podido cargar',
+  'common.loadErrorText': 'Comprueba tu conexión e inténtalo de nuevo.',
+  'common.retry': 'Reintentar',
+  'common.saveError': 'No se ha podido guardar. Comprueba tu conexión e inténtalo de nuevo.',
 }

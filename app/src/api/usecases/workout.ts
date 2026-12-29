@@ -23,11 +23,11 @@ export function workoutUseCases({
   }
 
   // ponytail: checked on read, no timer.
-  /** An abandoned workout is saved as it stood at its last ticked set, or dropped if empty. */
+  /** An abandoned workout is saved as it stood at its last ticked set, or dropped if empty. No signal: next time. */
   async function closeAbandoned() {
     const session = draft.get()
     if (!session || !isAbandoned(session, Date.now())) return
-    if (completedOnly(session.exercises).length) await store(session, {})
+    if (completedOnly(session.exercises).length) await store(session, {}).catch(() => {})
     else draft.set(null)
   }
 
@@ -54,7 +54,11 @@ export function workoutUseCases({
 
     async startWorkout(from, untitled) {
       await closeAbandoned()
-      const history = await journal.list()
+      // Without signal the workout starts all the same, only without last time's numbers.
+      const history = await journal.list().catch(e => {
+        if (from.kind === 'repeat') throw e
+        return []
+      })
       const src = await sourceOf(from, history)
       const running = draft.get()
       if (running) return running // never silently overwrite a running workout
