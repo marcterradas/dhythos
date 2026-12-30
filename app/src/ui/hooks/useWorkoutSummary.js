@@ -1,11 +1,11 @@
-import { externalVolumeKg, formatMinutes, workoutKind } from 'shared/domain/journal'
+import { formatMinutes, workoutKind } from 'shared/domain/journal'
 import { useColors } from '@/ui/theme'
 import { kg } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
 /**
  * Post workout block, display-ready. Strength: stats + every exercise. Cardio: stats + every split.
- * Only real logged fields: missing ones are skipped (never 0), volume only from loaded sets.
+ * Only real logged fields: missing ones are skipped (never 0).
  * Split bar length ∝ speed vs the fastest split (ponytail: upgrade to a real chart, journal §6.8).
  */
 export function workoutSummary(post, t, colors) {
@@ -13,7 +13,6 @@ export function workoutSummary(post, t, colors) {
   const exercises = post.exercises ?? []
   const cardio = workoutKind(post.sport) === 'cardio'
   const prs = exercises.filter(e => e.pr).length
-  const volume = externalVolumeKg(exercises)
   const fastest = Math.min(...(post.splits ?? []).map(x => x.sec))
   return {
     cardio,
@@ -29,7 +28,7 @@ export function workoutSummary(post, t, colors) {
       : [
           s.durationMin && [t('stat.time'), formatMinutes(s.durationMin)],
           exercises.length > 0 && [t('stat.exercises'), exercises.length],
-          volume > 0 && [t('stat.volume'), kg(volume)],
+          s.volumeKg > 0 && [t('stat.volume'), kg(s.volumeKg)],
           prs > 0 && [t('stat.prs'), prs],
         ],
     splits: cardio

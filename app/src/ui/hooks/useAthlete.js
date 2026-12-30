@@ -4,18 +4,19 @@ import { api } from '@/api'
 import { useAction } from '@/ui/hooks/useAction'
 import { followButton } from '@/ui/hooks/useFollow'
 import { useLoad } from '@/ui/hooks/useLoad'
+import { usePostLimit } from '@/ui/hooks/usePostLimit'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { topAchievements } from 'shared/domain/achievements'
 import { nextDateOf, plannedIds } from 'shared/domain/plan'
 import { weekdayName } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
-async function loadAthlete(handle) {
+async function loadAthlete(handle, limit) {
   const [me, person, workouts, posts, board] = await Promise.all([
     api.getMe(),
     api.getUser(handle),
     api.getUserWorkouts(handle),
-    api.getUserPosts(handle),
+    api.getUserPosts(handle, limit),
     api.getBoardEntries(),
   ])
   return { me, person, workouts, posts, shelf: person ? rankShelf(board, person.id, false) : null }
@@ -26,7 +27,8 @@ export function useAthlete() {
   const t = useT()
   const handle = String(useLocalSearchParams().handle || '').replace(/^@/, '')
   // The loader depends on the URL param, so memoize it per handle (useLoad needs a stable function).
-  const { data, error, reload } = useLoad(useCallback(() => loadAthlete(handle), [handle]))
+  const { limit, showMore } = usePostLimit()
+  const { data, error, reload } = useLoad(useCallback(() => loadAthlete(handle, limit), [handle, limit]))
   const [picking, setPicking] = useState(null) // workout index waiting for a weekday
   const { act, toast, error: copyError } = useAction()
   const { act: actFollow, error: followError } = useAction(reload)
@@ -62,6 +64,7 @@ export function useAthlete() {
     person,
     workouts,
     posts,
+    showMore: showMore(posts),
     shelf,
     awards: person ? topAchievements({ ...person, bestTier: shelf.bestTier }) : [],
     subtitle:

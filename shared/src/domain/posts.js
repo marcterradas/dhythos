@@ -1,7 +1,11 @@
 // Post and comment rules. Error codes, translated by the UI.
+import { exerciseRow } from 'shared/domain/journal'
+
 export const COMMENT_MAX = 500
 export const POST_TITLE_MAX = 100
 export const POST_TEXT_MAX = 2000
+/** Posts asked for at a time; a list that comes back full may have more. */
+export const POSTS_PAGE = 20
 
 /** → 'required' | 'tooLong' | null */
 export function validateComment(text) {
@@ -16,4 +20,22 @@ export function validatePost({ title, text = '' }) {
   else if (title.trim().length > POST_TITLE_MAX) errors.title = 'tooLong'
   if (text.trim().length > POST_TEXT_MAX) errors.text = 'tooLong'
   return errors
+}
+
+/**
+ * What a journal entry shares: sport, title, totals and one line per exercise. Built field by field, so whatever stays
+ * private (notes, mood, effort, satisfaction) can't slip in. Warm-ups don't count.
+ */
+export function postFromEntry(entry) {
+  const stats = {}
+  for (const k of ['durationMin', 'distanceKm', 'volumeKg']) if (entry[k] > 0) stats[k] = entry[k]
+  return {
+    sport: entry.sport,
+    title: entry.title.trim().slice(0, POST_TITLE_MAX),
+    stats,
+    exercises: (entry.exercises ?? [])
+      .map(exerciseRow)
+      .filter(x => x.sets > 0)
+      .map(({ name, sets, reps, weightKg }) => ({ name, sets, reps, weightKg })),
+  }
 }

@@ -6,10 +6,10 @@ import { useHome } from '@/ui/hooks/useHome'
 import { useT } from '@/ui/i18n'
 import { radius, space, makeStyles } from '@/ui/theme'
 
-// Home = timeline of followed athletes' activity posts, newest first, with a suggested-athletes card after a random 3rd–6th post.
+// Home = timeline of my posts and those of the athletes I follow, newest first, with a suggested-athletes card after a random 3rd–6th post.
 export default function HomeScreen() {
   const st = useSt()
-  const { loading, error, retry, me, posts, suggestions, suggestAfter } = useHome()
+  const { loading, error, retry, me, posts, showMore, suggestions, suggestAfter } = useHome()
   const t = useT()
   if (loading)
     return (
@@ -49,6 +49,11 @@ export default function HomeScreen() {
 
   return (
     <Screen style={{ gap: 0 }} header={<AppHeader title={t('nav.home')} brand />}>
+      <View style={st.home__compose}>
+        <Button variant="secondary" size="sm" href="/post/new">
+          {t('compose.open')}
+        </Button>
+      </View>
       {posts.map((p, i) => (
         <Fragment key={p.id}>
           <Post post={p} me={me} />
@@ -57,10 +62,18 @@ export default function HomeScreen() {
       ))}
       {posts.length === 0 && suggested}
       <View style={st.home__end}>
-        <Text weight="semibold">{t(posts.length ? 'home.caughtUp' : 'home.emptyFeed')}</Text>
-        <Button variant="secondary" size="sm" href="/explore">
-          {t(posts.length ? 'home.discoverMore' : 'home.findAthletes')}
-        </Button>
+        {showMore ? (
+          <Button variant="secondary" size="sm" onPress={showMore}>
+            {t('post.showMore')}
+          </Button>
+        ) : (
+          <>
+            <Text weight="semibold">{t(posts.length ? 'home.caughtUp' : 'home.emptyFeed')}</Text>
+            <Button variant="secondary" size="sm" href="/explore">
+              {t(posts.length ? 'home.discoverMore' : 'home.findAthletes')}
+            </Button>
+          </>
+        )}
       </View>
     </Screen>
   )
@@ -68,6 +81,7 @@ export default function HomeScreen() {
 
 const useSt = makeStyles(colors =>
   StyleSheet.create({
+    home__compose: { alignItems: 'flex-end' },
     home__end: { alignItems: 'center', gap: space[3], paddingVertical: space[8] },
     home__suggestionInfo: { flex: 1, minWidth: 0 },
     home__suggestions: {

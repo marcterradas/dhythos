@@ -1,6 +1,6 @@
 // App field → database column, one map per table. Types only, no imports at run time: api/tests/columns.test.js
 // loads this file and checks every column against the real migrations.
-import type { Exercise, Goal, JournalEntry, User } from 'shared/types'
+import type { Exercise, Goal, JournalEntry, PostInput, User } from 'shared/types'
 import type { StoredRoutine } from '@/api/ports'
 
 type Columns<T> = Record<keyof T & string, string>
@@ -56,6 +56,16 @@ export const EXERCISE: Columns<Omit<Exercise, 'id' | 'image' | 'favorite'>> = {
   steps: 'steps',
   synonyms: 'synonyms',
   source: 'source',
+}
+
+/** What the author writes; the rest (who, when, likes) the database sets. */
+export const POST: Columns<PostInput> = {
+  sport: 'sport',
+  title: 'title',
+  text: 'text',
+  media: 'media',
+  stats: 'stats',
+  exercises: 'exercises',
 }
 
 export const PROFILE: Columns<

@@ -104,12 +104,19 @@ export interface PeopleRepo {
 }
 
 export interface PostRepo {
-  feed(): Promise<Post[]>
-  byUser(handle: string): Promise<Post[]>
+  // Lists are the newest `limit`.
+  /** Mine and those of the people I follow. */
+  feed(limit: number): Promise<Post[]>
+  /** Of every public profile. */
+  latest(limit: number): Promise<Post[]>
+  byUser(username: string, limit: number): Promise<Post[]>
   get(id: string): Promise<Post | null>
   insert(post: PostInput): Promise<Post>
+  remove(id: string): Promise<void>
   setKudos(id: string, on: boolean): Promise<void>
   addComment(id: string, text: string): Promise<Comment>
+  /** Mine, or any on my post. */
+  removeComment(commentId: string): Promise<void>
   report(id: string): Promise<void>
 }
 

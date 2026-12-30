@@ -24,14 +24,14 @@ Dependencies point inward: `ui → api`, `ui → shared`, `api → shared`, and 
 ```
 shared/src/types.ts      data shapes (import type { User } from 'shared/types')
 shared/src/domain/       business rules: journal, session, plan, exercises, rankeds (+ standards),
-                         achievements, body, dates, catalog, authRules
+                         achievements, body, dates, catalog, authRules, posts
 shared/src/api.ts        ApiContract: every getX / setX function the screens can call, typed
 app/src/api/index.ts     the app's only data import: gives the use cases their adapters. Switch backend here
 app/src/api/ports.ts     what the use cases need from outside: one CRUD repo per area, plus the workout draft
 app/src/api/usecases/    one file per area: check the rules, decide, call the ports. No provider code
 app/src/api/adapters/    the only place that may know a provider. draft.ts = the running workout, on the device
 app/src/api/adapters/supabase/  client.ts (connection, stored session), auth.ts (accounts), training.ts
-                         (journal, goals, routines, plan), exercises.ts, profile.ts (me), people.ts (others, follows), notifications.ts, columns.ts (app field → database column)
+                         (journal, goals, routines, plan), exercises.ts, profile.ts (me), people.ts (others, follows), posts.ts, notifications.ts, columns.ts (app field → database column)
 app/src/api/adapters/memory/  temporary: the ports not on Supabase yet, on typed fixtures (data/), with latency + copies (respond.ts)
 api/supabase/migrations/ the database: tables, access rules, triggers. api/tests/ = who can do what (npm run db:test)
 app/src/ui/routes/       Expo Router screens (app.json plugin option "root": "src/ui/routes")
@@ -128,7 +128,8 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - Account service (`AuthErrorCode`): `credentials` · `unconfirmed` · `address` · `rate` · `same` · `weak` · `network` · `unknown` → `error.auth.form.<code>`
 - `validateProfile` (profile): `required` · `tooLong` · `format` · `range`, plus `taken` from the database → `error.profile.<field>.<code>`
 - `validateMessage` (messages): `required` · `tooLong` → `error.message.<code>`
-- `validateComment`, `validatePost` (posts): `required` · `tooLong` (no text yet: the comment box stops both)
+- `validatePost` (posts): `required` · `tooLong` → `error.post.<field>.<code>`
+- `validateComment` (posts): `required` · `tooLong` (no text: the comment box stops both)
 
 ## Text: `useT()`
 

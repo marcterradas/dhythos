@@ -1,44 +1,8 @@
 import { sportOf } from 'shared/domain/catalog'
 import { parseYmd } from 'shared/domain/dates'
-import { isWorking } from 'shared/domain/session'
+import { exerciseRow } from 'shared/domain/journal'
 import { duration, longDate } from '@/ui/format'
 import { useT } from '@/ui/i18n'
-
-const repsOf = (s, mode) =>
-  mode === 'timed'
-    ? s.durationSec && `${s.durationSec}s`
-    : mode === 'distance'
-      ? s.distanceKm && `${s.distanceKm} km`
-      : s.reps
-
-/** A logged exercise as one table row: working sets, reps (or a range), heaviest load, rest between sets. */
-export function exerciseRow(ex) {
-  const sets = ex.sets.filter(isWorking)
-  const reps = [...new Set(sets.map(s => repsOf(s, ex.mode)).filter(v => v != null && v !== ''))]
-  const nums = reps.map(Number)
-  const range = nums.every(Number.isFinite) && reps.length > 1 ? `${Math.min(...nums)}-${Math.max(...nums)}` : reps[0]
-  return {
-    name: ex.name,
-    sets: sets.length,
-    reps: range ?? '—',
-    weightKg: Math.max(0, ...sets.map(s => s.externalLoadKg || 0)) || null,
-    restSec: ex.restSec,
-  }
-}
-{
-  const r = exerciseRow({
-    name: 'Bench',
-    mode: 'loaded',
-    restSec: 90,
-    sets: [
-      { type: 'warmup', reps: 12, externalLoadKg: 40 },
-      { reps: 8, externalLoadKg: 90 },
-      { reps: 5, externalLoadKg: 100 },
-    ],
-  })
-  if (r.sets !== 2 || r.reps !== '5-8' || r.weightKg !== 100 || r.restSec !== 90)
-    throw new Error('useJournalEntry: exerciseRow')
-}
 
 // One logged session, display-ready: meta line, a table of every exercise (sets, reps, kg, rest) and the button to
 // its detail page. Totals and notes live on the detail page.

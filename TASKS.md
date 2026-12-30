@@ -43,6 +43,7 @@ Done: database, login, journal, goals, routines, plan, exercises, profiles (publ
 - [ ] Paid plan or own backups: the free plan has none and pauses after a week without use
 
 ## Later
+- [ ] Repost and save a post (buttons removed until they work); edit a post
 - [ ] Search people on the server (today: among the 50 newest); choose my main sport in Edit profile (suggestions filter by it)
 - [ ] Dashboard to add and edit exercises; until then, a migration. People adding their own (removed until then)
 

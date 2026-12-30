@@ -4,13 +4,14 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Home
 
-Home is the social side of the app: a timeline of what the athletes you follow have trained, newest first. Every post is a real workout from someone's Journal, so the feed is about training, not just photos.
+Home is the social side of the app: a timeline of your posts and those of the athletes you follow, newest first. Most posts share a workout from the Journal, so the feed is about training, not just photos.
 
 ## What you see
 
+- **New post**, at the top: opens the page to write one (see below).
 - **The timeline.** One post after another, separated by a thin line (a timeline, not a pile of cards).
 - **Suggested athletes.** A card after a random post between the third and the sixth (or at the end of a shorter feed), picked each time Home opens, suggests up to four athletes to follow, with a link to see more in Explore. Same on phone and computer, so the feed keeps the same width as every other screen.
-- **The end of the feed.** When you reach the bottom, the app says "You're caught up" and invites you to discover more in Explore. If you follow nobody yet, it says "Follow athletes to build your feed" and sends you to Explore to find them.
+- **The end of the feed.** Posts come 20 at a time, with **Show more posts** for older ones. When there are no more, the app says "You're caught up" and invites you to discover more in Explore. If you follow nobody yet, it says "Follow athletes to build your feed" and sends you to Explore to find them.
 
 ## A post
 
@@ -18,9 +19,9 @@ Every post has the same shape, top to bottom:
 
 1. **Who and when:** the athlete's photo and name, with the handle and how long ago underneath.
 2. **What it was:** a title and a short text, sometimes with a badge such as "Personal record" or "30-day streak".
-3. **The workout itself.** This is the heart of the post and it is always shown in full, never folded away.
+3. **The workout itself**, if the post shares one. This is the heart of the post and it is always shown in full, never folded away.
 4. **Photos or videos** (optional), smaller and after the workout.
-5. **Actions:** comment, repost, like, save and share.
+5. **Actions:** comment, like and share.
 6. **Comments.**
 
 ### The workout block
@@ -28,12 +29,12 @@ Every post has the same shape, top to bottom:
 The app decides what to show from the sport:
 
 - **Cardio** (running, cycling, swimming): distance, pace, average speed, time and elevation gain, then a list of splits, one per kilometre. Each split has a bar: the fastest kilometre gets the full bar and is highlighted, and slower ones get shorter bars in proportion.
-- **Strength** (everything else): time, number of exercises, volume and number of personal records, then one line per exercise: its name and "sets × reps · weight" (e.g. "4 × 5 · 120 kg"). An exercise done with no weight shows "BW" (bodyweight).
+- **Strength** (everything else): time, number of exercises, volume and number of personal records, then one line per exercise: its name and "sets × reps · weight" (e.g. "4 × 5 · 120 kg"), as in the Journal: warm-ups left out, a range when the reps changed ("5-8") and the heaviest weight. An exercise done with no weight shows "BW" (bodyweight).
 
 Two rules keep the numbers honest:
 
 - **Nothing that wasn't logged is shown.** If a run has no elevation data, there is no "0 m" elevation: the figure is simply left out.
-- **Volume only counts weight that was lifted.** Volume is weight × reps, added up over exercises done with a weight. Push-ups or pull-ups with no added weight add nothing to it.
+- **Volume only counts weight that was lifted.** Volume is weight × reps, added up over the sets done with a weight. Push-ups or pull-ups with no added weight add nothing to it.
 
 ### Photos and videos
 
@@ -44,11 +45,24 @@ Two rules keep the numbers honest:
 
 - **Like:** tap the heart, and tap again to undo. The count moves by one.
 - **Comment:** opens a box to write. An empty comment can't be sent, and the limit is 500 characters. In the feed only the first two comments are shown, with a "View N more comments" button. The post's own page shows them all.
-- **Repost** and **Save:** on/off switches.
 - **Share:** a placeholder until the app has a share menu.
 - **Report fake video:** only appears on someone else's post that contains a video. Rankeds rely on video proof, so reports are how the community flags cheating. Once reported, the button reads "Reported as fake" and stays that way, even after reloading.
 
+- **Delete**, on the post's own page (tap its title): your post, any comment on it, and your comments on other people's posts. It asks first and can't be undone. Likes and comments go with the post, and a deleted comment also leaves the notification that quoted it. The workout stays in your Journal.
+
 Icons are outlined when off and filled when on.
+
+## Writing a post
+
+You get there from Home, your profile, a workout you just finished or any past workout (**Share as a post**).
+
+- **Pick a workout** from your last ten, or none. Coming from a workout, it is already picked. Its title is filled in and you can change it.
+- **Without a workout** you choose the sport instead.
+- **A title is required** (up to 100 characters). The text is optional (up to 2,000).
+- **You see what will be shared** before publishing: time, distance, volume and one line per exercise. **Your private note, mood, effort and satisfaction are never shared.**
+- The page says who will see it: anyone with an account, or only your followers if your profile is private.
+
+A post is a copy. Editing or deleting the workout later doesn't change what you shared.
 
 ## Moving around the app
 
@@ -69,6 +83,5 @@ If you have started a workout and left it (to check the feed, say), a strip appe
 
 ## Not yet in the prototype
 
-- The feed is empty until there is a screen to write a post. It will show the athletes you follow. There is no "load more" and no "new posts" notice.
-- Reposts and saves are not kept at all: they reset when the post is shown again.
+- Posts can't be edited, carry photos or videos, be reposted or be saved. There is no "new posts" notice.
 - Videos don't play.

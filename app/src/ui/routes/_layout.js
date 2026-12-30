@@ -9,6 +9,7 @@ import { useColors, useScheme } from '@/ui/theme'
 const PRIVATE = [
   '(tabs)',
   'post/[id]',
+  'post/new',
   'rankeds/[event]',
   'routine/[id]',
   'session/[id]',

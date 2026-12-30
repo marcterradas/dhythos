@@ -15,7 +15,7 @@ export default function ExploreScreen() {
   return (
     <Screen header={<AppHeader title={x.title} />}>
       <Tabs value={x.tab} onChange={x.setTab} tabs={x.tabs} />
-      {x.tab === 'discover' && <DiscoverTab data={x.data} />}
+      {x.tab === 'discover' && <DiscoverTab data={x.data} showMore={x.showMore} />}
       {x.tab === 'rankeds' && (
         <View>
           <Text variant="muted">{x.rankedsIntro}</Text>

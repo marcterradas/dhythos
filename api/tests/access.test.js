@@ -142,6 +142,37 @@ test('likes, comments and follows notify the other person once, never yourself',
   await denied(as(ANA, `update public.notifications set content = 'x'`))
 })
 
+test('a list of posts: totals, what I did, and the feed only has mine and those I follow', async () => {
+  // Ben follows Ana, liked her post and commented. Cat follows nobody.
+  const seen = user => as(user, 'select p.kudos::int, p.kudoed, p.reported, p.in_feed from public.posts p')
+  const post = { kudos: 2, kudoed: true, reported: false, in_feed: true }
+  assert.deepEqual(await seen(ANA), [post])
+  assert.deepEqual(await seen(BEN), [post])
+  assert.deepEqual(await seen(CAT), [{ ...post, kudoed: false, in_feed: false }])
+  await denied(as(null, 'select p.kudos from public.posts p'))
+})
+
+test('a comment is deleted by its author or the owner of the post, with its notification; a post by its owner', async () => {
+  const [{ id }] = await as(ANA, `insert into public.posts (sport, title) values ('yoga', 'Flow') returning id`)
+  const say = text =>
+    as(BEN, 'insert into public.post_comments (post_id, text) values ($1, $2) returning id', [id, text])
+  const quoted = async () =>
+    (await as(ANA, 'select content from public.notifications where post_id = $1 order by content', [id])).map(
+      n => n.content,
+    )
+  const remove = (user, table, row) => as(user, `delete from public.${table} where id = $1 returning id`, [row.id])
+  const [one] = await say('One')
+  const [two] = await say('Two')
+  assert.deepEqual(await remove(CAT, 'post_comments', one), [])
+  assert.deepEqual(await quoted(), ['One', 'Two'])
+  assert.equal((await remove(BEN, 'post_comments', one)).length, 1)
+  assert.deepEqual(await quoted(), ['Two'])
+  assert.equal((await remove(ANA, 'post_comments', two)).length, 1)
+  assert.deepEqual(await quoted(), [])
+  assert.deepEqual(await remove(BEN, 'posts', { id }), [])
+  assert.equal((await remove(ANA, 'posts', { id })).length, 1)
+})
+
 test('a private profile: only accepted followers see posts, and only its owner accepts them', async () => {
   // So far Ben follows Ana. Cat is a stranger.
   const seenBy = async user =>

@@ -7,6 +7,7 @@ import {
   EXERCISE,
   GOAL,
   JOURNAL,
+  POST,
   PROFILE,
   PROFILE_PRIVATE,
   ROUTINE,
@@ -31,6 +32,7 @@ const TABLES = {
   goals: GOAL,
   routines: ROUTINE,
   exercises: EXERCISE,
+  posts: POST,
   profiles: PROFILE,
   profile_private: PROFILE_PRIVATE,
 }

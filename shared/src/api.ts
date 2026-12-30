@@ -52,7 +52,8 @@ export interface ApiContract {
   // Users
   getUser(handle: string): Promise<Person | null>
   getUserWorkouts(handle: string): Promise<Workout[]>
-  getUserPosts(handle: string): Promise<Post[]>
+  /** Their newest `limit` posts. */
+  getUserPosts(handle: string, limit: number): Promise<Post[]>
   /** Athletes I don't follow yet. */
   getSuggestions(): Promise<Friend[]>
   /** The people who follow me and the people I follow. */
@@ -107,14 +108,21 @@ export interface ApiContract {
   setPlannedRoutines(date: Ymd, routineIds: string[], scope: PlanScope): Promise<Plan>
   /** A missed planned routine: move it from a past date to today or later, or skip it (to = null). */
   reschedulePlanned(routineId: string, from: Ymd, to: Ymd | null): Promise<Plan>
-  // Feed
-  getFeed(): Promise<Post[]>
+  // Posts. Lists return the newest `limit`: "show more" asks again with a bigger one (domain/posts POSTS_PAGE).
+  /** Mine and those of the people I follow. */
+  getFeed(limit: number): Promise<Post[]>
+  /** Of every public profile. */
+  getLatestPosts(limit: number): Promise<Post[]>
   getPost(id: string): Promise<Post | null>
   /** Validated with domain/posts validatePost; throws { errors } when invalid. */
   createPost(post: PostInput): Promise<Post>
+  /** Only mine. Its likes and comments go with it. */
+  deletePost(id: string): Promise<void>
   /** Like / unlike. Idempotent: one kudos per person. */
   setKudos(postId: string, on: boolean): Promise<void>
   addComment(postId: string, text: string): Promise<Comment>
+  /** One of mine, or any on my post. */
+  deleteComment(commentId: string): Promise<void>
   /** Report a post's video as fake. Idempotent. */
   reportVideo(postId: string): Promise<{ id: string; reported: true }>
   // Exercise catalog
