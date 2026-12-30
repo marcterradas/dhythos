@@ -8,6 +8,7 @@ type SocialApi = Pick<
   ApiContract,
   | 'getMe'
   | 'updateMe'
+  | 'setAvatar'
   | 'getUser'
   | 'getUserWorkouts'
   | 'getUserPosts'
@@ -40,6 +41,7 @@ export const socialUseCases = ({
       patch.pinnedAchievements ? { ...patch, pinnedAchievements: patch.pinnedAchievements.slice(0, PIN_MAX) } : patch,
     )
   },
+  setAvatar: photo => people.setAvatar(photo),
   getUser: handle => people.find(handle.replace(/^@/, '').toLowerCase()),
   getUserWorkouts: handle => publicRoutines.byUser(handle),
   getUserPosts: (handle, limit) => posts.byUser(handle, limit),

@@ -107,4 +107,5 @@ export const common: Dict = {
     'Solo los seguidores que aceptes ven tus publicaciones. Tu nombre, foto, biografía y ciudad siguen visibles.',
   'common.requested': 'Solicitado',
   'nav.notificationsUnread': 'Notificaciones, sin leer',
+  'photo.unreadable': 'No se ha podido abrir esa foto. Prueba con otra.',
 }

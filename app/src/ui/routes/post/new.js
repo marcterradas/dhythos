@@ -1,4 +1,4 @@
-import { View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import {
   Button,
@@ -14,7 +14,7 @@ import {
   WorkoutSummary,
 } from '@/ui/components'
 import { useNewPost } from '@/ui/hooks/useNewPost'
-import { space } from '@/ui/theme'
+import { radius, rem, space } from '@/ui/theme'
 import { useT } from '@/ui/i18n'
 
 // Write a post: pick a workout (or only a sport), title, text, and see what of the workout will be shared.
@@ -54,6 +54,28 @@ export default function NewPostScreen() {
             )}
             <Input label={t('entry.titleLabel')} {...p.title} />
             <Input label={t('compose.text')} multiline placeholder={t('compose.textPlaceholder')} {...p.text} />
+            <View style={{ gap: space[2] }}>
+              <Text variant="label">{p.photosLabel}</Text>
+              {p.photos.length > 0 && (
+                <Row gap={2} wrap>
+                  {p.photos.map(x => (
+                    <View key={x.uri}>
+                      <Image source={{ uri: x.uri }} style={st.newPost__photo} accessibilityLabel={x.label} />
+                      <View style={st.newPost__remove}>
+                        <IconButton icon="close" size="sm" variant="filled" label={x.removeLabel} onPress={x.remove} />
+                      </View>
+                    </View>
+                  ))}
+                </Row>
+              )}
+              {!!p.addPhotos && (
+                <Row>
+                  <Button variant="secondary" size="sm" onPress={p.addPhotos}>
+                    {t('compose.addPhotos')}
+                  </Button>
+                </Row>
+              )}
+            </View>
             {p.hasWorkout && (
               <>
                 <WorkoutSummary post={p.post} />
@@ -69,3 +91,8 @@ export default function NewPostScreen() {
     </View>
   )
 }
+
+const st = StyleSheet.create({
+  newPost__photo: { width: rem(6), height: rem(6), borderRadius: radius.md },
+  newPost__remove: { position: 'absolute', top: space[1], right: space[1] },
+})

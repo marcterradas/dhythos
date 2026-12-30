@@ -31,7 +31,7 @@ app/src/api/ports.ts     what the use cases need from outside: one CRUD repo per
 app/src/api/usecases/    one file per area: check the rules, decide, call the ports. No provider code
 app/src/api/adapters/    the only place that may know a provider. draft.ts = the running workout, on the device
 app/src/api/adapters/supabase/  client.ts (connection, stored session), auth.ts (accounts), training.ts
-                         (journal, goals, routines, plan), exercises.ts, profile.ts (me), people.ts (others, follows), posts.ts, notifications.ts, columns.ts (app field → database column)
+                         (journal, goals, routines, plan), exercises.ts, profile.ts (me), people.ts (others, follows), posts.ts, photos.ts (files), notifications.ts, columns.ts (app field → database column)
 app/src/api/adapters/memory/  temporary: the ports not on Supabase yet, on typed fixtures (data/), with latency + copies (respond.ts)
 api/supabase/migrations/ the database: tables, access rules, triggers. api/tests/ = who can do what (npm run db:test)
 app/src/ui/routes/       Expo Router screens (app.json plugin option "root": "src/ui/routes")
@@ -94,6 +94,7 @@ The app talks to Supabase directly, through the adapters. That decides who guard
 - **Privacy and ownership are the database's job.** App code can be bypassed, so Row Level Security policies decide who reads and writes each row. Every table has them, and a signed-out visitor has no access at all.
 - **Business rules run in the app** (use cases). The database only backs the basics: required fields, ranges, one kudos per person. Someone who skips the app could save an odd workout of their own. Accepted: workouts are self-reported, and Rankeds rely on video.
 - **Who sees a private profile's posts is decided in the database** (`private.can_see` in the access rules), never by hiding things on screen. The screen only explains it.
+- **Files follow the same rules.** Each photo is stored in its owner's folder. `avatars` is a public bucket; `post-photos` is private and a file is readable only through a post you can see, with an address that lasts an hour. A post stores the path, never the address. `usePhotoPicker` redraws every photo, which drops its location data: never upload an original.
 - **A private value never leaves its table.** Access rules work on whole rows, so private fields live in their own table (`profile_private`, `competitors`). Boards read public marks with the weight category, never a bodyweight.
 - Something that needs a secret or a trusted result (push, payments, verified ranks) gets its own Edge Function, only then.
 
@@ -128,7 +129,7 @@ Domain validators return **codes**, never sentences: `{ title: 'required', date:
 - Account service (`AuthErrorCode`): `credentials` · `unconfirmed` · `address` · `rate` · `same` · `weak` · `network` · `unknown` → `error.auth.form.<code>`
 - `validateProfile` (profile): `required` · `tooLong` · `format` · `range`, plus `taken` from the database → `error.profile.<field>.<code>`
 - `validateMessage` (messages): `required` · `tooLong` → `error.message.<code>`
-- `validatePost` (posts): `required` · `tooLong` → `error.post.<field>.<code>`
+- `validatePost` (posts): `required` · `tooLong` · `tooMany` (photos, the button hides at the limit) → `error.post.<field>.<code>`
 - `validateComment` (posts): `required` · `tooLong` (no text: the comment box stops both)
 
 ## Text: `useT()`

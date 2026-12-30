@@ -287,9 +287,19 @@ export interface Post {
   [extra: string]: unknown
 }
 
+/** A photo chosen on this device, already made small (ui/hooks/usePhotoPicker). */
+export interface Photo {
+  /** Local, to show it before it is uploaded. */
+  uri: string
+  /** The JPEG itself. */
+  base64: string
+}
+
 /** api.createPost(): a finished activity to share. The composer picks what goes in; private notes never do. */
-export interface PostInput extends Pick<Post, 'title' | 'text' | 'media'> {
+export interface PostInput extends Pick<Post, 'title' | 'text'> {
   sport: SportId
+  /** At most POST_PHOTOS_MAX (domain/posts). */
+  photos?: Photo[]
   stats?: { durationMin?: number; distanceKm?: number; volumeKg?: number }
   /** One line per exercise (domain/journal exerciseRow): `reps` may be a range ('5-8') or a time ('60s'). */
   exercises?: { name: string; sets: number; reps: number | string; weightKg?: number | null }[]

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { COMMENT_MAX, postFromEntry, validateComment, validatePost } from 'shared/domain/posts'
+import { COMMENT_MAX, POST_PHOTOS_MAX, postFromEntry, validateComment, validatePost } from 'shared/domain/posts'
 
 test('a comment needs text and has a limit', () => {
   assert.equal(validateComment('  '), 'required')
@@ -11,6 +11,12 @@ test('a comment needs text and has a limit', () => {
 test('a post needs a title, the text is optional', () => {
   assert.deepEqual(validatePost({ title: ' ' }), { title: 'required' })
   assert.deepEqual(validatePost({ title: 'Leg day' }), {})
+})
+
+test('a post has a limit of photos', () => {
+  const photos = Array(POST_PHOTOS_MAX).fill({})
+  assert.deepEqual(validatePost({ title: 'Leg day', photos }), {})
+  assert.deepEqual(validatePost({ title: 'Leg day', photos: [...photos, {}] }), { photos: 'tooMany' })
 })
 
 test('a shared workout carries its totals and exercises, never what is private', () => {

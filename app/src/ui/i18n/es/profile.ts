@@ -59,4 +59,7 @@ export const profile: Dict = {
   'athlete.private': 'Este perfil es privado',
   'athlete.privateText': 'Sigue a {name} para ver sus publicaciones.',
   'athlete.privateAsked': '{name} tiene que aceptar tu solicitud.',
+  'profile.changePhoto': 'Cambiar foto',
+  'profile.removePhoto': 'Quitar foto',
+  'profile.photoSaved': 'Foto actualizada',
 }

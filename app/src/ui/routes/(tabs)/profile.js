@@ -270,6 +270,17 @@ function EditSheet({ p }) {
     >
       {!!form && (
         <View style={st.profile__form}>
+          <Row gap={3} wrap>
+            <Avatar src={p.user.avatar} size="lg" />
+            <Button variant="secondary" size="sm" onPress={p.changePhoto}>
+              {t('profile.changePhoto')}
+            </Button>
+            {!!p.removePhoto && (
+              <Button variant="ghost" size="sm" onPress={p.removePhoto}>
+                {t('profile.removePhoto')}
+              </Button>
+            )}
+          </Row>
           <Row gap={3} wrap align="flex-start">
             <Field label={t('login.name')} {...p.field('name')} />
             <Field label={t('profile.username')} {...p.field('username')} autoCapitalize="none" />

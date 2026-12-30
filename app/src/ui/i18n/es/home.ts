@@ -44,4 +44,8 @@ export const home: Dict = {
   'error.post.title.required': 'Ponle un título a la publicación.',
   'error.post.title.tooLong': 'Que no pase de 100 caracteres.',
   'error.post.text.tooLong': 'Que no pase de 2000 caracteres.',
+  'compose.photos': 'Fotos (opcional, hasta {max})',
+  'compose.addPhotos': 'Añadir fotos',
+  'compose.photoN': 'Foto {n}',
+  'compose.removePhoto': 'Quitar foto {n}',
 }

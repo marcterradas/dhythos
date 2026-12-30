@@ -57,4 +57,7 @@ export const profile = {
   'athlete.private': 'This profile is private',
   'athlete.privateText': 'Follow {name} to see their posts.',
   'athlete.privateAsked': '{name} has to accept your request first.',
+  'profile.changePhoto': 'Change photo',
+  'profile.removePhoto': 'Remove photo',
+  'profile.photoSaved': 'Photo updated',
 }

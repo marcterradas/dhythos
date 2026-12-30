@@ -5,36 +5,30 @@ Remove a task when it is done. Older design backlog: `git show 9daf029^:TASKS.md
 
 ## Next, in order (one branch and one PR each)
 
-Done: database, login, journal, goals, routines, plan, exercises, profiles (public/private), follows, notifications.
+Done: database, login, journal, goals, routines, plan, exercises, profiles (public/private), follows, notifications, posts (text, workout and photos), profile photo.
 
-0. **Close `people-follows`**
-   - [ ] Commit and push the app part, open the PR, merge
+0. **Check in production**
    - [ ] In production, once CI is green: with two accounts, ask to follow a private profile, accept, remove
+   - [ ] Same two accounts, once posts are merged: share a workout, see it on the other's Home, like, comment, delete both
    - [ ] GitHub: protect `main`, require the `checks` job
    - [ ] Supabase dashboard: the project region is in the EU
-1. **Posts**
-   - [ ] Supabase repo: feed (followed accounts and mine, in pages), a person's posts, likes, comments, reports
-   - [ ] Screen to write a post, also from a finished workout (`api.createPost` is ready, nothing calls it)
-   - [ ] Explore: posts of public profiles
-   - [ ] Delete my post, delete a comment; repost and save: build them or remove the buttons
-2. **Uploads (Supabase Storage)**
-   - [ ] Buckets with access rules (a private profile's files too), size and type limits
-   - [ ] Profile photo (the button is removed until then)
-   - [ ] Photos in posts
-   - [ ] Workout video: today "Attach video" only saves a yes/no. Check the free plan's space first
-3. **Public routines**
+   - [ ] Once photos are merged: change the profile photo and post with photos, on the web and on a phone
+1. **Workout video**: today "Attach video" only saves a yes/no
+   - [ ] Decide first. Free plan: 1 GB in total, 50 MB per file, 5 GB of traffic a month: a few dozen videos. Pay for Pro (100 GB), a link to a video hosted elsewhere, or very short clips
+2. **Public routines**
    - [ ] Publish one of mine, list them, rate and save; an athlete's profile shows theirs
-4. **Messages**
+3. **Messages**
    - [ ] Supabase repo; button to start a chat with someone who follows me (`start_conversation`)
    - [ ] Live updates (Realtime), also for the notification dot
-5. **Rankeds** (needs the videos)
+4. **Rankeds** (needs the videos)
    - [ ] Form to join and to leave; call `publish_marks` when a workout or the competition data changes
    - [ ] Decide: do a private profile's marks show on the boards? Today yes
-6. **Remove the mocks**
+5. **Remove the mocks**
    - [ ] Delete `adapters/memory`
    - [ ] Database types without anyone logging in from a terminal (CI job or from the migrations); today only the column names are tested
 
 ## Before real users
+- [ ] Delete the account from the app, with its files (deleting it in the dashboard leaves the photos behind)
 - [ ] Block a person
 - [ ] Exercise thumbnails: own licence from Gym visual, or other pictures (`app/assets/exercises/CREDITS.md`)
 - [ ] Google and Apple login (buttons removed until they work); email links that open the phone app

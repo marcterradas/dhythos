@@ -59,11 +59,10 @@ export const EXERCISE: Columns<Omit<Exercise, 'id' | 'image' | 'favorite'>> = {
 }
 
 /** What the author writes; the rest (who, when, likes) the database sets. */
-export const POST: Columns<PostInput> = {
+export const POST: Columns<Omit<PostInput, 'photos'>> = {
   sport: 'sport',
   title: 'title',
   text: 'text',
-  media: 'media',
   stats: 'stats',
   exercises: 'exercises',
 }
