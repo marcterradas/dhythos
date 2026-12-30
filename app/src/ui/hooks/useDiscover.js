@@ -9,9 +9,9 @@ const hit = (q, terms) => !q || terms.some(term => term?.toLowerCase().includes(
 /**
  * Discover segment: search + Sport and Exercise selects over public posts (shown like Home),
  * with athletes to follow above. Exercise options come from the posts of the chosen sport.
- * ponytail: posts = Home feed until a public-posts endpoint.
+ * ponytail: filters look among the posts already loaded ("Show more" loads more). Upgrade: search on the server.
  */
-export function useDiscover({ feed, suggestions }) {
+export function useDiscover({ latest, suggestions }) {
   const t = useT()
   const [query, setQuery] = useState('')
   const [sport, setSport] = useState(null)
@@ -19,7 +19,7 @@ export function useDiscover({ feed, suggestions }) {
   const rowOf = useFollow()
 
   const q = query.trim().toLowerCase()
-  const bySport = feed.filter(p => !sport || p.sport === sport)
+  const bySport = latest.filter(p => !sport || p.sport === sport)
   const exercises = [...new Set(bySport.flatMap(exercisesOf))].sort()
   const posts = bySport.filter(
     p =>
@@ -46,7 +46,7 @@ export function useDiscover({ feed, suggestions }) {
     sportLabel: t('discover.sport'),
     sports: [
       option(null, t('discover.allSports'), !sport, pickSport),
-      ...[...new Set(feed.map(p => p.sport).filter(Boolean))].map(id =>
+      ...[...new Set(latest.map(p => p.sport).filter(Boolean))].map(id =>
         option(id, t(`sport.${id}`), sport === id, pickSport),
       ),
     ],

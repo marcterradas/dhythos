@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { router } from 'expo-router'
 import { api } from '@/api'
 import { useAction } from '@/ui/hooks/useAction'
 import { useLoad } from '@/ui/hooks/useLoad'
+import { usePostLimit } from '@/ui/hooks/usePostLimit'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { SEXES } from 'shared/domain/body'
 import { PIN_MAX, achievementStats, achievementsFrom, highlightsOf, togglePin } from 'shared/domain/achievements'
@@ -13,14 +14,14 @@ import { useT } from '@/ui/i18n'
 
 const EDITABLE = ['name', 'username', 'bio', 'location', 'sex', 'heightCm', 'weightKg']
 
-async function loadProfile() {
+async function loadProfile(limit) {
   const [me, journal, board, follows] = await Promise.all([
     api.getMe(),
     api.getJournal(),
     api.getBoardEntries(),
     api.getFollows(),
   ])
-  const posts = await api.getUserPosts(me.username)
+  const posts = await api.getUserPosts(me.username, limit)
   const { todayKey, entries } = journalOverview(journal, new Date())
   return {
     user: me,
@@ -35,7 +36,8 @@ async function loadProfile() {
 // Profile tab: my header, followers/following dialog, rank shelf, achievements (3 pinned + full sheet where I pick them), calendar of workouts, posts and the edit sheet.
 export function useProfile() {
   const t = useT()
-  const { data, error, reload } = useLoad(loadProfile)
+  const { limit, showMore } = usePostLimit()
+  const { data, error, reload } = useLoad(useCallback(() => loadProfile(limit), [limit]))
   const { act, toast, error: saveError } = useAction(reload)
   const [awardsOpen, setAwardsOpen] = useState(false)
   const [selected, setSelected] = useState(null) // calendar day, null = today
@@ -48,6 +50,7 @@ export function useProfile() {
   const { user, entries, posts, shelf, todayKey, follows } = data
   const pins = user.pinnedAchievements ?? []
   const day = selected ?? todayKey
+  const more = showMore(posts)
 
   const achievements = achievementsFrom(achievementStats({ user, entries, bestTier: shelf.bestTier }))
   // A ladder can be cleared many times over, so progress counts rungs, not achievements.
@@ -130,7 +133,8 @@ export function useProfile() {
       router.push('/explore')
     },
 
-    postCount: String(posts.length),
+    postCount: `${posts.length}${more ? '+' : ''}`,
+    showMore: more,
 
     // Training history: calendar of done workouts only (no plan), and the selected day's workouts.
     today: parseYmd(todayKey),

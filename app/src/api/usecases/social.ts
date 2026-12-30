@@ -16,10 +16,13 @@ type SocialApi = Pick<
   | 'setFollow'
   | 'setFollower'
   | 'getFeed'
+  | 'getLatestPosts'
   | 'getPost'
   | 'createPost'
+  | 'deletePost'
   | 'setKudos'
   | 'addComment'
+  | 'deleteComment'
   | 'reportVideo'
 >
 
@@ -39,7 +42,7 @@ export const socialUseCases = ({
   },
   getUser: handle => people.find(handle.replace(/^@/, '').toLowerCase()),
   getUserWorkouts: handle => publicRoutines.byUser(handle),
-  getUserPosts: handle => posts.byUser(handle),
+  getUserPosts: (handle, limit) => posts.byUser(handle, limit),
   getSuggestions: () => people.suggestions(),
   getFollows: () => people.follows(),
   async setFollow(userId, on) {
@@ -48,18 +51,21 @@ export const socialUseCases = ({
   },
   setFollower: (userId, on) => people.setFollower(userId, on),
 
-  getFeed: () => posts.feed(),
+  getFeed: limit => posts.feed(limit),
+  getLatestPosts: limit => posts.latest(limit),
   getPost: id => posts.get(id),
   async createPost(input) {
     const errors = validatePost(input)
     if (Object.keys(errors).length) throw Object.assign(new Error('Invalid post'), { errors })
     return posts.insert({ ...input, title: input.title.trim(), text: input.text.trim() })
   },
+  deletePost: id => posts.remove(id),
   setKudos: (postId, on) => posts.setKudos(postId, on),
   async addComment(postId, text) {
     if (validateComment(text)) throw new Error('Invalid comment')
     return posts.addComment(postId, text.trim())
   },
+  deleteComment: id => posts.removeComment(id),
   async reportVideo(postId) {
     const post = await posts.get(postId)
     if (!post?.media?.some(m => m.type === 'video')) throw new Error('Nothing to report')

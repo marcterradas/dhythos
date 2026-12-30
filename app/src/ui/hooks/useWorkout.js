@@ -187,6 +187,7 @@ function savedView(entry, t, routineId, setRoutineId, act) {
       entry.volumeKg && [t('stat.volume'), kg(entry.volumeKg)],
     ],
     view: () => router.replace(`/session/${entry.id}`),
+    post: () => router.push(`/post/new?workout=${entry.id}`),
     share: () =>
       Share.share({
         title: entry.title,

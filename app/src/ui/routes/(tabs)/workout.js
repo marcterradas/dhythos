@@ -160,6 +160,9 @@ function Saved({ s }) {
           {!!s.routineNote && <Text variant="dim">{s.routineNote}</Text>}
           <View style={st.workout__savedActions}>
             <Button onPress={s.view}>{t('workout.view')}</Button>
+            <Button variant="secondary" onPress={s.post}>
+              {t('compose.fromWorkout')}
+            </Button>
             <Button variant="secondary" onPress={s.share}>
               {t('workout.shareSummary')}
             </Button>

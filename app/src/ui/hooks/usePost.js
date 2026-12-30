@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { api } from '@/api'
+import { useAction } from '@/ui/hooks/useAction'
 import { timeAgo } from '@/ui/format'
 import { COMMENT_MAX, validateComment } from 'shared/domain/posts'
 import { useT } from '@/ui/i18n'
 
-// One timeline post: kudos, repost, save, comments, the media carousel and reporting a fake video.
-// Likes show at once and roll back if saving fails. ponytail: repost and save are local state until the API has them.
-export function usePost(post, me, detail, trackRef) {
+// One timeline post: kudos, comments, the media carousel, reporting a fake video and, on its own page, deleting.
+// Likes show at once and roll back if saving fails.
+export function usePost(post, me, detail, trackRef, onDeleted) {
   const t = useT()
   const [kudos, setKudos] = useState(post.kudos ?? 0)
   const [liked, setLiked] = useState(!!post.kudoed)
@@ -14,8 +15,8 @@ export function usePost(post, me, detail, trackRef) {
   const [commentText, setCommentText] = useState('')
   const [allComments, setAllComments] = useState(detail)
   const [comments, setComments] = useState(post.comments ?? [])
-  const [reposted, setReposted] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const [deleting, setDeleting] = useState(null) // what the dialog asks about: 'post' | a comment | null
+  const { act, error: deleteError } = useAction()
   const [activeMedia, setActiveMedia] = useState(0)
   const [mediaW, setMediaW] = useState(0)
   const [reported, setReported] = useState(!!post.reported)
@@ -35,7 +36,8 @@ export function usePost(post, me, detail, trackRef) {
     video: m.type === 'video',
   }))
   // Fake-video reports replace review: only on someone else's post that has a video.
-  const canReport = media.some(m => m.video) && post.user.username !== me?.username
+  const mine = post.user.id === me?.id
+  const canReport = media.some(m => m.video) && !mine
   const report = async () => {
     await api.reportVideo(post.id)
     setReported(true)
@@ -67,6 +69,14 @@ export function usePost(post, me, detail, trackRef) {
     setAllComments(true)
   }
 
+  const remove = async () => {
+    const isPost = deleting === 'post'
+    if (!(await act(() => (isPost ? api.deletePost(post.id) : api.deleteComment(deleting.id))))) return
+    setDeleting(null)
+    if (isPost) onDeleted?.()
+    else setComments(list => list.filter(c => c.id !== deleting.id))
+  }
+
   // Outline icon = off, filled = on. ponytail: share is a dead button until there's a share sheet.
   const actions = [
     {
@@ -77,26 +87,12 @@ export function usePost(post, me, detail, trackRef) {
       onPress: () => setCommenting(!commenting),
     },
     {
-      icon: 'repeat',
-      label: t(reposted ? 'post.undoRepost' : 'post.repost'),
-      on: reposted,
-      toggle: true,
-      onPress: () => setReposted(!reposted),
-    },
-    {
       icon: 'heart',
       label: t(liked ? 'post.unlike' : 'post.like'),
       on: liked,
       toggle: true,
       count: kudos,
       onPress: toggleKudos,
-    },
-    {
-      icon: 'bookmark',
-      label: t(saved ? 'post.unsave' : 'post.save'),
-      on: saved,
-      toggle: true,
-      onPress: () => setSaved(!saved),
     },
     { icon: 'share-social', label: t('post.share') },
   ].map(a => ({
@@ -114,7 +110,17 @@ export function usePost(post, me, detail, trackRef) {
     byline: `@${post.user.username} · ${timeAgo(post.createdAt)}`,
     hasBody: !!(post.title || post.text || post.badge),
     actions,
-    comments: allComments ? comments : comments.slice(0, 2),
+    comments: (allComments ? comments : comments.slice(0, 2)).map(c => ({
+      ...c,
+      askDelete: detail && (mine || c.user.id === me?.id) ? () => setDeleting(c) : null,
+    })),
+    askDelete: detail && mine ? () => setDeleting('post') : null,
+    deleting: !!deleting,
+    deleteTitle: t(deleting === 'post' ? 'post.deleteQ' : 'post.deleteCommentQ'),
+    deleteText: t(deleting === 'post' ? 'post.deleteText' : 'post.deleteCommentText'),
+    deleteError,
+    keep: () => setDeleting(null),
+    remove,
     showComments: comments.length > 0 || commenting,
     moreLabel: hidden > 0 ? t('post.moreComments', { count: hidden }) : null,
     showAllComments: () => setAllComments(true),

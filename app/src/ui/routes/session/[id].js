@@ -62,6 +62,11 @@ export default function SessionScreen() {
             </Row>
           )}
           <Text variant="dim">{v.sub}</Text>
+          <Row>
+            <Button variant="secondary" size="sm" href={d.postHref}>
+              {t('compose.fromWorkout')}
+            </Button>
+          </Row>
           {!!v.rankeds && (
             <Row gap={2}>
               <Text variant="muted" fill>

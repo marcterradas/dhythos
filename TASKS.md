@@ -3,22 +3,31 @@
 Spec: [`docs/design/`](docs/design/README.md). How the code works: Storybook › Logic (`storybook/docs/`).
 Remove a task when it is done. Older design backlog: `git show 9daf029^:TASKS.md`.
 
-## Backend (Supabase)
+## Next, in order (one branch and one PR each)
 
-1. **App layers on fixtures**: done (`app/src/api`).
-2. **Database online** (root `api/`; tables, access rules, tests and CI are written)
-   - [ ] Supabase dashboard: the project region is in the EU
+Done: database, login, journal, goals, routines, plan, exercises, profiles (public/private), follows, notifications, posts (text and workout).
+
+0. **Check in production**
+   - [ ] In production, once CI is green: with two accounts, ask to follow a private profile, accept, remove
+   - [ ] Same two accounts, once posts are merged: share a workout, see it on the other's Home, like, comment, delete both
    - [ ] GitHub: protect `main`, require the `checks` job
-3. **Login, journal, goals, routines, plan, exercises, profiles (public/private), follows, notifications**: done
-   - [ ] Database types without anyone logging in from a terminal (CI job or from the migrations); today only the column names are tested
-   - [ ] Profile photo: upload to Storage (the button is removed until then)
-4. **The rest, one repo at a time**
-   - [ ] Posts: composer screen (`api.createPost` is ready, nothing calls it), feed = followed accounts only, paginated; likes, comments, reports; repost and save
-   - [ ] Public routines: publish one (needs an owner), list them (no screen links to them); an athlete's profile shows theirs
-   - [ ] Rankeds: form to join (nobody can compete until then); call `publish_marks` when an entry or the competition data changes
-   - [ ] Messages (button to start one with a follower: `start_conversation`; Realtime, also for the notification dot)
+   - [ ] Supabase dashboard: the project region is in the EU
+1. **Uploads (Supabase Storage)**
+   - [ ] Buckets with access rules (a private profile's files too), size and type limits
+   - [ ] Profile photo (the button is removed until then)
+   - [ ] Photos in posts
+   - [ ] Workout video: today "Attach video" only saves a yes/no. Check the free plan's space first
+2. **Public routines**
+   - [ ] Publish one of mine, list them, rate and save; an athlete's profile shows theirs
+3. **Messages**
+   - [ ] Supabase repo; button to start a chat with someone who follows me (`start_conversation`)
+   - [ ] Live updates (Realtime), also for the notification dot
+4. **Rankeds** (needs the videos)
+   - [ ] Form to join and to leave; call `publish_marks` when a workout or the competition data changes
+   - [ ] Decide: do a private profile's marks show on the boards? Today yes
 5. **Remove the mocks**
    - [ ] Delete `adapters/memory`
+   - [ ] Database types without anyone logging in from a terminal (CI job or from the migrations); today only the column names are tested
 
 ## Before real users
 - [ ] Block a person
@@ -29,6 +38,7 @@ Remove a task when it is done. Older design backlog: `git show 9daf029^:TASKS.md
 - [ ] Paid plan or own backups: the free plan has none and pauses after a week without use
 
 ## Later
+- [ ] Repost and save a post (buttons removed until they work); edit a post
 - [ ] Search people on the server (today: among the 50 newest); choose my main sport in Edit profile (suggestions filter by it)
 - [ ] Dashboard to add and edit exercises; until then, a migration. People adding their own (removed until then)
 

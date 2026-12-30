@@ -11,6 +11,8 @@ async function loadPost(id) {
   return { me, post }
 }
 
+const leave = () => (router.canGoBack() ? router.back() : router.replace('/'))
+
 // Activity detail: the same Post, fully expanded (all exercises/splits, all comments).
 export default function PostScreen() {
   const t = useT()
@@ -20,17 +22,13 @@ export default function PostScreen() {
   return (
     <Screen style={{ gap: space[2] }}>
       <Row gap={3}>
-        <IconButton
-          icon="back"
-          label={t('common.back')}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        />
+        <IconButton icon="back" label={t('common.back')} onPress={leave} />
         <Text variant="h2">{t('post.activity')}</Text>
       </Row>
       {!data && <Loading error={error} onRetry={reload} />}
       {data &&
         (data.post ? (
-          <Post post={data.post} me={data.me} detail />
+          <Post post={data.post} me={data.me} detail onDeleted={leave} />
         ) : (
           <EmptyState icon="search-outline" title={t('post.unavailable')} description={t('post.unavailableText')} />
         ))}

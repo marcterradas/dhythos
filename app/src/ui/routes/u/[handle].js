@@ -183,6 +183,13 @@ function Profile({ a }) {
               description={t('athlete.noPostsText', { name: person.name })}
             />
           )}
+          {!!a.showMore && (
+            <Row justify="center">
+              <Button variant="secondary" size="sm" onPress={a.showMore}>
+                {t('post.showMore')}
+              </Button>
+            </Row>
+          )}
         </View>
       )}
     </>

@@ -114,12 +114,21 @@ export default function ProfileScreen() {
           <HistoryDay day={p.day} />
         </View>
         <View style={st.profile__block}>
-          <SectionTitle meta={p.postCount}>{t('profile.posts')}</SectionTitle>
+          <SectionTitle meta={p.postCount} action={t('compose.open')} href="/post/new">
+            {t('profile.posts')}
+          </SectionTitle>
           {p.posts.map(post => (
             <Post key={post.id} post={post} me={p.user} />
           ))}
           {!p.posts.length && (
             <EmptyState icon="images-outline" title={t('profile.noPosts')} description={t('profile.noPostsText')} />
+          )}
+          {!!p.showMore && (
+            <Row justify="center">
+              <Button variant="secondary" size="sm" onPress={p.showMore}>
+                {t('post.showMore')}
+              </Button>
+            </Row>
           )}
         </View>
       </Screen>

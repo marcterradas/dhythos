@@ -135,6 +135,7 @@ export function useWorkoutDetail(id) {
       if (router.canGoBack()) router.back()
       else router.replace('/journal')
     },
+    postHref: `/post/new?workout=${id}`,
     toggleVideo: () => act(() => api.setEntryVideo(id, !entry.video)),
     share: () => Share.share({ title: entry.title, message: shareText(entry, t) }).catch(() => {}),
   }

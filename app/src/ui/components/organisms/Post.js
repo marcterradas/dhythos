@@ -5,8 +5,10 @@ import { Link } from 'expo-router'
 import Avatar from '@/ui/components/base/Avatar'
 import Badge from '@/ui/components/base/Badge'
 import Button from '@/ui/components/base/Button'
+import Dialog from '@/ui/components/base/Dialog'
 import HitArea from '@/ui/components/base/HitArea'
 import Icon from '@/ui/components/base/Icon'
+import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
 import UserLink from '@/ui/components/base/UserLink'
@@ -16,13 +18,14 @@ import { fs, radius, space, touch, makeStyles, useColors, rem } from '@/ui/theme
 import { useT } from '@/ui/i18n'
 
 // The only post format (Strava-style): who/when → title + text → workout data → media (secondary, 16:9 strip) → actions → comments.
-// `me` = current user ({ name, avatar }) for comments you add. `detail` = post detail screen: all comments, title not a link.
+// `me` = current user ({ name, avatar }) for comments you add. `detail` = post detail screen: all comments, title not a link,
+// delete my post (then `onDeleted`) and the comments I may.
 // Video is a labelled poster only (ponytail: upgrade with expo-video).
-export default function Post({ post, me, detail = false }) {
+export default function Post({ post, me, detail = false, onDeleted }) {
   const colors = useColors()
   const st = useSt()
   const trackRef = useRef(null)
-  const p = usePost(post, me, detail, trackRef)
+  const p = usePost(post, me, detail, trackRef, onDeleted)
   const t = useT()
   return (
     <View style={st.post}>
@@ -41,6 +44,7 @@ export default function Post({ post, me, detail = false }) {
             {p.byline}
           </Text>
         </View>
+        {!!p.askDelete && <IconButton icon="trash-outline" tone="dim" label={t('post.delete')} onPress={p.askDelete} />}
       </Row>
 
       {p.hasBody && (
@@ -166,15 +170,24 @@ export default function Post({ post, me, detail = false }) {
 
       {p.showComments && (
         <View style={st.post__comments}>
-          {p.comments.map((c, i) => (
-            <Row key={i} align="flex-start" gap={2}>
-              <Avatar src={c.avatar} size="xs" />
+          {p.comments.map(c => (
+            <Row key={c.id} align="flex-start" gap={2}>
+              <Avatar src={c.user.avatar} size="xs" />
               <Text variant="small" fill>
                 <Text variant="small" weight="semibold">
-                  {c.user}{' '}
+                  {c.user.name}{' '}
                 </Text>
                 <Text variant="muted">{c.text}</Text>
               </Text>
+              {!!c.askDelete && (
+                <IconButton
+                  icon="trash-outline"
+                  tone="dim"
+                  size="sm"
+                  label={t('post.deleteComment')}
+                  onPress={c.askDelete}
+                />
+              )}
             </Row>
           ))}
           {!!p.moreLabel && (
@@ -205,6 +218,25 @@ export default function Post({ post, me, detail = false }) {
             </View>
           )}
         </View>
+      )}
+
+      {p.deleting && (
+        <Dialog open onClose={p.keep} title={p.deleteTitle}>
+          <Text variant="muted">{p.deleteText}</Text>
+          {!!p.deleteError && (
+            <Text variant="small" tone="danger">
+              {p.deleteError}
+            </Text>
+          )}
+          <Row>
+            <Button variant="danger" fill onPress={p.remove}>
+              {t('common.delete')}
+            </Button>
+            <Button variant="secondary" fill onPress={p.keep}>
+              {t('common.keep')}
+            </Button>
+          </Row>
+        </Dialog>
       )}
     </View>
   )

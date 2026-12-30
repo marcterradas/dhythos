@@ -16,8 +16,8 @@ import { useT } from '@/ui/i18n'
 import { fs, radius, space, makeStyles, useColors, rem } from '@/ui/theme'
 
 // Discover segment of Explore (brief §5.3–5.4): search + Sport/Exercise selects → athletes to follow, then posts as on Home.
-// Props: data (useExplore: feed, suggestions, me)
-export default function DiscoverTab({ data }) {
+// Props: data (useExplore: latest, suggestions, me), showMore (null = no more posts)
+export default function DiscoverTab({ data, showMore }) {
   const colors = useColors()
   const st = useSt()
   const t = useT()
@@ -86,6 +86,14 @@ export default function DiscoverTab({ data }) {
             </Button>
           )}
         </EmptyState>
+      )}
+
+      {!!showMore && (
+        <Row justify="center">
+          <Button variant="secondary" size="sm" onPress={showMore}>
+            {t('post.showMore')}
+          </Button>
+        </Row>
       )}
     </>
   )

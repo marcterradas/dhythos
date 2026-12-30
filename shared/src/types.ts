@@ -263,9 +263,10 @@ export type PlanScope = 'date' | 'series'
 // --- Social ---
 
 export interface Comment {
-  user: string
-  avatar: string | null
+  id: string
+  user: UserRef
   text: string
+  createdAt: Instant
 }
 
 /** The only post format: a shared activity (Strava-style). */
@@ -289,8 +290,9 @@ export interface Post {
 /** api.createPost(): a finished activity to share. The composer picks what goes in; private notes never do. */
 export interface PostInput extends Pick<Post, 'title' | 'text' | 'media'> {
   sport: SportId
-  stats?: { durationMin?: number; distanceKm?: number }
-  exercises?: { name: string; sets: number; reps: number; weightKg?: number }[]
+  stats?: { durationMin?: number; distanceKm?: number; volumeKg?: number }
+  /** One line per exercise (domain/journal exerciseRow): `reps` may be a range ('5-8') or a time ('60s'). */
+  exercises?: { name: string; sets: number; reps: number | string; weightKg?: number | null }[]
 }
 
 export interface Notification {

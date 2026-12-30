@@ -3,6 +3,7 @@
 import { addDays, isYmd, mondayOf, parseYmd, ymd } from 'shared/domain/dates'
 import { WEEKDAYS } from 'shared/domain/catalog'
 import { plannedOn } from 'shared/domain/plan'
+import { isWorking } from 'shared/domain/session'
 
 /**
  * @typedef {{ id: string, date: string, sport: string, title: string, durationMin?: number,
@@ -118,9 +119,27 @@ export const needsVolume = sport => sport === 'strength'
 /** The two workout types a post can share: cardio (distance sports) or strength (everything else). */
 export const workoutKind = sport => (DISTANCE_SPORTS.includes(sport) ? 'cardio' : 'strength')
 
-/** External-load volume (brief §6.8): Σ sets × reps × kg over loaded exercises only; bodyweight adds nothing. */
-export const externalVolumeKg = exercises =>
-  (exercises ?? []).reduce((sum, ex) => sum + (ex.weightKg > 0 ? ex.sets * ex.reps * ex.weightKg : 0), 0)
+const repsOf = (s, mode) =>
+  mode === 'timed'
+    ? s.durationSec && `${s.durationSec}s`
+    : mode === 'distance'
+      ? s.distanceKm && `${s.distanceKm} km`
+      : s.reps
+
+/** A logged exercise as one table row: working sets, reps (or a range), heaviest load, rest between sets. */
+export function exerciseRow(ex) {
+  const sets = ex.sets.filter(isWorking)
+  const reps = [...new Set(sets.map(s => repsOf(s, ex.mode)).filter(v => v != null && v !== ''))]
+  const nums = reps.map(Number)
+  const range = nums.every(Number.isFinite) && reps.length > 1 ? `${Math.min(...nums)}-${Math.max(...nums)}` : reps[0]
+  return {
+    name: ex.name,
+    sets: sets.length,
+    reps: range ?? '—',
+    weightKg: Math.max(0, ...sets.map(s => s.externalLoadKg || 0)) || null,
+    restSec: ex.restSec,
+  }
+}
 
 /** 49 → "49m", 142 → "2h 22m". */
 export const formatMinutes = min =>
