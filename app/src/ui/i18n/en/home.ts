@@ -42,4 +42,8 @@ export const home = {
   'error.post.title.required': 'Give the post a title.',
   'error.post.title.tooLong': 'Keep it under 100 characters.',
   'error.post.text.tooLong': 'Keep it under 2000 characters.',
+  'compose.photos': 'Photos (optional, up to {max})',
+  'compose.addPhotos': 'Add photos',
+  'compose.photoN': 'Photo {n}',
+  'compose.removePhoto': 'Remove photo {n}',
 }

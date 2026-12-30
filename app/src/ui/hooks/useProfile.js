@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { api } from '@/api'
 import { useAction } from '@/ui/hooks/useAction'
 import { useLoad } from '@/ui/hooks/useLoad'
+import { usePhotoPicker } from '@/ui/hooks/usePhotoPicker'
 import { usePostLimit } from '@/ui/hooks/usePostLimit'
 import { rankShelf } from '@/ui/hooks/useRankShelf'
 import { SEXES } from 'shared/domain/body'
@@ -39,6 +40,7 @@ export function useProfile() {
   const { limit, showMore } = usePostLimit()
   const { data, error, reload } = useLoad(useCallback(() => loadProfile(limit), [limit]))
   const { act, toast, error: saveError } = useAction(reload)
+  const { pick, error: photoError } = usePhotoPicker({ side: 512, square: true })
   const [awardsOpen, setAwardsOpen] = useState(false)
   const [selected, setSelected] = useState(null) // calendar day, null = today
   const [achFilter, setAchFilter] = useState('all')
@@ -106,7 +108,7 @@ export function useProfile() {
     posts,
     shelf,
     toast,
-    saveError,
+    saveError: saveError || photoError,
     needsBio: !user.bio,
     subtitle: [`@${user.username}`, user.location].filter(Boolean).join(' · '),
     stats: [
@@ -181,6 +183,11 @@ export function useProfile() {
     }),
     set,
     canSave,
+    changePhoto: async () => {
+      const [photo] = await pick()
+      if (photo) await act(() => api.setAvatar(photo), t('profile.photoSaved'))
+    },
+    removePhoto: user.avatar ? () => act(() => api.setAvatar(null)) : null,
     openEdit,
     closeEdit: () => setForm(null),
     save,

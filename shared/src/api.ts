@@ -14,6 +14,7 @@ import type {
   Message,
   Notification,
   Person,
+  Photo,
   Post,
   PostInput,
   Routine,
@@ -49,6 +50,8 @@ export interface ApiContract {
   getMe(): Promise<User>
   /** Re-validated with domain/profile validateProfile; throws { errors }, also `username: 'taken'`. */
   updateMe(patch: Partial<User>): Promise<User>
+  /** My profile photo; null removes it. */
+  setAvatar(photo: Photo | null): Promise<User>
   // Users
   getUser(handle: string): Promise<Person | null>
   getUserWorkouts(handle: string): Promise<Workout[]>

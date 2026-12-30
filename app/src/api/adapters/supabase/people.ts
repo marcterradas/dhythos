@@ -3,6 +3,7 @@ import type { FollowState, Friend, Person, UserRef } from 'shared/types'
 import type { PeopleRepo } from '@/api/ports'
 import { PROFILE, fromRow } from '@/api/adapters/supabase/columns'
 import { getProfile, updateProfile } from '@/api/adapters/supabase/profile'
+import { avatarPath, discard, publicUrl, upload } from '@/api/adapters/supabase/photos'
 import { run, storedUserId, supabase } from '@/api/adapters/supabase/client'
 
 const REF = 'id,name,username,avatar'
@@ -31,6 +32,13 @@ export const people: PeopleRepo = {
   me: getProfile,
   async updateMe(patch) {
     await updateProfile(patch)
+    return getProfile()
+  },
+  async setAvatar(photo) {
+    const old = avatarPath((await getProfile()).avatar)
+    const path = photo && (await upload('avatars', photo))
+    await updateProfile({ avatar: path && publicUrl(path) })
+    if (old) await discard('avatars', [old])
     return getProfile()
   },
   async find(username) {

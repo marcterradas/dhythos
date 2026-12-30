@@ -14,6 +14,7 @@ import type {
   Message,
   Notification,
   Person,
+  Photo,
   Plan,
   Post,
   PostInput,
@@ -94,6 +95,7 @@ export interface ExerciseRepo {
 export interface PeopleRepo {
   me(): Promise<User>
   updateMe(patch: Partial<User>): Promise<User>
+  setAvatar(photo: Photo | null): Promise<User>
   find(username: string): Promise<Person | null>
   /** People I don't follow yet. */
   suggestions(): Promise<Friend[]>

@@ -108,4 +108,5 @@ export const common = {
   'settings.privateHint': 'Only followers you accept see your posts. Your name, photo, bio and city stay visible.',
   'common.requested': 'Requested',
   'nav.notificationsUnread': 'Notifications, unread',
+  'photo.unreadable': 'Couldn’t open that photo. Try another one.',
 }

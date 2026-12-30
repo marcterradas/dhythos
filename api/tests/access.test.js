@@ -1,5 +1,5 @@
 // Runs the real migrations on an in-process Postgres (PGlite) and checks who can do what.
-// Only Supabase's own pieces are faked: the roles, auth.users and auth.uid().
+// Only Supabase's own pieces are faked: the roles, auth.users, auth.uid() and the storage tables.
 import { before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -29,6 +29,14 @@ before(async () => {
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    create schema storage;
+    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text);
+    alter table storage.objects enable row level security;
+    create function storage.foldername(name text) returns text[] language sql immutable as
+      $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+    grant usage on schema storage to authenticated;
+    grant select, insert, update, delete on storage.objects to authenticated;
     grant usage on schema auth, public to anon, authenticated, service_role;
     grant execute on function auth.uid() to public;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -171,6 +179,45 @@ test('a comment is deleted by its author or the owner of the post, with its noti
   assert.deepEqual(await quoted(), [])
   assert.deepEqual(await remove(BEN, 'posts', { id }), [])
   assert.equal((await remove(ANA, 'posts', { id })).length, 1)
+})
+
+test('photos: only in my folder, and seen by whoever sees the post that shows them', async () => {
+  const add = (user, bucket, name) =>
+    as(user, 'insert into storage.objects (bucket_id, name) values ($1, $2)', [bucket, name])
+  const seen = async user =>
+    (await as(user, `select name from storage.objects where bucket_id = 'post-photos' order by name`)).map(o => o.name)
+  const setPrivate = on => as(ANA, 'update public.profiles set is_private = $2 where id = $1', [ANA, on])
+  const [one, two] = [`${ANA}/1.jpg`, `${ANA}/2.jpg`]
+  const share = (user, path) =>
+    as(user, `insert into public.posts (sport, title, media) values ('yoga', 'Photo', $1) returning id`, [
+      JSON.stringify([{ type: 'image', path }]),
+    ])
+
+  await add(ANA, 'avatars', one)
+  await add(ANA, 'post-photos', one)
+  await add(ANA, 'post-photos', two)
+  await denied(add(BEN, 'post-photos', `${ANA}/3.jpg`))
+  await denied(add(BEN, 'avatars', `${ANA}/3.jpg`))
+  await denied(add(BEN, 'post-photos', 'loose.jpg'))
+  assert.deepEqual(await seen(ANA), [one, two])
+  assert.deepEqual(await seen(BEN), []) // not published yet
+
+  const [post] = await share(ANA, one)
+  const [thief] = await share(CAT, two) // naming Ana's file in Cat's post opens nothing
+  assert.deepEqual(await seen(BEN), [one])
+  assert.deepEqual(await seen(CAT), [one])
+  await setPrivate(true)
+  assert.deepEqual(await seen(BEN), [one]) // follows Ana
+  assert.deepEqual(await seen(CAT), [])
+  await setPrivate(false)
+
+  await as(BEN, 'delete from storage.objects')
+  assert.deepEqual(await seen(ANA), [one, two])
+  await as(ANA, 'delete from public.posts where id = $1', [post.id])
+  assert.deepEqual(await seen(BEN), [])
+  await as(CAT, 'delete from public.posts where id = $1', [thief.id])
+  await as(ANA, 'delete from storage.objects')
+  assert.deepEqual(await seen(ANA), [])
 })
 
 test('a private profile: only accepted followers see posts, and only its owner accepts them', async () => {

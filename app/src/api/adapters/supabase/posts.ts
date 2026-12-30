@@ -2,6 +2,7 @@
 import type { Comment, Post } from 'shared/types'
 import type { PostRepo } from '@/api/ports'
 import { POST, toRow } from '@/api/adapters/supabase/columns'
+import { discard, signedUrls, upload } from '@/api/adapters/supabase/photos'
 import { run, storedUserId, supabase } from '@/api/adapters/supabase/client'
 
 const REF = 'id,name,username,avatar'
@@ -13,18 +14,25 @@ const table = () => supabase.from('posts')
 const newest = (limit: number) => table().select(SELECT).order('created_at', { ascending: false }).limit(limit)
 
 const commentOf = ({ created_at, ...c }: any): Comment => ({ ...c, createdAt: created_at })
-const postOf = ({ created_at, user_id: _u, comments, ...p }: any): Post => ({
+// `media` is written by its author's device: anything that isn't a photo is ignored, so it can't break someone's feed.
+const pathsOf = (row: any): string[] => row.media.map((m: any) => m?.path).filter((p: any) => typeof p === 'string')
+const postOf = ({ created_at, user_id: _u, comments, ...p }: any, urls: Record<string, string>): Post => ({
   ...p,
+  media: pathsOf(p).flatMap(path => (urls[path] ? [{ type: 'image', url: urls[path] }] : [])),
   createdAt: created_at,
   comments: comments.map(commentOf).sort((a: Comment, b: Comment) => a.createdAt.localeCompare(b.createdAt)),
 })
-const list = async (query: PromiseLike<{ data: any; error: unknown }>) => (await run(query)).map(postOf)
+async function postsOf(rows: any[]) {
+  const urls = await signedUrls(rows.flatMap(pathsOf))
+  return rows.map(row => postOf(row, urls))
+}
+const list = async (query: PromiseLike<{ data: any; error: unknown }>) => postsOf(await run(query))
 
 async function get(id: string): Promise<Post | null> {
   const { data, error } = await table().select(SELECT).eq('id', id).maybeSingle()
   // 22P02 = not an id at all (a mistyped link).
   if (error && error.code !== '22P02') throw error
-  return data && postOf(data)
+  return data && (await postsOf([data]))[0]
 }
 
 /** One row per person and post: repeating it changes nothing. */
@@ -37,11 +45,28 @@ export const posts: PostRepo = {
   byUser: (username, limit) => list(newest(limit).eq('user.username', username)),
   get,
   async insert(input) {
-    const { id } = await run(table().insert(toRow(POST, input)).select('id').single())
+    const paths: string[] = []
+    let id
+    try {
+      for (const photo of input.photos ?? []) paths.push(await upload('post-photos', photo))
+      const media = paths.map(path => ({ type: 'image', path }))
+      id = (
+        await run(
+          table()
+            .insert({ ...toRow(POST, input), media })
+            .select('id')
+            .single(),
+        )
+      ).id
+    } catch (e) {
+      await discard('post-photos', paths)
+      throw e
+    }
     return (await get(id))!
   },
   async remove(id) {
-    await run(table().delete().eq('id', id))
+    const gone = await run(table().delete().eq('id', id).select('media'))
+    await discard('post-photos', gone.flatMap(pathsOf))
   },
   async setKudos(id, on) {
     if (on) await mark('post_kudos', 'user_id', id)
