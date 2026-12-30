@@ -3,22 +3,36 @@
 Spec: [`docs/design/`](docs/design/README.md). How the code works: Storybook › Logic (`storybook/docs/`).
 Remove a task when it is done. Older design backlog: `git show 9daf029^:TASKS.md`.
 
-## Backend (Supabase)
+## Next, in order (one branch and one PR each)
 
-1. **App layers on fixtures**: done (`app/src/api`).
-2. **Database online** (root `api/`; tables, access rules, tests and CI are written)
-   - [ ] Supabase dashboard: the project region is in the EU
+Done: database, login, journal, goals, routines, plan, exercises, profiles (public/private), follows, notifications.
+
+0. **Close `people-follows`**
+   - [ ] Commit and push the app part, open the PR, merge
+   - [ ] In production, once CI is green: with two accounts, ask to follow a private profile, accept, remove
    - [ ] GitHub: protect `main`, require the `checks` job
-3. **Login, journal, goals, routines, plan, exercises, profiles (public/private), follows, notifications**: done
-   - [ ] Database types without anyone logging in from a terminal (CI job or from the migrations); today only the column names are tested
-   - [ ] Profile photo: upload to Storage (the button is removed until then)
-4. **The rest, one repo at a time**
-   - [ ] Posts: composer screen (`api.createPost` is ready, nothing calls it), feed = followed accounts only, paginated; likes, comments, reports; repost and save
-   - [ ] Public routines: publish one (needs an owner), list them (no screen links to them); an athlete's profile shows theirs
-   - [ ] Rankeds: form to join (nobody can compete until then); call `publish_marks` when an entry or the competition data changes
-   - [ ] Messages (button to start one with a follower: `start_conversation`; Realtime, also for the notification dot)
-5. **Remove the mocks**
+   - [ ] Supabase dashboard: the project region is in the EU
+1. **Posts**
+   - [ ] Supabase repo: feed (followed accounts and mine, in pages), a person's posts, likes, comments, reports
+   - [ ] Screen to write a post, also from a finished workout (`api.createPost` is ready, nothing calls it)
+   - [ ] Explore: posts of public profiles
+   - [ ] Delete my post, delete a comment; repost and save: build them or remove the buttons
+2. **Uploads (Supabase Storage)**
+   - [ ] Buckets with access rules (a private profile's files too), size and type limits
+   - [ ] Profile photo (the button is removed until then)
+   - [ ] Photos in posts
+   - [ ] Workout video: today "Attach video" only saves a yes/no. Check the free plan's space first
+3. **Public routines**
+   - [ ] Publish one of mine, list them, rate and save; an athlete's profile shows theirs
+4. **Messages**
+   - [ ] Supabase repo; button to start a chat with someone who follows me (`start_conversation`)
+   - [ ] Live updates (Realtime), also for the notification dot
+5. **Rankeds** (needs the videos)
+   - [ ] Form to join and to leave; call `publish_marks` when a workout or the competition data changes
+   - [ ] Decide: do a private profile's marks show on the boards? Today yes
+6. **Remove the mocks**
    - [ ] Delete `adapters/memory`
+   - [ ] Database types without anyone logging in from a terminal (CI job or from the migrations); today only the column names are tested
 
 ## Before real users
 - [ ] Block a person
