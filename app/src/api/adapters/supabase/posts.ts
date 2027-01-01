@@ -2,7 +2,7 @@
 import type { Comment, Post } from 'shared/types'
 import type { PostRepo } from '@/api/ports'
 import { POST, toRow } from '@/api/adapters/supabase/columns'
-import { discard, signedUrls, upload } from '@/api/adapters/supabase/photos'
+import { discard, signedUrls, upload } from '@/api/adapters/supabase/files'
 import { run, storedUserId, supabase } from '@/api/adapters/supabase/client'
 
 const REF = 'id,name,username,avatar'
@@ -14,17 +14,25 @@ const table = () => supabase.from('posts')
 const newest = (limit: number) => table().select(SELECT).order('created_at', { ascending: false }).limit(limit)
 
 const commentOf = ({ created_at, ...c }: any): Comment => ({ ...c, createdAt: created_at })
-// `media` is written by its author's device: anything that isn't a photo is ignored, so it can't break someone's feed.
-const pathsOf = (row: any): string[] => row.media.map((m: any) => m?.path).filter((p: any) => typeof p === 'string')
+type Media = { type: 'image' | 'video'; path: string }
+// `media` is written by its author's device: anything else in it is ignored, so it can't break someone's feed.
+const mediaOf = (row: any): Media[] =>
+  row.media.filter((m: any) => typeof m?.path === 'string' && (m.type === 'image' || m.type === 'video'))
+const pathsOf = (rows: any[], type: Media['type']) =>
+  rows.flatMap(mediaOf).flatMap(m => (m.type === type ? [m.path] : []))
 const postOf = ({ created_at, user_id: _u, comments, ...p }: any, urls: Record<string, string>): Post => ({
   ...p,
-  media: pathsOf(p).flatMap(path => (urls[path] ? [{ type: 'image', url: urls[path] }] : [])),
+  // A file that is gone (the workout's video was removed) is left out.
+  media: mediaOf(p).flatMap(({ type, path }) => (urls[path] ? [{ type, url: urls[path] }] : [])),
   createdAt: created_at,
   comments: comments.map(commentOf).sort((a: Comment, b: Comment) => a.createdAt.localeCompare(b.createdAt)),
 })
 async function postsOf(rows: any[]) {
-  const urls = await signedUrls(rows.flatMap(pathsOf))
-  return rows.map(row => postOf(row, urls))
+  const [photos, videos] = await Promise.all([
+    signedUrls('post-photos', pathsOf(rows, 'image')),
+    signedUrls('workout-videos', pathsOf(rows, 'video')),
+  ])
+  return rows.map(row => postOf(row, { ...photos, ...videos }))
 }
 const list = async (query: PromiseLike<{ data: any; error: unknown }>) => postsOf(await run(query))
 
@@ -49,7 +57,8 @@ export const posts: PostRepo = {
     let id
     try {
       for (const photo of input.photos ?? []) paths.push(await upload('post-photos', photo))
-      const media = paths.map(path => ({ type: 'image', path }))
+      const media: Media[] = paths.map(path => ({ type: 'image', path }))
+      if (input.video) media.unshift({ type: 'video', path: input.video })
       id = (
         await run(
           table()
@@ -66,7 +75,8 @@ export const posts: PostRepo = {
   },
   async remove(id) {
     const gone = await run(table().delete().eq('id', id).select('media'))
-    await discard('post-photos', gone.flatMap(pathsOf))
+    // Only the photos: the video belongs to the workout.
+    await discard('post-photos', pathsOf(gone, 'image'))
   },
   async setKudos(id, on) {
     if (on) await mark('post_kudos', 'user_id', id)

@@ -27,6 +27,7 @@ import type {
   StartFrom,
   User,
   UserRef,
+  VideoFile,
   Workout,
   PublicRoutine,
   BoardEntry,
@@ -78,8 +79,13 @@ export interface ApiContract {
     patch: Pick<JournalEntry, 'title' | 'notes' | 'satisfaction'> & Partial<Pick<JournalEntry, 'exercises'>>,
   ): Promise<JournalEntry>
   deleteJournalEntry(id: string): Promise<void>
-  /** Attach / remove the video of an entry (only entries with video count for Rankeds). Prototype: no upload. */
-  setEntryVideo(id: string, video: boolean): Promise<JournalEntry>
+  /**
+   * Attach (replacing any other) or remove (null) the video of an entry. Only entries with video count for Rankeds.
+   * Validated with domain/video validateVideo. Removing it also takes it out of the posts that show it.
+   */
+  setEntryVideo(id: string, video: VideoFile | null): Promise<JournalEntry>
+  /** Address to play JournalEntry.video, for an hour. null = the file is gone. */
+  getVideoUrl(path: string): Promise<string | null>
   // Goals (progress is derived from the Journal by domain/goals, never stored)
   getGoals(): Promise<Goal[]>
   /**

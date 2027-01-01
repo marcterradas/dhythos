@@ -24,6 +24,7 @@ import type {
   SessionStatus,
   User,
   UserRef,
+  VideoFile,
   Workout,
 } from 'shared/types'
 
@@ -52,7 +53,12 @@ export interface JournalRepo {
   /** With an id already stored, returns the stored entry: saving the same workout twice can't duplicate it. */
   insert(entry: Omit<JournalEntry, 'id'> & { id?: string }): Promise<JournalEntry>
   update(id: string, patch: Partial<JournalEntry>): Promise<JournalEntry>
+  /** Its video file goes too. */
   remove(id: string): Promise<void>
+  /** Saves the file and links it, or removes it (null). The previous file is deleted. */
+  setVideo(id: string, video: VideoFile | null): Promise<JournalEntry>
+  /** Address that plays for an hour, null when the file is gone. */
+  videoUrl(path: string): Promise<string | null>
 }
 
 export interface GoalRepo {

@@ -109,4 +109,8 @@ export const common = {
   'common.requested': 'Requested',
   'nav.notificationsUnread': 'Notifications, unread',
   'photo.unreadable': 'Couldn’t open that photo. Try another one.',
+  'video.play': 'Play video',
+  'error.video.format': 'Couldn’t open that video. Try another one.',
+  'error.video.tooLong': 'That video is too long. Trim it to {sec} seconds or less.',
+  'error.video.tooBig': 'That video is too big (up to {mb} MB). Try a shorter one.',
 }

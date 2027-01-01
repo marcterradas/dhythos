@@ -108,4 +108,8 @@ export const common: Dict = {
   'common.requested': 'Solicitado',
   'nav.notificationsUnread': 'Notificaciones, sin leer',
   'photo.unreadable': 'No se ha podido abrir esa foto. Prueba con otra.',
+  'video.play': 'Reproducir vídeo',
+  'error.video.format': 'No se ha podido abrir ese vídeo. Prueba con otro.',
+  'error.video.tooLong': 'Ese vídeo es demasiado largo. Recórtalo a {sec} segundos o menos.',
+  'error.video.tooBig': 'Ese vídeo pesa demasiado (hasta {mb} MB). Prueba con uno más corto.',
 }

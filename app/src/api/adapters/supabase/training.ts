@@ -4,6 +4,7 @@ import type { Goal, JournalEntry, Plan } from 'shared/types'
 import type { GoalRepo, JournalRepo, PlanRepo, RoutineRepo, StoredRoutine } from '@/api/ports'
 import { ymd } from 'shared/domain/dates'
 import { GOAL, JOURNAL, ROUTINE, fromRow, toRow } from '@/api/adapters/supabase/columns'
+import { discard, signedUrls, uploadVideo } from '@/api/adapters/supabase/files'
 import { byId, run, storedUserId, supabase } from '@/api/adapters/supabase/client'
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -65,8 +66,26 @@ export const journal: JournalRepo = {
   update: async (id, patch) =>
     entryOf(await run(supabase.from('journal_entries').update(entryRow(patch)).eq('id', id).select().single())),
   async remove(id) {
-    await run(supabase.from('journal_entries').delete().eq('id', id))
+    const gone = await run(supabase.from('journal_entries').delete().eq('id', id).select('video_path'))
+    await discard(
+      'workout-videos',
+      gone.flatMap((row: any) => row.video_path ?? []),
+    )
   },
+  async setVideo(id, video) {
+    const old = (await journal.get(id))?.video
+    const path = video ? await uploadVideo(video) : undefined
+    let entry
+    try {
+      entry = await journal.update(id, { video: path })
+    } catch (e) {
+      if (path) await discard('workout-videos', [path])
+      throw e
+    }
+    if (old) await discard('workout-videos', [old])
+    return entry
+  },
+  videoUrl: async path => (await signedUrls('workout-videos', [path]))[path] ?? null,
 }
 
 // --- Goals ---

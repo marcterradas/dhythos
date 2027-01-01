@@ -4,6 +4,7 @@ import type { Ports } from '@/api/ports'
 import { ymd } from 'shared/domain/dates'
 import { exerciseGoal, validateGoal, weeklyGoal } from 'shared/domain/goals'
 import { editLoggedSets } from 'shared/domain/session'
+import { validateVideo, withoutHiddenData } from 'shared/domain/video'
 
 type JournalApi = Pick<
   ApiContract,
@@ -12,6 +13,7 @@ type JournalApi = Pick<
   | 'createJournalEntry'
   | 'updateJournalEntry'
   | 'setEntryVideo'
+  | 'getVideoUrl'
   | 'deleteJournalEntry'
   | 'getGoals'
   | 'saveGoal'
@@ -43,7 +45,11 @@ export const journalUseCases = ({ journal, goals }: Pick<Ports, 'journal' | 'goa
     return journal.update(id, next)
   },
 
-  setEntryVideo: (id, video) => journal.update(id, { video: !!video }),
+  async setEntryVideo(id, video) {
+    if (video && validateVideo(video)) throw new Error('Invalid video')
+    return journal.setVideo(id, video && { ...video, bytes: withoutHiddenData(video.bytes) })
+  },
+  getVideoUrl: path => journal.videoUrl(path),
   deleteJournalEntry: id => journal.remove(id),
 
   getGoals: () => goals.list(),

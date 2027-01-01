@@ -3,7 +3,7 @@ import type { FollowState, Friend, Person, UserRef } from 'shared/types'
 import type { PeopleRepo } from '@/api/ports'
 import { PROFILE, fromRow } from '@/api/adapters/supabase/columns'
 import { getProfile, updateProfile } from '@/api/adapters/supabase/profile'
-import { avatarPath, discard, publicUrl, upload } from '@/api/adapters/supabase/photos'
+import { avatarPath, discard, publicUrl, upload } from '@/api/adapters/supabase/files'
 import { run, storedUserId, supabase } from '@/api/adapters/supabase/client'
 
 const REF = 'id,name,username,avatar'

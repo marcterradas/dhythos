@@ -1,5 +1,18 @@
 import { StyleSheet, View } from 'react-native'
-import { Button, EmptyState, ExerciseCard, IconButton, Input, Loading, Row, Screen, Text, Toast } from '@/ui/components'
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  ExerciseCard,
+  IconButton,
+  Input,
+  Loading,
+  Row,
+  Screen,
+  Text,
+  Toast,
+  Video,
+} from '@/ui/components'
 import { useWorkoutDetail } from '@/ui/hooks/useWorkoutDetail'
 import { useT } from '@/ui/i18n'
 import { useLocalSearchParams } from 'expo-router'
@@ -67,16 +80,22 @@ export default function SessionScreen() {
               {t('compose.fromWorkout')}
             </Button>
           </Row>
-          {!!v.rankeds && (
+          {!!v.videoText && (
             <Row gap={2}>
-              <Text variant="muted" fill>
-                {v.rankeds.text}
+              <Text variant="muted" fill aria-live="polite">
+                {d.videoBusy ?? v.videoText}
               </Text>
-              <Button variant="secondary" size="sm" onPress={d.toggleVideo}>
-                {v.rankeds.action}
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={!!d.videoBusy}
+                onPress={v.hasVideo ? d.askRemoveVideo : d.attachVideo}
+              >
+                {t(v.hasVideo ? 'session.removeVideo' : 'session.attachVideo')}
               </Button>
             </Row>
           )}
+          {!!d.videoUrl && <Video src={d.videoUrl} />}
         </View>
 
         {d.confirmDelete && (
@@ -102,6 +121,17 @@ export default function SessionScreen() {
           </View>
         )}
       </Screen>
+      <Dialog open={d.confirmVideo} onClose={d.keepVideo} title={t('session.removeVideoQ')}>
+        <Text variant="muted">{t('session.removeVideoText')}</Text>
+        <Row>
+          <Button variant="danger" fill onPress={d.removeVideo}>
+            {t('session.removeVideo')}
+          </Button>
+          <Button variant="secondary" fill onPress={d.keepVideo}>
+            {t('common.keep')}
+          </Button>
+        </Row>
+      </Dialog>
       <Toast message={d.saveError} />
     </View>
   )
