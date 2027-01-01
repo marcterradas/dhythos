@@ -4,14 +4,19 @@ import { router } from 'expo-router'
 import { api } from '@/api'
 import { useAction } from '@/ui/hooks/useAction'
 import { useLoad } from '@/ui/hooks/useLoad'
+import { useVideoPicker } from '@/ui/hooks/useVideoPicker'
 import { sportOf } from 'shared/domain/catalog'
 import { parseYmd } from 'shared/domain/dates'
 import { candidates } from 'shared/domain/rankeds'
 import { editLoggedSets } from 'shared/domain/session'
+import { VIDEO_MAX_SEC } from 'shared/domain/video'
 import { longDate } from '@/ui/format'
 import { useT } from '@/ui/i18n'
 
-const loadDetail = async id => ({ entry: await api.getJournalEntry(id) })
+async function loadDetail(id) {
+  const entry = await api.getJournalEntry(id)
+  return { entry, videoUrl: entry?.video ? await api.getVideoUrl(entry.video) : null }
+}
 
 /** Entry → what the detail screen shows besides the exercise cards (the same as the Journal), display-ready. */
 export function buildDetail(entry, t) {
@@ -25,12 +30,11 @@ export function buildDetail(entry, t) {
     ]
       .filter(Boolean)
       .join(' · '),
-    rankeds: candidates([entry], false).length
-      ? {
-          text: t(entry.video ? 'session.videoOn' : 'session.videoOff'),
-          action: t(entry.video ? 'session.removeVideo' : 'session.attachVideo'),
-        }
-      : null,
+    videoText:
+      entry.video || candidates([entry], false).length
+        ? t(entry.video ? 'session.videoOn' : 'session.videoOff', { sec: VIDEO_MAX_SEC })
+        : null,
+    hasVideo: !!entry.video,
   }
 }
 
@@ -55,6 +59,9 @@ export function useWorkoutDetail(id) {
   const [error, setError] = useState(null)
   const [setErrors, setSetErrors] = useState({})
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmVideo, setConfirmVideo] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const { pick, preparing, error: videoError } = useVideoPicker()
   const entry = data?.entry
   const view = entry && buildDetail(entry, t)
   const exercises = entry?.exercises ?? []
@@ -78,7 +85,7 @@ export function useWorkoutDetail(id) {
     loading: !data,
     loadError,
     retry: reload,
-    saveError,
+    saveError: saveError || videoError,
     missing: !!data && !entry,
     view,
     confirmDelete,
@@ -136,7 +143,22 @@ export function useWorkoutDetail(id) {
       else router.replace('/journal')
     },
     postHref: `/post/new?workout=${id}`,
-    toggleVideo: () => act(() => api.setEntryVideo(id, !entry.video)),
+    videoUrl: data?.videoUrl,
+    videoBusy: preparing ? t('session.videoPreparing') : uploading ? t('session.videoUploading') : null,
+    attachVideo: async () => {
+      const video = await pick()
+      if (!video) return
+      setUploading(true)
+      await act(() => api.setEntryVideo(id, video))
+      setUploading(false)
+    },
+    confirmVideo,
+    askRemoveVideo: () => setConfirmVideo(true),
+    keepVideo: () => setConfirmVideo(false),
+    removeVideo: async () => {
+      setConfirmVideo(false)
+      await act(() => api.setEntryVideo(id, null))
+    },
     share: () => Share.share({ title: entry.title, message: shareText(entry, t) }).catch(() => {}),
   }
 }

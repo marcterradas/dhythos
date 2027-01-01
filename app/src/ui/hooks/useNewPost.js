@@ -29,6 +29,7 @@ export function useNewPost() {
   const [title, setTitle] = useState(null) // null = not touched: the workout's own title
   const [text, setText] = useState('')
   const [photos, setPhotos] = useState([])
+  const [withVideo, setWithVideo] = useState(true)
   const [errors, setErrors] = useState({})
   const { pick, error: photoError } = usePhotoPicker({ side: 1600 })
 
@@ -36,7 +37,7 @@ export function useNewPost() {
   const { me, journal } = data
   const workout = journal.find(e => e.id === workoutId)
   const shared = workout ? postFromEntry(workout) : { sport: sport ?? me.primarySport ?? 'strength', title: '' }
-  const post = { ...shared, title: title ?? shared.title, text, photos }
+  const post = { ...shared, title: title ?? shared.title, text, photos, video: withVideo ? workout?.video : undefined }
   const errorOf = field => errors[field] && t(`error.post.${field}.${errors[field]}`)
 
   return {
@@ -54,6 +55,7 @@ export function useNewPost() {
         })),
     ],
     hasWorkout: !!workout,
+    video: workout?.video ? { active: withVideo, onPress: () => setWithVideo(!withVideo) } : null,
     sports: SPORT_TYPES.map(s => ({
       id: s.id,
       label: t(`sport.${s.id}`),

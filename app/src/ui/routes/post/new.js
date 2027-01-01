@@ -79,6 +79,11 @@ export default function NewPostScreen() {
             {p.hasWorkout && (
               <>
                 <WorkoutSummary post={p.post} />
+                {!!p.video && (
+                  <Row>
+                    <Chip {...p.video}>{t('compose.video')}</Chip>
+                  </Row>
+                )}
                 <Text variant="dim">{t('compose.private')}</Text>
               </>
             )}

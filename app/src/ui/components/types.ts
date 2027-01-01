@@ -187,6 +187,14 @@ export type DialogProps = {
   children?: ReactNode
 }
 
+export type VideoProps = {
+  src: string
+  /** Takes the size of its parent instead of a 16:9 box. */
+  fill?: boolean
+  /** false = back to the play button, e.g. swiped out of view. */
+  active?: boolean
+}
+
 export type EmptyStateProps = {
   icon?: IconName
   title?: string

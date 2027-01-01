@@ -91,8 +91,8 @@ export interface JournalEntry {
   /** Cardio recorded with a route: exact elapsed seconds (Rankeds eligibility, §7.8). 'synthetic' = labelled demo data. */
   gps?: 'device' | 'synthetic'
   elapsedSec?: number
-  /** Video of the effort attached; only these count for Rankeds. Prototype: a flag, nothing is uploaded. */
-  video?: boolean
+  /** Path of the video of the effort (api.getVideoUrl plays it). Only entries with one count for Rankeds. */
+  video?: string
   templateId?: string | null
   /** epoch ms */
   startedAt?: number
@@ -277,7 +277,7 @@ export interface Post {
   sport?: SportId
   title: string
   text: string
-  media?: { type: 'image' | 'video'; url: string; thumb?: string }[]
+  media?: { type: 'image' | 'video'; url: string }[]
   kudos: number
   kudoed: boolean
   comments: Comment[]
@@ -295,11 +295,20 @@ export interface Photo {
   base64: string
 }
 
+/** A video chosen on this device, already made small (ui/hooks/useVideoPicker). Limits: domain/video. */
+export interface VideoFile {
+  seconds: number
+  /** The MP4 or MOV itself. */
+  bytes: Uint8Array
+}
+
 /** api.createPost(): a finished activity to share. The composer picks what goes in; private notes never do. */
 export interface PostInput extends Pick<Post, 'title' | 'text'> {
   sport: SportId
   /** At most POST_PHOTOS_MAX (domain/posts). */
   photos?: Photo[]
+  /** JournalEntry.video of the workout, to show it. The file stays the workout's: removed there, gone here. */
+  video?: string
   stats?: { durationMin?: number; distanceKm?: number; volumeKg?: number }
   /** One line per exercise (domain/journal exerciseRow): `reps` may be a range ('5-8') or a time ('60s'). */
   exercises?: { name: string; sets: number; reps: number | string; weightKg?: number | null }[]

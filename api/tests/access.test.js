@@ -220,6 +220,41 @@ test('photos: only in my folder, and seen by whoever sees the post that shows th
   assert.deepEqual(await seen(ANA), [])
 })
 
+test('workout videos: only in my folder, private until a post of mine shows them', async () => {
+  const path = `${ANA}/1.mp4`
+  const add = (user, name) =>
+    as(user, `insert into storage.objects (bucket_id, name) values ('workout-videos', $1)`, [name])
+  const seen = async user =>
+    (await as(user, `select name from storage.objects where bucket_id = 'workout-videos'`)).map(o => o.name)
+  const share = user =>
+    as(user, `insert into public.posts (sport, title, media) values ('strength', 'PR', $1) returning id`, [
+      JSON.stringify([{ type: 'video', path }]),
+    ])
+  const attach = user => as(user, 'update public.journal_entries set video_path = $1', [path])
+
+  await add(ANA, path)
+  await denied(add(BEN, `${ANA}/2.mp4`))
+  await denied(as(null, 'select * from storage.objects'))
+  await attach(ANA)
+  await assert.rejects(attach(BEN), /check constraint/) // someone else's video is no proof of mine
+  assert.deepEqual(await seen(BEN), [])
+  const [thief] = await share(BEN)
+  assert.deepEqual(await seen(BEN), [])
+  const [post] = await share(ANA)
+  assert.deepEqual(await seen(CAT), [path])
+  await as(ANA, 'update public.profiles set is_private = true where id = $1', [ANA])
+  assert.deepEqual(await seen(CAT), [])
+  assert.deepEqual(await seen(BEN), [path]) // follows Ana
+  await as(ANA, 'update public.profiles set is_private = false where id = $1', [ANA])
+  await as(BEN, 'delete from storage.objects')
+  assert.deepEqual(await seen(ANA), [path])
+
+  await as(ANA, 'delete from public.posts where id = $1', [post.id])
+  await as(BEN, 'delete from public.posts where id = $1', [thief.id])
+  await as(ANA, 'delete from storage.objects')
+  await as(ANA, 'update public.journal_entries set video_path = null')
+})
+
 test('a private profile: only accepted followers see posts, and only its owner accepts them', async () => {
   // So far Ben follows Ana. Cat is a stranger.
   const seenBy = async user =>
@@ -311,7 +346,10 @@ test('marks: only my own entries with a video, and leaving Rankeds removes them'
     ])
   await publish(ANA, 'w1')
   assert.equal(await count(BEN, 'marks'), 0) // no video yet
-  await as(ANA, 'update public.journal_entries set video = true')
+  await as(ANA, 'update public.journal_entries set video = true') // the old yes/no proves nothing
+  await publish(ANA, 'w1')
+  assert.equal(await count(BEN, 'marks'), 0)
+  await as(ANA, 'update public.journal_entries set video_path = $1', [`${ANA}/1.mp4`])
   await publish(ANA, 'w1')
   await publish(ANA, 'w1')
   const marks = await as(BEN, 'select * from public.marks')

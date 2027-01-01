@@ -32,7 +32,7 @@ export function usePost(post, me, detail, trackRef, onDeleted) {
   }
 
   const media = (post.media ?? (post.image ? [{ type: 'image', url: post.image }] : [])).map(m => ({
-    uri: m.type === 'video' ? m.thumb : m.url,
+    uri: m.url,
     video: m.type === 'video',
   }))
   // Fake-video reports replace review: only on someone else's post that has a video.
@@ -136,6 +136,7 @@ export function usePost(post, me, detail, trackRef, onDeleted) {
     onMediaLayout: e => setMediaW(e.nativeEvent.layout.width),
     onMediaScroll: e => setActiveMedia(Math.round(e.nativeEvent.contentOffset.x / mediaW)),
     multi: media.length > 1,
+    showDots: !media[activeMedia]?.video, // they would cover the player's controls
     activeMedia,
     counter: `${activeMedia + 1}/${media.length}`,
     prev: activeMedia > 0 ? () => goToMedia(activeMedia - 1) : null,

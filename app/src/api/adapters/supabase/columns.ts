@@ -19,7 +19,7 @@ export const JOURNAL: Columns<JournalEntry> = {
   source: 'source',
   gps: 'gps',
   elapsedSec: 'elapsed_sec',
-  video: 'video',
+  video: 'video_path',
   templateId: 'template_id',
   startedAt: 'started_at',
   endedAt: 'ended_at',
@@ -59,7 +59,7 @@ export const EXERCISE: Columns<Omit<Exercise, 'id' | 'image' | 'favorite'>> = {
 }
 
 /** What the author writes; the rest (who, when, likes) the database sets. */
-export const POST: Columns<Omit<PostInput, 'photos'>> = {
+export const POST: Columns<Omit<PostInput, 'photos' | 'video'>> = {
   sport: 'sport',
   title: 'title',
   text: 'text',

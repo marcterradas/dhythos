@@ -11,6 +11,7 @@ import Icon from '@/ui/components/base/Icon'
 import IconButton from '@/ui/components/base/IconButton'
 import Row from '@/ui/components/base/Row'
 import Text from '@/ui/components/base/Text'
+import Video from '@/ui/components/base/Video'
 import UserLink from '@/ui/components/base/UserLink'
 import WorkoutSummary from '@/ui/components/organisms/WorkoutSummary'
 import { usePost } from '@/ui/hooks/usePost'
@@ -20,7 +21,6 @@ import { useT } from '@/ui/i18n'
 // The only post format (Strava-style): who/when → title + text → workout data → media (secondary, 16:9 strip) → actions → comments.
 // `me` = current user ({ name, avatar }) for comments you add. `detail` = post detail screen: all comments, title not a link,
 // delete my post (then `onDeleted`) and the comments I may.
-// Video is a labelled poster only (ponytail: upgrade with expo-video).
 export default function Post({ post, me, detail = false, onDeleted }) {
   const colors = useColors()
   const st = useSt()
@@ -81,19 +81,15 @@ export default function Post({ post, me, detail = false, onDeleted }) {
             >
               {p.media.map((m, i) => (
                 <View key={i} style={{ width: p.mediaW, height: p.mediaH }}>
-                  <Image
-                    source={{ uri: m.uri }}
-                    style={StyleSheet.absoluteFill}
-                    resizeMode="cover"
-                    accessibilityLabel={post.title || t('post.media')}
-                  />
-                  {m.video && (
-                    <View style={st.post__videoTag}>
-                      <Ionicons name="videocam" size={rem(0.875)} color="#fff" />
-                      <Text variant="dim" weight="medium" tone="default">
-                        {t('post.videoPreview')}
-                      </Text>
-                    </View>
+                  {m.video ? (
+                    <Video src={m.uri} active={i === p.activeMedia} fill />
+                  ) : (
+                    <Image
+                      source={{ uri: m.uri }}
+                      style={StyleSheet.absoluteFill}
+                      resizeMode="cover"
+                      accessibilityLabel={post.title || t('post.media')}
+                    />
                   )}
                 </View>
               ))}
@@ -124,16 +120,18 @@ export default function Post({ post, me, detail = false, onDeleted }) {
                   {p.counter}
                 </Text>
               </View>
-              <View style={st.post__dots}>
-                {p.media.map((_, i) => (
-                  <Pressable
-                    key={i}
-                    onPress={() => p.goToMedia(i)}
-                    style={[st.post__dot, i === p.activeMedia && st['post__dot--active']]}
-                    accessibilityLabel={t('post.mediaN', { n: i + 1 })}
-                  />
-                ))}
-              </View>
+              {p.showDots && (
+                <View style={st.post__dots}>
+                  {p.media.map((_, i) => (
+                    <Pressable
+                      key={i}
+                      onPress={() => p.goToMedia(i)}
+                      style={[st.post__dot, i === p.activeMedia && st['post__dot--active']]}
+                      accessibilityLabel={t('post.mediaN', { n: i + 1 })}
+                    />
+                  ))}
+                </View>
+              )}
             </>
           )}
         </View>
@@ -264,17 +262,6 @@ const useSt = makeStyles(colors =>
       backgroundColor: colors.surface,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
-    },
-    post__videoTag: {
-      ...overlay,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: space[1],
-      left: space[3],
-      bottom: space[3],
-      paddingVertical: rem(0.1875),
-      paddingHorizontal: rem(0.5),
-      borderRadius: radius.sm,
     },
     post__arrow: {
       ...overlay,
